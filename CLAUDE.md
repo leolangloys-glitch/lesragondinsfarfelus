@@ -350,14 +350,30 @@ dans `src/`).
   vidéos des festivaliers, bénévoles et du vidéaste 2026 (avec accord), et un
   vrai tournage de nuit en 2027. En attente : une musique (droits) et les
   vidéos 2026.
+- **La musique en 2026** (demande de l'équipe, décembre 2026 : « on dirait que
+  c'est juste un festival de magie ») : parrain **Francis Lockwood** (pianiste)
+  et, sur scène, Roabee, The Procrastinators, Cherry Pop, Olivier Broca, Jay,
+  Phil Figuera, Bernice Duo (noms dictés par l'équipe : **orthographe à
+  vérifier**, introuvables en ligne). Données modifiables dans l'administration
+  (« Souvenirs 2026 > La musique en 2026 » : `musique2026` et
+  `photosMusique` = les 4 photos de concerts). Composant `Musique2026.astro`
+  (section `#musique`, avant la magie, sur Édition 2026 : parrain en arche
+  dorée, noms en « billets », photos, puis « en 2027 : 24 groupes, artistes et
+  DJ… têtes d'affiche » pour ne pas laisser croire à une programmation
+  identique) ; carte d'accueil commune musique + magie (`Artistes2026.astro`,
+  photo de concert absente des 4 photos de l'accueil) ; rappel sur la
+  Programmation, `llms.txt`, données `Festival` 2026 (`performer`). La
+  photothèque de la page Édition 2026 n'y répète pas les photos des sections
+  musique et magie. Pas de genre musical attribué aux artistes de 2026 (non
+  connu ; 2027 = pas de jazz).
 - **La magie en 2026** (demande de l'équipe, décembre 2026 : « mettre plus en
   avant le récap sur les magiciens ») : **close-up pendant les deux jours** et
   **spectacle de magie sur scène par Antonio et Mao la magicienne** (noms
   donnés par l'équipe : artistes de 2026, donc publiables ; orthographe exacte
   à faire confirmer). Composant `src/components/Magie2026.astro` : section
   complète `#magie` sur Édition 2026 (2 cartes + 5 photos : une grande puis
-  2 × 2 sur téléphone, 5 en ligne sur grand écran), carte courte dans « Retour
-  sur 2026 » de l'accueil, phrase avec lien sous les plateaux de la
+  2 × 2 sur téléphone, 5 en ligne sur grand écran), carte commune musique + magie
+  dans « Retour sur 2026 » de l'accueil (`Artistes2026.astro`), phrase avec lien sous les plateaux de la
   Programmation, `llms.txt`, données `Festival` 2026 (`performer`). Photos
   envoyées par l'équipe (`public/medias/souvenirs/2026-magie-*.webp`),
   vérifiées sans doublon ; sur `2026-magie-close-up-table.webp`, le visage

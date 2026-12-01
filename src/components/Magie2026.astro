@@ -4,48 +4,14 @@
 // scène par Antonio et Mao la magicienne.
 // Photos : administration, « Souvenirs 2026 > Photos de la magie 2026 »
 // (src/data/souvenirs.json, liste photosMagie).
-// court = carte pour l'accueil, qui renvoie vers la page Édition 2026.
+// La carte de l'accueil (musique + magie) est dans Artistes2026.astro.
 import Phototheque from "./Phototheque.astro";
 import souvenirs from "../data/souvenirs.json";
-import { srcsetPhoto, vignette } from "../lib/medias";
 
-interface Props {
-  court?: boolean;
-}
-
-const { court = false } = Astro.props;
 const photos = souvenirs.photosMagie ?? [];
-const une = photos[0];
 ---
 
-{
-  court ? (
-    <div class="magie-2026-carte">
-      {une && (
-        <img
-          class="magie-2026-carte__photo"
-          src={vignette(une.image, 960)}
-          srcset={srcsetPhoto(une.image)}
-          sizes="(max-width: 40rem) 92vw, 420px"
-          alt={une.legende || "La magie en close-up pendant l'édition 2026"}
-          width="1600"
-          height="1067"
-          loading="lazy"
-          decoding="async"
-        />
-      )}
-      <div class="magie-2026-carte__texte">
-        <span class="surtitre">La magie en 2026</span>
-        <h3>Deux jours de magie, de tout près et sur scène</h3>
-        <p>
-          De la magie en close-up pendant les deux jours, au milieu du public, et un spectacle de
-          magie sur scène par <strong>Antonio</strong> et <strong>Mao la magicienne</strong>.
-        </p>
-        <a class="bouton bouton--rose" href="/edition-2026/#magie">Revivre la magie 2026</a>
-      </div>
-    </div>
-  ) : (
-    <section class="section fond-nuit magie-2026" id="magie" aria-labelledby="titre-magie-2026">
+    <section class="section fond-vert magie-2026" id="magie" aria-labelledby="titre-magie-2026">
       <div class="contenu">
         <div class="titre-section">
           <span class="surtitre">La magie en 2026</span>
@@ -88,14 +54,12 @@ const une = photos[0];
         </div>
       </div>
     </section>
-  )
-}
 
 <style>
   .magie-2026 {
     background:
       radial-gradient(ellipse 60% 50% at 15% 10%, rgba(255, 160, 203, 0.14), transparent 70%),
-      var(--vert-nuit);
+      var(--vert);
   }
 
   .magie-2026__quand {
@@ -138,47 +102,5 @@ const une = photos[0];
   .magie-2026__suite {
     margin: 2rem 0 1rem;
     color: var(--creme-doux);
-  }
-
-  /* Carte de l'accueil : la photo en arche, le texte à côté */
-  .magie-2026-carte {
-    display: grid;
-    gap: 1.25rem 2rem;
-    align-items: center;
-    margin-bottom: clamp(1.75rem, 4vw, 2.5rem);
-    padding: clamp(1rem, 3vw, 1.5rem);
-    border-radius: var(--rayon);
-    border: 1.5px solid rgba(243, 226, 176, 0.4);
-    background: radial-gradient(ellipse at 20% 20%, rgba(255, 160, 203, 0.16), rgba(5, 40, 40, 0.6));
-  }
-
-  @media (min-width: 46rem) {
-    .magie-2026-carte {
-      grid-template-columns: minmax(0, 26rem) 1fr;
-    }
-  }
-
-  .magie-2026-carte__photo {
-    display: block;
-    width: 100%;
-    height: auto;
-    aspect-ratio: 3 / 2;
-    object-fit: cover;
-    border-radius: 999px 999px var(--rayon) var(--rayon);
-    border: 2px solid var(--or);
-  }
-
-  .magie-2026-carte__texte h3 {
-    margin: 0.35rem 0 0.6rem;
-    font-size: clamp(1.3rem, 4vw, 1.6rem);
-  }
-
-  .magie-2026-carte__texte p {
-    margin: 0 0 1.1rem;
-    color: var(--creme-doux);
-  }
-
-  .magie-2026-carte__texte strong {
-    color: var(--creme);
   }
 </style>

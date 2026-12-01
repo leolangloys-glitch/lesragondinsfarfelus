@@ -167,6 +167,25 @@ collections:
               - { label: Photo, name: image, widget: image }
               - { label: Légende, name: legende, widget: string, required: false }
               - { label: Crédit photo, name: credit, widget: string, required: false }
+          - label: La musique en 2026
+            name: musique2026
+            widget: object
+            required: false
+            hint: "Section « La musique en 2026 » de la page Édition 2026 (et carte de l'accueil). Vérifiez l'orthographe exacte des noms."
+            fields:
+              - { label: Parrain du festival, name: parrain, widget: string, required: false }
+              - { label: Précision sous le nom du parrain, name: parrainPrecision, widget: string, required: false, hint: "Ex. : pianiste, parrain de la première édition" }
+              - { label: Artistes et groupes sur scène, name: artistes, widget: list, required: false, hint: "Un nom par ligne, dans l'ordre d'affichage." }
+          - label: Photos des concerts 2026 (section « La musique en 2026 »)
+            name: photosMusique
+            widget: list
+            required: false
+            summary: "{{legende}}"
+            hint: "Ces photos ne sont pas répétées dans la photothèque de la page Édition 2026 (elles restent sur l'accueil si elles font partie des 4 premières de la photothèque)."
+            fields:
+              - { label: Photo, name: image, widget: image }
+              - { label: Légende, name: legende, widget: string, required: false }
+              - { label: Crédit photo, name: credit, widget: string, required: false }
           - label: Photos de la magie 2026 (section « La magie en 2026 »)
             name: photosMagie
             widget: list

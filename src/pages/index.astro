@@ -2,7 +2,7 @@
 import Base from "../layouts/Base.astro";
 import { evenementSchema, festival, liensExternes, pseudoInstagram } from "../data/site";
 import Phototheque from "../components/Phototheque.astro";
-import Magie2026 from "../components/Magie2026.astro";
+import Artistes2026 from "../components/Artistes2026.astro";
 import ConcoursCostume from "../components/ConcoursCostume.astro";
 import souvenirs from "../data/souvenirs.json";
 
@@ -301,7 +301,7 @@ const jours = [
           bientôt.
         </p>
       </div>
-      <Magie2026 court />
+      <Artistes2026 />
       <Phototheque photos={souvenirs.photos} vides={4} limite={4} />
       <div class="boutons">
         <a class="bouton bouton--contour" href="/edition-2026/">Revivre l'édition 2026</a>

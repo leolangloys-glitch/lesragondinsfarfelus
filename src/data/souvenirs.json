@@ -38,6 +38,41 @@
       "credit": "Domaine de Briquemault"
     }
   ],
+  "musique2026": {
+    "parrain": "Francis Lockwood",
+    "parrainPrecision": "pianiste, parrain de la première édition",
+    "artistes": [
+      "Roabee",
+      "The Procrastinators",
+      "Cherry Pop",
+      "Olivier Broca",
+      "Jay",
+      "Phil Figuera",
+      "Bernice Duo"
+    ]
+  },
+  "photosMusique": [
+    {
+      "image": "/medias/souvenirs/2026-concert-scene.webp",
+      "legende": "Concert sous les projecteurs, un soir de mai 2026",
+      "credit": "Domaine de Briquemault"
+    },
+    {
+      "image": "/medias/souvenirs/2026-concert-nuit.webp",
+      "legende": "La grande scène, au cœur de la nuit",
+      "credit": "Domaine de Briquemault"
+    },
+    {
+      "image": "/medias/souvenirs/2026-concert-jour.webp",
+      "legende": "Concert en plein soleil sur la grande scène",
+      "credit": "Domaine de Briquemault"
+    },
+    {
+      "image": "/medias/souvenirs/2026-concert-guitare.webp",
+      "legende": "Solo de guitare sur la grande scène",
+      "credit": "Domaine de Briquemault"
+    }
+  ],
   "photosMagie": [
     {
       "image": "/medias/souvenirs/2026-magie-close-up-tente.webp",

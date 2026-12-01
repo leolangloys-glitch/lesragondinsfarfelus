@@ -1,6 +1,7 @@
 // llms.txt : résumé du festival pour les assistants IA (ChatGPT, Claude, Perplexity,
 // Gemini…), généré à partir des mêmes données que le site pour rester à jour.
 import type { APIRoute } from "astro";
+import souvenirs from "../data/souvenirs.json";
 import { contact, festival, liensExternes, SITE, trajets } from "../data/site";
 import partenaires from "../data/partenaires.json";
 
@@ -32,7 +33,7 @@ Domaine historique de 10 hectares au bord du Loing, entre Montargis et Gien. Sit
 
 ## L'édition 2026
 
-La 1re édition a eu lieu les 30 et 31 mai 2026 au Domaine de Briquemault : concerts, DJ sets, magie, projections lumineuses sur le manoir. Côté magie : du close-up pendant les deux jours (à table, dans les allées, au milieu du public) et un spectacle de magie sur scène par Antonio et Mao la magicienne. Photos et aftermovie : ${SITE}/edition-2026/
+La 1re édition a eu lieu les 30 et 31 mai 2026 au Domaine de Briquemault : concerts, DJ sets, magie, projections lumineuses sur le manoir. ${souvenirs.musique2026?.parrain ? `Côté musique : deux jours de concerts, avec ${souvenirs.musique2026.parrain} (${souvenirs.musique2026.parrainPrecision || "parrain du festival"})${(souvenirs.musique2026.artistes ?? []).length ? ` et, sur scène, ${souvenirs.musique2026.artistes.join(", ")}` : ""}. ` : ""}Côté magie : du close-up pendant les deux jours (à table, dans les allées, au milieu du public) et un spectacle de magie sur scène par Antonio et Mao la magicienne. Photos et aftermovie : ${SITE}/edition-2026/
 
 ## Bénévoles
 

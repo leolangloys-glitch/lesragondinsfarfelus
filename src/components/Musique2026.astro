@@ -1,0 +1,189 @@
+---
+// La musique de la 1re édition (2026), mise en avant à la demande de l'équipe
+// (décembre 2026 : « on dirait que c'est juste un festival de magie »).
+// Le parrain en vedette, puis les groupes et artistes de 2026, et les photos
+// des concerts. Tout se modifie dans l'administration (« Souvenirs 2026 » :
+// « La musique en 2026 » et « Photos des concerts 2026 »).
+// On termine sur 2027 (24 groupes, artistes et DJ, têtes d'affiche) pour que
+// personne ne pense que la programmation sera la même.
+import Phototheque from "./Phototheque.astro";
+import souvenirs from "../data/souvenirs.json";
+
+const musique = souvenirs.musique2026 ?? { parrain: "", parrainPrecision: "", artistes: [] };
+const artistes = (musique.artistes ?? []).filter(Boolean);
+const photos = souvenirs.photosMusique ?? [];
+---
+
+<section class="section fond-nuit musique-2026" id="musique" aria-labelledby="titre-musique-2026">
+  <div class="contenu">
+    <div class="titre-section">
+      <span class="surtitre">La musique en 2026</span>
+      <h2 id="titre-musique-2026">Deux jours de concerts, de jour comme de nuit</h2>
+      <p class="intro">
+        Pour la première édition, les concerts se sont enchaînés au cœur du domaine, des premières
+        notes de l'après-midi jusqu'aux lumières de la nuit.
+      </p>
+    </div>
+
+    <div class="musique-2026__grille">
+      {
+        musique.parrain && (
+          <article class="musique-2026__parrain">
+            <span class="musique-2026__etoiles" aria-hidden="true">✦ ✧ ✦</span>
+            <span class="surtitre">Le parrain du festival</span>
+            <h3>{musique.parrain}</h3>
+            {musique.parrainPrecision && <p class="musique-2026__precision">{musique.parrainPrecision}</p>}
+            <p>
+              Il a accompagné la naissance du festival et partagé l'affiche avec les groupes et
+              artistes coups de cœur de cette première édition.
+            </p>
+          </article>
+        )
+      }
+      {
+        artistes.length > 0 && (
+          <div class="musique-2026__affiche">
+            <h3>Ils étaient aussi sur scène</h3>
+            <ul class="musique-2026__noms">
+              {artistes.map((a) => (
+                <li>{a}</li>
+              ))}
+            </ul>
+            <p class="texte-doux">
+              Des groupes et des artistes à découvrir, qui ont fait danser le domaine pendant deux
+              jours.
+            </p>
+          </div>
+        )
+      }
+    </div>
+
+    {
+      photos.length > 0 && (
+        <div class="musique-2026__photos">
+          <Phototheque photos={photos} visionneuse={false} />
+        </div>
+      )
+    }
+
+    <p class="musique-2026__suite">
+      En 2027, la musique passe à la vitesse supérieure&nbsp;: 24 groupes, artistes et DJ sur trois
+      jours, et une grande nuit avec nos têtes d'affiche.
+    </p>
+    <div class="boutons">
+      <a class="bouton bouton--rose" href="/programmation/">La programmation 2027</a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .musique-2026 {
+    background:
+      radial-gradient(ellipse 60% 50% at 85% 10%, rgba(44, 122, 111, 0.35), transparent 70%),
+      var(--vert-nuit);
+  }
+
+  .musique-2026__grille {
+    display: grid;
+    gap: 1.25rem;
+    align-items: stretch;
+  }
+
+  @media (min-width: 52rem) {
+    .musique-2026__grille {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+    }
+  }
+
+  /* Le parrain : une carte en arche dorée, comme le miroir */
+  .musique-2026__parrain {
+    padding: clamp(2.25rem, 6vw, 3rem) clamp(1.25rem, 4vw, 2rem) clamp(1.5rem, 4vw, 2rem);
+    border-radius: 999px 999px var(--rayon) var(--rayon);
+    border: 2px solid var(--or);
+    background: radial-gradient(ellipse at 50% 20%, rgba(255, 160, 203, 0.18), rgba(5, 40, 40, 0.75));
+    text-align: center;
+  }
+
+  .musique-2026__etoiles {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-size: 1.2rem;
+    letter-spacing: 0.5em;
+    background: linear-gradient(180deg, var(--or-clair), var(--or-fonce));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .musique-2026__parrain h3 {
+    margin: 0.3rem 0 0.2rem;
+    font-size: clamp(1.7rem, 5vw, 2.2rem);
+  }
+
+  .musique-2026__precision {
+    margin: 0 0 0.9rem;
+    color: var(--rose);
+    font-weight: 600;
+  }
+
+  .musique-2026__parrain p:last-child {
+    margin: 0;
+    color: var(--creme-doux);
+  }
+
+  .musique-2026__affiche {
+    padding: clamp(1.25rem, 4vw, 2rem);
+    border-radius: var(--rayon);
+    border: 1.5px solid rgba(243, 226, 176, 0.3);
+    background: rgba(5, 40, 40, 0.55);
+  }
+
+  .musique-2026__affiche h3 {
+    margin: 0 0 1rem;
+    font-size: 1.3rem;
+  }
+
+  /* Les noms en « billets » dorés, comme sur une affiche de concert */
+  .musique-2026__noms {
+    list-style: none;
+    margin: 0 0 1rem;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+
+  .musique-2026__noms li {
+    padding: 0.45rem 1rem;
+    border-radius: 999px;
+    border: 1.5px solid rgba(243, 226, 176, 0.55);
+    background: rgba(5, 40, 40, 0.65);
+    font-family: var(--font-titre);
+    font-size: 1.05rem;
+    color: var(--creme);
+  }
+
+  .musique-2026__affiche p {
+    margin: 0;
+  }
+
+  .musique-2026__photos {
+    margin-top: clamp(1.75rem, 4vw, 2.5rem);
+  }
+
+  /* 4 photos : 2 × 2 sur téléphone, 4 en ligne sur grand écran */
+  .musique-2026__photos :global(.phototheque) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @media (min-width: 60rem) {
+    .musique-2026__photos :global(.phototheque) {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  .musique-2026__suite {
+    margin: 2rem 0 1rem;
+    color: var(--creme-doux);
+  }
+</style>
