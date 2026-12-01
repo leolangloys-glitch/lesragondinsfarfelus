@@ -35,8 +35,10 @@ mêmes informations.
   des artistes solo et des DJ** : toujours écrire « groupes, artistes et DJ »,
   jamais seulement « artistes musique » ; magie 3 à 4 le vendredi,
   5 à 6 le samedi, 5 le dimanche (13 à 15). Publiés sur Programmation
-  (compteurs par jour + cartes « mystère » : 4 et 6 pour les fourchettes, à
-  ajuster), accueil, données structurées et `llms.txt`. Bien expliquer les
+  (compteurs par jour + bloc « Encore à révéler » : une petite arche par
+  artiste attendu, la dernière en pointillés pour les fourchettes « 3 à 4 »,
+  à ajuster dans `programmation.astro`), accueil, données structurées et
+  `llms.txt`. Bien expliquer les
   deux formes de magie : **sur scène** et **en close-up** (de tout près, au
   milieu du public).
 - Vendredi : ouverture du camping, premiers concerts (et premiers tours de
@@ -120,7 +122,7 @@ Comment venir, Presse, Contact, Mentions légales, Confidentialité. Menus :
 | Page | Fichier |
 | --- | --- |
 | Accueil : entrée par le miroir, puis le haut sur fond noir (titre, infos), le festival en bref, programme, billetterie, retour 2026 (4 photos + lien), le lieu | `src/pages/index.astro` |
-| Programmation (3 jours, plateaux musique/magie : les artistes publiés, complétés par des cartes « mystère ») | `programmation.astro` |
+| Programmation (compte à rebours « Prochaine révélation », 3 jours, plateaux musique/magie : les artistes publiés, puis le bloc « Encore à révéler » de chaque jour) | `programmation.astro` |
 | Une page par artiste (photo, texte, écoute, clip, liens), créée toute seule pour chaque fiche publiée | `artistes/[slug].astro` |
 | Billetterie : « Pass 3 jours + camping » mis en avant (grande carte), puis pass vendredi / samedi / dimanche en arches (ambiance, accroche, chiffres du programme, « pour qui », bouton « Être prévenu » vers la newsletter tant que la billetterie n'est pas ouverte, « Réserver » ensuite), « Dans tous les pass », gratuités, module du prestataire, FAQ. Textes vendeurs (novembre 2026) : les 3 jours aussi désirables, surprises chaque jour, dimanche « Le grand final » ; pass 1, 2 et 3 jours confirmés, camping avec tous les pass, **tarifs à venir** | `billetterie.astro` |
 | Cashless (étapes, recharge en ligne, FAQ) | `cashless.astro` |
@@ -170,6 +172,12 @@ dans `src/`).
   - **Souvenirs 2026** (`src/data/souvenirs.json`) : aftermovie, aftermovie
     bénévoles (liens YouTube), photothèque (photo, légende, crédit).
   - **Liens et contact** (`src/data/reglages.json`).
+  - **Prochaine révélation** (`src/data/revelation.json`, demande de l'équipe,
+    décembre 2026) : date et heure (heure de Paris) + ce qui sera révélé
+    (facultatif, jamais de nom non confirmé). Compte à rebours en haut de la
+    Programmation (`ProchaineRevelation.astro`, il tourne dans le navigateur) ;
+    sans date ou plus d'un jour après : « Très bientôt… ». Le jour J : publier
+    la fiche de l'artiste, puis régler la date suivante.
 - Images envoyées depuis l'administration : `public/medias/` (sous-dossiers
   artistes, lettres, presse, souvenirs). Pas de photo de personne sans son
   accord.
@@ -244,7 +252,9 @@ dans `src/`).
   l'équipe : nom, e-mail, téléphone, ville, tranche d'âge, taille de t-shirt,
   disponibilités (montage, vendredi, samedi, dimanche, démontage), missions
   souhaitées, **qualités, défauts, motivation, expérience similaire de près
-  ou de loin** (+ quelques mots). Âge minimum : non fixé (FAQ : autorisation
+  ou de loin** (+ quelques mots), et **accord pour les photos et vidéos**
+  (oui / non, obligatoire ; pour les mineurs, l'accord d'un parent est demandé
+  avec l'autorisation parentale). Âge minimum : non fixé (FAQ : autorisation
   parentale pour les mineurs, à confirmer). Ne jamais stocker les réponses
   dans le dépôt.
 
@@ -274,8 +284,9 @@ dans `src/`).
   dans `llms.txt`. **Retirés à la demande de l'équipe : 7 DE COEUR
   (l'organisateur) et AU 13.** Les logos ont été découpés dans une capture
   d'écran (petite résolution) : à remplacer par les fichiers d'origine en
-  haute définition. Liens vers les sites : seulement Brasserie Galilée et le
-  Domaine (les autres à compléter), en `rel="sponsored"`.
+  haute définition. Liens vers les sites : Brasserie Galilée, Mobilier Carrier
+  (https://www.mobilier-carrier.fr/, décembre 2026) et le Domaine (les autres
+  à compléter), en `rel="sponsored"`.
 - **Photos et vidéos des bénévoles 2026** (envoyées par l'équipe, novembre
   2026) : `public/medias/benevoles/`, listes `photosBenevoles` et
   `videosBenevoles` de `souvenirs.json` (administration, « Souvenirs 2026 »),
@@ -283,8 +294,11 @@ dans `src/`).
   réencodées **sans son** (musique de fond peut-être protégée), lecture
   automatique en boucle sauf « réduire les animations »
   (`src/components/Clips.astro`). Une photo recadrée pour retirer deux enfants
-  au premier plan. Crédits photo à demander. Les longues vidéos vont sur
-  YouTube.
+  au premier plan ; sur `2026-danse.webp`, le visage d'une enfant assise est
+  **flouté** (décembre 2026) ; sur `2026-bar-equipe.webp`, un enfant vu de dos
+  (visage invisible) : à valider par l'équipe. Crédits photo à demander. Les
+  longues vidéos vont sur YouTube (vidéos du site réencodées en décembre 2026 :
+  720 px et 400 px, environ 550 et 215 Ko).
 - **Photos du domaine** (novembre 2026, à la demande de l'équipe) : reprises
   du site domainedebriquemault.com (lieux : forteresse, manoir, orangerie,
   théâtre de verdure, tente bambou, guinguette, cascade, parc ; 3 photos de
@@ -396,7 +410,7 @@ dans `src/`).
   les robots des moteurs et des assistants (GPTBot, ClaudeBot, PerplexityBot…).
 - Plan du site généré automatiquement (`@astrojs/sitemap`, avec date de mise
   à jour).
-- Logo de l'accueil en deux tailles (`srcset`) pour charger vite sur téléphone.
+- Logo de l'accueil en trois tailles (`srcset`) pour charger vite sur téléphone.
 - Adresses officielles avec barre finale : les liens internes s'écrivent
   `/programmation/`, jamais `/programmation`.
 - Adresse du site : `https://lesragondinsfarfelus.com` (dans `astro.config.mjs`,
@@ -452,6 +466,17 @@ dans `src/`).
   `python3 -I outils/apercu.py dist <dossier>` produit des pages autonomes
   (CSS et JS intégrés, images publiées à côté).
 - Poids : environ 1,3 Mo en tout (plus de 3D ni de Three.js).
+- **Photos allégées** (décembre 2026) : à chaque construction,
+  `outils/vignettes.mjs` (bibliothèque `sharp`) fabrique pour chaque photo de
+  `public/medias/` (sauf `partenaires/`) des versions WebP de 480, 960 et
+  1600 px (`photo-480.webp`…, dans `dist/` seulement ; en `npm run dev`, à la
+  demande). Dans les pages : `vignette(src, largeur)` et `srcsetPhoto(src)`
+  (`src/lib/medias.ts`) avec un `sizes` adapté ; la visionneuse garde
+  l'originale ; le plan du site cite l'originale. Logo de l'accueil en trois
+  tailles (`logo-petit` 564, `logo-moyen` 840, `logo` 1200). Poids d'une page
+  entièrement parcourue sur téléphone : accueil 1,6 → 0,85 Mo, Édition 2026
+  1,6 → 0,8 Mo, Bénévoles 4,1 → 1,8 Mo, Domaine 1,9 → 1,4 Mo.
+- Liens du pied de page : zone de toucher d'au moins 32 px de haut.
 - Contenus éditables : collections Astro dans `src/content.config.ts`
   (artistes, lettres, presse) ; vidéos YouTube et lecteur Spotify chargés
   seulement au clic (RGPD) : `src/components/Video.astro`, `src/lib/medias.ts`.
@@ -508,8 +533,18 @@ dans `src/`).
 - Mentions légales et confidentialité : éditeur association **7 DE COEUR**,
   association déclarée, siège à la mairie de Sainte-Geneviève-des-Bois, SIRET
   104 227 723 00012, contact contact@domainedebriquemault.com (aussi contact
-  général sur la page Infos). Encore à compléter : crédits des photos
-  (mentions légales), durées de conservation des données (confidentialité).
+  général sur la page Infos). **Décembre 2026** : durées de conservation
+  écrites (newsletter : jusqu'à la désinscription, 3 ans sans ouverture ;
+  bénévoles : l'édition + 2 ans ; partenaires, presse, messages : 3 ans après
+  le dernier échange ; reçus fiscaux et comptabilité : 10 ans), section
+  « Photos et vidéos » (confidentialité), crédits photo honnêtes + « droit à
+  l'image » (retrait ou flou sur simple demande, accord des parents pour les
+  enfants) dans les mentions légales, question « Des photos seront-elles
+  prises ? » dans la FAQ Infos. Espace presse : plus de « libres de droits »
+  (photos sur demande, pour parler du festival, avec crédit). **À faire par
+  l'équipe** : recueillir l'accord écrit des personnes reconnaissables (et des
+  parents pour les enfants) avant de publier une photo ; faire relire ces
+  durées.
 - Crédit de la graphiste (Cécilie Larroya, `festival.graphiste` dans
   `site.ts`) : mentions légales, pied de page de toutes les pages, ressources
   de l'espace presse et `llms.txt`.

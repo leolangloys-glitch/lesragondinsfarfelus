@@ -2,6 +2,8 @@
 // Photothèque : grille de photos en arche ; un clic agrandit la photo.
 // Les photos se gèrent dans l'administration (/admin/, « Souvenirs 2026 »).
 // Sans photo : des cadres « à venir ».
+// Dans la grille, une version allégée de chaque photo ; l'originale s'ouvre en grand.
+import { srcsetPhoto, vignette } from "../lib/medias";
 interface Photo {
   image: string;
   legende?: string;
@@ -24,7 +26,14 @@ const liste = limite ? photos.slice(0, limite) : photos;
       {liste.map((p) => (
         <li>
           <button class="phototheque__photo" type="button" data-image={p.image} data-legende={[p.legende, p.credit && `Photo : ${p.credit}`].filter(Boolean).join(" · ")}>
-            <img src={p.image} alt={p.legende || "Photo de l'édition 2026"} loading="lazy" />
+            <img
+              src={vignette(p.image, 960)}
+              srcset={srcsetPhoto(p.image)}
+              sizes="(max-width: 40rem) 48vw, 280px"
+              alt={p.legende || "Photo de l'édition 2026"}
+              loading="lazy"
+              decoding="async"
+            />
           </button>
         </li>
       ))}

@@ -5,7 +5,7 @@ import { getCollection, render } from "astro:content";
 import Base from "../../layouts/Base.astro";
 import Video from "../../components/Video.astro";
 import { SITE } from "../../data/site";
-import { lecteurSpotify, nomPlateforme } from "../../lib/medias";
+import { lecteurSpotify, nomPlateforme, srcsetPhoto, vignette } from "../../lib/medias";
 
 export async function getStaticPaths() {
   const artistes = await getCollection("artistes", (a) => a.data.publie);
@@ -65,7 +65,7 @@ const schema = {
         <figure class="artiste-page__photo">
           {
             a.photo ? (
-              <img src={a.photo} alt={`${a.nom}`} />
+              <img src={vignette(a.photo, 960)} srcset={srcsetPhoto(a.photo, [480, 960, 1600])} sizes="(max-width: 48rem) 92vw, 520px" alt={`${a.nom}`} />
             ) : (
               <span class="artiste-page__mystere" aria-hidden="true">✦</span>
             )

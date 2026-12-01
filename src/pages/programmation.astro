@@ -2,12 +2,16 @@
 import Base from "../layouts/Base.astro";
 import ConcoursCostume from "../components/ConcoursCostume.astro";
 import EnTetePage from "../components/EnTetePage.astro";
+import ProchaineRevelation from "../components/ProchaineRevelation.astro";
 import { getCollection } from "astro:content";
 import { evenementSchema, restezInformes, SITE } from "../data/site";
+import { srcsetPhoto, vignette } from "../lib/medias";
 
 // Les artistes viennent des fiches de l'administration (/admin/, « Artistes »).
 // Seules les fiches « publiées » apparaissent ; tant qu'un jour n'a pas tous
-// ses artistes, des cartes « mystère » complètent la liste.
+// ses artistes, un bloc « Encore à révéler » montre combien il en reste
+// (une petite arche par artiste), sous le compte à rebours de la prochaine
+// révélation (ProchaineRevelation.astro).
 // Aucun nom d'artiste tant qu'il n'est pas confirmé par l'équipe.
 const artistes = (await getCollection("artistes", (a) => a.data.publie)).sort(
   (a, b) => a.data.ordre - b.data.ordre || a.data.nom.localeCompare(b.data.nom, "fr"),
@@ -25,8 +29,7 @@ const evenement = {
     : {}),
 };
 // Nombre d'artistes prévus par jour (donné par l'équipe, novembre 2026).
-// musique / magie = nombre de cartes ; magieTexte = ce qui est annoncé
-// (« 3 à 4 » : on affiche 4 cartes, à ajuster quand le nombre est fixé).
+// magie = [minimum, maximum] (« 3 à 4 » : à ajuster quand le nombre est fixé).
 const jours = [
   {
     id: "vendredi",
@@ -35,8 +38,7 @@ const jours = [
     texte:
       "La soirée d'ouverture : le portail s'ouvre en fin d'après-midi, on pose la tente, premiers concerts et premiers tours de magie, puis la nuit s'électrise avec les DJ sets. Et des surprises dès le premier soir.",
     musique: 6,
-    magie: 4,
-    magieTexte: "3 à 4",
+    magie: [3, 4],
   },
   {
     id: "samedi",
@@ -45,8 +47,7 @@ const jours = [
     texte:
       "Une journée entière de concerts, des magiciens sur scène et au milieu du public, puis la grande soirée avec nos têtes d'affiche. Et quelques surprises qu'on garde secrètes.",
     musique: 13,
-    magie: 6,
-    magieTexte: "5 à 6",
+    magie: [5, 6],
   },
   {
     id: "dimanche",
@@ -55,10 +56,24 @@ const jours = [
     texte:
       "On ne quitte pas le monde des Ragondins sans un dernier tour : de la musique toute la journée, de la magie partout, des spectacles pensés pour les enfants et des surprises jusqu'à la dernière minute. Entre amis ou en famille.",
     musique: 5,
-    magie: 5,
-    magieTexte: "5",
+    magie: [5, 5],
   },
-];
+].map((j) => {
+  const publies = artistes.filter((a) => a.data.jour === j.id);
+  const musique = publies.filter((a) => a.data.plateau === "musique").length;
+  const magie = publies.filter((a) => a.data.plateau === "magie").length;
+  const fourchette = ([min, max]: number[]) => (min === max ? `${max}` : `${min} à ${max}`);
+  const resteMagie = [Math.max(0, j.magie[0] - magie), Math.max(0, j.magie[1] - magie)];
+  return {
+    ...j,
+    publies,
+    magieTexte: fourchette(j.magie),
+    resteMusique: Math.max(0, j.musique - musique),
+    resteMagie,
+    resteMagieTexte: fourchette(resteMagie),
+  };
+});
+const pluriel = (n: number, un: string, plusieurs: string) => (n > 1 ? plusieurs : un);
 ---
 
 <Base
@@ -77,6 +92,8 @@ const jours = [
       {jours.map((j) => <a href={`#${j.id}`}>{j.jour.split(" ")[0]}</a>)}
     </nav>
   </EnTetePage>
+
+  <ProchaineRevelation />
 
   <section class="section fond-nuit" aria-labelledby="titre-plateaux">
     <div class="contenu">
@@ -131,14 +148,13 @@ const jours = [
               </li>
             </ul>
           </div>
-          <ul class="artistes">
-            {artistes
-              .filter((a) => a.data.jour === j.id)
-              .map((a) => (
+          {j.publies.length > 0 && (
+            <ul class="artistes">
+              {j.publies.map((a) => (
                 <li class:list={["artiste", "artiste--reel", { "artiste--magie": a.data.plateau === "magie" }]}>
                   <a href={`/artistes/${a.id}/`}>
                     {a.data.photo ? (
-                      <img class="artiste__photo" src={a.data.photo} alt="" loading="lazy" />
+                      <img class="artiste__photo" src={vignette(a.data.photo, 480)} srcset={srcsetPhoto(a.data.photo)} sizes="(max-width: 40rem) 46vw, 220px" alt="" loading="lazy" decoding="async" />
                     ) : (
                       <span class="artiste__mystere" aria-hidden="true">✦</span>
                     )}
@@ -150,27 +166,39 @@ const jours = [
                   </a>
                 </li>
               ))}
-            {Array.from({
-              length: Math.max(0, j.musique - artistes.filter((a) => a.data.jour === j.id && a.data.plateau === "musique").length),
-            }).map(() => (
-              <li class="artiste">
-                <span class="artiste__plateau">Musique</span>
-                <span class="artiste__mystere" aria-hidden="true">?</span>
-                <span class="artiste__nom">Artiste mystère</span>
-                <span class="artiste__revelation">Groupe, artiste ou DJ</span>
-              </li>
-            ))}
-            {Array.from({
-              length: Math.max(0, j.magie - artistes.filter((a) => a.data.jour === j.id && a.data.plateau === "magie").length),
-            }).map(() => (
-              <li class="artiste artiste--magie">
-                <span class="artiste__plateau">Magie</span>
-                <span class="artiste__mystere" aria-hidden="true">?</span>
-                <span class="artiste__nom">Magicien mystère</span>
-                <span class="artiste__revelation">Scène ou close-up</span>
-              </li>
-            ))}
-          </ul>
+            </ul>
+          )}
+          {(j.resteMusique > 0 || j.resteMagie[1] > 0) && (
+            <div class="a-reveler">
+              <h3 class="a-reveler__titre">{j.publies.length ? "Et encore à révéler" : "Tout reste à révéler"}</h3>
+              <ul class="a-reveler__liste">
+                {j.resteMusique > 0 && (
+                  <li>
+                    <span class="a-reveler__arches" aria-hidden="true">
+                      {Array.from({ length: j.resteMusique }, () => (
+                        <span class="arche">?</span>
+                      ))}
+                    </span>
+                    <span class="a-reveler__texte">
+                      <strong>{j.resteMusique}</strong> {pluriel(j.resteMusique, "groupe, artiste ou DJ", "groupes, artistes et DJ")}
+                    </span>
+                  </li>
+                )}
+                {j.resteMagie[1] > 0 && (
+                  <li>
+                    <span class="a-reveler__arches" aria-hidden="true">
+                      {Array.from({ length: j.resteMagie[1] }, (_, n) => (
+                        <span class:list={["arche", "arche--magie", { "arche--peut-etre": n >= j.resteMagie[0] }]}>?</span>
+                      ))}
+                    </span>
+                    <span class="a-reveler__texte">
+                      <strong>{j.resteMagieTexte}</strong> {pluriel(j.resteMagie[1], "magicien", "magiciens")}, sur scène et en close-up
+                    </span>
+                  </li>
+                )}
+              </ul>
+            </div>
+          )}
         </div>
       </section>
     ))
@@ -255,7 +283,7 @@ const jours = [
     padding: 0;
     display: grid;
     gap: clamp(0.75rem, 2.5vw, 1.25rem);
-    /* 2 colonnes sur téléphone : le samedi compte jusqu'à 19 cartes */
+    /* 2 colonnes sur téléphone : le samedi comptera jusqu'à 19 artistes */
     grid-template-columns: repeat(auto-fill, minmax(min(calc(50% - 0.75rem), 13rem), 1fr));
   }
 
@@ -332,6 +360,78 @@ const jours = [
 
   .artiste--reel .artiste__mystere {
     padding-top: 2.5rem;
+  }
+
+  /* Encore à révéler : une petite arche par artiste attendu */
+  .a-reveler {
+    margin-top: clamp(1.5rem, 4vw, 2rem);
+    padding: clamp(1.25rem, 4vw, 1.75rem);
+    border-radius: var(--rayon);
+    border: 1.5px dashed rgba(243, 226, 176, 0.4);
+    background: rgba(5, 40, 40, 0.45);
+  }
+
+  .artistes + .a-reveler {
+    margin-top: clamp(1.25rem, 3vw, 1.75rem);
+  }
+
+  .a-reveler__titre {
+    margin: 0 0 1rem;
+    font-size: 1.15rem;
+  }
+
+  .a-reveler__liste {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 1rem;
+  }
+
+  .a-reveler__liste li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1rem;
+  }
+
+  .a-reveler__arches {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+
+  .arche {
+    display: grid;
+    place-items: end center;
+    width: 1.9rem;
+    height: 2.4rem;
+    padding-bottom: 0.2rem;
+    border-radius: 999px 999px 0.3rem 0.3rem;
+    border: 1.5px solid rgba(243, 226, 176, 0.55);
+    background: radial-gradient(ellipse at 50% 30%, rgba(44, 122, 111, 0.7), rgba(5, 40, 40, 0.7));
+    font-family: var(--font-titre);
+    font-size: 1rem;
+    line-height: 1;
+    color: var(--or-clair);
+  }
+
+  .arche--magie {
+    background: radial-gradient(ellipse at 50% 30%, rgba(255, 160, 203, 0.4), rgba(5, 40, 40, 0.7));
+  }
+
+  /* fourchette « 3 à 4 » : la dernière arche est peut-être */
+  .arche--peut-etre {
+    border-style: dashed;
+    opacity: 0.55;
+  }
+
+  .a-reveler__texte {
+    color: var(--creme-doux);
+  }
+
+  .a-reveler__texte strong {
+    color: var(--or-clair);
   }
 
   .artiste__photo {

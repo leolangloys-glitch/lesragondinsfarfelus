@@ -2,6 +2,7 @@
 import { defineConfig } from "astro/config";
 import sitemap from "@astrojs/sitemap";
 import referencement from "./outils/referencement.mjs";
+import vignettes from "./outils/vignettes.mjs";
 
 // https://docs.astro.build/
 export default defineConfig({
@@ -19,5 +20,7 @@ export default defineConfig({
     }),
     // Après le plan du site : llms-full.txt (assistants IA) et photos du plan du site
     referencement(),
+    // Versions allégées des photos de public/medias/ (480, 960, 1600 px)
+    vignettes(),
   ],
 });

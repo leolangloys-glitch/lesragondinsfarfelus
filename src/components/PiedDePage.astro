@@ -98,7 +98,15 @@ const ICONE = `<svg class="icone-instagram" viewBox="0 0 24 24" width="20" heigh
     margin: 0;
     padding: 0;
     display: grid;
-    gap: 0.6rem;
+    gap: 0.25rem;
+  }
+
+  /* Zones à toucher d'au moins 24 px de haut (recommandation d'accessibilité) */
+  nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2rem;
+    padding: 0.15rem 0;
   }
 
   .pied__reseaux {
