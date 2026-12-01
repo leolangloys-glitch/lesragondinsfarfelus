@@ -391,6 +391,15 @@ dans `src/`).
   le miroir » recentrés aussi, `0.5163` dans `miroir-eau.ts`) : miroir,
   escalier et damier sont maintenant tous au milieu de l'écran. Ne pas revenir
   aux positions exactes de l'affiche.
+- **Ciel étoilé** derrière le miroir (demande de l'équipe, décembre 2026,
+  d'après un visuel de la graphiste : « je préfère le ciel étoilé derrière »,
+  mais **garder la forme du miroir actuel**, pas le miroir ovale couché du
+  visuel). `.affiche__ciel` dans `index.astro` : poussière d'étoiles fixe
+  (`public/brouillon/etoiles-fines.svg`) + deux couches d'étoiles plus vives
+  qui scintillent à tour de rôle (`etoiles-vives-a.svg`, `-b.svg`, petites
+  étoiles à 4 branches comme sur le visuel) ; fichiers SVG générés (graine
+  fixe), animation coupée avec « réduire les animations ». L'intérieur du
+  miroir (l'eau) reste sans étoiles.
 - Le sol est un SVG extensible qui reproduit celui de la graphiste (mêmes
   couleurs, même perspective, même découpe) pour remplir tout l'écran :
   `python3 -I outils/sol-damier.py public/brouillon/sol-damier.webp public/brouillon/sol-damier.svg`
