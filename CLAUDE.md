@@ -349,7 +349,13 @@ dans `src/`).
   teaser 2027 « Le miroir se rouvre » (drone + photos 2026 animées + magie),
   vidéos des festivaliers, bénévoles et du vidéaste 2026 (avec accord), et un
   vrai tournage de nuit en 2027. En attente : une musique (droits) et les
-  vidéos 2026.
+  vidéos 2026. Vidéos Instagram (illisibles sans connexion, donc à envoyer en
+  fichiers d'origine) : le reel de @flavie.prsn et du Domaine (photo de
+  groupe de l'équipe et des bénévoles 2026 ; **accord de Flavie confirmé par
+  l'équipe**, mais sa musique, Amy Macdonald, est protégée : à retirer) et la
+  vidéo du **Bal des Ragondins Maudits** (Halloween, 31 octobre 2026,
+  Orangerie, DJ Dranok, environ 300 personnes, avec @maolamagicienne) :
+  utilisable en le disant, jamais présentée comme le festival de mai.
 - **La musique en 2026** (demande de l'équipe, décembre 2026 : « on dirait que
   c'est juste un festival de magie ») : parrain **Francis Lockwood** (pianiste)
   et, sur scène, Roabee, The Procrastinators, Cherry Pop, Olivier Broca, Jay,
