@@ -95,6 +95,30 @@ export const contact = reglages.contact;
 export const emailBenevoles = reglages.emailBenevoles || reglages.contact;
 // Codes de vérification de Google Search Console et Bing Webmaster Tools
 // (balise « meta », collée dans l'administration, « Liens et contact »)
+// Mesure d'audience GoatCounter (sans cookie) : code du compte, collé dans
+// l'administration (« Liens et contact »). On accepte « lesragondinsfarfelus »
+// comme « https://lesragondinsfarfelus.goatcounter.com ». Vide = pas de mesure.
+const codeGoatcounter = (reglages.goatcounter ?? "")
+  .trim()
+  .replace(/^https?:\/\//, "")
+  .replace(/\.goatcounter\.com.*$/, "")
+  .replace(/[^a-z0-9-]/gi, "")
+  .toLowerCase();
+export const mesureAudience = codeGoatcounter ? `https://${codeGoatcounter}.goatcounter.com/count` : "";
+
+// Pseudo Instagram (« @lesragondinsfarfelus »), tiré du lien
+export const pseudoInstagram = reglages.instagram
+  ? "@" + reglages.instagram.replace(/\/+$/, "").split("/").pop()
+  : "";
+
+// Comment être prévenu des annonces : la newsletter si elle est branchée,
+// sinon Instagram.
+export const restezInformes = reglages.newsletter
+  ? "inscrivez-vous à la newsletter"
+  : reglages.instagram
+    ? "suivez-nous sur Instagram"
+    : "revenez très vite";
+
 export const verification = {
   google: (reglages.verificationGoogle ?? "").trim(),
   bing: (reglages.verificationBing ?? "").trim(),

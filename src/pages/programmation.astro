@@ -3,7 +3,7 @@ import Base from "../layouts/Base.astro";
 import ConcoursCostume from "../components/ConcoursCostume.astro";
 import EnTetePage from "../components/EnTetePage.astro";
 import { getCollection } from "astro:content";
-import { evenementSchema, SITE } from "../data/site";
+import { evenementSchema, restezInformes, SITE } from "../data/site";
 
 // Les artistes viennent des fiches de l'administration (/admin/, « Artistes »).
 // Seules les fiches « publiées » apparaissent ; tant qu'un jour n'a pas tous
@@ -71,7 +71,7 @@ const jours = [
   <EnTetePage
     surtitre="Programmation du festival 2027"
     titre="Trois jours dans le monde des Ragondins"
-    intro="Les artistes sont dévoilés au fil des semaines. Inscrivez-vous à la newsletter pour être parmi les premiers à les découvrir."
+    intro={`Les artistes sont dévoilés au fil des semaines : ${restezInformes} pour être parmi les premiers à les découvrir.`}
   >
     <nav class="jours-nav" aria-label="Choisir un jour">
       {jours.map((j) => <a href={`#${j.id}`}>{j.jour.split(" ")[0]}</a>)}

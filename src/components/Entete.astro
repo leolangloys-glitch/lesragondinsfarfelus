@@ -1,5 +1,5 @@
 ---
-import { menuPrincipal } from "../data/site";
+import { liensExternes, menuPrincipal, pseudoInstagram } from "../data/site";
 
 const normaliser = (chemin: string) => chemin.replace(/\/$/, "") || "/";
 const cheminActuel = normaliser(Astro.url.pathname);
@@ -37,8 +37,16 @@ const estActif = (href: string) => cheminActuel === normaliser(href);
       <a
         class="bouton bouton--rose entete__billetterie"
         href="/billetterie/"
+        data-goatcounter-click="clic-billetterie-entete"
         aria-current={estActif("/billetterie/") ? "page" : undefined}>Billetterie</a
       >
+      {
+        liensExternes.instagram && (
+          <a class="entete__instagram" href={liensExternes.instagram} rel="noopener" data-goatcounter-click="clic-instagram-menu">
+            Suivre {pseudoInstagram} sur Instagram
+          </a>
+        )
+      }
     </nav>
   </div>
 </header>
@@ -140,6 +148,11 @@ const estActif = (href: string) => cheminActuel === normaliser(href);
     display: none;
   }
 
+  /* Lien Instagram : seulement dans le menu du téléphone (place limitée sur ordinateur) */
+  .entete__instagram {
+    display: none;
+  }
+
   /* ----- Téléphone et tablette (menu burger) : 7 rubriques + Billetterie ne
      tiennent sur une ligne qu'à partir de 1100 px ----- */
   @media (max-width: 1099px) {
@@ -213,6 +226,12 @@ const estActif = (href: string) => cheminActuel === normaliser(href);
 
     .entete--ouvert .entete__nav {
       display: flex;
+    }
+
+    .entete__instagram {
+      display: block;
+      color: var(--creme-doux);
+      font-weight: 600;
     }
 
     .entete__nav ul {

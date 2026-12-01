@@ -174,8 +174,19 @@ dans `src/`).
   artistes, lettres, presse, souvenirs). Pas de photo de personne sans son
   accord.
 
-## Newsletter
+## Instagram et newsletter
 
+- **Instagram officiel : https://www.instagram.com/lesragondinsfarfelus/**
+  (donné par l'équipe, décembre 2026), dans `reglages.json`. Affiché : bouton
+  avec icône dans le pied de page, menu du téléphone, ligne sous les boutons
+  du haut de l'accueil, bloc newsletter, `llms.txt`, données `Organization`
+  (`sameAs`). `pseudoInstagram` (`@lesragondinsfarfelus`) est tiré du lien.
+- **Tant que Brevo n'est pas branché**, le bloc newsletter (en bas de toutes
+  les pages) n'affiche plus de formulaire grisé : il propose « Suivre
+  @lesragondinsfarfelus » sur Instagram. Les textes « inscrivez-vous à la
+  newsletter » de la programmation et de la billetterie utilisent
+  `restezInformes` (`site.ts`) : « suivez-nous sur Instagram » tant que la
+  newsletter n'est pas branchée, puis « inscrivez-vous à la newsletter ».
 - Outil conseillé : **Brevo** (gratuit jusqu'à 300 e-mails par jour,
   hébergé en Europe). L'équipe crée le compte et un formulaire d'inscription,
   puis colle son adresse (`https://….sibforms.com/serve/…`) dans « Liens et
@@ -189,6 +200,27 @@ dans `src/`).
   désinscription `{{ unsubscribe }}`). La lettre reste aussi en ligne sur
   `/lettres/NOM/` (archives). Les versions e-mail sont `noindex` et hors du
   plan du site.
+
+## Mesure d'audience
+
+- **GoatCounter** (sans cookie, pas d'adresse IP conservée, pas de bandeau de
+  consentement ; gratuit pour une association), choisi en décembre 2026.
+  Script hébergé avec le site : `public/scripts/goatcounter.js` (copie de
+  `count.v4.js`, licence ISC, téléchargée le 01/12/2026). Il ne se charge que
+  si le **code GoatCounter** est réglé (`goatcounter` dans `reglages.json`,
+  champ « Mesure d'audience » de l'administration ; on accepte
+  `lesragondinsfarfelus` ou `https://lesragondinsfarfelus.goatcounter.com`) :
+  `mesureAudience` dans `site.ts`, balise dans `Base.astro`. **Compte à créer
+  par l'équipe** sur goatcounter.com, puis donner le code.
+- Événements comptés : `entree-miroir` (traversée du miroir),
+  `clic-billetterie-entete` / `-accueil`, `clic-pass-3-jours` /
+  `-vendredi` / `-samedi` / `-dimanche`, `clic-instagram-*` (pied, menu,
+  accueil, newsletter), `inscription-newsletter`, `formulaire-<id>` (envoi des
+  formulaires bénévoles, partenaires, presse), `clic-<bouton>` des modules
+  externes (billetterie, cashless). Attribut `data-goatcounter-click` ou
+  `goatcounter.count({… event: true})`. Testé avec un code d'essai.
+- Page Confidentialité : paragraphe GoatCounter affiché seulement quand la
+  mesure est activée ; mention YouTube/Spotify au clic et Instagram.
 
 ## Formulaires (bénévoles, partenaires, accréditation presse)
 
@@ -276,16 +308,19 @@ dans `src/`).
   toutes les sections de l'accueil, le menu, le pied de page et toutes les pages.
 - Technique : l'entrée (`.entree`) est un écran fixe par-dessus la page ; tout
   le contenu de l'accueil reste dans le HTML (bon pour Google). Un petit script
-  dans le `<head>` affiche le miroir **à chaque ouverture ou rechargement de
-  l'accueil** (demande de l'équipe, pour pouvoir le montrer). Exceptions :
-  l'adresse `/#site`, et les visiteurs qui arrivent **depuis un moteur de
-  recherche ou un assistant IA** (Google, Bing, DuckDuckGo, Qwant, Ecosia,
-  ChatGPT, Perplexity, Claude, Copilot, Gemini, Mistral… : test sur
-  `document.referrer`), qui arrivent directement sur le site : Google pénalise
-  les écrans qui cachent le contenu aux visiteurs venus de ses résultats
-  (« interstitiels intrusifs », novembre 2026). Adresse tapée, favori, lien
-  WhatsApp, Facebook, Instagram, e-mail : le miroir s'affiche. Sans
-  JavaScript : le site s'affiche directement.
+  dans le `<head>` affiche le miroir **à l'arrivée sur le site** (adresse
+  tapée, favori, lien WhatsApp, Facebook, Instagram, e-mail) et à chaque
+  rechargement de cette arrivée (pour pouvoir le montrer). **Pas de miroir**
+  (décembre 2026, demande de l'équipe : « il revient à chaque retour sur
+  l'accueil ») : en revenant à l'accueil depuis une autre page du site (logo,
+  liens : `document.referrer` du même site), avec le bouton « retour »
+  (navigation `back_forward`), depuis un moteur de recherche ou un assistant IA
+  (Google, Bing, DuckDuckGo, Qwant, Ecosia, ChatGPT, Perplexity, Claude,
+  Copilot, Gemini, Mistral… : Google pénalise les écrans qui cachent le contenu,
+  « interstitiels intrusifs »), et avec l'adresse `/#site`. **`/#miroir` force
+  le miroir** (pour le montrer). Sans JavaScript : le site s'affiche
+  directement. Les 8 cas sont testés (`miroir-cas.cjs` dans les notes de
+  session).
 - L'affiche est reproduite **au pixel près** : miroir doré, sol en damier,
   escalier, positions relevées sur l'affiche de 848 × 1200 (commentaires de
   `.affiche` dans `index.astro`). Dans le miroir, **seul le titre** (le logo),
@@ -477,8 +512,8 @@ dans `src/`).
   fait elle-même les réglages, on la guide.
 - Après : inscription du festival dans les agendas
   (OpenAgenda, Tourisme Loiret, offices de tourisme de Montargis et Gien, JDS,
-  Facebook événement), compte Brevo pour la newsletter, jetons d'accès à
-  l'administration.
+  Facebook événement), compte Brevo pour la newsletter, compte GoatCounter
+  pour la mesure d'audience, jetons d'accès à l'administration.
 
 ## Règles de travail
 

@@ -19,7 +19,7 @@ const { titre, texte, lien, libelleBouton, id } = Astro.props;
   </div>
   {
     lien ? (
-      <a class="bouton bouton--rose" href={lien} rel="noopener">
+      <a class="bouton bouton--rose" href={lien} rel="noopener" data-goatcounter-click={`clic-${libelleBouton.toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`}>
         {libelleBouton}
       </a>
     ) : (

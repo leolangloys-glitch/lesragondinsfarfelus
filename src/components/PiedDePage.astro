@@ -1,12 +1,14 @@
 ---
 import Newsletter from "./Newsletter.astro";
-import { festival, liensExternes, menuPied } from "../data/site";
+import { festival, liensExternes, menuPied, pseudoInstagram } from "../data/site";
 
 const reseaux = [
-  { nom: "Instagram", href: liensExternes.instagram },
+  { nom: pseudoInstagram ? `Instagram ${pseudoInstagram}` : "Instagram", href: liensExternes.instagram },
   { nom: "Facebook", href: liensExternes.facebook },
   { nom: "TikTok", href: liensExternes.tiktok },
 ].filter((r) => r.href);
+
+const ICONE = `<svg class="icone-instagram" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.4" cy="6.6" r="1.3" fill="currentColor"/></svg>`;
 ---
 
 <Newsletter />
@@ -25,7 +27,8 @@ const reseaux = [
           <ul class="pied__reseaux">
             {reseaux.map((r) => (
               <li>
-                <a href={r.href} rel="noopener">
+                <a href={r.href} rel="noopener" data-goatcounter-click={`clic-${r.nom.split(" ")[0].toLowerCase()}-pied`}>
+                  {r.nom.startsWith("Instagram") && <Fragment set:html={ICONE} />}
                   {r.nom}
                 </a>
               </li>
@@ -100,7 +103,25 @@ const reseaux = [
 
   .pied__reseaux {
     display: flex;
-    gap: 1rem;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1.25rem;
+  }
+
+  .pied__reseaux a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0.5rem 1rem;
+    border-radius: 999px;
+    border: 1.5px solid rgba(243, 226, 176, 0.45);
+    font-weight: 600;
+  }
+
+  .pied__reseaux a:hover {
+    border-color: var(--rose);
+    text-decoration: none;
   }
 
   a {

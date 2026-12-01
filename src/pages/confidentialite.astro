@@ -1,6 +1,7 @@
 ---
 import Base from "../layouts/Base.astro";
 import EnTetePage from "../components/EnTetePage.astro";
+import { mesureAudience } from "../data/site";
 ---
 
 <Base
@@ -49,10 +50,25 @@ import EnTetePage from "../components/EnTetePage.astro";
         sont pas respectés, vous pouvez saisir la CNIL (cnil.fr).
       </p>
 
-      <h2>Cookies</h2>
+      <h2>Cookies et mesure d'audience</h2>
       <p>
-        Ce site ne dépose aucun cookie publicitaire ni de mesure d'audience. Si cela change, nous
-        vous demanderons votre accord au préalable.
+        Ce site ne dépose aucun cookie, ni publicitaire ni de mesure d'audience.
+      </p>
+      {
+        mesureAudience && (
+          <p>
+            Pour savoir combien de personnes visitent le site et quelles pages les intéressent, nous
+            utilisons GoatCounter, un outil de mesure d'audience <strong>sans cookie</strong>&nbsp;:
+            il ne permet pas de vous identifier (votre adresse IP n'est pas conservée) et ne sert
+            qu'à produire des statistiques anonymes (pages vues, provenance, type d'appareil). Ces
+            statistiques sont hébergées en Europe par GoatCounter et ne sont jamais revendues.
+          </p>
+        )
+      }
+      <p>
+        Les vidéos YouTube et le lecteur Spotify ne se chargent que si vous cliquez dessus. Les
+        liens vers Instagram vous font quitter le site&nbsp;: Instagram applique alors sa propre
+        politique de confidentialité.
       </p>
     </div>
   </section>
