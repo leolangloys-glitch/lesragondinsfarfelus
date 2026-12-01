@@ -189,7 +189,17 @@ dans `src/`).
   avec icône dans le pied de page, menu du téléphone, ligne sous les boutons
   du haut de l'accueil, bloc newsletter, `llms.txt`, données `Organization`
   (`sameAs`). `pseudoInstagram` (`@lesragondinsfarfelus`) est tiré du lien.
-- **Tant que Brevo n'est pas branché**, le bloc newsletter (en bas de toutes
+- **Brevo est branché depuis le 01/12/2026** : formulaire Brevo « Newsletter
+  site » (champ e-mail seul, sans captcha, confirmation simple : « Votre
+  inscription est confirmée »), qui remplit la liste « Newsletter site ». Son
+  lien est dans `reglages.json` (« Liens et contact > Newsletter »). Testé
+  (envoi intercepté : `EMAIL`, `email_address_check`, `locale`) ; l'équipe
+  doit faire un vrai essai avec sa propre adresse une fois en ligne. **Ne pas
+  ajouter de champ obligatoire, de case à cocher obligatoire ni de captcha
+  dans le formulaire Brevo** : les inscriptions depuis le site seraient
+  refusées (ou adapter `Newsletter.astro`). Confidentialité : Brevo cité
+  (outil français, données hébergées en Europe).
+- Sans lien Brevo, le bloc newsletter (en bas de toutes
   les pages) n'affiche plus de formulaire grisé : il propose « Suivre
   @lesragondinsfarfelus » sur Instagram. Les textes « inscrivez-vous à la
   newsletter » de la programmation et de la billetterie utilisent
@@ -247,7 +257,7 @@ dans `src/`).
 - **Où arrivent les demandes** : partenaires et presse vers l'e-mail de
   contact (contact@domainedebriquemault.com) ; **bénévoles** vers « E-mail des
   inscriptions bénévoles » (`emailBenevoles` dans `reglages.json`, vide =
-  e-mail de contact). Newsletter : pas encore branchée (Brevo à créer).
+  e-mail de contact). Newsletter : Brevo, branché le 01/12/2026.
 - **Inscriptions bénévoles ouvertes (novembre 2026)**, formulaire demandé par
   l'équipe : nom, e-mail, téléphone, ville, tranche d'âge, taille de t-shirt,
   disponibilités (montage, vendredi, samedi, dimanche, démontage), missions
@@ -451,7 +461,6 @@ dans `src/`).
 
 - Formulaires bénévoles / partenaires / presse : outil externe (Tally
   conseillé) ou garder l'envoi par la messagerie.
-- Newsletter : créer le compte Brevo (conseillé) et son formulaire.
 - Langues : français seul ou français + anglais.
 - Son d'ambiance sur l'entrée 3D.
 
@@ -552,7 +561,7 @@ dans `src/`).
   fait elle-même les réglages, on la guide.
 - Après : inscription du festival dans les agendas
   (OpenAgenda, Tourisme Loiret, offices de tourisme de Montargis et Gien, JDS,
-  Facebook événement), compte Brevo pour la newsletter, jetons d'accès à
+  Facebook événement), jetons d'accès à
   l'administration. (Mesure d'audience : écartée pour l'instant par l'équipe.)
 
 ## Règles de travail
