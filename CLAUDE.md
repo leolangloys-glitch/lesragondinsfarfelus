@@ -337,6 +337,19 @@ dans `src/`).
   Photo de nuit de l'Orangerie : à renvoyer (non reçue en fichier).
 - **Édition 2026** : aucun chiffre de fréquentation publié (« vous avez été
   nombreux »). Aftermovies « bientôt publiés ».
+- **Aftermovie (décembre 2026)** : l'équipe a envoyé 15 vols de drone FPV
+  (liens OneDrive, 4K, ≈ 110 Go en tout : trop lourds à télécharger ; les
+  versions HD se récupèrent par le lecteur OneDrive, en morceaux de 5 s).
+  Seuls **DJI_0084 et DJI_0083** sont tournés au crépuscule pendant le
+  festival (scène éclairée, orangerie violette, allée illuminée avec du
+  public, tours du château fort et douves, panoramas) ; les 13 autres sont de
+  jour, pendant le montage (domaine, scènes, tentes, orangerie vide).
+  **Décision : ne pas utiliser d'images d'autres événements pour faire croire
+  à plus de monde** (droits d'auteur, publicité trompeuse). Pistes proposées :
+  teaser 2027 « Le miroir se rouvre » (drone + photos 2026 animées + magie),
+  vidéos des festivaliers, bénévoles et du vidéaste 2026 (avec accord), et un
+  vrai tournage de nuit en 2027. En attente : une musique (droits) et les
+  vidéos 2026.
 - **La magie en 2026** (demande de l'équipe, décembre 2026 : « mettre plus en
   avant le récap sur les magiciens ») : **close-up pendant les deux jours** et
   **spectacle de magie sur scène par Antonio et Mao la magicienne** (noms
