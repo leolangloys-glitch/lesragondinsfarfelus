@@ -4,6 +4,7 @@
 // - ajoute les photos de chaque page au plan du site (sitemap « images »),
 //   pour Google Images.
 // Sans bibliothèque : un petit lecteur HTML suffit pour ce site.
+import { existsSync } from "node:fs";
 import { readFile, writeFile, readdir } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
@@ -141,7 +142,12 @@ export default function referencement() {
           for (const balise of main.match(/<img\b[^>]*>/g) ?? []) {
             const src = attribut(balise, "src");
             const alt = attribut(balise, "alt");
-            if (src && alt && /^\/(medias|partage)\//.test(src)) images.add(`${site}${src}`);
+            if (src && alt && /^\/(medias|partage)\//.test(src)) {
+              // version allégée (outils/vignettes.mjs) -> photo originale
+              const m = src.match(/^(.*)-(480|960|1600)\.webp$/);
+              const original = m ? [".webp", ".jpg", ".jpeg", ".png"].map((e) => m[1] + e).find((f) => existsSync(path.join(dist, f))) : src;
+              images.add(`${site}${original ?? src}`);
+            }
           }
           const partage = attribut(html.match(/<meta property="og:image"[^>]*>/)?.[0] ?? "", "content");
           if (partage) images.add(partage);

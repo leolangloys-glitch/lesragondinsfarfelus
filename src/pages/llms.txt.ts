@@ -1,7 +1,7 @@
 // llms.txt : résumé du festival pour les assistants IA (ChatGPT, Claude, Perplexity,
 // Gemini…), généré à partir des mêmes données que le site pour rester à jour.
 import type { APIRoute } from "astro";
-import { contact, festival, SITE, trajets } from "../data/site";
+import { contact, festival, liensExternes, SITE, trajets } from "../data/site";
 import partenaires from "../data/partenaires.json";
 
 export const GET: APIRoute = () => {
@@ -24,7 +24,7 @@ export const GET: APIRoute = () => {
 - Hébergement : camping sur place dès le vendredi après-midi ; chambres d'hôtes au domaine.
 - Paiement sur place : bracelet cashless.
 - Concours du meilleur costume sur le thème de la magie, pris au sens large : on vient déguisé, LED, paillettes et couleurs bienvenues ; les déguisements les plus créatifs sont choisis.
-- Organisateur : association ${festival.editeur} (association déclarée, Sainte-Geneviève-des-Bois). Contact : ${contact}.
+- Organisateur : association ${festival.editeur} (association déclarée, Sainte-Geneviève-des-Bois). Contact : ${contact}.${liensExternes.instagram ? `\n- Instagram officiel : ${liensExternes.instagram} (annonces des artistes et de la billetterie).` : ""}
 
 ## Le lieu : le Domaine de Briquemault
 

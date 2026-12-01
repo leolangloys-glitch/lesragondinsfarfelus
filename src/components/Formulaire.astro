@@ -37,7 +37,7 @@ const groupe = (c: Champ) => c.type === "cases" || c.type === "choix";
 {
   lienExterne ? (
     <p class="formulaire__externe">
-      <a class="bouton bouton--rose" href={lienExterne} rel="noopener">
+      <a class="bouton bouton--rose" href={lienExterne} rel="noopener" data-goatcounter-click={`formulaire-${id}`}>
         {bouton}
       </a>
     </p>
@@ -176,6 +176,8 @@ const groupe = (c: Champ) => c.type === "cases" || c.type === "choix";
       window.location.href = `mailto:${form.dataset.destinataire}?subject=${encodeURIComponent(form.dataset.sujet ?? "")}&body=${encodeURIComponent(corps)}`;
       const merci = form.querySelector<HTMLElement>(".formulaire__merci");
       if (merci) merci.hidden = false;
+      // mesure d'audience (si elle est activée) : combien de formulaires envoyés
+      (window as any).goatcounter?.count?.({ path: `formulaire-${form.id}`, title: form.dataset.sujet ?? "", event: true });
     });
 
     form.querySelector<HTMLButtonElement>(".formulaire__copier")?.addEventListener("click", async (e) => {

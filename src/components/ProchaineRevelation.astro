@@ -1,0 +1,234 @@
+---
+// « Prochaine révélation » : compte à rebours avant le prochain artiste dévoilé
+// (idée validée par l'équipe, décembre 2026). La date se règle dans
+// l'administration (/admin/, « Pages et réglages > Prochaine révélation »),
+// qui écrit dans src/data/revelation.json.
+// Sans date, ou une fois la date passée : « très bientôt ».
+// Le site est statique : le compte à rebours tourne dans le navigateur du
+// visiteur ; sans JavaScript, on lit simplement la date.
+import revelation from "../data/revelation.json";
+import { liensExternes, pseudoInstagram } from "../data/site";
+
+const date = revelation.date ? new Date(revelation.date) : null;
+const valide = date !== null && !Number.isNaN(date.getTime());
+const aVenir = valide && date.getTime() > Date.now();
+const quoi = (revelation.quoi ?? "").trim();
+
+// « vendredi 15 janvier à 18 h » (heure de Paris)
+function dateLisible(d: Date) {
+  const p = Object.fromEntries(
+    new Intl.DateTimeFormat("fr-FR", {
+      weekday: "long",
+      day: "numeric",
+      month: "long",
+      hour: "numeric",
+      minute: "2-digit",
+      timeZone: "Europe/Paris",
+    })
+      .formatToParts(d)
+      .map((x) => [x.type, x.value]),
+  );
+  const minutes = p.minute === "00" ? "" : p.minute;
+  return `${p.weekday} ${p.day} ${p.month} à ${Number(p.hour)} h${minutes ? " " + minutes : ""}`;
+}
+
+const unites = [
+  { cle: "j", nom: "jours" },
+  { cle: "h", nom: "heures" },
+  { cle: "m", nom: "minutes" },
+  { cle: "s", nom: "secondes" },
+];
+---
+
+<section class="revelation" aria-labelledby="titre-revelation" data-date={valide ? date.toISOString() : undefined}>
+  <div class="contenu">
+    <div class="revelation__carte">
+      <span class="revelation__etoiles" aria-hidden="true">✦ ✧ ✦</span>
+      <h2 class="surtitre revelation__surtitre" id="titre-revelation">Prochaine révélation</h2>
+      {quoi && <p class="revelation__quoi">{quoi}</p>}
+
+      <div class="revelation__avenir" hidden={!aVenir}>
+        {
+          valide && (
+            <p class="revelation__date">
+              <time datetime={date.toISOString()}>{dateLisible(date)}</time>
+            </p>
+          )
+        }
+        <div class="revelation__compte" role="timer" aria-label="Temps restant avant la révélation" hidden>
+          {
+            unites.map((u) => (
+              <div class="revelation__case">
+                <span class="revelation__chiffre" data-unite={u.cle}>
+                  00
+                </span>
+                <span class="revelation__unite">{u.nom}</span>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+
+      <p class="revelation__maintenant" hidden>C'est le moment&nbsp;: la révélation arrive&nbsp;!</p>
+      <p class="revelation__bientot" hidden={aVenir}>Très bientôt…</p>
+
+      {
+        liensExternes.instagram && (
+          <p class="revelation__suivre">
+            Pour la découvrir en premier, suivez&#32;
+            <a href={liensExternes.instagram} rel="noopener" data-goatcounter-click="clic-instagram-revelation">
+              {pseudoInstagram}
+            </a>
+            .
+          </p>
+        )
+      }
+    </div>
+  </div>
+</section>
+
+<script>
+  const bloc = document.querySelector<HTMLElement>(".revelation[data-date]");
+  if (bloc) {
+    const cible = new Date(bloc.dataset.date!).getTime();
+    const avenir = bloc.querySelector<HTMLElement>(".revelation__avenir")!;
+    const compte = bloc.querySelector<HTMLElement>(".revelation__compte")!;
+    const maintenant = bloc.querySelector<HTMLElement>(".revelation__maintenant")!;
+    const bientot = bloc.querySelector<HTMLElement>(".revelation__bientot")!;
+    const chiffres = Object.fromEntries(
+      [...bloc.querySelectorAll<HTMLElement>("[data-unite]")].map((e) => [e.dataset.unite!, e]),
+    );
+    const deux = (n: number) => String(n).padStart(2, "0");
+    let minuteur = 0;
+
+    const afficher = () => {
+      const reste = cible - Date.now();
+      if (reste <= 0) {
+        // juste passée : « c'est le moment » ; plus d'un jour après : « très bientôt »
+        // (la date n'a pas encore été mise à jour dans l'administration)
+        avenir.hidden = true;
+        maintenant.hidden = reste < -24 * 3600 * 1000;
+        bientot.hidden = !maintenant.hidden;
+        clearInterval(minuteur);
+        return;
+      }
+      const s = Math.floor(reste / 1000);
+      chiffres.j.textContent = String(Math.floor(s / 86400));
+      chiffres.h.textContent = deux(Math.floor((s % 86400) / 3600));
+      chiffres.m.textContent = deux(Math.floor((s % 3600) / 60));
+      chiffres.s.textContent = deux(s % 60);
+      avenir.hidden = false;
+      compte.hidden = false;
+      bientot.hidden = true;
+    };
+    afficher();
+    minuteur = window.setInterval(afficher, 1000);
+  }
+</script>
+
+<style>
+  .revelation {
+    padding: clamp(2.5rem, 6vw, 4rem) 0;
+    background:
+      radial-gradient(ellipse 55% 70% at 50% 40%, rgba(255, 160, 203, 0.16), transparent 70%),
+      var(--vert-nuit);
+  }
+
+  .revelation__carte {
+    max-width: 40rem;
+    margin: 0 auto;
+    padding: clamp(2.5rem, 7vw, 3.5rem) clamp(1.25rem, 5vw, 3rem) clamp(1.75rem, 5vw, 2.5rem);
+    border-radius: 999px 999px var(--rayon) var(--rayon);
+    border: 2px solid var(--or);
+    background: radial-gradient(ellipse at 50% 15%, rgba(255, 160, 203, 0.18), rgba(5, 40, 40, 0.8));
+    box-shadow: 0 0 3rem rgba(243, 226, 176, 0.12);
+    text-align: center;
+  }
+
+  .revelation__etoiles,
+  .revelation__chiffre {
+    background: linear-gradient(180deg, var(--or-clair), var(--or-fonce));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .revelation__etoiles {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-size: 1.3rem;
+    letter-spacing: 0.5em;
+  }
+
+  .revelation__surtitre {
+    margin: 0;
+  }
+
+  .revelation__quoi {
+    margin: 0.5rem 0 0;
+    font-family: var(--font-titre);
+    font-size: clamp(1.35rem, 4.5vw, 1.8rem);
+    line-height: 1.2;
+  }
+
+  .revelation__date {
+    margin: 0.6rem 0 0;
+    color: var(--creme-doux);
+  }
+
+  .revelation__compte {
+    display: flex;
+    justify-content: center;
+    gap: clamp(0.4rem, 2vw, 0.9rem);
+    margin: 1.25rem 0 0.25rem;
+  }
+
+  .revelation__compte[hidden] {
+    display: none;
+  }
+
+  .revelation__case {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: clamp(3.6rem, 17vw, 5rem);
+    padding: 0.6rem 0.25rem 0.5rem;
+    border-radius: 0.9rem;
+    border: 1.5px solid rgba(243, 226, 176, 0.4);
+    background: rgba(5, 40, 40, 0.65);
+  }
+
+  .revelation__chiffre {
+    font-family: var(--font-titre);
+    font-size: clamp(1.8rem, 7vw, 2.6rem);
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .revelation__unite {
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--creme-doux);
+  }
+
+  .revelation__maintenant,
+  .revelation__bientot {
+    margin: 0.75rem 0 0;
+    font-family: var(--font-titre);
+    font-size: clamp(1.4rem, 5vw, 1.9rem);
+  }
+
+  .revelation__suivre {
+    margin: 1.1rem 0 0;
+    font-size: 0.95rem;
+    color: var(--creme-doux);
+  }
+
+  .revelation__suivre a {
+    display: inline-block;
+    padding: 0.35rem 0;
+    color: var(--rose);
+    font-weight: 600;
+  }
+</style>

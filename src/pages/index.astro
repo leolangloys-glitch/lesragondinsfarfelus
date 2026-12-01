@@ -1,6 +1,6 @@
 ---
 import Base from "../layouts/Base.astro";
-import { evenementSchema, festival } from "../data/site";
+import { evenementSchema, festival, liensExternes, pseudoInstagram } from "../data/site";
 import Phototheque from "../components/Phototheque.astro";
 import ConcoursCostume from "../components/ConcoursCostume.astro";
 import souvenirs from "../data/souvenirs.json";
@@ -64,11 +64,22 @@ const jours = [
     Sans JavaScript, pas de miroir : le site s'affiche directement.
   -->
   <script is:inline slot="tete">
-    if (
-      location.hash !== "#site" &&
-      !/^https?:\/\/([^/]*\.)?(google|bing|duckduckgo|qwant|ecosia|yahoo|yandex|brave|startpage|lilo|perplexity|chatgpt|openai|claude|copilot|gemini|mistral)\.[a-z.]+(\/|$)/i.test(document.referrer)
-    )
-      document.documentElement.classList.add("avec-miroir");
+    (function () {
+      // Le miroir s'affiche à l'arrivée sur le site (adresse tapée, favori, lien
+      // depuis Instagram, WhatsApp, un e-mail…) et à chaque rechargement de cette
+      // arrivée. Pas de miroir : en revenant à l'accueil depuis une autre page du
+      // site (logo, liens, bouton « retour »), en venant d'un moteur de recherche
+      // ou d'un assistant IA, ou avec l'adresse /#site. /#miroir le force toujours.
+      var r = document.referrer;
+      var interne = false;
+      try {
+        interne = !!r && new URL(r).origin === location.origin;
+      } catch (e) {}
+      var nav = (performance.getEntriesByType && performance.getEntriesByType("navigation")[0]) || {};
+      var moteur = /^https?:\/\/([^/]*\.)?(google|bing|duckduckgo|qwant|ecosia|yahoo|yandex|brave|startpage|lilo|perplexity|chatgpt|openai|claude|copilot|gemini|mistral)\.[a-z.]+(\/|$)/i.test(r);
+      if (location.hash === "#miroir" || (location.hash !== "#site" && !interne && !moteur && nav.type !== "back_forward"))
+        document.documentElement.classList.add("avec-miroir");
+    })();
   </script>
 
   <!-- ===================== L'ENTRÉE : LE MIROIR DE L'AFFICHE ===================== -->
@@ -95,7 +106,7 @@ const jours = [
         <div class="portail__logo">
           <img
             src="/brouillon/logo.webp"
-            srcset="/brouillon/logo-petit.webp 564w, /brouillon/logo.webp 1200w"
+            srcset="/brouillon/logo-petit.webp 564w, /brouillon/logo-moyen.webp 840w, /brouillon/logo.webp 1200w"
             sizes="(max-width: 700px) 70vw, 540px"
             alt=""
             width="1200"
@@ -124,8 +135,8 @@ const jours = [
       <h1 id="titre-festival" class="portail__logo" tabindex="-1">
         <img
           src="/brouillon/logo.webp"
-          srcset="/brouillon/logo-petit.webp 564w, /brouillon/logo.webp 1200w"
-          sizes="(max-width: 700px) 80vw, 500px"
+          srcset="/brouillon/logo-petit.webp 564w, /brouillon/logo-moyen.webp 840w, /brouillon/logo.webp 1200w"
+          sizes="(max-width: 700px) 70vw, 500px"
           alt="Les Ragondins Farfelus, festival de musique et de magie dans le Loiret"
           width="1200"
           height="717"
@@ -147,9 +158,19 @@ const jours = [
     </div>
 
     <div class="haut__actions">
-      <a class="bouton bouton--rose" href="/billetterie/">Billetterie</a>
+      <a class="bouton bouton--rose" href="/billetterie/" data-goatcounter-click="clic-billetterie-accueil">Billetterie</a>
       <a class="bouton bouton--contour" href="/programmation/">Découvrir la programmation</a>
     </div>
+    {
+      liensExternes.instagram && (
+        <p class="haut__instagram">
+          Les annonces tombent d'abord sur Instagram&nbsp;:{" "}
+          <a href={liensExternes.instagram} rel="noopener" data-goatcounter-click="clic-instagram-accueil">
+            {pseudoInstagram}
+          </a>
+        </p>
+      )
+    }
 
     <a class="haut__suite" href="#experience" aria-label="Découvrir le festival">
       <span aria-hidden="true"></span>
@@ -399,6 +420,8 @@ const jours = [
     // On plonge dans le miroir : vagues, l'affiche grandit autour de
     // l'ouverture, tout passe au noir, puis le site apparaît.
     function plonger(x?: number, y?: number) {
+      // mesure d'audience (si elle est activée) : combien de visiteurs traversent le miroir
+      (window as any).goatcounter?.count?.({ path: "entree-miroir", title: "Entrée par le miroir", event: true });
       if (entree!.dataset.etat !== "affiche") return;
       entree!.dataset.etat = "traversee";
       if (eau) {
@@ -896,6 +919,20 @@ const jours = [
     margin-top: 2.25rem;
   }
 
+  .haut__instagram {
+    margin: 1.25rem 0 0;
+    text-align: center;
+    font-size: 0.95rem;
+    color: var(--creme-doux);
+  }
+
+  .haut__instagram a {
+    display: inline-block;
+    padding: 0.3rem 0;
+    color: var(--rose);
+    font-weight: 600;
+  }
+
   .haut__actions .bouton--contour {
     background: rgba(255, 255, 255, 0.04);
   }
@@ -928,6 +965,7 @@ const jours = [
     animation: apparition 1.4s ease-out both;
   }
 
+  :global(html.vient-d-entrer) .haut__instagram,
   :global(html.vient-d-entrer) .haut__actions {
     animation: monter 1s 0.6s ease-out both;
   }

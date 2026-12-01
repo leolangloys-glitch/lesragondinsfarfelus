@@ -3,7 +3,7 @@ import Base from "../layouts/Base.astro";
 import EnTetePage from "../components/EnTetePage.astro";
 import ModuleExterne from "../components/ModuleExterne.astro";
 import Faq from "../components/Faq.astro";
-import { faqSchema, liensExternes } from "../data/site";
+import { faqSchema, liensExternes, restezInformes } from "../data/site";
 
 // Formules provisoires : contenus et tarifs à valider par l'équipe.
 // Les chiffres viennent du programme 2027 donné par l'équipe (novembre 2026).
@@ -129,8 +129,8 @@ const questions = [
         <h2 id="titre-formules">Choisissez votre passage</h2>
         <p class="intro">
           Chaque jour a son ambiance, ses artistes et ses surprises. Impossible de choisir&nbsp;?
-          Prenez les trois. Tarifs dévoilés très bientôt&nbsp;: inscrivez-vous à la newsletter pour
-          être prévenu en premier.
+          Prenez les trois. Tarifs dévoilés très bientôt&nbsp;: {restezInformes} pour être prévenu en
+          premier.
         </p>
       </div>
 
@@ -151,7 +151,7 @@ const questions = [
         </ul>
         <div class="pass3__achat">
           <p class="formule__prix">Tarif à venir</p>
-          <a class="bouton bouton--rose" href={lienBouton} rel={billetterieOuverte ? "noopener" : undefined}>
+          <a class="bouton bouton--rose" href={lienBouton} rel={billetterieOuverte ? "noopener" : undefined} data-goatcounter-click="clic-pass-3-jours">
             {billetterieOuverte ? "Réserver le pass 3 jours" : texteBouton}
           </a>
         </div>
@@ -176,7 +176,7 @@ const questions = [
               </ul>
               <p class="formule__pourqui">{j.pourQui}</p>
               <p class="formule__prix">Tarif à venir</p>
-              <a class="bouton bouton--contour formule__bouton" href={lienBouton} rel={billetterieOuverte ? "noopener" : undefined}>
+              <a class="bouton bouton--contour formule__bouton" href={lienBouton} rel={billetterieOuverte ? "noopener" : undefined} data-goatcounter-click={`clic-pass-${j.id}`}>
                 {texteBouton}
               </a>
             </li>
@@ -217,7 +217,7 @@ const questions = [
       <h2 id="titre-reserver" class="sr-only">Réserver</h2>
       <ModuleExterne
         titre="Réservez vos places"
-        texte="La billetterie s'ouvrira ici. Inscrivez-vous à la newsletter pour être prévenu dès l'ouverture."
+        texte={`La billetterie s'ouvrira ici : ${restezInformes} pour être prévenu dès l'ouverture.`}
         lien={liensExternes.billetterie}
         libelleBouton="Prendre mes billets"
       />

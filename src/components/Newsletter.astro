@@ -1,10 +1,12 @@
 ---
-import { liensExternes } from "../data/site";
+import { liensExternes, pseudoInstagram } from "../data/site";
 
 // Inscription à la newsletter. L'adresse du formulaire de l'outil d'envoi
 // (Brevo conseillé) se renseigne dans l'administration (/admin/, « Réglages »).
-// Tant qu'elle est vide, le formulaire est affiché mais désactivé.
+// Tant qu'elle est vide, on propose de suivre le festival sur Instagram (et,
+// sans Instagram non plus, le formulaire est affiché mais désactivé).
 const actif = Boolean(liensExternes.newsletter);
+const instagram = liensExternes.instagram;
 // Les formulaires Brevo attendent le champ « EMAIL » et deux champs cachés
 const brevo = /sibforms\.com/.test(liensExternes.newsletter);
 ---
@@ -18,33 +20,54 @@ const brevo = /sibforms\.com/.test(liensExternes.newsletter);
         Ragondins en premier.
       </p>
     </div>
-    <form class="newsletter__form" action={actif ? liensExternes.newsletter : undefined} method="post" data-brevo={brevo ? "" : undefined}>
-      {brevo && <input type="text" name="email_address_check" value="" class="sr-only" tabindex="-1" autocomplete="off" aria-hidden="true" />}
-      {brevo && <input type="hidden" name="locale" value="fr" />}
-      <label for="newsletter-email">Votre adresse e-mail</label>
-      <div class="newsletter__ligne">
-        <input
-          id="newsletter-email"
-          name={brevo ? "EMAIL" : "email"}
-          type="email"
-          autocomplete="email"
-          placeholder="prenom@exemple.fr"
-          required
-          disabled={!actif}
-        />
-        <button class="bouton bouton--rose" type="submit" disabled={!actif}>
-          {actif ? "Je m'inscris" : "Bientôt disponible"}
-        </button>
-      </div>
-      <p class="newsletter__note">
-        Un e-mail de temps en temps, jamais de spam. Désinscription en un clic.&#32;
-        <a href="/confidentialite/">Confidentialité</a> · <a href="/lettres/">Les lettres précédentes</a>
-      </p>
-      <p class="newsletter__merci" role="status" hidden>
-        Merci&nbsp;! Pour confirmer votre inscription, cliquez sur le lien dans l'e-mail que vous
-        allez recevoir.
-      </p>
-    </form>
+    {
+      !actif && instagram ? (
+        <div class="newsletter__suivre">
+          <p>
+            La newsletter arrive très bientôt. En attendant, c'est sur Instagram que tombent les
+            premières annonces&nbsp;: artistes, ouverture de la billetterie, surprises.
+          </p>
+          <a class="bouton bouton--rose newsletter__instagram" href={instagram} rel="noopener" data-goatcounter-click="clic-instagram-newsletter" aria-label={`Suivre ${pseudoInstagram} sur Instagram`}>
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.4" cy="6.6" r="1.3" fill="currentColor"/></svg>
+            Suivre {pseudoInstagram}
+          </a>
+        </div>
+      ) : (
+        <form class="newsletter__form" action={actif ? liensExternes.newsletter : undefined} method="post" data-brevo={brevo ? "" : undefined}>
+          {brevo && <input type="text" name="email_address_check" value="" class="sr-only" tabindex="-1" autocomplete="off" aria-hidden="true" />}
+          {brevo && <input type="hidden" name="locale" value="fr" />}
+          <label for="newsletter-email">Votre adresse e-mail</label>
+          <div class="newsletter__ligne">
+            <input
+              id="newsletter-email"
+              name={brevo ? "EMAIL" : "email"}
+              type="email"
+              autocomplete="email"
+              placeholder="prenom@exemple.fr"
+              required
+              disabled={!actif}
+            />
+            <button class="bouton bouton--rose" type="submit" disabled={!actif}>
+              {actif ? "Je m'inscris" : "Bientôt disponible"}
+            </button>
+          </div>
+          <p class="newsletter__note">
+            Un e-mail de temps en temps, jamais de spam. Désinscription en un clic.&#32;
+            <a href="/confidentialite/">Confidentialité</a> · <a href="/lettres/">Les lettres précédentes</a>
+          {instagram && (
+            <>
+              {" · "}
+              <a href={instagram} rel="noopener" data-goatcounter-click="clic-instagram-newsletter">Instagram</a>
+            </>
+          )}
+          </p>
+          <p class="newsletter__merci" role="status" hidden>
+            Merci, votre inscription est bien enregistrée&nbsp;! Les prochaines nouvelles du festival
+            arriveront directement dans votre boîte mail.
+          </p>
+        </form>
+      )
+    }
   </div>
 </section>
 
@@ -58,6 +81,8 @@ const brevo = /sibforms\.com/.test(liensExternes.newsletter);
         await fetch(form.action, { method: "POST", body: new FormData(form), mode: "no-cors" });
         form.reset();
         if (merci) merci.hidden = false;
+        // mesure d'audience (si elle est activée)
+        (window as any).goatcounter?.count?.({ path: "inscription-newsletter", title: "Inscription à la newsletter", event: true });
       } catch {
         form.submit();
       }
@@ -125,6 +150,21 @@ const brevo = /sibforms\.com/.test(liensExternes.newsletter);
     opacity: 0.6;
     cursor: not-allowed;
     transform: none;
+  }
+
+  .newsletter__instagram {
+    gap: 0.55rem;
+  }
+
+  .newsletter__suivre p {
+    margin: 0 0 1.25rem;
+    color: var(--creme-doux);
+  }
+
+  .newsletter__note a {
+    display: inline-block;
+    padding: 0.2rem 0;
+    min-height: 1.5rem;
   }
 
   .newsletter__note {

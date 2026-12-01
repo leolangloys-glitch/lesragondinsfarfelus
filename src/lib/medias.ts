@@ -26,3 +26,19 @@ export function nomPlateforme(lien: string): string {
   ];
   return plateformes.find(([r]) => r.test(lien))?.[1] ?? "Écouter";
 }
+
+/**
+ * Version allégée d'une photo de /medias/ (fabriquée à chaque construction du
+ * site par outils/vignettes.mjs : largeurs 480, 960 et 1600 px). Les autres
+ * images (logos des partenaires, visuels de la graphiste) sont rendues telles quelles.
+ */
+export function vignette(src: string, largeur: 480 | 960 | 1600 = 960): string {
+  if (!/^\/medias\/(?!partenaires\/).+\.(webp|jpe?g|png)$/i.test(src)) return src;
+  return src.replace(/\.(webp|jpe?g|png)$/i, `-${largeur}.webp`);
+}
+
+/** Liste srcset des versions allégées (le navigateur choisit la plus petite suffisante). */
+export function srcsetPhoto(src: string, largeurs: (480 | 960 | 1600)[] = [480, 960]): string | undefined {
+  if (vignette(src) === src) return undefined;
+  return largeurs.map((l) => `${vignette(src, l)} ${l}w`).join(", ");
+}

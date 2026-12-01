@@ -183,6 +183,12 @@ collections:
               - { label: Nom, name: nom, widget: string, hint: "Sert aussi de texte alternatif au logo (accessibilité)." }
               - { label: Logo, name: logo, widget: image, required: false, hint: "Idéalement un PNG ou SVG sur fond blanc, au moins 400 px de large." }
               - { label: Site du partenaire (lien), name: lien, widget: string, required: false }
+      - name: revelation
+        label: Prochaine révélation (compte à rebours de la programmation)
+        file: src/data/revelation.json
+        fields:
+          - { label: Date et heure de la prochaine révélation, name: date, widget: datetime, required: false, input_timezone: Europe/Paris, output_utc: false, hint: "Heure de Paris. Le compte à rebours s'affiche en haut de la page Programmation. Vide, ou plus d'un jour après la date : « Très bientôt »." }
+          - { label: Ce qui sera révélé (facultatif), name: quoi, widget: string, required: false, hint: "Par exemple « Les têtes d'affiche du samedi » ou « Un magicien du close-up ». Jamais de nom d'artiste avant sa confirmation. Le jour J : publiez la fiche de l'artiste (« Artistes »), puis réglez la date suivante." }
       - name: liens
         label: Liens et contact
         file: src/data/reglages.json
@@ -198,5 +204,6 @@ collections:
           - { label: Instagram, name: instagram, widget: string, required: false }
           - { label: Facebook, name: facebook, widget: string, required: false }
           - { label: TikTok, name: tiktok, widget: string, required: false }
+          - { label: Mesure d'audience (code GoatCounter), name: goatcounter, widget: string, required: false, hint: "Le code choisi à l'inscription sur goatcounter.com (par exemple lesragondinsfarfelus). Vide = pas de mesure d'audience." }
           - { label: Code de vérification Google Search Console, name: verificationGoogle, widget: string, required: false, hint: "Dans Search Console : Ajouter une propriété > Préfixe d'URL > Balise HTML. Collez seulement le code entre content=\"…\" (pas toute la balise)." }
           - { label: Code de vérification Bing Webmaster Tools, name: verificationBing, widget: string, required: false, hint: "Dans Bing Webmaster Tools : Ajouter un site > Balise meta. Collez seulement le code entre content=\"…\"." }

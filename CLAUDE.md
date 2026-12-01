@@ -35,8 +35,10 @@ mêmes informations.
   des artistes solo et des DJ** : toujours écrire « groupes, artistes et DJ »,
   jamais seulement « artistes musique » ; magie 3 à 4 le vendredi,
   5 à 6 le samedi, 5 le dimanche (13 à 15). Publiés sur Programmation
-  (compteurs par jour + cartes « mystère » : 4 et 6 pour les fourchettes, à
-  ajuster), accueil, données structurées et `llms.txt`. Bien expliquer les
+  (compteurs par jour + bloc « Encore à révéler » : une petite arche par
+  artiste attendu, la dernière en pointillés pour les fourchettes « 3 à 4 »,
+  à ajuster dans `programmation.astro`), accueil, données structurées et
+  `llms.txt`. Bien expliquer les
   deux formes de magie : **sur scène** et **en close-up** (de tout près, au
   milieu du public).
 - Vendredi : ouverture du camping, premiers concerts (et premiers tours de
@@ -120,7 +122,7 @@ Comment venir, Presse, Contact, Mentions légales, Confidentialité. Menus :
 | Page | Fichier |
 | --- | --- |
 | Accueil : entrée par le miroir, puis le haut sur fond noir (titre, infos), le festival en bref, programme, billetterie, retour 2026 (4 photos + lien), le lieu | `src/pages/index.astro` |
-| Programmation (3 jours, plateaux musique/magie : les artistes publiés, complétés par des cartes « mystère ») | `programmation.astro` |
+| Programmation (compte à rebours « Prochaine révélation », 3 jours, plateaux musique/magie : les artistes publiés, puis le bloc « Encore à révéler » de chaque jour) | `programmation.astro` |
 | Une page par artiste (photo, texte, écoute, clip, liens), créée toute seule pour chaque fiche publiée | `artistes/[slug].astro` |
 | Billetterie : « Pass 3 jours + camping » mis en avant (grande carte), puis pass vendredi / samedi / dimanche en arches (ambiance, accroche, chiffres du programme, « pour qui », bouton « Être prévenu » vers la newsletter tant que la billetterie n'est pas ouverte, « Réserver » ensuite), « Dans tous les pass », gratuités, module du prestataire, FAQ. Textes vendeurs (novembre 2026) : les 3 jours aussi désirables, surprises chaque jour, dimanche « Le grand final » ; pass 1, 2 et 3 jours confirmés, camping avec tous les pass, **tarifs à venir** | `billetterie.astro` |
 | Cashless (étapes, recharge en ligne, FAQ) | `cashless.astro` |
@@ -170,12 +172,39 @@ dans `src/`).
   - **Souvenirs 2026** (`src/data/souvenirs.json`) : aftermovie, aftermovie
     bénévoles (liens YouTube), photothèque (photo, légende, crédit).
   - **Liens et contact** (`src/data/reglages.json`).
+  - **Prochaine révélation** (`src/data/revelation.json`, demande de l'équipe,
+    décembre 2026) : date et heure (heure de Paris) + ce qui sera révélé
+    (facultatif, jamais de nom non confirmé). Compte à rebours en haut de la
+    Programmation (`ProchaineRevelation.astro`, il tourne dans le navigateur) ;
+    sans date ou plus d'un jour après : « Très bientôt… ». Le jour J : publier
+    la fiche de l'artiste, puis régler la date suivante.
 - Images envoyées depuis l'administration : `public/medias/` (sous-dossiers
   artistes, lettres, presse, souvenirs). Pas de photo de personne sans son
   accord.
 
-## Newsletter
+## Instagram et newsletter
 
+- **Instagram officiel : https://www.instagram.com/lesragondinsfarfelus/**
+  (donné par l'équipe, décembre 2026), dans `reglages.json`. Affiché : bouton
+  avec icône dans le pied de page, menu du téléphone, ligne sous les boutons
+  du haut de l'accueil, bloc newsletter, `llms.txt`, données `Organization`
+  (`sameAs`). `pseudoInstagram` (`@lesragondinsfarfelus`) est tiré du lien.
+- **Brevo est branché depuis le 01/12/2026** : formulaire Brevo « Newsletter
+  site » (champ e-mail seul, sans captcha, confirmation simple : « Votre
+  inscription est confirmée »), qui remplit la liste « Newsletter site ». Son
+  lien est dans `reglages.json` (« Liens et contact > Newsletter »). Testé
+  (envoi intercepté : `EMAIL`, `email_address_check`, `locale`) ; l'équipe
+  doit faire un vrai essai avec sa propre adresse une fois en ligne. **Ne pas
+  ajouter de champ obligatoire, de case à cocher obligatoire ni de captcha
+  dans le formulaire Brevo** : les inscriptions depuis le site seraient
+  refusées (ou adapter `Newsletter.astro`). Confidentialité : Brevo cité
+  (outil français, données hébergées en Europe).
+- Sans lien Brevo, le bloc newsletter (en bas de toutes
+  les pages) n'affiche plus de formulaire grisé : il propose « Suivre
+  @lesragondinsfarfelus » sur Instagram. Les textes « inscrivez-vous à la
+  newsletter » de la programmation et de la billetterie utilisent
+  `restezInformes` (`site.ts`) : « suivez-nous sur Instagram » tant que la
+  newsletter n'est pas branchée, puis « inscrivez-vous à la newsletter ».
 - Outil conseillé : **Brevo** (gratuit jusqu'à 300 e-mails par jour,
   hébergé en Europe). L'équipe crée le compte et un formulaire d'inscription,
   puis colle son adresse (`https://….sibforms.com/serve/…`) dans « Liens et
@@ -190,6 +219,32 @@ dans `src/`).
   `/lettres/NOM/` (archives). Les versions e-mail sont `noindex` et hors du
   plan du site.
 
+## Mesure d'audience
+
+- **GoatCounter** (sans cookie, pas d'adresse IP conservée, pas de bandeau de
+  consentement ; gratuit pour une association), choisi en décembre 2026.
+  Script hébergé avec le site : `public/scripts/goatcounter.js` (copie de
+  `count.v4.js`, licence ISC, téléchargée le 01/12/2026). Il ne se charge que
+  si le **code GoatCounter** est réglé (`goatcounter` dans `reglages.json`,
+  champ « Mesure d'audience » de l'administration ; on accepte
+  `lesragondinsfarfelus` ou `https://lesragondinsfarfelus.goatcounter.com`) :
+  `mesureAudience` dans `site.ts`, balise dans `Base.astro`. **Décision de
+  l'équipe (01/12/2026) : elle préfère ne pas créer de compte pour l'instant**
+  (ni GoatCounter, ni Google Analytics, qui imposerait un bandeau cookies
+  par-dessus le miroir) : la mesure reste **éteinte** (aucun script chargé),
+  prête à être activée si l'équipe donne un code un jour. Ne pas relancer le
+  sujet sans demande. Statistiques disponibles en attendant : Google Search
+  Console (recherches Google) et les statistiques du compte Instagram.
+- Événements comptés : `entree-miroir` (traversée du miroir),
+  `clic-billetterie-entete` / `-accueil`, `clic-pass-3-jours` /
+  `-vendredi` / `-samedi` / `-dimanche`, `clic-instagram-*` (pied, menu,
+  accueil, newsletter), `inscription-newsletter`, `formulaire-<id>` (envoi des
+  formulaires bénévoles, partenaires, presse), `clic-<bouton>` des modules
+  externes (billetterie, cashless). Attribut `data-goatcounter-click` ou
+  `goatcounter.count({… event: true})`. Testé avec un code d'essai.
+- Page Confidentialité : paragraphe GoatCounter affiché seulement quand la
+  mesure est activée ; mention YouTube/Spotify au clic et Instagram.
+
 ## Formulaires (bénévoles, partenaires, accréditation presse)
 
 - `src/components/Formulaire.astro` : sans outil externe, l'envoi ouvre la
@@ -202,12 +257,14 @@ dans `src/`).
 - **Où arrivent les demandes** : partenaires et presse vers l'e-mail de
   contact (contact@domainedebriquemault.com) ; **bénévoles** vers « E-mail des
   inscriptions bénévoles » (`emailBenevoles` dans `reglages.json`, vide =
-  e-mail de contact). Newsletter : pas encore branchée (Brevo à créer).
+  e-mail de contact). Newsletter : Brevo, branché le 01/12/2026.
 - **Inscriptions bénévoles ouvertes (novembre 2026)**, formulaire demandé par
   l'équipe : nom, e-mail, téléphone, ville, tranche d'âge, taille de t-shirt,
   disponibilités (montage, vendredi, samedi, dimanche, démontage), missions
   souhaitées, **qualités, défauts, motivation, expérience similaire de près
-  ou de loin** (+ quelques mots). Âge minimum : non fixé (FAQ : autorisation
+  ou de loin** (+ quelques mots), et **accord pour les photos et vidéos**
+  (oui / non, obligatoire ; pour les mineurs, l'accord d'un parent est demandé
+  avec l'autorisation parentale). Âge minimum : non fixé (FAQ : autorisation
   parentale pour les mineurs, à confirmer). Ne jamais stocker les réponses
   dans le dépôt.
 
@@ -237,8 +294,9 @@ dans `src/`).
   dans `llms.txt`. **Retirés à la demande de l'équipe : 7 DE COEUR
   (l'organisateur) et AU 13.** Les logos ont été découpés dans une capture
   d'écran (petite résolution) : à remplacer par les fichiers d'origine en
-  haute définition. Liens vers les sites : seulement Brasserie Galilée et le
-  Domaine (les autres à compléter), en `rel="sponsored"`.
+  haute définition. Liens vers les sites : Brasserie Galilée, Mobilier Carrier
+  (https://www.mobilier-carrier.fr/, décembre 2026) et le Domaine (les autres
+  à compléter), en `rel="sponsored"`.
 - **Photos et vidéos des bénévoles 2026** (envoyées par l'équipe, novembre
   2026) : `public/medias/benevoles/`, listes `photosBenevoles` et
   `videosBenevoles` de `souvenirs.json` (administration, « Souvenirs 2026 »),
@@ -246,8 +304,11 @@ dans `src/`).
   réencodées **sans son** (musique de fond peut-être protégée), lecture
   automatique en boucle sauf « réduire les animations »
   (`src/components/Clips.astro`). Une photo recadrée pour retirer deux enfants
-  au premier plan. Crédits photo à demander. Les longues vidéos vont sur
-  YouTube.
+  au premier plan ; sur `2026-danse.webp`, le visage d'une enfant assise est
+  **flouté** (décembre 2026) ; sur `2026-bar-equipe.webp`, un enfant vu de dos
+  (visage invisible) : à valider par l'équipe. Crédits photo à demander. Les
+  longues vidéos vont sur YouTube (vidéos du site réencodées en décembre 2026 :
+  720 px et 400 px, environ 550 et 215 Ko).
 - **Photos du domaine** (novembre 2026, à la demande de l'équipe) : reprises
   du site domainedebriquemault.com (lieux : forteresse, manoir, orangerie,
   théâtre de verdure, tente bambou, guinguette, cascade, parc ; 3 photos de
@@ -276,16 +337,19 @@ dans `src/`).
   toutes les sections de l'accueil, le menu, le pied de page et toutes les pages.
 - Technique : l'entrée (`.entree`) est un écran fixe par-dessus la page ; tout
   le contenu de l'accueil reste dans le HTML (bon pour Google). Un petit script
-  dans le `<head>` affiche le miroir **à chaque ouverture ou rechargement de
-  l'accueil** (demande de l'équipe, pour pouvoir le montrer). Exceptions :
-  l'adresse `/#site`, et les visiteurs qui arrivent **depuis un moteur de
-  recherche ou un assistant IA** (Google, Bing, DuckDuckGo, Qwant, Ecosia,
-  ChatGPT, Perplexity, Claude, Copilot, Gemini, Mistral… : test sur
-  `document.referrer`), qui arrivent directement sur le site : Google pénalise
-  les écrans qui cachent le contenu aux visiteurs venus de ses résultats
-  (« interstitiels intrusifs », novembre 2026). Adresse tapée, favori, lien
-  WhatsApp, Facebook, Instagram, e-mail : le miroir s'affiche. Sans
-  JavaScript : le site s'affiche directement.
+  dans le `<head>` affiche le miroir **à l'arrivée sur le site** (adresse
+  tapée, favori, lien WhatsApp, Facebook, Instagram, e-mail) et à chaque
+  rechargement de cette arrivée (pour pouvoir le montrer). **Pas de miroir**
+  (décembre 2026, demande de l'équipe : « il revient à chaque retour sur
+  l'accueil ») : en revenant à l'accueil depuis une autre page du site (logo,
+  liens : `document.referrer` du même site), avec le bouton « retour »
+  (navigation `back_forward`), depuis un moteur de recherche ou un assistant IA
+  (Google, Bing, DuckDuckGo, Qwant, Ecosia, ChatGPT, Perplexity, Claude,
+  Copilot, Gemini, Mistral… : Google pénalise les écrans qui cachent le contenu,
+  « interstitiels intrusifs »), et avec l'adresse `/#site`. **`/#miroir` force
+  le miroir** (pour le montrer). Sans JavaScript : le site s'affiche
+  directement. Les 8 cas sont testés (`miroir-cas.cjs` dans les notes de
+  session).
 - L'affiche est reproduite **au pixel près** : miroir doré, sol en damier,
   escalier, positions relevées sur l'affiche de 848 × 1200 (commentaires de
   `.affiche` dans `index.astro`). Dans le miroir, **seul le titre** (le logo),
@@ -356,7 +420,7 @@ dans `src/`).
   les robots des moteurs et des assistants (GPTBot, ClaudeBot, PerplexityBot…).
 - Plan du site généré automatiquement (`@astrojs/sitemap`, avec date de mise
   à jour).
-- Logo de l'accueil en deux tailles (`srcset`) pour charger vite sur téléphone.
+- Logo de l'accueil en trois tailles (`srcset`) pour charger vite sur téléphone.
 - Adresses officielles avec barre finale : les liens internes s'écrivent
   `/programmation/`, jamais `/programmation`.
 - Adresse du site : `https://lesragondinsfarfelus.com` (dans `astro.config.mjs`,
@@ -397,7 +461,6 @@ dans `src/`).
 
 - Formulaires bénévoles / partenaires / presse : outil externe (Tally
   conseillé) ou garder l'envoi par la messagerie.
-- Newsletter : créer le compte Brevo (conseillé) et son formulaire.
 - Langues : français seul ou français + anglais.
 - Son d'ambiance sur l'entrée 3D.
 
@@ -412,6 +475,17 @@ dans `src/`).
   `python3 -I outils/apercu.py dist <dossier>` produit des pages autonomes
   (CSS et JS intégrés, images publiées à côté).
 - Poids : environ 1,3 Mo en tout (plus de 3D ni de Three.js).
+- **Photos allégées** (décembre 2026) : à chaque construction,
+  `outils/vignettes.mjs` (bibliothèque `sharp`) fabrique pour chaque photo de
+  `public/medias/` (sauf `partenaires/`) des versions WebP de 480, 960 et
+  1600 px (`photo-480.webp`…, dans `dist/` seulement ; en `npm run dev`, à la
+  demande). Dans les pages : `vignette(src, largeur)` et `srcsetPhoto(src)`
+  (`src/lib/medias.ts`) avec un `sizes` adapté ; la visionneuse garde
+  l'originale ; le plan du site cite l'originale. Logo de l'accueil en trois
+  tailles (`logo-petit` 564, `logo-moyen` 840, `logo` 1200). Poids d'une page
+  entièrement parcourue sur téléphone : accueil 1,6 → 0,85 Mo, Édition 2026
+  1,6 → 0,8 Mo, Bénévoles 4,1 → 1,8 Mo, Domaine 1,9 → 1,4 Mo.
+- Liens du pied de page : zone de toucher d'au moins 32 px de haut.
 - Contenus éditables : collections Astro dans `src/content.config.ts`
   (artistes, lettres, presse) ; vidéos YouTube et lecteur Spotify chargés
   seulement au clic (RGPD) : `src/components/Video.astro`, `src/lib/medias.ts`.
@@ -461,13 +535,25 @@ dans `src/`).
   (16/11/2026). **Bing Webmaster Tools** : site importé depuis Search Console
   (16/11/2026). Plan du site : dans une propriété « Domaine », Search Console
   exige l'adresse complète `https://lesragondinsfarfelus.com/sitemap-index.xml`
-  (pas seulement `sitemap-index.xml`). Reste : « Demander l'indexation » de
-  l'accueil, `/programmation/` et `/domaine/`.
+  (pas seulement `sitemap-index.xml`). Fait le 17/11/2026 : plan du site
+  envoyé, indexation demandée pour l'accueil, `/programmation/` et
+  `/domaine/`. Première mise en ligne faite par Claude sur demande : PR
+  `leolangloys-glitch/lesragondinsfarfelus#9` (17/11/2026).
 - Mentions légales et confidentialité : éditeur association **7 DE COEUR**,
   association déclarée, siège à la mairie de Sainte-Geneviève-des-Bois, SIRET
   104 227 723 00012, contact contact@domainedebriquemault.com (aussi contact
-  général sur la page Infos). Encore à compléter : crédits des photos
-  (mentions légales), durées de conservation des données (confidentialité).
+  général sur la page Infos). **Décembre 2026** : durées de conservation
+  écrites (newsletter : jusqu'à la désinscription, 3 ans sans ouverture ;
+  bénévoles : l'édition + 2 ans ; partenaires, presse, messages : 3 ans après
+  le dernier échange ; reçus fiscaux et comptabilité : 10 ans), section
+  « Photos et vidéos » (confidentialité), crédits photo honnêtes + « droit à
+  l'image » (retrait ou flou sur simple demande, accord des parents pour les
+  enfants) dans les mentions légales, question « Des photos seront-elles
+  prises ? » dans la FAQ Infos. Espace presse : plus de « libres de droits »
+  (photos sur demande, pour parler du festival, avec crédit). **À faire par
+  l'équipe** : recueillir l'accord écrit des personnes reconnaissables (et des
+  parents pour les enfants) avant de publier une photo ; faire relire ces
+  durées.
 - Crédit de la graphiste (Cécilie Larroya, `festival.graphiste` dans
   `site.ts`) : mentions légales, pied de page de toutes les pages, ressources
   de l'espace presse et `llms.txt`.
@@ -475,8 +561,8 @@ dans `src/`).
   fait elle-même les réglages, on la guide.
 - Après : inscription du festival dans les agendas
   (OpenAgenda, Tourisme Loiret, offices de tourisme de Montargis et Gien, JDS,
-  Facebook événement), compte Brevo pour la newsletter, jetons d'accès à
-  l'administration.
+  Facebook événement), jetons d'accès à
+  l'administration. (Mesure d'audience : écartée pour l'instant par l'équipe.)
 
 ## Règles de travail
 
