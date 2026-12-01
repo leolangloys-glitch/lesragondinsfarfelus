@@ -358,9 +358,15 @@ dans `src/`).
   utilisable en le disant, jamais présentée comme le festival de mai.
 - **La musique en 2026** (demande de l'équipe, décembre 2026 : « on dirait que
   c'est juste un festival de magie ») : parrain **Francis Lockwood** (pianiste)
-  et, sur scène, Roabee, The Procrastinators, Cherry Pop, Olivier Broca, Jay,
+  et, sur scène, The Procrastinators, Cherry Pop, Olivier Broca, Jay,
   Phil Figuera, Bernice Duo (noms dictés par l'équipe : **orthographe à
-  vérifier**, introuvables en ligne). Données modifiables dans l'administration
+  vérifier**, introuvables en ligne). **Coup de cœur 2026 : Roabee**
+  (orthographe confirmée par l'équipe ; chanteuse et son groupe), grand bloc
+  avec photo (`public/medias/souvenirs/2026-concert-roabee.webp`, envoyée par
+  l'équipe) dans la section musique, champ « Coup de cœur » de
+  l'administration. L'équipe veut les faire revenir en 2027 : **ne pas les
+  mettre dans la programmation 2027 tant que ce n'est pas confirmé** (ensuite :
+  fiche « Artistes » publiée avec cette photo). Données modifiables dans l'administration
   (« Souvenirs 2026 > La musique en 2026 » : `musique2026` et
   `photosMusique` = les 4 photos de concerts). Composant `Musique2026.astro`
   (section `#musique`, avant la magie, sur Édition 2026 : parrain en arche

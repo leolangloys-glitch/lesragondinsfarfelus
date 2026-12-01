@@ -41,8 +41,12 @@
   "musique2026": {
     "parrain": "Francis Lockwood",
     "parrainPrecision": "pianiste, parrain de la première édition",
+    "coupDeCoeur": {
+      "nom": "Roabee",
+      "photo": "/medias/souvenirs/2026-concert-roabee.webp",
+      "texte": "La voix de Roabee et son groupe ont fait vibrer la scène du domaine : un vrai coup de cœur de l'équipe."
+    },
     "artistes": [
-      "Roabee",
       "The Procrastinators",
       "Cherry Pop",
       "Olivier Broca",

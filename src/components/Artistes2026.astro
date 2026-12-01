@@ -6,7 +6,7 @@ import souvenirs from "../data/souvenirs.json";
 import { srcsetPhoto, vignette } from "../lib/medias";
 
 const musique = souvenirs.musique2026 ?? { parrain: "", artistes: [] };
-const quelquesNoms = (musique.artistes ?? []).filter(Boolean).slice(0, 3);
+const quelquesNoms = [musique.coupDeCoeur?.nom, ...(musique.artistes ?? [])].filter(Boolean).slice(0, 3);
 // Une photo de concert qui n'est pas déjà dans les 4 photos de l'accueil
 // (sinon, la 1re photo de la magie)
 const dejaSurAccueil = new Set(souvenirs.photos.slice(0, 4).map((p) => p.image));

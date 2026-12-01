@@ -324,7 +324,7 @@ export function evenementSchema(siteUrl = SITE) {
 export function edition2026Schema(
   images: string[],
   sponsors: { nom: string; lien?: string }[],
-  musique?: { parrain?: string; parrainPrecision?: string; artistes?: string[] },
+  musique?: { parrain?: string; parrainPrecision?: string; coupDeCoeur?: { nom?: string }; artistes?: string[] },
 ) {
   return {
     "@context": "https://schema.org",
@@ -349,7 +349,7 @@ export function edition2026Schema(
       ...(musique?.parrain
         ? [{ "@type": "Person", name: musique.parrain, description: musique.parrainPrecision || "Parrain du festival" }]
         : []),
-      ...(musique?.artistes ?? []).filter(Boolean).map((nom) => ({ "@type": "MusicGroup", name: nom })),
+      ...[musique?.coupDeCoeur?.nom, ...(musique?.artistes ?? [])].filter(Boolean).map((nom) => ({ "@type": "MusicGroup", name: nom })),
       { "@type": "Person", name: "Antonio", jobTitle: "Magicien" },
       { "@type": "Person", name: "Mao la magicienne", jobTitle: "Magicienne" },
     ],

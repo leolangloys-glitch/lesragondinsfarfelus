@@ -8,8 +8,17 @@
 // personne ne pense que la programmation sera la même.
 import Phototheque from "./Phototheque.astro";
 import souvenirs from "../data/souvenirs.json";
+import { srcsetPhoto, vignette } from "../lib/medias";
 
-const musique = souvenirs.musique2026 ?? { parrain: "", parrainPrecision: "", artistes: [] };
+const musique: {
+  parrain?: string;
+  parrainPrecision?: string;
+  coupDeCoeur?: { nom?: string; photo?: string; texte?: string };
+  artistes?: string[];
+} = souvenirs.musique2026 ?? {};
+// Coup de cœur de l'équipe (décembre 2026 : Roabee). Mis en avant pour 2026
+// seulement : rien n'est annoncé pour 2027 tant que ce n'est pas confirmé.
+const coeur = musique.coupDeCoeur?.nom ? musique.coupDeCoeur : null;
 const artistes = (musique.artistes ?? []).filter(Boolean);
 const photos = souvenirs.photosMusique ?? [];
 ---
@@ -57,6 +66,30 @@ const photos = souvenirs.photosMusique ?? [];
         )
       }
     </div>
+
+    {
+      coeur && (
+        <article class="musique-2026__coeur">
+          {coeur.photo && (
+            <img
+              src={vignette(coeur.photo, 960)}
+              srcset={srcsetPhoto(coeur.photo, [480, 960, 1600])}
+              sizes="(max-width: 52rem) 92vw, 640px"
+              alt={`${coeur.nom} et son groupe sur la scène du festival en 2026`}
+              width="1600"
+              height="1067"
+              loading="lazy"
+              decoding="async"
+            />
+          )}
+          <div class="musique-2026__coeur-texte">
+            <span class="surtitre">Notre coup de cœur 2026</span>
+            <h3>{coeur.nom}</h3>
+            {coeur.texte && <p>{coeur.texte}</p>}
+          </div>
+        </article>
+      )
+    }
 
     {
       photos.length > 0 && (
@@ -165,6 +198,48 @@ const photos = souvenirs.photosMusique ?? [];
 
   .musique-2026__affiche p {
     margin: 0;
+  }
+
+  /* Le coup de cœur : une grande photo et quelques mots */
+  .musique-2026__coeur {
+    display: grid;
+    gap: 1.25rem 2rem;
+    align-items: center;
+    margin-top: clamp(1.75rem, 4vw, 2.5rem);
+    padding: clamp(1rem, 3vw, 1.5rem);
+    border-radius: var(--rayon);
+    border: 2px solid var(--rose);
+    background: radial-gradient(ellipse at 80% 20%, rgba(255, 160, 203, 0.2), rgba(5, 40, 40, 0.7));
+  }
+
+  @media (min-width: 52rem) {
+    .musique-2026__coeur {
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    }
+  }
+
+  .musique-2026__coeur img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+    border-radius: calc(var(--rayon) - 4px);
+  }
+
+  .musique-2026__coeur-texte h3 {
+    margin: 0.35rem 0 0.6rem;
+    font-size: clamp(2rem, 6vw, 2.8rem);
+    background: linear-gradient(180deg, var(--or-clair), var(--or-fonce));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .musique-2026__coeur-texte p {
+    margin: 0;
+    color: var(--creme-doux);
+    font-size: 1.05rem;
   }
 
   .musique-2026__photos {
