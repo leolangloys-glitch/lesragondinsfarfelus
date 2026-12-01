@@ -3,20 +3,35 @@
 // La liste se gère dans l'administration (/admin/, « Partenaires (logos) »),
 // qui écrit dans src/data/partenaires.json.
 import partenaires from "../data/partenaires.json";
+import sharp from "sharp";
 
 interface Props {
   titre?: string;
 }
 
 const { titre = `Partenaires ${partenaires.annee}` } = Astro.props;
-const liste = partenaires.liste.filter((p) => p.nom);
+// Largeur et hauteur de chaque logo (lues dans le fichier) : le navigateur
+// réserve la place avant le chargement, la page ne « saute » pas.
+const liste = await Promise.all(
+  partenaires.liste
+    .filter((p) => p.nom)
+    .map(async (p) => {
+      if (!p.logo?.startsWith("/")) return { ...p, largeur: undefined, hauteur: undefined };
+      try {
+        const m = await sharp(`public${decodeURI(p.logo)}`).metadata();
+        return { ...p, largeur: m.width, hauteur: m.height };
+      } catch {
+        return { ...p, largeur: undefined, hauteur: undefined };
+      }
+    }),
+);
 ---
 
 {
   liste.length > 0 ? (
     <ul class="logos-partenaires" aria-label={titre}>
       {liste.map((p) => {
-        const image = p.logo ? <img src={p.logo} alt={p.nom} loading="lazy" decoding="async" /> : <span>{p.nom}</span>;
+        const image = p.logo ? <img src={p.logo} alt={p.nom} width={p.largeur} height={p.hauteur} loading="lazy" decoding="async" /> : <span>{p.nom}</span>;
         return (
           <li>
             {p.lien ? (

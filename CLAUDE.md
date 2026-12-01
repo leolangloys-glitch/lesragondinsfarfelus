@@ -116,7 +116,8 @@ Menu principal : Programmation · Le Domaine · Édition 2026 · Infos · Cashle
 Bénévoles · Partenaires + bouton Billetterie (Domaine et Édition 2026 ajoutés à
 la demande de l'équipe, novembre 2026, qui ne les retrouvait pas ; menu burger
 en dessous de 1100 px de large, sinon le menu ne tient pas sur une ligne). Pied de page : Domaine, Édition 2026, Les newsletters,
-Comment venir, Presse, Contact, Mentions légales, Confidentialité. Menus :
+Comment venir, Le week-end dans le Loiret, Presse, Contact, Mentions légales,
+Confidentialité. Menus :
 `src/data/site.ts`.
 
 | Page | Fichier |
@@ -128,11 +129,12 @@ Comment venir, Presse, Contact, Mentions légales, Confidentialité. Menus :
 | Cashless (étapes, recharge en ligne, FAQ) | `cashless.astro` |
 | Infos pratiques (dates, accès, camping, accessibilité, sur place, FAQ, contact) | `infos.astro` |
 | Venir au festival (temps de trajet, train, covoiturage, FAQ) | `venir.astro` |
+| Le week-end dans le Loiret (décembre 2026, idée validée par l'équipe) : 8 lieux à voir de 5 à 50 min (Châtillon-Coligny, arboretum des Barres, écluses de Rogny, château de La Bussière, Montargis, Gien, pont-canal de Briare, Guédelon), où dormir (camping, chambres d'hôtes du domaine, offices de tourisme), idées de week-end, FAQ structurée + `ItemList` de `TouristAttraction`. Pas de photo des lieux (droits). **Temps de trajet estimés : à faire vérifier.** Liens depuis Venir, Infos (camping), pied de page, `llms.txt` | `week-end-loiret.astro` |
 | Devenir bénévole (avantages en premier, aftermovie bénévoles, missions, formulaire) | `benevoles.astro` |
 | Devenir partenaire (Club Ragondins Farfelus VIP, Mécénat, Sponsoring, « Rejoignez l'aventure » + formulaire) | `partenaires.astro` |
 | Le Domaine de Briquemault | `domaine.astro` |
 | Espace presse (accréditation + formulaire, « Ils parlent de nous », en bref, ressources) | `presse.astro` |
-| Édition 2026 (« Vous avez été nombreux, merci encore ! », aftermovie, photothèque) | `edition-2026.astro` |
+| Édition 2026 (« Vous avez été nombreux, merci encore ! », **la magie en 2026** juste après l'en-tête, aftermovie, photothèque, partenaires) | `edition-2026.astro` |
 | Les newsletters (archives) ; chaque lettre a une page web et une version e-mail | `lettres/index.astro`, `lettres/[slug]/` |
 | Mentions légales, confidentialité, page 404 | `mentions-legales.astro`, `confidentialite.astro`, `404.astro` |
 
@@ -170,7 +172,8 @@ dans `src/`).
   - **Revue de presse** (`src/content/presse/*.md`) : média, titre, date, type,
     lien, résumé.
   - **Souvenirs 2026** (`src/data/souvenirs.json`) : aftermovie, aftermovie
-    bénévoles (liens YouTube), photothèque (photo, légende, crédit).
+    bénévoles (liens YouTube), photothèque (photo, légende, crédit), photos
+    de la magie 2026 (`photosMagie`).
   - **Liens et contact** (`src/data/reglages.json`).
   - **Prochaine révélation** (`src/data/revelation.json`, demande de l'équipe,
     décembre 2026) : date et heure (heure de Paris) + ce qui sera révélé
@@ -325,6 +328,22 @@ dans `src/`).
   Photo de nuit de l'Orangerie : à renvoyer (non reçue en fichier).
 - **Édition 2026** : aucun chiffre de fréquentation publié (« vous avez été
   nombreux »). Aftermovies « bientôt publiés ».
+- **La magie en 2026** (demande de l'équipe, décembre 2026 : « mettre plus en
+  avant le récap sur les magiciens ») : **close-up pendant les deux jours** et
+  **spectacle de magie sur scène par Antonio et Mao la magicienne** (noms
+  donnés par l'équipe : artistes de 2026, donc publiables ; orthographe exacte
+  à faire confirmer). Composant `src/components/Magie2026.astro` : section
+  complète `#magie` sur Édition 2026 (2 cartes + 5 photos : une grande puis
+  2 × 2 sur téléphone, 5 en ligne sur grand écran), carte courte dans « Retour
+  sur 2026 » de l'accueil, phrase avec lien sous les plateaux de la
+  Programmation, `llms.txt`, données `Festival` 2026 (`performer`). Photos
+  envoyées par l'équipe (`public/medias/souvenirs/2026-magie-*.webp`),
+  vérifiées sans doublon ; sur `2026-magie-close-up-table.webp`, le visage
+  d'un enfant (t-shirt à requins, au bord gauche) est **flouté**. Le public
+  est reconnaissable sur plusieurs photos : accord à vérifier par l'équipe.
+  Les légendes ne nomment pas les magiciens (on ne sait pas qui est sur
+  quelle photo). Photothèque : `visionneuse={false}` pour une 2e galerie sur
+  la même page.
 
 ## La page d'accueil : l'entrée par le miroir
 
@@ -486,6 +505,27 @@ dans `src/`).
   entièrement parcourue sur téléphone : accueil 1,6 → 0,85 Mo, Édition 2026
   1,6 → 0,8 Mo, Bénévoles 4,1 → 1,8 Mo, Domaine 1,9 → 1,4 Mo.
 - Liens du pied de page : zone de toucher d'au moins 32 px de haut.
+- **Audit du site en ligne (01/12/2026, Lighthouse téléphone)** : SEO 100 et
+  accessibilité 100 partout ; performance 94 à 99 sur les pages intérieures,
+  75 sur l'accueil (l'eau du miroir en WebGL : en test, sans carte graphique,
+  elle pèse sur le processeur ; sur un vrai téléphone elle est fluide ; la
+  boucle s'arrête déjà quand l'eau est calme). Corrigé ensuite :
+  - formulaires : plus d'attribut `action="mailto:…"` (Chrome le signalait
+    « non sécurisé », note « bonnes pratiques » 79 sur Bénévoles) ; l'envoi
+    passe par le script, le bouton est inactif sans JavaScript ;
+  - logo de l'en-tête : `logo-mini.webp` (270 px, 25 Ko au lieu de 85) ;
+    cadre doré des pages intérieures : `cadre-or-500` / `-840` (décor très
+    transparent) ;
+  - CSS écrit dans chaque page (`build.inlineStylesheets: "always"`) ;
+  - logos partenaires avec largeur et hauteur (lues par `sharp`) ;
+  - données « Festival » : chaque jour (`subEvent`) a son lieu avec adresse,
+    ses images, l'organisateur et les billets ;
+  - titres raccourcis (Billetterie, Partenaires, Presse) ; description des
+    mentions légales ; `llms.txt` : révélations et newsletter.
+  Non modifiable : GitHub Pages met en cache 10 min seulement (note « cache »).
+- **Attention au nom** : un autre événement « Ragondin » existe (billetterie
+  HelloAsso d'une autre association, août 2026). Toujours écrire le nom
+  complet « Les Ragondins Farfelus » + « Loiret » / « Briquemault ».
 - Contenus éditables : collections Astro dans `src/content.config.ts`
   (artistes, lettres, presse) ; vidéos YouTube et lecteur Spotify chargés
   seulement au clic (RGPD) : `src/components/Video.astro`, `src/lib/medias.ts`.
@@ -538,7 +578,9 @@ dans `src/`).
   (pas seulement `sitemap-index.xml`). Fait le 17/11/2026 : plan du site
   envoyé, indexation demandée pour l'accueil, `/programmation/` et
   `/domaine/`. Première mise en ligne faite par Claude sur demande : PR
-  `leolangloys-glitch/lesragondinsfarfelus#9` (17/11/2026).
+  `leolangloys-glitch/lesragondinsfarfelus#9` (17/11/2026). Puis
+  `leolangloys-glitch/lesragondinsfarfelus#10` (01/12/2026 : photos allégées,
+  juridique, compte à rebours, newsletter Brevo) et les corrections de l'audit.
 - Mentions légales et confidentialité : éditeur association **7 DE COEUR**,
   association déclarée, siège à la mairie de Sainte-Geneviève-des-Bois, SIRET
   104 227 723 00012, contact contact@domainedebriquemault.com (aussi contact

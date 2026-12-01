@@ -167,6 +167,16 @@ collections:
               - { label: Photo, name: image, widget: image }
               - { label: Légende, name: legende, widget: string, required: false }
               - { label: Crédit photo, name: credit, widget: string, required: false }
+          - label: Photos de la magie 2026 (section « La magie en 2026 »)
+            name: photosMagie
+            widget: list
+            required: false
+            summary: "{{legende}}"
+            hint: "Close-up et spectacle sur scène. La 1re photo apparaît aussi sur l'accueil. Ne mettez pas ici une photo déjà dans la photothèque."
+            fields:
+              - { label: Photo, name: image, widget: image }
+              - { label: Légende, name: legende, widget: string, required: false }
+              - { label: Crédit photo, name: credit, widget: string, required: false }
       - name: partenaires
         label: Partenaires (logos)
         file: src/data/partenaires.json

@@ -9,7 +9,14 @@ const estActif = (href: string) => cheminActuel === normaliser(href);
 <header class="entete">
   <div class="entete__barre">
     <a class="entete__logo" href="/" aria-label="Les Ragondins Farfelus, accueil">
-      <img src="/brouillon/logo-petit.webp" alt="" width="564" height="338" />
+      <img
+        src="/brouillon/logo-mini.webp"
+        srcset="/brouillon/logo-mini.webp 270w, /brouillon/logo-petit.webp 564w"
+        sizes="80px"
+        alt=""
+        width="564"
+        height="338"
+      />
     </a>
 
     <button

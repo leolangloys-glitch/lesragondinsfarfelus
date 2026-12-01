@@ -24,6 +24,7 @@ PAGES = {
     "partenaires": ("medias/domaine/cours-illuminees.webp", 0.5),
     "infos": ("medias/domaine/panorama.webp", 0.6),
     "venir": ("medias/domaine/panorama.webp", 0.6),
+    "week-end-loiret": ("medias/domaine/cascade.webp", 0.5),
     "billetterie": ("medias/souvenirs/2026-concert-nuit.webp", 0.5),
     "cashless": ("medias/souvenirs/2026-allee-illuminee.webp", 0.55),
     "presse": ("medias/souvenirs/2026-regie.webp", 0.5),

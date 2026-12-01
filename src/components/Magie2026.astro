@@ -1,0 +1,184 @@
+---
+// La magie de la 1re édition (2026), mise en avant à la demande de l'équipe
+// (décembre 2026) : close-up pendant les deux jours et spectacle de magie sur
+// scène par Antonio et Mao la magicienne.
+// Photos : administration, « Souvenirs 2026 > Photos de la magie 2026 »
+// (src/data/souvenirs.json, liste photosMagie).
+// court = carte pour l'accueil, qui renvoie vers la page Édition 2026.
+import Phototheque from "./Phototheque.astro";
+import souvenirs from "../data/souvenirs.json";
+import { srcsetPhoto, vignette } from "../lib/medias";
+
+interface Props {
+  court?: boolean;
+}
+
+const { court = false } = Astro.props;
+const photos = souvenirs.photosMagie ?? [];
+const une = photos[0];
+---
+
+{
+  court ? (
+    <div class="magie-2026-carte">
+      {une && (
+        <img
+          class="magie-2026-carte__photo"
+          src={vignette(une.image, 960)}
+          srcset={srcsetPhoto(une.image)}
+          sizes="(max-width: 40rem) 92vw, 420px"
+          alt={une.legende || "La magie en close-up pendant l'édition 2026"}
+          width="1600"
+          height="1067"
+          loading="lazy"
+          decoding="async"
+        />
+      )}
+      <div class="magie-2026-carte__texte">
+        <span class="surtitre">La magie en 2026</span>
+        <h3>Deux jours de magie, de tout près et sur scène</h3>
+        <p>
+          De la magie en close-up pendant les deux jours, au milieu du public, et un spectacle de
+          magie sur scène par <strong>Antonio</strong> et <strong>Mao la magicienne</strong>.
+        </p>
+        <a class="bouton bouton--rose" href="/edition-2026/#magie">Revivre la magie 2026</a>
+      </div>
+    </div>
+  ) : (
+    <section class="section fond-nuit magie-2026" id="magie" aria-labelledby="titre-magie-2026">
+      <div class="contenu">
+        <div class="titre-section">
+          <span class="surtitre">La magie en 2026</span>
+          <h2 id="titre-magie-2026">Deux jours de magie, de tout près et sur scène</h2>
+          <p class="intro">
+            Pendant la première édition, la magie s'est glissée partout&nbsp;: à table, dans les allées
+            et sous les projecteurs.
+          </p>
+        </div>
+        <div class="grille">
+          <article class="carte">
+            <span class="magie-2026__quand">Pendant les deux jours</span>
+            <h3>La magie en close-up</h3>
+            <p class="texte-doux">
+              Les magiciens sont venus à la rencontre des festivaliers, à table, sous les tentes et au
+              détour des allées&nbsp;: cartes, pièces et petits objets, des tours à quelques
+              centimètres des yeux, et parfois même entre les mains du public.
+            </p>
+          </article>
+          <article class="carte">
+            <span class="magie-2026__quand">Sur scène</span>
+            <h3>Antonio et Mao la magicienne</h3>
+            <p class="texte-doux">
+              Sous les projecteurs, Antonio et Mao la magicienne ont présenté leur spectacle de
+              magie&nbsp;: une parenthèse pleine d'humour et de surprises.
+            </p>
+          </article>
+        </div>
+        {photos.length > 0 && (
+          <div class="magie-2026__photos">
+            <Phototheque photos={photos} visionneuse={false} />
+          </div>
+        )}
+        <p class="magie-2026__suite">
+          En 2027, la magie revient en plus grand&nbsp;: 13 à 15 magiciens sur trois jours, sur scène
+          et en close-up.
+        </p>
+        <div class="boutons">
+          <a class="bouton bouton--rose" href="/programmation/">La magie en 2027</a>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+<style>
+  .magie-2026 {
+    background:
+      radial-gradient(ellipse 60% 50% at 15% 10%, rgba(255, 160, 203, 0.14), transparent 70%),
+      var(--vert-nuit);
+  }
+
+  .magie-2026__quand {
+    display: inline-block;
+    margin-bottom: 0.5rem;
+    font-family: var(--font-titre);
+    font-size: 1.2rem;
+    background: linear-gradient(180deg, var(--or-clair), var(--or-fonce));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .magie-2026__photos {
+    margin-top: clamp(1.75rem, 4vw, 2.5rem);
+  }
+
+  /* 5 photos : une grande puis 2 × 2 sur téléphone et tablette, 5 en ligne
+     sur grand écran (jamais de photo seule sur sa ligne) */
+  .magie-2026__photos :global(.phototheque) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .magie-2026__photos :global(.phototheque li:first-child) {
+    grid-column: 1 / -1;
+    aspect-ratio: 3 / 2;
+  }
+
+  @media (min-width: 60rem) {
+    .magie-2026__photos :global(.phototheque) {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+
+    .magie-2026__photos :global(.phototheque li:first-child) {
+      grid-column: auto;
+      aspect-ratio: 4 / 5;
+    }
+  }
+
+  .magie-2026__suite {
+    margin: 2rem 0 1rem;
+    color: var(--creme-doux);
+  }
+
+  /* Carte de l'accueil : la photo en arche, le texte à côté */
+  .magie-2026-carte {
+    display: grid;
+    gap: 1.25rem 2rem;
+    align-items: center;
+    margin-bottom: clamp(1.75rem, 4vw, 2.5rem);
+    padding: clamp(1rem, 3vw, 1.5rem);
+    border-radius: var(--rayon);
+    border: 1.5px solid rgba(243, 226, 176, 0.4);
+    background: radial-gradient(ellipse at 20% 20%, rgba(255, 160, 203, 0.16), rgba(5, 40, 40, 0.6));
+  }
+
+  @media (min-width: 46rem) {
+    .magie-2026-carte {
+      grid-template-columns: minmax(0, 26rem) 1fr;
+    }
+  }
+
+  .magie-2026-carte__photo {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+    border-radius: 999px 999px var(--rayon) var(--rayon);
+    border: 2px solid var(--or);
+  }
+
+  .magie-2026-carte__texte h3 {
+    margin: 0.35rem 0 0.6rem;
+    font-size: clamp(1.3rem, 4vw, 1.6rem);
+  }
+
+  .magie-2026-carte__texte p {
+    margin: 0 0 1.1rem;
+    color: var(--creme-doux);
+  }
+
+  .magie-2026-carte__texte strong {
+    color: var(--creme);
+  }
+</style>

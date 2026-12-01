@@ -19,12 +19,12 @@ export const GET: APIRoute = () => {
 - Musique : DJ sets, pop, rock et électro. Magie : une magie fun, impressionnante et pleine de surprises, sur scène et en close-up dans le public ; spectacles de magie pour les enfants le dimanche.
 - Programme : vendredi, ouverture du camping, 6 groupes, artistes et DJ (concerts puis DJ sets) et 3 à 4 magiciens ; samedi, 13 groupes, artistes et DJ, 5 à 6 magiciens et soirée têtes d'affiche ; dimanche, journée des familles avec 5 groupes, artistes et DJ et 5 magiciens (dont des spectacles pour les enfants). Au total 24 groupes, artistes et DJ côté musique, et 13 à 15 magiciens.
 - Deux façons de vivre la magie : sur scène (spectacles) et en close-up (magie de tout près, au milieu du public).
-- Têtes d'affiche : annoncées prochainement sur ${SITE}/programmation/.
+- Têtes d'affiche et artistes : révélés au fil des semaines sur ${SITE}/programmation/ (compte à rebours avant chaque révélation).
 - Public : vendredi et samedi plutôt pour un public adulte ; dimanche, journée des familles ouverte aux plus jeunes. Entrée gratuite pour les moins de 11 ans et les personnes en situation de handicap.
 - Hébergement : camping sur place dès le vendredi après-midi ; chambres d'hôtes au domaine.
 - Paiement sur place : bracelet cashless.
 - Concours du meilleur costume sur le thème de la magie, pris au sens large : on vient déguisé, LED, paillettes et couleurs bienvenues ; les déguisements les plus créatifs sont choisis.
-- Organisateur : association ${festival.editeur} (association déclarée, Sainte-Geneviève-des-Bois). Contact : ${contact}.${liensExternes.instagram ? `\n- Instagram officiel : ${liensExternes.instagram} (annonces des artistes et de la billetterie).` : ""}
+- Organisateur : association ${festival.editeur} (association déclarée, Sainte-Geneviève-des-Bois). Contact : ${contact}.${liensExternes.instagram ? `\n- Instagram officiel : ${liensExternes.instagram} (annonces des artistes et de la billetterie).` : ""}${liensExternes.newsletter ? `\n- Newsletter : inscription gratuite en bas de chaque page du site (programmation, ouverture de la billetterie, surprises).` : ""}
 
 ## Le lieu : le Domaine de Briquemault
 
@@ -32,7 +32,7 @@ Domaine historique de 10 hectares au bord du Loing, entre Montargis et Gien. Sit
 
 ## L'édition 2026
 
-La 1re édition a eu lieu les 30 et 31 mai 2026 au Domaine de Briquemault : concerts, DJ sets, magie, projections lumineuses sur le manoir. Photos et aftermovie : ${SITE}/edition-2026/
+La 1re édition a eu lieu les 30 et 31 mai 2026 au Domaine de Briquemault : concerts, DJ sets, magie, projections lumineuses sur le manoir. Côté magie : du close-up pendant les deux jours (à table, dans les allées, au milieu du public) et un spectacle de magie sur scène par Antonio et Mao la magicienne. Photos et aftermovie : ${SITE}/edition-2026/
 
 ## Bénévoles
 
@@ -51,6 +51,10 @@ Le festival recrute des bénévoles (accueil et billetterie, bar et restauration
 - Comment venir en train ? Gares de Montargis, Nogent-sur-Vernisson et Gien, depuis Paris-Bercy ou Paris-Gare de Lyon (ligne R) ; covoiturage conseillé.
 - L'entrée est-elle gratuite pour certains ? Oui pour les moins de 11 ans et les personnes en situation de handicap (règle de l'édition 2026).
 
+## Autour du festival (week-end dans le Loiret)
+
+À voir près du Domaine de Briquemault (temps indicatifs en voiture) : Châtillon-Coligny (5 min), l'arboretum national des Barres à Nogent-sur-Vernisson (10 min), les sept écluses de Rogny (15 min), le château de La Bussière (15 min), Montargis et ses canaux, la « Venise du Gâtinais » (25 min), Gien, son château et sa faïencerie (25 min), le pont-canal de Briare (30 min), le chantier médiéval de Guédelon (50 min). Où dormir : camping du festival (avec tous les pass), chambres d'hôtes du domaine, hôtels et gîtes à Montargis, Gien et Briare. Détails : ${SITE}/week-end-loiret/
+
 ## Venir au festival (temps indicatifs en voiture)
 
 ${distances}
@@ -62,6 +66,7 @@ ${distances}
 - [Programmation](${SITE}/programmation/) : les trois jours, la musique et la magie, et le concours du meilleur costume sur le thème de la magie (au sens large : LED, paillettes, couleurs ; les déguisements les plus créatifs sont choisis)
 - [Billetterie](${SITE}/billetterie/) : pass 1, 2 ou 3 jours, camping possible avec tous les pass, gratuités
 - [Venir au festival](${SITE}/venir/) : itinéraires depuis Paris, Orléans, Montargis, Gien, Auxerre…
+- [Le week-end dans le Loiret](${SITE}/week-end-loiret/) : que voir et où dormir autour du festival
 - [Infos pratiques](${SITE}/infos/) : horaires, camping, accessibilité, FAQ, contact
 - [Cashless](${SITE}/cashless/) : recharger son bracelet
 - [Le Domaine de Briquemault](${SITE}/domaine/) : le lieu
