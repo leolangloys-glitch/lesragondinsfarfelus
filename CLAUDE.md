@@ -210,8 +210,13 @@ dans `src/`).
   si le **code GoatCounter** est réglé (`goatcounter` dans `reglages.json`,
   champ « Mesure d'audience » de l'administration ; on accepte
   `lesragondinsfarfelus` ou `https://lesragondinsfarfelus.goatcounter.com`) :
-  `mesureAudience` dans `site.ts`, balise dans `Base.astro`. **Compte à créer
-  par l'équipe** sur goatcounter.com, puis donner le code.
+  `mesureAudience` dans `site.ts`, balise dans `Base.astro`. **Décision de
+  l'équipe (01/12/2026) : elle préfère ne pas créer de compte pour l'instant**
+  (ni GoatCounter, ni Google Analytics, qui imposerait un bandeau cookies
+  par-dessus le miroir) : la mesure reste **éteinte** (aucun script chargé),
+  prête à être activée si l'équipe donne un code un jour. Ne pas relancer le
+  sujet sans demande. Statistiques disponibles en attendant : Google Search
+  Console (recherches Google) et les statistiques du compte Instagram.
 - Événements comptés : `entree-miroir` (traversée du miroir),
   `clic-billetterie-entete` / `-accueil`, `clic-pass-3-jours` /
   `-vendredi` / `-samedi` / `-dimanche`, `clic-instagram-*` (pied, menu,
@@ -512,8 +517,8 @@ dans `src/`).
   fait elle-même les réglages, on la guide.
 - Après : inscription du festival dans les agendas
   (OpenAgenda, Tourisme Loiret, offices de tourisme de Montargis et Gien, JDS,
-  Facebook événement), compte Brevo pour la newsletter, compte GoatCounter
-  pour la mesure d'audience, jetons d'accès à l'administration.
+  Facebook événement), compte Brevo pour la newsletter, jetons d'accès à
+  l'administration. (Mesure d'audience : écartée pour l'instant par l'équipe.)
 
 ## Règles de travail
 
