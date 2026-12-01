@@ -16,6 +16,7 @@ const ORDRE = [
   "/billetterie/",
   "/infos/",
   "/venir/",
+  "/week-end-loiret/",
   "/domaine/",
   "/cashless/",
   "/benevoles/",

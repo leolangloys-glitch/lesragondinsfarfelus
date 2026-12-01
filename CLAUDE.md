@@ -116,7 +116,8 @@ Menu principal : Programmation · Le Domaine · Édition 2026 · Infos · Cashle
 Bénévoles · Partenaires + bouton Billetterie (Domaine et Édition 2026 ajoutés à
 la demande de l'équipe, novembre 2026, qui ne les retrouvait pas ; menu burger
 en dessous de 1100 px de large, sinon le menu ne tient pas sur une ligne). Pied de page : Domaine, Édition 2026, Les newsletters,
-Comment venir, Presse, Contact, Mentions légales, Confidentialité. Menus :
+Comment venir, Le week-end dans le Loiret, Presse, Contact, Mentions légales,
+Confidentialité. Menus :
 `src/data/site.ts`.
 
 | Page | Fichier |
@@ -128,6 +129,7 @@ Comment venir, Presse, Contact, Mentions légales, Confidentialité. Menus :
 | Cashless (étapes, recharge en ligne, FAQ) | `cashless.astro` |
 | Infos pratiques (dates, accès, camping, accessibilité, sur place, FAQ, contact) | `infos.astro` |
 | Venir au festival (temps de trajet, train, covoiturage, FAQ) | `venir.astro` |
+| Le week-end dans le Loiret (décembre 2026, idée validée par l'équipe) : 8 lieux à voir de 5 à 50 min (Châtillon-Coligny, arboretum des Barres, écluses de Rogny, château de La Bussière, Montargis, Gien, pont-canal de Briare, Guédelon), où dormir (camping, chambres d'hôtes du domaine, offices de tourisme), idées de week-end, FAQ structurée + `ItemList` de `TouristAttraction`. Pas de photo des lieux (droits). **Temps de trajet estimés : à faire vérifier.** Liens depuis Venir, Infos (camping), pied de page, `llms.txt` | `week-end-loiret.astro` |
 | Devenir bénévole (avantages en premier, aftermovie bénévoles, missions, formulaire) | `benevoles.astro` |
 | Devenir partenaire (Club Ragondins Farfelus VIP, Mécénat, Sponsoring, « Rejoignez l'aventure » + formulaire) | `partenaires.astro` |
 | Le Domaine de Briquemault | `domaine.astro` |

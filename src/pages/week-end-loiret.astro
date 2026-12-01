@@ -1,0 +1,321 @@
+---
+// « Le week-end dans le Loiret » : que voir et où dormir autour du festival
+// (idée validée par l'équipe, décembre 2026 ; utile pour les recherches
+// « que faire dans le Loiret », « week-end près de Paris »…).
+// Distances et temps de trajet : estimations depuis Sainte-Geneviève-des-Bois,
+// à faire vérifier par l'équipe. Pas de photo des lieux (droits) : on renvoie
+// vers les sites officiels.
+import Base from "../layouts/Base.astro";
+import EnTetePage from "../components/EnTetePage.astro";
+import Faq, { type Question } from "../components/Faq.astro";
+import { faqSchema, festival, SITE } from "../data/site";
+
+interface Lieu {
+  nom: string;
+  ou: string;
+  temps: string;
+  texte: string;
+  lien?: string;
+  famille?: boolean;
+}
+
+const lieux: Lieu[] = [
+  {
+    nom: "Châtillon-Coligny",
+    ou: "Le village voisin",
+    temps: "5 min",
+    texte: "Juste à côté du domaine, au bord du Loing : une halte pour un café, une balade ou des courses avant de planter la tente.",
+  },
+  {
+    nom: "L'arboretum national des Barres",
+    ou: "Nogent-sur-Vernisson",
+    temps: "10 min",
+    texte: "L'un des plus grands arboretums d'Europe : des arbres venus du monde entier, idéal pour une promenade au calme entre deux soirées.",
+    lien: "https://www.arboretumdesbarres.fr/",
+    famille: true,
+  },
+  {
+    nom: "Les sept écluses de Rogny",
+    ou: "Rogny-les-Sept-Écluses (Yonne)",
+    temps: "15 min",
+    texte: "Une échelle de sept écluses en escalier, construite au XVIIe siècle pour le canal de Briare : un monument étonnant, au bord de l'eau.",
+    famille: true,
+  },
+  {
+    nom: "Le château de La Bussière",
+    ou: "La Bussière",
+    temps: "15 min",
+    texte: "Le « château des pêcheurs », entouré d'eau, et son grand potager : un détour élégant sur la route de Gien.",
+  },
+  {
+    nom: "Montargis, la « Venise du Gâtinais »",
+    ou: "Montargis",
+    temps: "25 min",
+    texte: "Ses canaux, ses barques fleuries et ses 131 ponts et passerelles, le musée Girodet et la praline, spécialité de la ville.",
+    lien: "https://www.tourisme-montargis.fr/",
+  },
+  {
+    nom: "Gien et les bords de Loire",
+    ou: "Gien",
+    temps: "25 min",
+    texte: "Le château qui domine la Loire, la célèbre faïencerie et son musée, et les quais pour flâner au bord du fleuve.",
+    lien: "https://www.gien-tourisme.fr/",
+  },
+  {
+    nom: "Le pont-canal de Briare",
+    ou: "Briare",
+    temps: "30 min",
+    texte: "Un canal qui passe au-dessus de la Loire sur plus de 600 mètres : on le traverse à pied, à vélo ou en bateau.",
+    lien: "https://www.terresdeloireetcanaux.com/",
+    famille: true,
+  },
+  {
+    nom: "Le chantier médiéval de Guédelon",
+    ou: "Treigny (Yonne)",
+    temps: "50 min",
+    texte: "Un château fort construit sous vos yeux avec les techniques du XIIIe siècle : une sortie spectaculaire, petits et grands compris.",
+    lien: "https://www.guedelon.fr/",
+    famille: true,
+  },
+];
+
+const idees = [
+  {
+    quand: "Vendredi, avant l'ouverture",
+    texte: "Arrivez en fin de matinée, déjeunez à Montargis au bord des canaux, puis rejoignez le domaine pour l'ouverture du camping et la soirée d'ouverture.",
+  },
+  {
+    quand: "Samedi matin, avant la grande nuit",
+    texte: "Une balade au calme à l'arboretum des Barres ou aux écluses de Rogny, à un quart d'heure du camping, pour garder des forces pour les têtes d'affiche.",
+  },
+  {
+    quand: "Lundi, pour prolonger",
+    texte: "Le pont-canal de Briare et les bords de Loire à Gien, ou le chantier de Guédelon avec les enfants, avant de reprendre la route.",
+  },
+];
+
+const questions: Question[] = [
+  {
+    q: "Que faire autour du festival des Ragondins Farfelus ?",
+    r: "Autour du Domaine de Briquemault (Sainte-Geneviève-des-Bois, Loiret) : l'arboretum national des Barres à 10 minutes, les sept écluses de Rogny et le château de La Bussière à 15 minutes, Montargis et ses canaux, Gien et sa faïencerie à 25 minutes, le pont-canal de Briare à 30 minutes, et le chantier médiéval de Guédelon à 50 minutes.",
+  },
+  {
+    q: "Où dormir près du Domaine de Briquemault ?",
+    r: 'Le plus simple : le camping du festival, ouvert dès le vendredi après-midi et accessible avec tous les pass. Le domaine propose aussi des chambres d\'hôtes. Autour, hôtels, gîtes et chambres d\'hôtes se trouvent à Montargis, Gien, Briare et dans les villages voisins : les offices de tourisme en tiennent la liste. Réservez tôt.',
+  },
+  {
+    q: "Que faire avec des enfants autour du festival ?",
+    r: "Le dimanche est la journée des familles au festival, avec des spectacles de magie pour les enfants. Autour : le chantier médiéval de Guédelon, l'arboretum des Barres, les écluses de Rogny et le pont-canal de Briare plaisent beaucoup aux enfants.",
+  },
+  {
+    q: "Quelle est la ville la plus proche du festival ?",
+    r: "Châtillon-Coligny, le village voisin, est à 5 minutes. Les villes les plus proches sont Montargis et Gien, à environ 25 minutes, et Briare à 30 minutes.",
+  },
+];
+
+// Données structurées : les lieux à visiter (Google, assistants IA)
+const lieuxSchema = {
+  "@context": "https://schema.org",
+  "@type": "ItemList",
+  name: "Que voir autour du festival Les Ragondins Farfelus (Loiret)",
+  url: `${SITE}/week-end-loiret/`,
+  itemListElement: lieux.map((l, i) => ({
+    "@type": "ListItem",
+    position: i + 1,
+    item: {
+      "@type": "TouristAttraction",
+      name: l.nom,
+      description: l.texte,
+      address: { "@type": "PostalAddress", addressLocality: l.ou.replace(/ \(.*\)$/, "").replace("Le village voisin", "Châtillon-Coligny"), addressCountry: "FR" },
+      ...(l.lien ? { url: l.lien } : {}),
+    },
+  })),
+};
+---
+
+<Base
+  titre="Week-end dans le Loiret : que voir, où dormir"
+  nomCourt="Le week-end dans le Loiret"
+  image="/partage/week-end-loiret.jpg"
+  description="Prolongez le festival : Montargis, Gien, le pont-canal de Briare, Guédelon, l'arboretum des Barres… Que voir et où dormir autour du Domaine de Briquemault."
+  donneesStructurees={[faqSchema(questions), lieuxSchema]}
+>
+  <EnTetePage
+    surtitre="Le week-end dans le Loiret"
+    titre="Prolongez la magie autour du domaine"
+    intro={`Le festival se tient au ${festival.lieu.nom}, à ${festival.lieu.commune}, entre Montargis et Gien. Canaux, châteaux, bords de Loire et forêts : de quoi faire de ces trois jours un vrai week-end.`}
+  >
+    <div class="boutons">
+      <a class="bouton bouton--rose" href="#a-voir">Que voir</a>
+      <a class="bouton bouton--contour" href="#dormir">Où dormir</a>
+    </div>
+  </EnTetePage>
+
+  <section class="section fond-nuit" id="a-voir" aria-labelledby="titre-a-voir">
+    <div class="contenu">
+      <div class="titre-section">
+        <span class="surtitre">À voir autour</span>
+        <h2 id="titre-a-voir">De 5 à 50 minutes du festival</h2>
+        <p class="intro">
+          Temps indicatifs en voiture depuis le domaine. Pensez à vérifier les jours et horaires
+          d'ouverture sur les sites officiels.
+        </p>
+      </div>
+      <ul class="lieux-autour">
+        {
+          lieux.map((l) => (
+            <li class="carte">
+              <span class="lieux-autour__temps">{l.temps}</span>
+              <h3>{l.nom}</h3>
+              <p class="lieux-autour__ou">
+                {l.ou}
+                {l.famille && <span class="lieux-autour__famille">En famille</span>}
+              </p>
+              <p class="texte-doux">{l.texte}</p>
+              {l.lien && (
+                <p class="lieux-autour__lien">
+                  <a href={l.lien} rel="noopener">
+                    Site officiel<span class="sr-only"> : {l.nom}</span>
+                  </a>
+                </p>
+              )}
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="section fond-vert" id="dormir" aria-labelledby="titre-dormir">
+    <div class="contenu">
+      <div class="titre-section">
+        <span class="surtitre">Où dormir</span>
+        <h2 id="titre-dormir">Au cœur de la fête ou au calme</h2>
+      </div>
+      <div class="grille">
+        <article class="carte">
+          <h3>Le camping du festival</h3>
+          <p class="texte-doux">
+            Au plus près de la musique et de la magie&nbsp;: le camping ouvre le vendredi après-midi
+            et il est accessible avec tous les pass, que vous veniez 1, 2 ou 3 jours.
+          </p>
+          <p><a class="lien-carte" href="/infos/#camping">Tout savoir sur le camping</a></p>
+        </article>
+        <article class="carte">
+          <h3>Les chambres d'hôtes du domaine</h3>
+          <p class="texte-doux">
+            Le {festival.lieu.nom} propose aussi des chambres d'hôtes, pour dormir au cœur du lieu
+            sans planter de tente.
+          </p>
+          <p><a class="lien-carte" href={festival.lieu.site} rel="noopener">Site du domaine</a></p>
+        </article>
+        <article class="carte">
+          <h3>Hôtels, gîtes et chambres d'hôtes</h3>
+          <p class="texte-doux">
+            À Montargis, Gien, Briare et dans les villages alentour. Les offices de tourisme en
+            tiennent la liste&nbsp;: réservez tôt, les places partent vite autour du festival.
+          </p>
+          <ul class="liens-offices">
+            <li><a href="https://www.tourisme-montargis.fr/" rel="noopener">Office de tourisme de Montargis</a></li>
+            <li><a href="https://www.gien-tourisme.fr/" rel="noopener">Office de tourisme de Gien</a></li>
+            <li><a href="https://www.terresdeloireetcanaux.com/" rel="noopener">Office de tourisme de Briare</a></li>
+            <li><a href="https://www.tourismeloiret.com/fr" rel="noopener">Tourisme Loiret</a></li>
+          </ul>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section fond-nuit" id="idees" aria-labelledby="titre-idees">
+    <div class="contenu">
+      <div class="titre-section">
+        <span class="surtitre">Idées de week-end</span>
+        <h2 id="titre-idees">Trois jours de festival, et un peu plus</h2>
+      </div>
+      <div class="grille">
+        {
+          idees.map((i) => (
+            <article class="carte">
+              <h3>{i.quand}</h3>
+              <p class="texte-doux">{i.texte}</p>
+            </article>
+          ))
+        }
+      </div>
+      <div class="boutons">
+        <a class="bouton bouton--rose" href="/billetterie/">Choisir mon pass</a>
+        <a class="bouton bouton--contour" href="/venir/">Comment venir</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section fond-vert" id="faq" aria-labelledby="titre-faq">
+    <div class="contenu">
+      <div class="titre-section">
+        <span class="surtitre">Questions fréquentes</span>
+        <h2 id="titre-faq">Avant de partir</h2>
+      </div>
+      <Faq questions={questions} />
+    </div>
+  </section>
+</Base>
+
+<style>
+  .lieux-autour {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+  }
+
+  .lieux-autour h3 {
+    margin: 0.25rem 0 0.2rem;
+  }
+
+  .lieux-autour__temps {
+    font-family: var(--font-titre);
+    font-size: 1.3rem;
+    background: linear-gradient(180deg, var(--or-clair), var(--or-fonce));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .lieux-autour__ou {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0 0 0.6rem;
+    font-size: 0.9rem;
+    color: var(--rose);
+    font-weight: 600;
+  }
+
+  .lieux-autour__famille {
+    padding: 0.1rem 0.6rem;
+    border-radius: 999px;
+    border: 1px solid rgba(243, 226, 176, 0.5);
+    font-size: 0.75rem;
+    color: var(--creme);
+    font-weight: 600;
+  }
+
+  .lieux-autour__lien {
+    margin: 0.75rem 0 0;
+  }
+
+  .lieux-autour__lien a,
+  .liens-offices a,
+  .lien-carte {
+    display: inline-block;
+    padding: 0.3rem 0;
+  }
+
+  .liens-offices {
+    margin: 0.5rem 0 0;
+    padding-left: 1.1rem;
+  }
+</style>

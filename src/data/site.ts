@@ -163,6 +163,7 @@ export const menuPied: { titre: string; liens: Lien[] }[] = [
     liens: [
       { libelle: "Contact", href: "/infos/#contact" },
       { libelle: "Comment venir", href: "/venir/" },
+      { libelle: "Le week-end dans le Loiret", href: "/week-end-loiret/" },
       { libelle: "Mentions légales", href: "/mentions-legales/" },
       { libelle: "Confidentialité", href: "/confidentialite/" },
     ],

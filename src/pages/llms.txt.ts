@@ -51,6 +51,10 @@ Le festival recrute des bénévoles (accueil et billetterie, bar et restauration
 - Comment venir en train ? Gares de Montargis, Nogent-sur-Vernisson et Gien, depuis Paris-Bercy ou Paris-Gare de Lyon (ligne R) ; covoiturage conseillé.
 - L'entrée est-elle gratuite pour certains ? Oui pour les moins de 11 ans et les personnes en situation de handicap (règle de l'édition 2026).
 
+## Autour du festival (week-end dans le Loiret)
+
+À voir près du Domaine de Briquemault (temps indicatifs en voiture) : Châtillon-Coligny (5 min), l'arboretum national des Barres à Nogent-sur-Vernisson (10 min), les sept écluses de Rogny (15 min), le château de La Bussière (15 min), Montargis et ses canaux, la « Venise du Gâtinais » (25 min), Gien, son château et sa faïencerie (25 min), le pont-canal de Briare (30 min), le chantier médiéval de Guédelon (50 min). Où dormir : camping du festival (avec tous les pass), chambres d'hôtes du domaine, hôtels et gîtes à Montargis, Gien et Briare. Détails : ${SITE}/week-end-loiret/
+
 ## Venir au festival (temps indicatifs en voiture)
 
 ${distances}
@@ -62,6 +66,7 @@ ${distances}
 - [Programmation](${SITE}/programmation/) : les trois jours, la musique et la magie, et le concours du meilleur costume sur le thème de la magie (au sens large : LED, paillettes, couleurs ; les déguisements les plus créatifs sont choisis)
 - [Billetterie](${SITE}/billetterie/) : pass 1, 2 ou 3 jours, camping possible avec tous les pass, gratuités
 - [Venir au festival](${SITE}/venir/) : itinéraires depuis Paris, Orléans, Montargis, Gien, Auxerre…
+- [Le week-end dans le Loiret](${SITE}/week-end-loiret/) : que voir et où dormir autour du festival
 - [Infos pratiques](${SITE}/infos/) : horaires, camping, accessibilité, FAQ, contact
 - [Cashless](${SITE}/cashless/) : recharger son bracelet
 - [Le Domaine de Briquemault](${SITE}/domaine/) : le lieu
