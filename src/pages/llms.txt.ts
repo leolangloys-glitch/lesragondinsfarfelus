@@ -32,7 +32,7 @@ Domaine historique de 10 hectares au bord du Loing, entre Montargis et Gien. Sit
 
 ## L'édition 2026
 
-La 1re édition a eu lieu les 30 et 31 mai 2026 au Domaine de Briquemault : concerts, DJ sets, magie, projections lumineuses sur le manoir. Photos et aftermovie : ${SITE}/edition-2026/
+La 1re édition a eu lieu les 30 et 31 mai 2026 au Domaine de Briquemault : concerts, DJ sets, magie, projections lumineuses sur le manoir. Côté magie : du close-up pendant les deux jours (à table, dans les allées, au milieu du public) et un spectacle de magie sur scène par Antonio et Mao la magicienne. Photos et aftermovie : ${SITE}/edition-2026/
 
 ## Bénévoles
 

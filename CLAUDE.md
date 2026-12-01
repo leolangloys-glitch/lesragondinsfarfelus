@@ -132,7 +132,7 @@ Comment venir, Presse, Contact, Mentions légales, Confidentialité. Menus :
 | Devenir partenaire (Club Ragondins Farfelus VIP, Mécénat, Sponsoring, « Rejoignez l'aventure » + formulaire) | `partenaires.astro` |
 | Le Domaine de Briquemault | `domaine.astro` |
 | Espace presse (accréditation + formulaire, « Ils parlent de nous », en bref, ressources) | `presse.astro` |
-| Édition 2026 (« Vous avez été nombreux, merci encore ! », aftermovie, photothèque) | `edition-2026.astro` |
+| Édition 2026 (« Vous avez été nombreux, merci encore ! », **la magie en 2026** juste après l'en-tête, aftermovie, photothèque, partenaires) | `edition-2026.astro` |
 | Les newsletters (archives) ; chaque lettre a une page web et une version e-mail | `lettres/index.astro`, `lettres/[slug]/` |
 | Mentions légales, confidentialité, page 404 | `mentions-legales.astro`, `confidentialite.astro`, `404.astro` |
 
@@ -170,7 +170,8 @@ dans `src/`).
   - **Revue de presse** (`src/content/presse/*.md`) : média, titre, date, type,
     lien, résumé.
   - **Souvenirs 2026** (`src/data/souvenirs.json`) : aftermovie, aftermovie
-    bénévoles (liens YouTube), photothèque (photo, légende, crédit).
+    bénévoles (liens YouTube), photothèque (photo, légende, crédit), photos
+    de la magie 2026 (`photosMagie`).
   - **Liens et contact** (`src/data/reglages.json`).
   - **Prochaine révélation** (`src/data/revelation.json`, demande de l'équipe,
     décembre 2026) : date et heure (heure de Paris) + ce qui sera révélé
@@ -325,6 +326,22 @@ dans `src/`).
   Photo de nuit de l'Orangerie : à renvoyer (non reçue en fichier).
 - **Édition 2026** : aucun chiffre de fréquentation publié (« vous avez été
   nombreux »). Aftermovies « bientôt publiés ».
+- **La magie en 2026** (demande de l'équipe, décembre 2026 : « mettre plus en
+  avant le récap sur les magiciens ») : **close-up pendant les deux jours** et
+  **spectacle de magie sur scène par Antonio et Mao la magicienne** (noms
+  donnés par l'équipe : artistes de 2026, donc publiables ; orthographe exacte
+  à faire confirmer). Composant `src/components/Magie2026.astro` : section
+  complète `#magie` sur Édition 2026 (2 cartes + 5 photos : une grande puis
+  2 × 2 sur téléphone, 5 en ligne sur grand écran), carte courte dans « Retour
+  sur 2026 » de l'accueil, phrase avec lien sous les plateaux de la
+  Programmation, `llms.txt`, données `Festival` 2026 (`performer`). Photos
+  envoyées par l'équipe (`public/medias/souvenirs/2026-magie-*.webp`),
+  vérifiées sans doublon ; sur `2026-magie-close-up-table.webp`, le visage
+  d'un enfant (t-shirt à requins, au bord gauche) est **flouté**. Le public
+  est reconnaissable sur plusieurs photos : accord à vérifier par l'équipe.
+  Les légendes ne nomment pas les magiciens (on ne sait pas qui est sur
+  quelle photo). Photothèque : `visionneuse={false}` pour une 2e galerie sur
+  la même page.
 
 ## La page d'accueil : l'entrée par le miroir
 

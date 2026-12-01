@@ -38,6 +38,33 @@
       "credit": "Domaine de Briquemault"
     }
   ],
+  "photosMagie": [
+    {
+      "image": "/medias/souvenirs/2026-magie-close-up-tente.webp",
+      "legende": "Magie en close-up à table, sous la tente",
+      "credit": ""
+    },
+    {
+      "image": "/medias/souvenirs/2026-magie-scene.webp",
+      "legende": "Le spectacle de magie sur scène",
+      "credit": ""
+    },
+    {
+      "image": "/medias/souvenirs/2026-magie-close-up-table.webp",
+      "legende": "Close-up à table, au cœur du public",
+      "credit": ""
+    },
+    {
+      "image": "/medias/souvenirs/2026-magie-cartes.webp",
+      "legende": "Un tour de cartes au milieu des festivaliers",
+      "credit": ""
+    },
+    {
+      "image": "/medias/souvenirs/2026-magie-pieces.webp",
+      "legende": "Un tour de pièces, au détour d'une allée",
+      "credit": ""
+    }
+  ],
   "videosBenevoles": [
     {
       "video": "/medias/benevoles/2026-bar-danse.mp4",

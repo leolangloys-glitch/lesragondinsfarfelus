@@ -327,7 +327,7 @@ export function edition2026Schema(images: string[], sponsors: { nom: string; lie
     "@id": `${SITE}/edition-2026/#festival-2026`,
     name: `${festival.nom} 2026`,
     description:
-      "Première édition du festival de musique et de magie Les Ragondins Farfelus, les 30 et 31 mai 2026 au Domaine de Briquemault (Loiret) : concerts, DJ sets, magie, projections lumineuses sur le manoir.",
+      "Première édition du festival de musique et de magie Les Ragondins Farfelus, les 30 et 31 mai 2026 au Domaine de Briquemault (Loiret) : concerts, DJ sets, magie en close-up pendant les deux jours, spectacle de magie sur scène par Antonio et Mao la magicienne, projections lumineuses sur le manoir.",
     startDate: "2026-05-30",
     endDate: "2026-05-31",
     eventStatus: "https://schema.org/EventScheduled",
@@ -337,6 +337,11 @@ export function edition2026Schema(images: string[], sponsors: { nom: string; lie
     image: images.map((i) => new URL(i, SITE).href),
     location: { "@id": `${SITE}/domaine/#lieu`, "@type": "Place", name: festival.lieu.nom, address: adressePostale },
     organizer: { "@type": "Organization", "@id": `${SITE}/#organisation`, name: festival.nom, url: `${SITE}/` },
+    // Les magiciens du spectacle sur scène 2026 (donnés par l'équipe, décembre 2026)
+    performer: [
+      { "@type": "Person", name: "Antonio", jobTitle: "Magicien" },
+      { "@type": "Person", name: "Mao la magicienne", jobTitle: "Magicienne" },
+    ],
     sponsor: sponsors.map((s) => ({ "@type": "Organization", name: s.nom, ...(s.lien ? { url: s.lien } : {}) })),
     superEvent: { "@type": "EventSeries", name: festival.nom, url: `${SITE}/` },
   };

@@ -14,9 +14,11 @@ interface Props {
   photos: Photo[];
   vides?: number;
   limite?: number;
+  // false pour une 2e photothèque sur la même page : elle utilise la visionneuse de la 1re
+  visionneuse?: boolean;
 }
 
-const { photos, vides = 6, limite } = Astro.props;
+const { photos, vides = 6, limite, visionneuse = true } = Astro.props;
 const liste = limite ? photos.slice(0, limite) : photos;
 ---
 
@@ -49,13 +51,17 @@ const liste = limite ? photos.slice(0, limite) : photos;
   )
 }
 
-<dialog class="visionneuse" aria-label="Photo agrandie">
-  <form method="dialog">
-    <button class="visionneuse__fermer" type="submit" aria-label="Fermer">×</button>
-  </form>
-  <img alt="" />
-  <p class="visionneuse__legende"></p>
-</dialog>
+{
+  visionneuse && (
+    <dialog class="visionneuse" aria-label="Photo agrandie">
+      <form method="dialog">
+        <button class="visionneuse__fermer" type="submit" aria-label="Fermer">×</button>
+      </form>
+      <img alt="" />
+      <p class="visionneuse__legende" />
+    </dialog>
+  )
+}
 
 <script>
   const visionneuse = document.querySelector<HTMLDialogElement>(".visionneuse");
