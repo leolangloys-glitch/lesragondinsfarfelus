@@ -214,6 +214,15 @@ dans `src/`).
   contact > Newsletter » : le formulaire du site l'envoie directement
   (`Newsletter.astro`, champs `EMAIL`, `email_address_check`, `locale`).
   Avec un autre outil, le bouton mène simplement à son lien.
+- **Newsletter n° 1 « Le miroir se rouvre »** (texte du plan de campagne de
+  l'équipe) : **brouillon** dans l'administration
+  (`src/content/lettres/2026-12-le-miroir-se-rouvre.md`, couverture
+  `public/medias/lettres/2026-12-couverture-manoir.jpg`). À relire, cocher
+  « Publiée » le **mardi 8 décembre** (annonce officielle), puis l'importer dans
+  Brevo. Elle annonce la billetterie le vendredi 11 décembre à 12 h et l'accès
+  anticipé du jeudi 10 : à corriger si ces dates changent. Le calendrier des
+  newsletters suivantes est dans Asana (projets « Ragondins · Décembre »,
+  « Janvier » et « Ragondins · Newsletters »).
 - Envoyer une lettre : l'écrire dans l'administration (« Newsletters »), la
   publier, puis dans Brevo créer une campagne > « Importer depuis une URL »
   avec `https://lesragondinsfarfelus.com/lettres/NOM-DE-LA-LETTRE/email/`
