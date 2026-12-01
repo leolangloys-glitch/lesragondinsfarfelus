@@ -337,14 +337,49 @@ dans `src/`).
   Photo de nuit de l'Orangerie : à renvoyer (non reçue en fichier).
 - **Édition 2026** : aucun chiffre de fréquentation publié (« vous avez été
   nombreux »). Aftermovies « bientôt publiés ».
+- **Aftermovie (décembre 2026)** : l'équipe a envoyé 15 vols de drone FPV
+  (liens OneDrive, 4K, ≈ 110 Go en tout : trop lourds à télécharger ; les
+  versions HD se récupèrent par le lecteur OneDrive, en morceaux de 5 s).
+  Seuls **DJI_0084 et DJI_0083** sont tournés au crépuscule pendant le
+  festival (scène éclairée, orangerie violette, allée illuminée avec du
+  public, tours du château fort et douves, panoramas) ; les 13 autres sont de
+  jour, pendant le montage (domaine, scènes, tentes, orangerie vide).
+  **Décision : ne pas utiliser d'images d'autres événements pour faire croire
+  à plus de monde** (droits d'auteur, publicité trompeuse). Pistes proposées :
+  teaser 2027 « Le miroir se rouvre » (drone + photos 2026 animées + magie),
+  vidéos des festivaliers, bénévoles et du vidéaste 2026 (avec accord), et un
+  vrai tournage de nuit en 2027. En attente : une musique (droits) et les
+  vidéos 2026. Vidéos Instagram (illisibles sans connexion, donc à envoyer en
+  fichiers d'origine) : le reel de @flavie.prsn et du Domaine (photo de
+  groupe de l'équipe et des bénévoles 2026 ; **accord de Flavie confirmé par
+  l'équipe**, mais sa musique, Amy Macdonald, est protégée : à retirer) et la
+  vidéo du **Bal des Ragondins Maudits** (Halloween, 31 octobre 2026,
+  Orangerie, DJ Dranok, environ 300 personnes, avec @maolamagicienne) :
+  utilisable en le disant, jamais présentée comme le festival de mai.
+- **La musique en 2026** (demande de l'équipe, décembre 2026 : « on dirait que
+  c'est juste un festival de magie ») : parrain **Francis Lockwood** (pianiste)
+  et, sur scène, Roabee, The Procrastinators, Cherry Pop, Olivier Broca, Jay,
+  Phil Figuera, Bernice Duo (noms dictés par l'équipe : **orthographe à
+  vérifier**, introuvables en ligne). Données modifiables dans l'administration
+  (« Souvenirs 2026 > La musique en 2026 » : `musique2026` et
+  `photosMusique` = les 4 photos de concerts). Composant `Musique2026.astro`
+  (section `#musique`, avant la magie, sur Édition 2026 : parrain en arche
+  dorée, noms en « billets », photos, puis « en 2027 : 24 groupes, artistes et
+  DJ… têtes d'affiche » pour ne pas laisser croire à une programmation
+  identique) ; carte d'accueil commune musique + magie (`Artistes2026.astro`,
+  photo de concert absente des 4 photos de l'accueil) ; rappel sur la
+  Programmation, `llms.txt`, données `Festival` 2026 (`performer`). La
+  photothèque de la page Édition 2026 n'y répète pas les photos des sections
+  musique et magie. Pas de genre musical attribué aux artistes de 2026 (non
+  connu ; 2027 = pas de jazz).
 - **La magie en 2026** (demande de l'équipe, décembre 2026 : « mettre plus en
   avant le récap sur les magiciens ») : **close-up pendant les deux jours** et
   **spectacle de magie sur scène par Antonio et Mao la magicienne** (noms
   donnés par l'équipe : artistes de 2026, donc publiables ; orthographe exacte
   à faire confirmer). Composant `src/components/Magie2026.astro` : section
   complète `#magie` sur Édition 2026 (2 cartes + 5 photos : une grande puis
-  2 × 2 sur téléphone, 5 en ligne sur grand écran), carte courte dans « Retour
-  sur 2026 » de l'accueil, phrase avec lien sous les plateaux de la
+  2 × 2 sur téléphone, 5 en ligne sur grand écran), carte commune musique + magie
+  dans « Retour sur 2026 » de l'accueil (`Artistes2026.astro`), phrase avec lien sous les plateaux de la
   Programmation, `llms.txt`, données `Festival` 2026 (`performer`). Photos
   envoyées par l'équipe (`public/medias/souvenirs/2026-magie-*.webp`),
   vérifiées sans doublon ; sur `2026-magie-close-up-table.webp`, le visage
@@ -391,6 +426,15 @@ dans `src/`).
   le miroir » recentrés aussi, `0.5163` dans `miroir-eau.ts`) : miroir,
   escalier et damier sont maintenant tous au milieu de l'écran. Ne pas revenir
   aux positions exactes de l'affiche.
+- **Ciel étoilé** derrière le miroir (demande de l'équipe, décembre 2026,
+  d'après un visuel de la graphiste : « je préfère le ciel étoilé derrière »,
+  mais **garder la forme du miroir actuel**, pas le miroir ovale couché du
+  visuel). `.affiche__ciel` dans `index.astro` : poussière d'étoiles fixe
+  (`public/brouillon/etoiles-fines.svg`) + deux couches d'étoiles plus vives
+  qui scintillent à tour de rôle (`etoiles-vives-a.svg`, `-b.svg`, petites
+  étoiles à 4 branches comme sur le visuel) ; fichiers SVG générés (graine
+  fixe), animation coupée avec « réduire les animations ». L'intérieur du
+  miroir (l'eau) reste sans étoiles.
 - Le sol est un SVG extensible qui reproduit celui de la graphiste (mêmes
   couleurs, même perspective, même découpe) pour remplir tout l'écran :
   `python3 -I outils/sol-damier.py public/brouillon/sol-damier.webp public/brouillon/sol-damier.svg`
