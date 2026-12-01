@@ -651,7 +651,10 @@ dans `src/`).
   durées.
 - Crédit de la graphiste (Cécilie Larroya, `festival.graphiste` dans
   `site.ts`) : mentions légales, pied de page de toutes les pages, ressources
-  de l'espace presse et `llms.txt`.
+  de l'espace presse et `llms.txt`. **Décision de l'équipe (décembre 2026) :
+  crédits discrets partout, c'est très bien ainsi ; pas de mention sur l'écran
+  du miroir.** Idée : une newsletter sur son univers visuel, si elle est
+  d'accord (l'équipe lui demande).
 - Ne jamais demander ni accepter les mots de passe OVH ou GitHub : l'équipe
   fait elle-même les réglages, on la guide.
 - Après : inscription du festival dans les agendas
