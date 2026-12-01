@@ -364,6 +364,13 @@ dans `src/`).
   festivaliers, pelouse et orangerie violette, tours du château, **la voyante**
   (le drone entre par une fenêtre, au ralenti ; animation 2026 à garder), cours
   vues du ciel, dates 2027. Plan d'ouverture en panorama retiré (pas aimé).
+  v3 jugée « pas du tout assez dynamique » ; **v4** (≈ 45 s) : plans de 1,5 à
+  3 s, drone accéléré, coups de zoom et éclairs aux coupes, vidéos iPhone de
+  l'équipe ; voyante coupée **avant la dame qui a peur** ; plus de vidéo floue
+  du bar (remplacée par l'originale, nette). **Les t-shirts roses ou verts au
+  logo = bénévoles et techniciens** (pas le public) : leurs vidéos (montage,
+  briefing, bar, régie, fête de l'équipe) vont dans un passage « Dans les
+  coulisses », jamais présentées comme la foule du festival.
   **Jeux en bois** (autre animation 2026) : introuvables dans les vols drone ;
   vidéos de téléphone demandées. Musique : à ajouter dans Instagram (bibliothèque
   de l'appli) ou morceau aux droits fournis par l'équipe. Les fichiers et
