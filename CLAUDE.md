@@ -356,6 +356,18 @@ dans `src/`).
   vidéo du **Bal des Ragondins Maudits** (Halloween, 31 octobre 2026,
   Orangerie, DJ Dranok, environ 300 personnes, avec @maolamagicienne) :
   utilisable en le disant, jamais présentée comme le festival de mai.
+  **Teaser (décembre 2026)** : v1 avec photos refusée (« que des vidéos ») ;
+  **v3 envoyée à l'équipe** (67 s, 16:9 et 9:16, sans musique, cartons aux
+  couleurs du site) : grande scène éclairée avec le public, bar des bénévoles
+  (sans la fin où apparaît une marque de bière : pas d'alcool dans la
+  communication), allée et manoir illuminés en rose et vert avec les
+  festivaliers, pelouse et orangerie violette, tours du château, **la voyante**
+  (le drone entre par une fenêtre, au ralenti ; animation 2026 à garder), cours
+  vues du ciel, dates 2027. Plan d'ouverture en panorama retiré (pas aimé).
+  **Jeux en bois** (autre animation 2026) : introuvables dans les vols drone ;
+  vidéos de téléphone demandées. Musique : à ajouter dans Instagram (bibliothèque
+  de l'appli) ou morceau aux droits fournis par l'équipe. Les fichiers et
+  scripts de montage sont dans les notes de session, pas dans le dépôt.
 - **La musique en 2026** (demande de l'équipe, décembre 2026 : « on dirait que
   c'est juste un festival de magie ») : parrain **Francis Lockwood** (pianiste)
   et, sur scène, The Procrastinators, Cherry Pop, Olivier Broca, Jay,
