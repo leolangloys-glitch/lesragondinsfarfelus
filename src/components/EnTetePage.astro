@@ -18,9 +18,13 @@ const { surtitre, titre, intro } = Astro.props;
     {intro && <p class="intro">{intro}</p>}
     <slot />
   </div>
+  <!-- Cadre doré de décor, très transparent (16 % sur téléphone) : une version
+       légère suffit, d'où un « sizes » volontairement petit sur téléphone. -->
   <img
     class="ouverture-page__cadre"
-    src="/brouillon/cadre-or.webp"
+    src="/brouillon/cadre-or-840.webp"
+    srcset="/brouillon/cadre-or-500.webp 500w, /brouillon/cadre-or-840.webp 840w, /brouillon/cadre-or.webp 1007w"
+    sizes="(max-width: 640px) 160px, 490px"
     alt=""
     width="1007"
     height="1292"

@@ -9,6 +9,9 @@ export default defineConfig({
   // Adresse du site (domaine acheté chez OVH).
   // Elle sert au plan du site et aux adresses « canoniques » lues par Google.
   site: "https://lesragondinsfarfelus.com",
+  // Le CSS est écrit directement dans chaque page (il est petit) : le texte
+  // s'affiche sans attendre un fichier de plus, surtout sur téléphone.
+  build: { inlineStylesheets: "always" },
   integrations: [
     sitemap({
       // Les pages légales n'ont pas besoin d'être mises en avant.

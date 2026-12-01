@@ -263,6 +263,15 @@ export function faqSchema(questions: { q: string; r: string }[]) {
 
 // Données structurées « Festival » (dates, lieu, programme, billetterie).
 export function evenementSchema(siteUrl = SITE) {
+  const organisateur = { "@type": "Organization", "@id": `${siteUrl}/#organisation`, name: festival.nom, url: `${siteUrl}/` };
+  const billets = {
+    "@type": "Offer",
+    url: `${siteUrl}/billetterie/`,
+    priceCurrency: "EUR",
+    availability: "https://schema.org/PreOrder",
+  };
+  // Chaque jour est décrit en entier (lieu avec adresse, image, organisateur,
+  // billets) : Google lit chaque sous-événement comme un événement à part.
   const jour = (date: string, nom: string, description: string) => ({
     "@type": "Event",
     name: `${festival.nom} 2027 · ${nom}`,
@@ -271,7 +280,10 @@ export function evenementSchema(siteUrl = SITE) {
     endDate: date,
     eventStatus: "https://schema.org/EventScheduled",
     eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
-    location: { "@id": `${siteUrl}/domaine/#lieu` },
+    location: lieuSchema(),
+    image: [`${siteUrl}/partage/festival-16x9.jpg`, `${siteUrl}/partage/festival-4x3.jpg`, `${siteUrl}/partage/festival-1x1.jpg`],
+    organizer: organisateur,
+    offers: billets,
   });
   return {
     "@context": "https://schema.org",
@@ -297,13 +309,8 @@ export function evenementSchema(siteUrl = SITE) {
     audience: { "@type": "Audience", audienceType: "Adultes le vendredi et le samedi ; familles et enfants le dimanche" },
     isAccessibleForFree: false,
     location: lieuSchema(),
-    offers: {
-      "@type": "Offer",
-      url: `${siteUrl}/billetterie/`,
-      priceCurrency: "EUR",
-      availability: "https://schema.org/PreOrder",
-    },
-    organizer: { "@type": "Organization", "@id": `${siteUrl}/#organisation`, name: festival.nom, url: `${siteUrl}/` },
+    offers: billets,
+    organizer: organisateur,
     subEvent: [
       jour("2027-05-28", "Vendredi : l'éveil, la soirée d'ouverture", "Ouverture du camping, 6 groupes, artistes et DJ (concerts puis DJ sets tard dans la nuit) et 3 à 4 magiciens sur scène et en close-up."),
       jour("2027-05-29", "Samedi : la grande nuit", "13 groupes, artistes et DJ, 5 à 6 magiciens sur scène et en close-up, soirée têtes d'affiche."),

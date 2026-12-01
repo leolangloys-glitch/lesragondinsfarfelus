@@ -486,6 +486,27 @@ dans `src/`).
   entièrement parcourue sur téléphone : accueil 1,6 → 0,85 Mo, Édition 2026
   1,6 → 0,8 Mo, Bénévoles 4,1 → 1,8 Mo, Domaine 1,9 → 1,4 Mo.
 - Liens du pied de page : zone de toucher d'au moins 32 px de haut.
+- **Audit du site en ligne (01/12/2026, Lighthouse téléphone)** : SEO 100 et
+  accessibilité 100 partout ; performance 94 à 99 sur les pages intérieures,
+  75 sur l'accueil (l'eau du miroir en WebGL : en test, sans carte graphique,
+  elle pèse sur le processeur ; sur un vrai téléphone elle est fluide ; la
+  boucle s'arrête déjà quand l'eau est calme). Corrigé ensuite :
+  - formulaires : plus d'attribut `action="mailto:…"` (Chrome le signalait
+    « non sécurisé », note « bonnes pratiques » 79 sur Bénévoles) ; l'envoi
+    passe par le script, le bouton est inactif sans JavaScript ;
+  - logo de l'en-tête : `logo-mini.webp` (270 px, 25 Ko au lieu de 85) ;
+    cadre doré des pages intérieures : `cadre-or-500` / `-840` (décor très
+    transparent) ;
+  - CSS écrit dans chaque page (`build.inlineStylesheets: "always"`) ;
+  - logos partenaires avec largeur et hauteur (lues par `sharp`) ;
+  - données « Festival » : chaque jour (`subEvent`) a son lieu avec adresse,
+    ses images, l'organisateur et les billets ;
+  - titres raccourcis (Billetterie, Partenaires, Presse) ; description des
+    mentions légales ; `llms.txt` : révélations et newsletter.
+  Non modifiable : GitHub Pages met en cache 10 min seulement (note « cache »).
+- **Attention au nom** : un autre événement « Ragondin » existe (billetterie
+  HelloAsso d'une autre association, août 2026). Toujours écrire le nom
+  complet « Les Ragondins Farfelus » + « Loiret » / « Briquemault ».
 - Contenus éditables : collections Astro dans `src/content.config.ts`
   (artistes, lettres, presse) ; vidéos YouTube et lecteur Spotify chargés
   seulement au clic (RGPD) : `src/components/Video.astro`, `src/lib/medias.ts`.
@@ -538,7 +559,9 @@ dans `src/`).
   (pas seulement `sitemap-index.xml`). Fait le 17/11/2026 : plan du site
   envoyé, indexation demandée pour l'accueil, `/programmation/` et
   `/domaine/`. Première mise en ligne faite par Claude sur demande : PR
-  `leolangloys-glitch/lesragondinsfarfelus#9` (17/11/2026).
+  `leolangloys-glitch/lesragondinsfarfelus#9` (17/11/2026). Puis
+  `leolangloys-glitch/lesragondinsfarfelus#10` (01/12/2026 : photos allégées,
+  juridique, compte à rebours, newsletter Brevo) et les corrections de l'audit.
 - Mentions légales et confidentialité : éditeur association **7 DE COEUR**,
   association déclarée, siège à la mairie de Sainte-Geneviève-des-Bois, SIRET
   104 227 723 00012, contact contact@domainedebriquemault.com (aussi contact

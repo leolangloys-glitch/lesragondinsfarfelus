@@ -30,7 +30,10 @@ interface Props {
 }
 
 const { id, sujet, champs, bouton, lienExterne, destinataire = contact } = Astro.props;
-const mailto = `mailto:${destinataire}?subject=${encodeURIComponent(sujet)}`;
+// Pas d'attribut action="mailto:…" sur le formulaire : Chrome le signale comme
+// « formulaire non sécurisé ». L'envoi passe par le script ; sans JavaScript,
+// le bouton reste inactif et l'adresse e-mail affichée sous le formulaire
+// prend le relais.
 const groupe = (c: Champ) => c.type === "cases" || c.type === "choix";
 ---
 
@@ -42,7 +45,7 @@ const groupe = (c: Champ) => c.type === "cases" || c.type === "choix";
       </a>
     </p>
   ) : (
-    <form class="formulaire" id={id} action={mailto} method="post" enctype="text/plain" data-destinataire={destinataire} data-sujet={sujet}>
+    <form class="formulaire" id={id} data-destinataire={destinataire} data-sujet={sujet}>
       <div class="formulaire__champs">
         {champs.map((c) =>
           groupe(c) ? (
@@ -120,7 +123,7 @@ const groupe = (c: Champ) => c.type === "cases" || c.type === "choix";
         le message prêt&nbsp;: il ne reste qu'à l'envoyer. Vous pouvez aussi nous écrire directement à&#32;
         <a href={`mailto:${destinataire}`}>{destinataire}</a>.
       </p>
-      <button class="bouton bouton--rose" type="submit">
+      <button class="bouton bouton--rose formulaire__envoyer" type="submit" disabled>
         {bouton}
       </button>
       <div class="formulaire__merci" role="status" hidden>
@@ -158,6 +161,9 @@ const groupe = (c: Champ) => c.type === "cases" || c.type === "choix";
   }
 
   document.querySelectorAll<HTMLFormElement>("form.formulaire").forEach((form) => {
+    // Le bouton n'est actif qu'avec JavaScript (voir le commentaire du formulaire)
+    const envoyer = form.querySelector<HTMLButtonElement>(".formulaire__envoyer");
+    if (envoyer) envoyer.disabled = false;
     // Au moins une case cochée dans les questions à cases obligatoires
     const groupes = form.querySelectorAll<HTMLFieldSetElement>("fieldset[data-requis]");
     const verifierGroupes = () =>

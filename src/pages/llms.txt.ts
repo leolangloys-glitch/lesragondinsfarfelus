@@ -19,12 +19,12 @@ export const GET: APIRoute = () => {
 - Musique : DJ sets, pop, rock et électro. Magie : une magie fun, impressionnante et pleine de surprises, sur scène et en close-up dans le public ; spectacles de magie pour les enfants le dimanche.
 - Programme : vendredi, ouverture du camping, 6 groupes, artistes et DJ (concerts puis DJ sets) et 3 à 4 magiciens ; samedi, 13 groupes, artistes et DJ, 5 à 6 magiciens et soirée têtes d'affiche ; dimanche, journée des familles avec 5 groupes, artistes et DJ et 5 magiciens (dont des spectacles pour les enfants). Au total 24 groupes, artistes et DJ côté musique, et 13 à 15 magiciens.
 - Deux façons de vivre la magie : sur scène (spectacles) et en close-up (magie de tout près, au milieu du public).
-- Têtes d'affiche : annoncées prochainement sur ${SITE}/programmation/.
+- Têtes d'affiche et artistes : révélés au fil des semaines sur ${SITE}/programmation/ (compte à rebours avant chaque révélation).
 - Public : vendredi et samedi plutôt pour un public adulte ; dimanche, journée des familles ouverte aux plus jeunes. Entrée gratuite pour les moins de 11 ans et les personnes en situation de handicap.
 - Hébergement : camping sur place dès le vendredi après-midi ; chambres d'hôtes au domaine.
 - Paiement sur place : bracelet cashless.
 - Concours du meilleur costume sur le thème de la magie, pris au sens large : on vient déguisé, LED, paillettes et couleurs bienvenues ; les déguisements les plus créatifs sont choisis.
-- Organisateur : association ${festival.editeur} (association déclarée, Sainte-Geneviève-des-Bois). Contact : ${contact}.${liensExternes.instagram ? `\n- Instagram officiel : ${liensExternes.instagram} (annonces des artistes et de la billetterie).` : ""}
+- Organisateur : association ${festival.editeur} (association déclarée, Sainte-Geneviève-des-Bois). Contact : ${contact}.${liensExternes.instagram ? `\n- Instagram officiel : ${liensExternes.instagram} (annonces des artistes et de la billetterie).` : ""}${liensExternes.newsletter ? `\n- Newsletter : inscription gratuite en bas de chaque page du site (programmation, ouverture de la billetterie, surprises).` : ""}
 
 ## Le lieu : le Domaine de Briquemault
 
