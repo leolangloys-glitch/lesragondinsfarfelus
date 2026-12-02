@@ -91,7 +91,6 @@ const jours = [
   -->
   <div class="entree" data-etat="affiche">
     <div class="affiche">
-      <div class="affiche__ciel" aria-hidden="true"><span></span><span></span></div>
       <img class="affiche__sol" src="/brouillon/sol-damier.svg" alt="" width="6660" height="1596" />
       <canvas class="affiche__eau" aria-hidden="true"></canvas>
       <img
@@ -591,54 +590,6 @@ const jours = [
         #072223 100%
       );
     pointer-events: none;
-  }
-
-  /*
-    Le ciel étoilé (demande de l'équipe, décembre 2026, d'après un visuel de la
-    graphiste) : une poussière d'étoiles fixe, et deux couches d'étoiles plus
-    vives qui scintillent doucement à tour de rôle (rien ne bouge avec
-    « réduire les animations »). Étoiles en SVG : nettes sur tous les écrans.
-    Le miroir garde sa forme ; son intérieur (l'eau) reste sans étoiles.
-  */
-  .affiche__ciel {
-    position: absolute;
-    z-index: -1;
-    left: 51.63%;
-    top: 49%;
-    width: max(260vmax, 300%);
-    height: max(260vmax, 300%);
-    transform: translate(-50%, -50%);
-    background: url("/brouillon/etoiles-fines.svg");
-    pointer-events: none;
-  }
-
-  .affiche__ciel span {
-    position: absolute;
-    inset: 0;
-    background: url("/brouillon/etoiles-vives-a.svg");
-    animation: scintiller 5s ease-in-out infinite alternate;
-    will-change: opacity;
-  }
-
-  .affiche__ciel span + span {
-    background-image: url("/brouillon/etoiles-vives-b.svg");
-    animation-duration: 7s;
-    animation-delay: -3.5s;
-  }
-
-  @keyframes scintiller {
-    from {
-      opacity: 1;
-    }
-    to {
-      opacity: 0.2;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .affiche__ciel span {
-      animation: none;
-    }
   }
 
   .affiche__sol,
