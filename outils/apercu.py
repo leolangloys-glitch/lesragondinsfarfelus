@@ -70,7 +70,7 @@ def reecrire(html, principale):
 
 for page in sorted(dist.rglob("index.html")):
     chemin = str(page.parent.relative_to(dist)).replace(".", "")
-    if chemin == "admin" or chemin.endswith("/email"):
+    if (page.parent / "config.yml").exists() or chemin.endswith("/email"):
         continue  # l'administration et les versions e-mail ne servent pas dans l'aperçu
     html = reecrire(page.read_text(), chemin == "")
     (sortie / nom_page(chemin)).write_text(html)

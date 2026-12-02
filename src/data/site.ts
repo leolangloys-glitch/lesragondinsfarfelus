@@ -73,7 +73,7 @@ export const trajets: { region: string; titre: string; villes: Trajet[] }[] = [
 ];
 
 // Liens vers les outils externes (billetterie, newsletter, formulaires, réseaux).
-// Ils se modifient dans l'interface d'administration (/admin/, « Réglages »),
+// Ils se modifient dans l'interface d'administration (« Réglages »),
 // qui écrit dans src/data/reglages.json : les boutons s'activent tout seuls.
 import reglages from "./reglages.json";
 

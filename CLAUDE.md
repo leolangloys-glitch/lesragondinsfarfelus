@@ -145,10 +145,10 @@ l'administration, « Liens et contact ») et repris par `liensExternes`
 compléter sont marqués avec la classe `a-completer` (chercher `a-completer`
 dans `src/`).
 
-## L'interface d'administration (`/admin/`)
+## L'interface d'administration (adresse secrète)
 
 - **Sveltia CMS** (version figée 0.256.1, chargée depuis unpkg), configuré dans
-  `public/admin/config.yml`. Pas de serveur ni de base de données : chaque
+  `config.yml`. Pas de serveur ni de base de données : chaque
   enregistrement crée un commit sur **`main`**, le site se reconstruit tout seul
   (≈ 2 min). Elle ne fonctionne donc **qu'une fois le site fusionné dans
   `main` et en ligne**.
@@ -159,8 +159,23 @@ dans `src/`).
   collaborateurs (Settings > Collaborators), puis jeton « classic » avec la
   case `public_repo` (un jeton fine-grained personnel ne donne pas accès au
   dépôt de quelqu'un d'autre). Le jeton reste sur leur ordinateur : ne jamais
-  le demander ni l'écrire dans le dépôt. Page `noindex` et interdite dans
-  `robots.txt`.
+  le demander ni l'écrire dans le dépôt.
+- **Adresse secrète** (demande de l'équipe, 02/12/2026 : « si quelqu'un fait
+  /admin, que ce soit vraiment secret ») : l'administration n'est plus à
+  `/admin/` (qui donne une page 404) mais dans un dossier au nom difficile à
+  deviner, `public/loge-…/` (le dossier de `public/` qui contient
+  `config.yml`). **Ne jamais écrire cette adresse sur le site** : ni lien, ni
+  `robots.txt` (qui la dévoilerait ; la page est `noindex, nofollow`), ni
+  commentaire. Les outils la reconnaissent à son `config.yml`
+  (`referencement.mjs`, `apercu.py`). Le dépôt étant public, le nom du dossier
+  y reste visible : c'est de la discrétion contre les robots et les curieux ;
+  la vraie protection reste le jeton GitHub (et la double vérification du
+  compte GitHub, conseillée à l'équipe). Mot de passe écrit dans la page :
+  refusé (un site statique ne peut pas garder de secret). Piste proposée :
+  bouton « Se connecter avec GitHub » (e-mail + mot de passe GitHub, sans
+  jeton à copier), qui demande un petit service gratuit (Sveltia CMS
+  Authenticator sur Cloudflare Workers) + une application OAuth GitHub, puis
+  `base_url` dans `config.yml` : en attente de l'équipe.
 - Ce qu'on y modifie :
   - **Artistes** (`src/content/artistes/*.md`) : nom, publié oui/non, jour,
     plateau, style, horaire, photo, accroche, ordre, lien d'écoute (Spotify,
@@ -603,7 +618,7 @@ dans `src/`).
 - Contenus éditables : collections Astro dans `src/content.config.ts`
   (artistes, lettres, presse) ; vidéos YouTube et lecteur Spotify chargés
   seulement au clic (RGPD) : `src/components/Video.astro`, `src/lib/medias.ts`.
-- L'aperçu ignore `/admin/` et les versions e-mail des lettres.
+- L'aperçu ignore l'administration et les versions e-mail des lettres.
 - `public/brouillon/` : visuels de la graphiste (logo, miroir, escalier, sol,
   image de partage). **La graphiste a donné son accord (novembre 2026)** : ils
   sont maintenant dans le dépôt et seront publiés avec le site.
@@ -625,7 +640,7 @@ dans `src/`).
   explicitement** (« mets en ligne », accord de l'équipe le 17/11/2026) :
   créer la demande de fusion vers `main` (API REST de GitHub, `gh api`),
   la fusionner, puis suivre la publication (onglet Actions) jusqu'aux trois
-  coches vertes. Jamais sans demande. L'administration (`/admin/`) écrit
+  coches vertes. Jamais sans demande. L'administration écrit
   directement dans `main` : bien partir de `origin/main` à jour.
 - **Zone DNS chez OVH (faite le 16/11/2026, vérifiée sur le DNS public)** :
   4 A `@` vers 185.199.108.153, .109.153, .110.153, .111.153 ; 4 AAAA `@` vers

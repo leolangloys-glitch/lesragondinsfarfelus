@@ -25,7 +25,8 @@ const ORDRE = [
   "/edition-2026/",
   "/lettres/",
 ];
-const EXCLUS = /^\/(admin|mentions-legales|confidentialite)\/|\/email\/$|^\/404/;
+// (l'administration, dont l'adresse est secrète, est reconnue à son fichier config.yml)
+const EXCLUS = /^\/(mentions-legales|confidentialite)\/|\/email\/$|^\/404/;
 
 const VIDES = new Set(["img", "br", "hr", "input", "meta", "link", "source", "wbr", "area", "col", "embed", "track"]);
 const BALISES_IGNOREES = new Set(["script", "style", "svg", "noscript", "template", "dialog", "form", "button", "select", "textarea", "nav", "video", "canvas", "iframe"]);
@@ -126,7 +127,7 @@ export default function referencement() {
       },
       "astro:build:done": async ({ dir, logger }) => {
         const dist = fileURLToPath(dir);
-        const toutes = (await pagesDe(dist)).filter((p) => !EXCLUS.test(p));
+        const toutes = (await pagesDe(dist)).filter((p) => !EXCLUS.test(p) && !existsSync(path.join(dist, p, "config.yml")));
         const pages = [...ORDRE.filter((p) => toutes.includes(p)), ...toutes.filter((p) => !ORDRE.includes(p)).sort()];
 
         // 1. llms-full.txt

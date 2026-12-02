@@ -1,4 +1,4 @@
-// Contenus modifiables dans l'interface d'administration (/admin/) :
+// Contenus modifiables dans l'interface d'administration :
 // artistes, lettres d'information (newsletter) et revue de presse.
 // Chaque fiche est un fichier Markdown ; « publie: false » = brouillon invisible.
 import { defineCollection } from "astro:content";
