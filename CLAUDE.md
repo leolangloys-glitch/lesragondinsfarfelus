@@ -162,9 +162,8 @@ dans `src/`).
   le demander ni l'écrire dans le dépôt.
 - **Adresse secrète** (demande de l'équipe, 02/12/2026 : « si quelqu'un fait
   /admin, que ce soit vraiment secret ») : l'administration n'est plus à
-  `/admin/` (qui donne une page 404) mais dans un dossier au nom difficile à
-  deviner, `public/loge-…/` (le dossier de `public/` qui contient
-  `config.yml`). **Ne jamais écrire cette adresse sur le site** : ni lien, ni
+  `/admin/` (qui donne une page 404) mais à **`/camo/`** (nom choisi par
+  l'équipe, en minuscules : `/Camo/` donne une 404), dossier `public/camo/`. **Ne jamais écrire cette adresse sur le site** : ni lien, ni
   `robots.txt` (qui la dévoilerait ; la page est `noindex, nofollow`), ni
   commentaire. Les outils la reconnaissent à son `config.yml`
   (`referencement.mjs`, `apercu.py`). Le dépôt étant public, le nom du dossier
