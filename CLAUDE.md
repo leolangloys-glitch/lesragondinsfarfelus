@@ -356,11 +356,36 @@ dans `src/`).
   vidéo du **Bal des Ragondins Maudits** (Halloween, 31 octobre 2026,
   Orangerie, DJ Dranok, environ 300 personnes, avec @maolamagicienne) :
   utilisable en le disant, jamais présentée comme le festival de mai.
+  **Teaser (décembre 2026)** : v1 avec photos refusée (« que des vidéos ») ;
+  **v3 envoyée à l'équipe** (67 s, 16:9 et 9:16, sans musique, cartons aux
+  couleurs du site) : grande scène éclairée avec le public, bar des bénévoles
+  (sans la fin où apparaît une marque de bière : pas d'alcool dans la
+  communication), allée et manoir illuminés en rose et vert avec les
+  festivaliers, pelouse et orangerie violette, tours du château, **la voyante**
+  (le drone entre par une fenêtre, au ralenti ; animation 2026 à garder), cours
+  vues du ciel, dates 2027. Plan d'ouverture en panorama retiré (pas aimé).
+  v3 jugée « pas du tout assez dynamique » ; **v4** (≈ 45 s) : plans de 1,5 à
+  3 s, drone accéléré, coups de zoom et éclairs aux coupes, vidéos iPhone de
+  l'équipe ; voyante coupée **avant la dame qui a peur** ; plus de vidéo floue
+  du bar (remplacée par l'originale, nette). **Les t-shirts roses ou verts au
+  logo = bénévoles et techniciens** (pas le public) : leurs vidéos (montage,
+  briefing, bar, régie, fête de l'équipe) vont dans un passage « Dans les
+  coulisses », jamais présentées comme la foule du festival.
+  **Jeux en bois** (autre animation 2026) : introuvables dans les vols drone ;
+  vidéos de téléphone demandées. Musique : à ajouter dans Instagram (bibliothèque
+  de l'appli) ou morceau aux droits fournis par l'équipe. Les fichiers et
+  scripts de montage sont dans les notes de session, pas dans le dépôt.
 - **La musique en 2026** (demande de l'équipe, décembre 2026 : « on dirait que
   c'est juste un festival de magie ») : parrain **Francis Lockwood** (pianiste)
-  et, sur scène, Roabee, The Procrastinators, Cherry Pop, Olivier Broca, Jay,
+  et, sur scène, The Procrastinators, Cherry Pop, Olivier Broca, Jay,
   Phil Figuera, Bernice Duo (noms dictés par l'équipe : **orthographe à
-  vérifier**, introuvables en ligne). Données modifiables dans l'administration
+  vérifier**, introuvables en ligne). **Coup de cœur 2026 : Roabee**
+  (orthographe confirmée par l'équipe ; chanteuse et son groupe), grand bloc
+  avec photo (`public/medias/souvenirs/2026-concert-roabee.webp`, envoyée par
+  l'équipe) dans la section musique, champ « Coup de cœur » de
+  l'administration. L'équipe veut les faire revenir en 2027 : **ne pas les
+  mettre dans la programmation 2027 tant que ce n'est pas confirmé** (ensuite :
+  fiche « Artistes » publiée avec cette photo). Données modifiables dans l'administration
   (« Souvenirs 2026 > La musique en 2026 » : `musique2026` et
   `photosMusique` = les 4 photos de concerts). Composant `Musique2026.astro`
   (section `#musique`, avant la magie, sur Édition 2026 : parrain en arche
@@ -647,7 +672,10 @@ dans `src/`).
   durées.
 - Crédit de la graphiste (Cécilie Larroya, `festival.graphiste` dans
   `site.ts`) : mentions légales, pied de page de toutes les pages, ressources
-  de l'espace presse et `llms.txt`.
+  de l'espace presse et `llms.txt`. **Décision de l'équipe (décembre 2026) :
+  crédits discrets partout, c'est très bien ainsi ; pas de mention sur l'écran
+  du miroir.** Idée : une newsletter sur son univers visuel, si elle est
+  d'accord (l'équipe lui demande).
 - Ne jamais demander ni accepter les mots de passe OVH ou GitHub : l'équipe
   fait elle-même les réglages, on la guide.
 - Après : inscription du festival dans les agendas

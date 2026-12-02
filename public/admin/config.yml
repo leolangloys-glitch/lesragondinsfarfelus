@@ -175,7 +175,16 @@ collections:
             fields:
               - { label: Parrain du festival, name: parrain, widget: string, required: false }
               - { label: Précision sous le nom du parrain, name: parrainPrecision, widget: string, required: false, hint: "Ex. : pianiste, parrain de la première édition" }
-              - { label: Artistes et groupes sur scène, name: artistes, widget: list, required: false, hint: "Un nom par ligne, dans l'ordre d'affichage." }
+              - label: Coup de cœur de l'équipe
+                name: coupDeCoeur
+                widget: object
+                required: false
+                hint: "Un groupe ou artiste mis en avant avec sa photo. Ne pas l'annoncer pour 2027 tant que ce n'est pas confirmé."
+                fields:
+                  - { label: Nom, name: nom, widget: string, required: false }
+                  - { label: Photo, name: photo, widget: image, required: false, media_folder: /public/medias/souvenirs, public_folder: /medias/souvenirs }
+                  - { label: Quelques mots, name: texte, widget: text, required: false }
+              - { label: Artistes et groupes sur scène, name: artistes, widget: list, required: false, hint: "Un nom par ligne, dans l'ordre d'affichage (sans le coup de cœur)." }
           - label: Photos des concerts 2026 (section « La musique en 2026 »)
             name: photosMusique
             widget: list
