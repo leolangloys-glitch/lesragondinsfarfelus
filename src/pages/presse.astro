@@ -53,7 +53,7 @@ const ressources = [
             Après le festival, envoyez-nous vos articles, photos ou reportages&nbsp;: nous serons
             ravis de les partager.
           </li>
-          <li>Date limite des demandes&nbsp;: <em class="a-completer">à préciser</em></li>
+          <li>Date limite des demandes&nbsp;: <em class="a-completer">annoncée prochainement</em></li>
         </ul>
       </div>
       <div class="carte">
@@ -78,9 +78,9 @@ const ressources = [
             {
               nom: "jours",
               libelle: "Jour(s) souhaité(s)",
-              type: "select",
+              type: "cases",
               requis: true,
-              options: ["Vendredi 28 mai", "Samedi 29 mai", "Dimanche 30 mai", "Les trois jours"],
+              options: ["Vendredi 28 mai", "Samedi 29 mai", "Dimanche 30 mai"],
             },
             { nom: "exemples", libelle: "Lien vers vos publications", type: "url", aide: "Site, article, portfolio ou réseau social." },
             { nom: "message", libelle: "Votre projet de couverture", type: "textarea" },
@@ -157,7 +157,9 @@ const ressources = [
             <article class="carte">
               <h3>{r.titre}</h3>
               <p class="texte-doux">{r.texte}</p>
-              <p><em class="a-completer">Bientôt disponible</em></p>
+              <p>
+                <a href={`mailto:${contact}?subject=${encodeURIComponent(`Presse : ${r.titre}`)}`}>Sur demande</a>
+              </p>
             </article>
           ))
         }

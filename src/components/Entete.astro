@@ -19,6 +19,14 @@ const estActif = (href: string) => cheminActuel === normaliser(href);
       />
     </a>
 
+    <!-- Sur téléphone, la billetterie reste visible sans ouvrir le menu -->
+    <a
+      class="bouton bouton--rose entete__billetterie-mobile"
+      href="/billetterie/"
+      data-goatcounter-click="clic-billetterie-entete"
+      aria-current={estActif("/billetterie/") ? "page" : undefined}>Billetterie</a
+    >
+
     <button
       class="entete__burger"
       type="button"
@@ -151,7 +159,8 @@ const estActif = (href: string) => cheminActuel === normaliser(href);
     padding: 0.5rem 1.3rem;
   }
 
-  .entete__burger {
+  .entete__burger,
+  .entete__billetterie-mobile {
     display: none;
   }
 
@@ -163,6 +172,18 @@ const estActif = (href: string) => cheminActuel === normaliser(href);
   /* ----- Téléphone et tablette (menu burger) : 7 rubriques + Billetterie ne
      tiennent sur une ligne qu'à partir de 1100 px ----- */
   @media (max-width: 1099px) {
+    .entete__barre {
+      gap: 0.5rem;
+    }
+
+    .entete__billetterie-mobile {
+      display: inline-flex;
+      margin-left: auto;
+      min-height: 2.75rem;
+      padding: 0.45rem 1.1rem;
+      font-size: 0.95rem;
+    }
+
     .entete__burger {
       display: grid;
       place-items: center;

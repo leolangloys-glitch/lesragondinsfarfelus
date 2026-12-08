@@ -79,6 +79,11 @@ a:hover {
   color: var(--rose-pale);
 }
 
+/* Les longues adresses e-mail passent à la ligne sur les petits téléphones */
+a[href^="mailto:"] {
+  overflow-wrap: anywhere;
+}
+
 :focus-visible {
   outline: 3px solid var(--rose);
   outline-offset: 3px;
@@ -314,14 +319,22 @@ p {
   color: var(--rose);
 }
 
+/* Information encore à venir : une étiquette discrète pour les visiteurs
+   (l'équipe retrouve ces endroits en cherchant « a-completer » dans src/) */
 .a-completer {
   display: inline-block;
-  padding: 0.1rem 0.6rem;
+  padding: 0.1rem 0.7rem;
   border-radius: 999px;
-  border: 1px dashed var(--or);
+  border: 1px solid rgba(243, 226, 176, 0.45);
+  background: rgba(243, 226, 176, 0.06);
   color: var(--or-clair);
   font-size: 0.85em;
   font-style: normal;
+}
+
+.a-completer::before {
+  content: "✦ ";
+  color: var(--or);
 }
 
 .etapes {

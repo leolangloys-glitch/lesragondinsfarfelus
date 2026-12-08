@@ -5,6 +5,7 @@ import Phototheque from "../components/Phototheque.astro";
 import Artistes2026 from "../components/Artistes2026.astro";
 import ConcoursCostume from "../components/ConcoursCostume.astro";
 import souvenirs from "../data/souvenirs.json";
+import { srcsetPhoto, vignette } from "../lib/medias";
 
 // Textes provisoires : à relire et valider par l'équipe avant la mise en ligne.
 const univers = [
@@ -13,18 +14,28 @@ const univers = [
     texte:
       "DJ sets, pop, rock et électro jusqu'au bout de la nuit, sur les scènes nichées dans le domaine.",
     icone: "musique",
+    // Photos des arches : aucune n'est déjà ailleurs sur l'accueil
+    photo: "/medias/souvenirs/2026-concert-guitare.webp",
+    alt: "Un guitariste sur la grande scène du festival en 2026, sous les projecteurs violets",
+    cadrage: "60% 40%",
   },
   {
     titre: "La magie",
     texte:
       "Une magie fun, impressionnante et pleine de surprises, sur scène et en close-up au milieu du public, à quelques centimètres de vous. Et le dimanche, de la magie pour les enfants.",
     icone: "magie",
+    photo: "/medias/souvenirs/2026-magie-scene.webp",
+    alt: "Un magicien sur scène pendant l'édition 2026",
+    cadrage: "68% 35%",
   },
   {
     titre: "La nature",
     texte:
       "Dix hectares de nature préservée au bord du Loing, transformés le temps d'un week-end en monde onirique.",
     icone: "nature",
+    photo: "/medias/domaine/cascade.webp",
+    alt: "La cascade du Loing dans le parc du domaine, entre les arbres",
+    cadrage: "50% 50%",
   },
 ];
 
@@ -167,7 +178,8 @@ const jours = [
       <div class="portail__infos">
         <p class="portail__lieu">
           Domaine de Briquemault
-          <span>45230 Sainte-Geneviève-des-Bois</span>
+          <!-- coupé seulement à « Sainte-Geneviève- / des-Bois », jamais avant « Bois » -->
+          <span><span class="sans-coupure">Sainte-Geneviève-</span><span class="sans-coupure">des-Bois</span> <span class="sans-coupure">(Loiret)</span></span>
         </p>
         <p class="portail__dates">
           <span><time datetime="2027-05-28">28</time>-29-<time datetime="2027-05-30">30</time></span>
@@ -185,7 +197,7 @@ const jours = [
     {
       liensExternes.instagram && (
         <p class="haut__instagram">
-          Les annonces tombent d'abord sur Instagram&nbsp;:{" "}
+          Suivez toutes les annonces sur Instagram&nbsp;:{" "}
           <a href={liensExternes.instagram} rel="noopener" data-goatcounter-click="clic-instagram-accueil">
             {pseudoInstagram}
           </a>
@@ -226,6 +238,18 @@ const jours = [
         {
           univers.map((u) => (
             <li class="arche">
+              <img
+                class="arche__photo"
+                src={vignette(u.photo, 480)}
+                srcset={srcsetPhoto(u.photo)}
+                sizes="(max-width: 40rem) 92vw, 360px"
+                alt={u.alt}
+                width="480"
+                height="360"
+                loading="lazy"
+                decoding="async"
+                style={`object-position: ${u.cadrage}`}
+              />
               <span class="arche__icone" aria-hidden="true">
                 {u.icone === "musique" && (
                   <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
@@ -274,6 +298,11 @@ const jours = [
               <h3>{j.titre}</h3>
               <p>{j.texte}</p>
               <p class="jour__chiffres">{j.chiffres}</p>
+              <p class="jour__lien">
+                <a href={`/programmation/#${j.jour.toLowerCase()}`}>
+                  Le programme du {j.jour.toLowerCase()} <span aria-hidden="true">→</span>
+                </a>
+              </p>
             </li>
           ))
         }
@@ -914,7 +943,11 @@ const jours = [
     font-size: clamp(0.8rem, 4.1cqw, 1.35rem);
   }
 
-  .portail__lieu span {
+  .portail__lieu .sans-coupure {
+    white-space: nowrap;
+  }
+
+  .portail__lieu > span {
     display: block;
     margin-top: 0.45em;
     font-size: max(0.6rem, 0.5em);
@@ -1091,20 +1124,36 @@ const jours = [
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
   }
 
+  /* Chaque arche s'ouvre sur une photo (le haut arrondi de l'arche la découpe) */
   .arche {
-    padding: 3rem 1.75rem 2rem;
+    overflow: hidden;
+    padding: 0 1.75rem 2rem;
     text-align: center;
     border: 1.5px solid rgba(243, 226, 176, 0.45);
     border-radius: 999px 999px var(--rayon) var(--rayon);
     background: linear-gradient(180deg, rgba(44, 122, 111, 0.28), rgba(8, 61, 61, 0.4));
   }
 
+  .arche__photo {
+    width: calc(100% + 3.5rem);
+    max-width: none;
+    margin: 0 -1.75rem;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-bottom: 1.5px solid rgba(243, 226, 176, 0.45);
+  }
+
   .arche__icone {
+    position: relative;
     display: inline-grid;
     place-items: center;
     width: 4rem;
     height: 4rem;
-    margin-bottom: 1rem;
+    margin: -2rem 0 1rem;
+    padding: 0.8rem;
+    border-radius: 50%;
+    background: var(--vert-nuit);
+    border: 1.5px solid rgba(243, 226, 176, 0.6);
     color: var(--or-clair);
   }
 
@@ -1133,10 +1182,48 @@ const jours = [
   }
 
   .jour {
+    position: relative;
     padding: 2rem 1.75rem;
     border-radius: var(--rayon);
     background: var(--vert-surface);
     border-top: 4px solid var(--rose);
+    transition: transform 0.2s ease;
+  }
+
+  .jour:hover {
+    transform: translateY(-3px);
+  }
+
+  /* Toute la carte mène au programme du jour */
+  .jour__lien a {
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .jour__lien a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: var(--rayon);
+  }
+
+  .jour__lien a:focus-visible {
+    outline: none;
+  }
+
+  .jour__lien a:focus-visible::after {
+    outline: 3px solid var(--rose);
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .jour {
+      transition: none;
+    }
+
+    .jour:hover {
+      transform: none;
+    }
   }
 
   .jour__date {
@@ -1165,9 +1252,8 @@ const jours = [
     color: var(--or-clair);
   }
 
-  .jour p:last-child {
-    margin: 0;
-    color: var(--creme-doux);
+  .jour p.jour__lien {
+    margin: 1rem 0 0;
   }
 
   /* ---------- Billetterie ---------- */

@@ -8,7 +8,9 @@ mêmes informations.
 
 - Festival de musique et de magie, édité et organisé par l'association
   **7 DE COEUR** (association déclarée, voir les mentions légales).
-- Lieu : Domaine de Briquemault, 45230 Sainte-Geneviève-des-Bois (Loiret).
+- Lieu : Domaine de Briquemault, 971 route de Briquemault, 45230
+  Sainte-Geneviève-des-Bois (Loiret) (adresse relevée sur le site du domaine,
+  `festival.lieu.rue` dans `site.ts`).
   Site du domaine : https://domainedebriquemault.com
 - 1re édition : 30 et 31 mai 2026.
 - 2e édition : **vendredi 28, samedi 29 et dimanche 30 mai 2027** (confirmé par
@@ -115,14 +117,16 @@ n°2 pas encore commencée). Tout ce qui suit est provisoire.
 Menu principal : Programmation · Le Domaine · Édition 2026 · Infos · Cashless ·
 Bénévoles · Partenaires + bouton Billetterie (Domaine et Édition 2026 ajoutés à
 la demande de l'équipe, novembre 2026, qui ne les retrouvait pas ; menu burger
-en dessous de 1100 px de large, sinon le menu ne tient pas sur une ligne). Pied de page : Domaine, Édition 2026, Les newsletters,
-Comment venir, Le week-end dans le Loiret, Presse, Contact, Mentions légales,
-Confidentialité. Menus :
+en dessous de 1100 px de large, sinon le menu ne tient pas sur une ligne ; sous
+1100 px, un petit bouton Billetterie reste visible à côté du burger, décembre
+2026). Pied de page : Édition 2026, Les newsletters, Comment venir, Le
+week-end dans le Loiret, Presse, Contact, Le Domaine de Briquemault (rangé
+dans « Nous trouver »), Mentions légales, Confidentialité. Menus :
 `src/data/site.ts`.
 
 | Page | Fichier |
 | --- | --- |
-| Accueil : entrée par le miroir, puis le haut sur fond noir (titre, infos), le festival en bref, programme, billetterie, retour 2026 (4 photos + lien), le lieu | `src/pages/index.astro` |
+| Accueil : entrée par le miroir, puis le haut sur fond noir (titre, infos), le festival en bref, trois arches musique / magie / nature **avec une photo chacune** (concert guitare 2026, magicien sur scène 2026, cascade du domaine : aucune n'est répétée ailleurs sur l'accueil), programme (chaque carte de jour mène à `/programmation/#vendredi`…), billetterie, retour 2026 (4 photos + lien), le lieu | `src/pages/index.astro` |
 | Programmation (compte à rebours « Prochaine révélation », 3 jours, plateaux musique/magie : les artistes publiés, puis le bloc « Encore à révéler » de chaque jour) | `programmation.astro` |
 | Une page par artiste (photo, texte, écoute, clip, liens), créée toute seule pour chaque fiche publiée | `artistes/[slug].astro` |
 | Billetterie : « Pass 3 jours + camping » mis en avant (grande carte), puis pass vendredi / samedi / dimanche en arches (ambiance, accroche, chiffres du programme, « pour qui », bouton « Être prévenu » vers la newsletter tant que la billetterie n'est pas ouverte, « Réserver » ensuite), « Dans tous les pass », gratuités, module du prestataire, FAQ. Textes vendeurs (novembre 2026) : les 3 jours aussi désirables, surprises chaque jour, dimanche « Le grand final » ; pass 1, 2 et 3 jours confirmés, camping avec tous les pass, **tarifs à venir** | `billetterie.astro` |
@@ -143,7 +147,20 @@ sociaux : leurs liens sont dans `src/data/reglages.json` (modifiable dans
 l'administration, « Liens et contact ») et repris par `liensExternes`
 (`src/data/site.ts`) ; les boutons s'activent tout seuls. Les éléments à
 compléter sont marqués avec la classe `a-completer` (chercher `a-completer`
-dans `src/`).
+dans `src/`) : pour le visiteur, une petite étiquette dorée « ✦ … » avec une
+formule positive (« Horaires dévoilés avec la programmation », « Navettes
+depuis les gares : à l'étude »), jamais « à compléter ».
+
+**Tant qu'un lien externe manque, pas de bouton grisé** (décembre 2026) :
+- billetterie fermée : les boutons « Réserver » des pages (Domaine, Venir,
+  Infos, Programmation, fiche artiste) deviennent « Voir les pass » vers
+  `/billetterie/` ; sur la Billetterie, le module du prestataire
+  (`ModuleExterne.astro`, prop `attente`) propose « Être prévenu de
+  l'ouverture » (vers la newsletter) ; sans `attente`, une pastille
+  « Ouverture prochaine » ;
+- Édition 2026 : le bouton « L'aftermovie » n'apparaît qu'avec un lien ;
+- Presse : les ressources (logo, photos, dossier) sont « Sur demande » par
+  e-mail (objet déjà rempli).
 
 ## L'interface d'administration (adresse secrète)
 
@@ -497,6 +514,10 @@ dans `src/`).
   clavier compris). Grosse vague, l'affiche grandit autour du miroir, tout passe
   au noir et le site apparaît (titre puis infos), en environ 1,4 s. Tant que le
   miroir est affiché, le reste de la page est inaccessible (`inert`).
+- **Chargement** (décembre 2026) : les images de l'affiche (cadre, sol,
+  escalier) ont un `data-src` et ne se chargent que si le miroir est affiché
+  (le script du `<head>` les précharge alors en priorité) : quand on arrive
+  sans le miroir (moteur de recherche, retour), l'accueil ne les télécharge pas.
 - **Toute la 3D a été retirée** à la demande de l'équipe (« pas très beau ») :
   le haut de l'accueil est sur fond noir. La dernière version est archivée dans
   `archives/3d/monde-peinture.ts` (voir le LISEZMOI). La graphiste va dessiner le
@@ -611,7 +632,8 @@ dans `src/`).
   - formulaires : plus d'attribut `action="mailto:…"` (Chrome le signalait
     « non sécurisé », note « bonnes pratiques » 79 sur Bénévoles) ; l'envoi
     passe par le script, le bouton est inactif sans JavaScript ;
-  - logo de l'en-tête : `logo-mini.webp` (270 px, 25 Ko au lieu de 85) ;
+  - logo de l'en-tête : `logo-mini.webp` (270 px, 25 Ko au lieu de 85),
+    puis `logo-micro.webp` (180 px) en `srcset` (décembre 2026) ;
     cadre doré des pages intérieures : `cadre-or-500` / `-840` (décor très
     transparent) ;
   - CSS écrit dans chaque page (`build.inlineStylesheets: "always"`) ;

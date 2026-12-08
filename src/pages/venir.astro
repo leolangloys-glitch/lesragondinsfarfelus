@@ -2,7 +2,7 @@
 import Base from "../layouts/Base.astro";
 import EnTetePage from "../components/EnTetePage.astro";
 import Faq, { type Question } from "../components/Faq.astro";
-import { faqSchema, festival, lieuSchema, trajets } from "../data/site";
+import { faqSchema, festival, liensExternes, lieuSchema, trajets } from "../data/site";
 
 // Textes provisoires : temps de trajet et gares à faire vérifier par l'équipe.
 const adresse = `${festival.lieu.nom}, ${festival.lieu.rue}, ${festival.lieu.codePostal} ${festival.lieu.commune}`;
@@ -54,7 +54,7 @@ const questions: Question[] = [
   >
     <div class="boutons">
       <a class="bouton bouton--rose" href={lienCarte} rel="noopener">Ouvrir l'itinéraire</a>
-      <a class="bouton bouton--contour" href="/billetterie/">Réserver mon billet</a>
+      <a class="bouton bouton--contour" href="/billetterie/">{liensExternes.billetterie ? "Réserver mon billet" : "Voir les pass"}</a>
     </div>
   </EnTetePage>
 
@@ -109,7 +109,7 @@ const questions: Question[] = [
           Nogent-sur-Vernisson et Gien. Depuis Paris-Gare de Lyon, la ligne R va jusqu'à Montargis.
           Le domaine est ensuite à 10 à 25&nbsp;minutes en voiture.
         </p>
-        <p><em class="a-completer">Navettes depuis les gares : à confirmer</em></p>
+        <p><em class="a-completer">Navettes depuis les gares&nbsp;: à l'étude</em></p>
       </div>
     </div>
   </section>
@@ -166,8 +166,10 @@ const questions: Question[] = [
         </article>
         <article class="carte">
           <h3>Navettes</h3>
-          <p class="texte-doux">Des navettes depuis les gares les plus proches sont à l'étude.</p>
-          <p><em class="a-completer">À confirmer</em></p>
+          <p class="texte-doux">
+            Des navettes depuis les gares les plus proches sont à l'étude&nbsp;: si elles se
+            confirment, elles seront annoncées ici et dans la newsletter.
+          </p>
         </article>
         <article class="carte">
           <h3>Dormir sur place</h3>
