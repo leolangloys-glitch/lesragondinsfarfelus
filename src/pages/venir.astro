@@ -5,7 +5,7 @@ import Faq, { type Question } from "../components/Faq.astro";
 import { faqSchema, festival, lieuSchema, trajets } from "../data/site";
 
 // Textes provisoires : temps de trajet et gares à faire vérifier par l'équipe.
-const adresse = `${festival.lieu.nom}, ${festival.lieu.codePostal} ${festival.lieu.commune}`;
+const adresse = `${festival.lieu.nom}, ${festival.lieu.rue}, ${festival.lieu.codePostal} ${festival.lieu.commune}`;
 const lienCarte = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(adresse)}`;
 
 const questions: Question[] = [
@@ -50,7 +50,7 @@ const questions: Question[] = [
   <EnTetePage
     surtitre="Venir au festival"
     titre="Le chemin jusqu'au miroir"
-    intro={`Les Ragondins Farfelus se tiennent au ${festival.lieu.nom}, à ${festival.lieu.commune} (${festival.lieu.codePostal}), dans le Loiret, entre Montargis et Gien. Le domaine est à environ 1 h 30 de Paris et 1 h 15 d'Orléans.`}
+    intro={`Les Ragondins Farfelus se tiennent au ${festival.lieu.nom}, ${festival.lieu.rue}, à ${festival.lieu.commune} (${festival.lieu.codePostal}), dans le Loiret, entre Montargis et Gien. Le domaine est à environ 1 h 30 de Paris et 1 h 15 d'Orléans.`}
   >
     <div class="boutons">
       <a class="bouton bouton--rose" href={lienCarte} rel="noopener">Ouvrir l'itinéraire</a>

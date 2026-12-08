@@ -4,7 +4,7 @@ import EnTetePage from "../components/EnTetePage.astro";
 import Faq, { type Question } from "../components/Faq.astro";
 import { faqSchema, festival } from "../data/site";
 
-const adresse = `${festival.lieu.nom}, ${festival.lieu.codePostal} ${festival.lieu.commune}`;
+const adresse = `${festival.lieu.nom}, ${festival.lieu.rue}, ${festival.lieu.codePostal} ${festival.lieu.commune}`;
 const lienCarte = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(adresse)}`;
 
 const questions: Question[] = [

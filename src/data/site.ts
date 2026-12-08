@@ -19,6 +19,8 @@ export const festival = {
   },
   lieu: {
     nom: "Domaine de Briquemault",
+    // adresse publiée par le domaine (domainedebriquemault.com, décembre 2026)
+    rue: "971 route de Briquemault",
     commune: "Sainte-Geneviève-des-Bois",
     codePostal: "45230",
     departement: "Loiret",
@@ -176,6 +178,7 @@ export const menuPied: { titre: string; liens: Lien[] }[] = [
 
 const adressePostale = {
   "@type": "PostalAddress",
+  streetAddress: festival.lieu.rue,
   addressLocality: festival.lieu.commune,
   postalCode: festival.lieu.codePostal,
   addressRegion: `${festival.lieu.departement}, ${festival.lieu.region}`,
