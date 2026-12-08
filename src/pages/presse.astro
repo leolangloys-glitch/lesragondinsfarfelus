@@ -5,7 +5,7 @@ import EnTetePage from "../components/EnTetePage.astro";
 import Formulaire from "../components/Formulaire.astro";
 import { contact, festival, liensExternes } from "../data/site";
 
-// La revue de presse se remplit dans l'administration (/admin/, « Revue de presse »).
+// La revue de presse se remplit dans l'administration (« Revue de presse »).
 const articles = (await getCollection("presse", (a) => a.data.publie)).sort(
   (a, b) => (b.data.date?.getTime() ?? 0) - (a.data.date?.getTime() ?? 0),
 );
