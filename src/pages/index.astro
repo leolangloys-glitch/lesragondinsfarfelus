@@ -78,8 +78,19 @@ const jours = [
       } catch (e) {}
       var nav = (performance.getEntriesByType && performance.getEntriesByType("navigation")[0]) || {};
       var moteur = /^https?:\/\/([^/]*\.)?(google|bing|duckduckgo|qwant|ecosia|yahoo|yandex|brave|startpage|lilo|perplexity|chatgpt|openai|claude|copilot|gemini|mistral)\.[a-z.]+(\/|$)/i.test(r);
-      if (location.hash === "#miroir" || (location.hash !== "#site" && !interne && !moteur && nav.type !== "back_forward"))
+      if (location.hash === "#miroir" || (location.hash !== "#site" && !interne && !moteur && nav.type !== "back_forward")) {
         document.documentElement.classList.add("avec-miroir");
+        // Les images du miroir ne sont chargées que quand il s'affiche (sinon,
+        // par exemple en venant de Google, elles ralentiraient le site pour rien)
+        ["/brouillon/cadre-or.webp", "/brouillon/sol-damier.svg", "/brouillon/escalier.webp"].forEach(function (href) {
+          var l = document.createElement("link");
+          l.rel = "preload";
+          l.as = "image";
+          l.href = href;
+          l.setAttribute("fetchpriority", "high");
+          document.head.appendChild(l);
+        });
+      }
     })();
   </script>
 
@@ -92,17 +103,17 @@ const jours = [
   <div class="entree" data-etat="affiche">
     <div class="affiche">
       <div class="affiche__ciel" aria-hidden="true"></div>
-      <img class="affiche__sol"src="/brouillon/sol-damier.svg" alt="" width="6660" height="1596" />
+      <img class="affiche__sol" data-src="/brouillon/sol-damier.svg" alt="" width="6660" height="1596" />
       <canvas class="affiche__eau" aria-hidden="true"></canvas>
       <img
         class="affiche__cadre"
-        src="/brouillon/cadre-or.webp"
+        data-src="/brouillon/cadre-or.webp"
         alt=""
         width="1007"
         height="1292"
         fetchpriority="high"
       />
-      <img class="affiche__escalier" src="/brouillon/escalier.webp" alt="" width="419" height="244" />
+      <img class="affiche__escalier" data-src="/brouillon/escalier.webp" alt="" width="419" height="244" />
 
       <div class="portail">
         <div class="portail__logo">
@@ -130,6 +141,13 @@ const jours = [
 
     <div class="voile-noir" aria-hidden="true"></div>
   </div>
+  <script is:inline>
+    // Le miroir s'affiche : on charge ses images (déjà demandées en tête de page)
+    if (document.documentElement.classList.contains("avec-miroir"))
+      document.querySelectorAll(".affiche img[data-src]").forEach(function (i) {
+        i.src = i.getAttribute("data-src");
+      });
+  </script>
 
   <!-- ===================== LE HAUT DE L'ACCUEIL (fond noir) ===================== -->
   <section class="haut" aria-labelledby="titre-festival">
@@ -142,6 +160,7 @@ const jours = [
           alt="Les Ragondins Farfelus, festival de musique et de magie dans le Loiret"
           width="1200"
           height="717"
+          fetchpriority="high"
         />
       </h1>
       <p class="portail__badge">Festival de musique et de magie</p>
