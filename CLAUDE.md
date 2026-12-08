@@ -320,9 +320,11 @@ dans `src/`).
   dans `llms.txt`. **Retirés à la demande de l'équipe : 7 DE COEUR
   (l'organisateur) et AU 13.** Les logos ont été découpés dans une capture
   d'écran (petite résolution) : à remplacer par les fichiers d'origine en
-  haute définition. Liens vers les sites : Brasserie Galilée, Mobilier Carrier
-  (https://www.mobilier-carrier.fr/, décembre 2026) et le Domaine (les autres
-  à compléter), en `rel="sponsored"`.
+  haute définition. Liens vers les sites (en `rel="sponsored"`, **ouverts
+  dans un nouvel onglet** à la demande de l'équipe, décembre 2026) : Brasserie
+  Galilée, Mobilier Carrier, le Domaine, puis (08/12/2026) Ciel 45, L'Agence
+  des Magiciens, Empreinte Production (site en maintenance ce jour-là), Temps
+  Pastel et Amixia ; les autres à compléter.
 - **Photos et vidéos des bénévoles 2026** (envoyées par l'équipe, novembre
   2026) : `public/medias/benevoles/`, listes `photosBenevoles` et
   `videosBenevoles` de `souvenirs.json` (administration, « Souvenirs 2026 »),

@@ -35,8 +35,10 @@ const liste = await Promise.all(
         return (
           <li>
             {p.lien ? (
-              <a href={p.lien} rel="sponsored noopener" title={p.nom}>
+              // le site du partenaire s'ouvre dans un nouvel onglet (demande de l'équipe)
+              <a href={p.lien} target="_blank" rel="sponsored noopener" title={`${p.nom} (nouvel onglet)`}>
                 {image}
+                <span class="sr-only"> (s'ouvre dans un nouvel onglet)</span>
               </a>
             ) : (
               image
