@@ -4,7 +4,7 @@ import ConcoursCostume from "../components/ConcoursCostume.astro";
 import EnTetePage from "../components/EnTetePage.astro";
 import ProchaineRevelation from "../components/ProchaineRevelation.astro";
 import { getCollection } from "astro:content";
-import { evenementSchema, restezInformes, SITE } from "../data/site";
+import { evenementSchema, liensExternes, restezInformes, SITE } from "../data/site";
 import { srcsetPhoto, vignette } from "../lib/medias";
 import souvenirs from "../data/souvenirs.json";
 
@@ -130,7 +130,7 @@ const pluriel = (n: number, un: string, plusieurs: string) => (n > 1 ? plusieurs
         </article>
       </div>
       <p class="rappel-2026">
-        Un avant-goût&nbsp;? En 2026, deux jours de concerts avec {souvenirs.musique2026?.parrain || "notre parrain"}
+        Un avant-goût&nbsp;? En 2026, deux jours de concerts avec {souvenirs.musique2026?.parrain || "notre parrain"}{" "}
         en parrain, de la magie en close-up et un spectacle sur scène par Antonio et Mao la
         magicienne.&#32;
         <a href="/edition-2026/#musique">Revivre l'édition 2026</a>
@@ -216,14 +216,15 @@ const pluriel = (n: number, un: string, plusieurs: string) => (n > 1 ? plusieurs
   <section class="section fond-vert" aria-labelledby="titre-horaires">
     <div class="contenu">
       <div class="titre-section">
-        <span class="surtitre">Horaires</span>
-        <h2 id="titre-horaires">Le programme heure par heure</h2>
+        <span class="surtitre">Préparer sa venue</span>
+        <h2 id="titre-horaires">Pass, horaires et accès</h2>
         <p class="intro">
-          Le détail des passages par scène sera publié ici avec la programmation complète.
+          Les horaires de passage, scène par scène, seront publiés ici avec la programmation
+          complète. En attendant, choisissez votre pass et préparez le voyage.
         </p>
       </div>
       <div class="boutons">
-        <a class="bouton bouton--rose" href="/billetterie/">Réserver mon billet</a>
+        <a class="bouton bouton--rose" href="/billetterie/">{liensExternes.billetterie ? "Réserver mon billet" : "Voir les pass"}</a>
         <a class="bouton bouton--contour" href="/infos/">Infos pratiques</a>
       </div>
     </div>

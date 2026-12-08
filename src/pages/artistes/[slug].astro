@@ -4,7 +4,7 @@
 import { getCollection, render } from "astro:content";
 import Base from "../../layouts/Base.astro";
 import Video from "../../components/Video.astro";
-import { SITE } from "../../data/site";
+import { liensExternes, SITE } from "../../data/site";
 import { lecteurSpotify, nomPlateforme, srcsetPhoto, vignette } from "../../lib/medias";
 
 export async function getStaticPaths() {
@@ -134,7 +134,7 @@ const schema = {
       }
 
       <div class="boutons artiste-page__fin">
-        <a class="bouton bouton--rose" href="/billetterie/">Réserver mon billet</a>
+        <a class="bouton bouton--rose" href="/billetterie/">{liensExternes.billetterie ? "Réserver mon billet" : "Voir les pass"}</a>
         <a class="bouton bouton--contour" href="/programmation/">Toute la programmation</a>
       </div>
     </div>

@@ -39,7 +39,7 @@ const schema = edition2026Schema(
     <div class="boutons">
       <a class="bouton bouton--rose" href="#musique">Musique et magie en 2026</a>
       <a class="bouton bouton--contour" href="#photos">Les photos</a>
-      <a class="bouton bouton--contour" href="#aftermovie">L'aftermovie</a>
+      {souvenirs.aftermovie && <a class="bouton bouton--contour" href="#aftermovie">L'aftermovie</a>}
     </div>
   </EnTetePage>
 

@@ -1,7 +1,7 @@
 ---
 import Base from "../layouts/Base.astro";
 import EnTetePage from "../components/EnTetePage.astro";
-import { festival, lieuSchema, SITE } from "../data/site";
+import { festival, liensExternes, lieuSchema, SITE } from "../data/site";
 import { srcsetPhoto, vignette } from "../lib/medias";
 
 // Les lieux du domaine (photos : Domaine de Briquemault, reprises de son site
@@ -99,7 +99,8 @@ const schemaDomaine = {
     intro="À 1 h 30 de Paris et 1 h 15 d'Orléans, entre Montargis et Gien, un domaine chargé d'histoire qui se transforme chaque printemps en monde des Ragondins Farfelus."
   >
     <div class="boutons">
-      <a class="bouton bouton--rose" href={festival.lieu.site} rel="noopener">Visiter le site du domaine</a>
+      <a class="bouton bouton--rose" href="/billetterie/">{liensExternes.billetterie ? "Réserver mon billet" : "Voir les pass"}</a>
+      <a class="bouton bouton--contour" href={festival.lieu.site} rel="noopener">Visiter le site du domaine</a>
     </div>
   </EnTetePage>
 

@@ -157,13 +157,13 @@ export const menuPied: { titre: string; liens: Lien[] }[] = [
       { libelle: "Devenir bénévole", href: "/benevoles/" },
       { libelle: "Devenir partenaire", href: "/partenaires/" },
       { libelle: "Espace presse", href: "/presse/" },
-      { libelle: "Le Domaine de Briquemault", href: "/domaine/" },
     ],
   },
   {
     titre: "Nous trouver",
     liens: [
       { libelle: "Contact", href: "/infos/#contact" },
+      { libelle: "Le Domaine de Briquemault", href: "/domaine/" },
       { libelle: "Comment venir", href: "/venir/" },
       { libelle: "Le week-end dans le Loiret", href: "/week-end-loiret/" },
       { libelle: "Mentions légales", href: "/mentions-legales/" },

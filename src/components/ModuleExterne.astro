@@ -1,15 +1,19 @@
 ---
 // Emplacement d'un outil externe (billetterie, cashless, formulaire…).
 // Quand le lien est renseigné dans src/data/site.ts, le bouton devient actif.
+// Avant : pas de bouton grisé (il avait l'air cassé), mais une action utile
+// (`attente`, par exemple « Être prévenu de l'ouverture ») ou un simple
+// « Ouverture prochaine ».
 interface Props {
   titre: string;
   texte: string;
   lien?: string;
   libelleBouton: string;
   id?: string;
+  attente?: { lien: string; libelle: string };
 }
 
-const { titre, texte, lien, libelleBouton, id } = Astro.props;
+const { titre, texte, lien, libelleBouton, id, attente } = Astro.props;
 ---
 
 <div class="module" id={id}>
@@ -22,13 +26,12 @@ const { titre, texte, lien, libelleBouton, id } = Astro.props;
       <a class="bouton bouton--rose" href={lien} rel="noopener" data-goatcounter-click={`clic-${libelleBouton.toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`}>
         {libelleBouton}
       </a>
+    ) : attente ? (
+      <a class="bouton bouton--contour" href={attente.lien}>
+        {attente.libelle}
+      </a>
     ) : (
-      <p class="module__bientot">
-        <span class="bouton bouton--rose" aria-disabled="true">
-          {libelleBouton}
-        </span>
-        <span>Ouverture prochaine</span>
-      </p>
+      <p class="module__bientot">Ouverture prochaine</p>
     )
   }
 </div>
@@ -62,20 +65,13 @@ const { titre, texte, lien, libelleBouton, id } = Astro.props;
     color: var(--creme-doux);
   }
 
-  .module__bientot {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.5rem;
+  .module .module__bientot {
+    padding: 0.45rem 1.1rem;
+    border: 1px solid var(--or);
+    border-radius: 999px;
+    color: var(--or-clair);
     font-size: 0.9rem;
-  }
-
-  .module__bientot .bouton {
-    opacity: 0.55;
-    cursor: not-allowed;
-  }
-
-  .module__bientot .bouton:hover {
-    transform: none;
+    font-weight: 600;
+    letter-spacing: 0.04em;
   }
 </style>

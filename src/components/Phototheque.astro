@@ -98,6 +98,15 @@ const liste = limite ? photos.slice(0, limite) : photos;
     background: radial-gradient(ellipse at 50% 30%, rgba(44, 122, 111, 0.55), rgba(5, 40, 40, 0.7));
   }
 
+  /* Sur téléphone (2 colonnes), une photo seule sur sa ligne est centrée */
+  @media (max-width: 40rem) {
+    .phototheque li:last-child:nth-child(odd) {
+      grid-column: 1 / -1;
+      justify-self: center;
+      width: calc(50% - 0.5rem);
+    }
+  }
+
   .phototheque__photo {
     display: block;
     width: 100%;
