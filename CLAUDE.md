@@ -465,11 +465,19 @@ dans `src/`).
   le miroir » recentrés aussi, `0.5163` dans `miroir-eau.ts`) : miroir,
   escalier et damier sont maintenant tous au milieu de l'écran. Ne pas revenir
   aux positions exactes de l'affiche.
-- **Pas de ciel étoilé derrière le miroir** : ajouté le 01/12/2026 puis
-  **retiré le 02/12/2026 à la demande de l'équipe** (retour au fond d'origine),
-  pour respecter le travail de la graphiste. Ne pas toucher à l'écran du
-  miroir ni réinterpréter ses visuels de notre côté : les changements de
-  l'univers graphique viennent d'elle.
+- **Les étoiles derrière le miroir sont celles de la graphiste** : un ciel
+  étoilé fait par nous (01/12/2026) a été **retiré le 02/12/2026** à la demande
+  de l'équipe, pour respecter son travail. Le 08/12/2026, la graphiste a envoyé
+  son propre fond étoilé (PDF + SVG : le miroir sur un ciel vert étoilé) et
+  l'équipe a demandé de le mettre. Ses étoiles sont isolées de son image par
+  `python3 -I outils/ciel-etoiles.py IMAGE.png public/brouillon/ciel-etoiles.webp`
+  (étoiles blanches + opacité, sans grain, cadre ni titre), posées à la même
+  échelle et à la même place autour du miroir que sur son visuel
+  (`.affiche__ciel` dans `index.astro`), répétées au-delà sur les grands écrans,
+  fixes comme sur son visuel, et redessinées dans l'eau du miroir (`CIEL` dans
+  `miroir-eau.ts`, mêmes valeurs). Ne pas toucher à l'écran du miroir ni
+  réinterpréter ses visuels de notre côté : les changements de l'univers
+  graphique viennent d'elle.
 - Le sol est un SVG extensible qui reproduit celui de la graphiste (mêmes
   couleurs, même perspective, même découpe) pour remplir tout l'écran :
   `python3 -I outils/sol-damier.py public/brouillon/sol-damier.webp public/brouillon/sol-damier.svg`
@@ -477,8 +485,8 @@ dans `src/`).
 - **L'eau du miroir** (`src/scripts/miroir-eau.ts`, WebGL sans bibliothèque) :
   au survol ou au toucher, de petites vagues partent comme un caillou tombé
   dans l'eau et le titre ondule ; une goutte tombe aussi toute seule de temps
-  en temps (plus souvent sur téléphone). Le canvas redessine le dégradé, le
-  grain et le logo (à l'identique), découpé à la forme de l'ouverture
+  en temps (plus souvent sur téléphone). Le canvas redessine le dégradé, les
+  étoiles de la graphiste, le grain et le logo (à l'identique), découpé à la forme de l'ouverture
   (`cadre-or.json`). Il est posé **au-dessus** du vrai titre HTML et
   transparent s'il est effacé : si l'eau ne peut pas s'afficher (pas de WebGL,
   téléphone qui perd le contexte WebGL…), on voit le titre normal, jamais un

@@ -5,8 +5,8 @@
 // temps, pour que le miroir ait l'air vivant.
 //
 // Le canvas (WebGL, sans bibliothèque) redessine exactement ce qu'il y a
-// derrière : le dégradé vert de l'affiche, son grain et le logo, puis les
-// déforme. Il est découpé à la forme de l'ouverture du miroir (masque CSS).
+// derrière : le dégradé vert de l'affiche, les étoiles de la graphiste, son
+// grain et le logo, puis les déforme. Il est découpé à la forme de l'ouverture du miroir (masque CSS).
 // ==========================================================================
 
 export type Eau = {
@@ -21,11 +21,17 @@ type Options = {
   canvas: HTMLCanvasElement;
   logo: HTMLImageElement;
   affiche: HTMLElement;
+  /** Adresse du motif d'étoiles (le même que le fond .affiche__ciel). */
+  etoiles: string;
   surPret: () => void; // l'eau est dessinée : on peut l'afficher
   surEchec: () => void; // l'eau ne peut pas (ou plus) s'afficher : on garde le titre normal
 };
 
 const NB_GOUTTES = 8;
+
+// Le motif d'étoiles, placé comme dans le CSS de .affiche__ciel (mêmes valeurs,
+// en fraction de la largeur de l'affiche ; voir outils/ciel-etoiles.py)
+const CIEL = { largeur: 2.4264, hauteur: 1.0587, x: 0.54068, y: 0.66415 };
 
 const SOMMETS = `
 attribute vec2 aPos;
@@ -37,6 +43,7 @@ uniform vec2 uTaille;
 uniform float uTemps;
 uniform vec4 uGouttes[${NB_GOUTTES}];
 uniform sampler2D uLogo;
+uniform sampler2D uEtoiles;
 uniform vec4 uLogoRect;
 uniform vec3 uFond;
 uniform float uUnite;
@@ -85,6 +92,8 @@ void main() {
   // Réfraction : ce qui est derrière l'eau se décale selon la pente
   vec2 q = p - pente * 11.0 * uUnite;
   vec3 col = degrade(length(q - uFond.xy) / uFond.z);
+  // Les étoiles de la graphiste, aux mêmes endroits que derrière le miroir
+  col = mix(col, vec3(1.0), texture2D(uEtoiles, q / uTaille).a);
   vec2 uv = (q - uLogoRect.xy) / uLogoRect.zw;
   if (uv.x >= 0.0 && uv.x <= 1.0 && uv.y >= 0.0 && uv.y <= 1.0) {
     vec4 l = texture2D(uLogo, uv);
@@ -130,6 +139,7 @@ export function creerEau(o: Options): Eau | null {
     uFond: WebGLUniformLocation | null;
     uUnite: WebGLUniformLocation | null;
     texture: WebGLTexture | null;
+    textureEtoiles: WebGLTexture | null;
   };
 
   // Programme, géométrie et texture (refait si le téléphone perd le contexte WebGL)
@@ -148,12 +158,19 @@ export function creerEau(o: Options): Eau | null {
     gl!.vertexAttribPointer(aPos, 2, gl!.FLOAT, false, 0, 0);
     const u = (nom: string) => gl!.getUniformLocation(prog, nom);
     gl!.uniform1i(u("uLogo"), 0);
-    const texture = gl!.createTexture();
-    gl!.bindTexture(gl!.TEXTURE_2D, texture);
-    gl!.texParameteri(gl!.TEXTURE_2D, gl!.TEXTURE_MIN_FILTER, gl!.LINEAR);
-    gl!.texParameteri(gl!.TEXTURE_2D, gl!.TEXTURE_MAG_FILTER, gl!.LINEAR);
-    gl!.texParameteri(gl!.TEXTURE_2D, gl!.TEXTURE_WRAP_S, gl!.CLAMP_TO_EDGE);
-    gl!.texParameteri(gl!.TEXTURE_2D, gl!.TEXTURE_WRAP_T, gl!.CLAMP_TO_EDGE);
+    gl!.uniform1i(u("uEtoiles"), 1);
+    const nouvelleTexture = (unite: number) => {
+      const t = gl!.createTexture();
+      gl!.activeTexture(unite);
+      gl!.bindTexture(gl!.TEXTURE_2D, t);
+      gl!.texParameteri(gl!.TEXTURE_2D, gl!.TEXTURE_MIN_FILTER, gl!.LINEAR);
+      gl!.texParameteri(gl!.TEXTURE_2D, gl!.TEXTURE_MAG_FILTER, gl!.LINEAR);
+      gl!.texParameteri(gl!.TEXTURE_2D, gl!.TEXTURE_WRAP_S, gl!.CLAMP_TO_EDGE);
+      gl!.texParameteri(gl!.TEXTURE_2D, gl!.TEXTURE_WRAP_T, gl!.CLAMP_TO_EDGE);
+      return t;
+    };
+    const textureEtoiles = nouvelleTexture(gl!.TEXTURE1);
+    const texture = nouvelleTexture(gl!.TEXTURE0);
     return {
       uTaille: u("uTaille"),
       uTemps: u("uTemps"),
@@ -162,11 +179,17 @@ export function creerEau(o: Options): Eau | null {
       uFond: u("uFond"),
       uUnite: u("uUnite"),
       texture,
+      textureEtoiles,
     };
   }
 
   let r = initialiser();
   if (!r) return null;
+
+  // Le motif d'étoiles (déjà demandé par le CSS : il vient du cache)
+  const etoiles = new Image();
+  etoiles.decoding = "async";
+  etoiles.src = o.etoiles;
 
   const gouttes = new Float32Array(NB_GOUTTES * 4);
   let prochaine = 0;
@@ -217,8 +240,29 @@ export function creerEau(o: Options): Eau | null {
     const c = toile.getContext("2d")!;
     c.imageSmoothingQuality = "high";
     c.drawImage(o.logo, 0, 0, toile.width, toile.height);
+    gl!.activeTexture(gl!.TEXTURE0);
     gl!.bindTexture(gl!.TEXTURE_2D, r.texture);
     gl!.texImage2D(gl!.TEXTURE_2D, 0, gl!.RGBA, gl!.RGBA, gl!.UNSIGNED_BYTE, toile);
+
+    // les étoiles, dessinées à la taille du canvas, à la même place que le fond
+    // .affiche__ciel (motif répété : on pose toutes les copies qui touchent le canvas)
+    const ciel = document.createElement("canvas");
+    ciel.width = o.canvas.width;
+    ciel.height = o.canvas.height;
+    if (etoiles.complete && etoiles.naturalWidth > 0) {
+      const cc = ciel.getContext("2d")!;
+      cc.imageSmoothingQuality = "high";
+      const tl = ra.width * CIEL.largeur * echelle;
+      const th = ra.width * CIEL.hauteur * echelle;
+      const x0 = (ra.left + ra.width * CIEL.x - rc.left) * echelle - tl / 2;
+      const y0 = (ra.top + ra.width * CIEL.y - rc.top) * echelle - th / 2;
+      for (let x = x0 - Math.ceil(x0 / tl) * tl; x < ciel.width; x += tl)
+        for (let y = y0 - Math.ceil(y0 / th) * th; y < ciel.height; y += th) cc.drawImage(etoiles, x, y, tl, th);
+    }
+    gl!.activeTexture(gl!.TEXTURE1);
+    gl!.bindTexture(gl!.TEXTURE_2D, r.textureEtoiles);
+    gl!.texImage2D(gl!.TEXTURE_2D, 0, gl!.RGBA, gl!.RGBA, gl!.UNSIGNED_BYTE, ciel);
+    gl!.activeTexture(gl!.TEXTURE0);
     return true;
   }
 
@@ -310,6 +354,12 @@ export function creerEau(o: Options): Eau | null {
   o.canvas.addEventListener("webglcontextrestored", surRetour);
   document.addEventListener("visibilitychange", surVisibilite);
 
+  let demarre = false;
+  // si les étoiles arrivent après le premier dessin, on redessine avec elles
+  etoiles.addEventListener("load", () => {
+    if (demarre && !fini) dessinerDeNouveau();
+  });
+
   function demarrer() {
     try {
       if (!mesurer()) return;
@@ -317,6 +367,7 @@ export function creerEau(o: Options): Eau | null {
       echec(erreur);
       return;
     }
+    demarre = true;
     observateur.observe(o.canvas);
     relancer();
     gouttePlusTard();

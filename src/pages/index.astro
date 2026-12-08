@@ -91,7 +91,8 @@ const jours = [
   -->
   <div class="entree" data-etat="affiche">
     <div class="affiche">
-      <img class="affiche__sol" src="/brouillon/sol-damier.svg" alt="" width="6660" height="1596" />
+      <div class="affiche__ciel" aria-hidden="true"></div>
+      <img class="affiche__sol"src="/brouillon/sol-damier.svg" alt="" width="6660" height="1596" />
       <canvas class="affiche__eau" aria-hidden="true"></canvas>
       <img
         class="affiche__cadre"
@@ -479,6 +480,7 @@ const jours = [
           canvas,
           logo,
           affiche,
+          etoiles: "/brouillon/ciel-etoiles.webp",
           surPret: () => affiche.classList.add("eau-active"),
           surEchec: () => affiche.classList.remove("eau-active"),
         });
@@ -589,6 +591,27 @@ const jours = [
         #0b2b2b 83%,
         #072223 100%
       );
+    pointer-events: none;
+  }
+
+  /*
+    Les étoiles dessinées par la graphiste (son visuel de décembre 2026, ajouté
+    à la demande de l'équipe) : isolées de son image par
+    outils/ciel-etoiles.py, à la même échelle et à la même place autour du
+    miroir que sur son visuel, et répétées au-delà sur les grands écrans.
+    Fixes, comme sur son visuel. Dans le miroir, l'eau les redessine aux mêmes
+    endroits (CIEL dans src/scripts/miroir-eau.ts : mêmes valeurs).
+  */
+  .affiche__ciel {
+    position: absolute;
+    z-index: -1;
+    left: 51.63%;
+    top: 49%;
+    width: max(260vmax, 300%);
+    height: max(260vmax, 300%);
+    transform: translate(-50%, -50%);
+    background: url("/brouillon/ciel-etoiles.webp") calc(50% + 2.438cqw) calc(50% - 2.925cqw) / 242.64cqw
+      105.87cqw repeat;
     pointer-events: none;
   }
 
