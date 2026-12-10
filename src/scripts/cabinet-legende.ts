@@ -3,7 +3,7 @@
 // téléphone), navigation au clavier, au doigt et par chapitres.
 // Le texte reste tel quel dans le HTML : le script ne fait que le montrer.
 
-import { compter, decouvertes, marquerDecouverte, moinsDAnimations, poussiereDOr } from "./cabinet";
+import { compter, marquerDecouverte, moinsDAnimations, poussiereDOr } from "./cabinet";
 
 const SLUG = "legende";
 const grimoire = document.querySelector<HTMLElement>("[data-grimoire]");
@@ -26,13 +26,13 @@ function initialiser(g: HTMLElement) {
   const suivant = $<HTMLButtonElement>("[data-suivant]");
   const puces = [...g.querySelectorAll<HTMLButtonElement>("[data-aller]")];
   const ou = $<HTMLElement>("[data-ou]");
+  const progression = g.querySelector<HTMLElement>("[data-progression]");
   const annonce = $<HTMLElement>("[data-annonce]");
   const coin = $<HTMLButtonElement>("[data-coin]");
   const toutLire = $<HTMLButtonElement>("[data-tout-lire]");
   const poussiere = g.querySelector<HTMLCanvasElement>("[data-poussiere]");
 
   const dernier = chapitres.length - 1;
-  const romain = (i: number) => chapitres[i].dataset.numero ?? String(i + 1);
   const grandEcran = () => window.matchMedia("(min-width: 58rem)").matches;
   let courant = 0;
   let occupe = false;
@@ -137,8 +137,9 @@ function initialiser(g: HTMLElement) {
     precedent.setAttribute("aria-disabled", String(i === 0));
     suivant.setAttribute("aria-disabled", String(i === dernier));
     coin.hidden = i === dernier || g.dataset.etat !== "ouvert";
-    ou.textContent = `Chapitre ${romain(i)} sur ${romain(dernier)}`;
-    if (annoncer) annonce.textContent = `Chapitre ${romain(i)} sur ${romain(dernier)} : ${chapitres[i].dataset.titre}`;
+    ou.textContent = `Page ${i + 1} sur ${dernier + 1}`;
+    progression?.style.setProperty("--avancee", String((i + 1) / (dernier + 1)));
+    if (annoncer) annonce.textContent = `Page ${i + 1} sur ${dernier + 1} : ${chapitres[i].dataset.titre}`;
     if (i === dernier) decouvrir();
   }
 
