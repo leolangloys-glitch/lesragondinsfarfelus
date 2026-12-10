@@ -1,13 +1,66 @@
-// Le grimoire (curiosité IV) : couverture qui s'ouvre, pages qui tournent
-// (une vraie feuille en 3D sur grand écran, une page qui pivote sur
-// téléphone), navigation au clavier, au doigt et par chapitres.
-// Le texte reste tel quel dans le HTML : le script ne fait que le montrer.
+// Le grimoire (curiosité IV) : un vrai livre qui s'ouvre (fermoir, plat de
+// cuir qui pivote sur sa charnière) et des pages qui se courbent en tournant.
+// La feuille qui tourne est faite de bandes verticales en 3D, chacune pliée
+// un peu plus que la précédente : la page forme une vraie courbe, éclairée
+// bande par bande, et son ombre glisse sur la page d'en dessous. On la tourne
+// en la tirant par le coin (doigt ou souris), d'un clic ou au clavier.
+// Le texte reste tel quel dans le HTML : les feuilles qui bougent sont des
+// copies décoratives (aria-hidden), retirées dès que la page est posée.
 
 import { compter, marquerDecouverte, moinsDAnimations, poussiereDOr } from "./cabinet";
 
 const SLUG = "legende";
-const grimoire = document.querySelector<HTMLElement>("[data-grimoire]");
-if (grimoire) initialiser(grimoire);
+
+type Sens = 1 | -1;
+
+// ---------- La courbe d'une feuille ----------
+// Pour une avancée q (0 : à plat à droite ; 1 : à plat à gauche), angle de la
+// feuille (en radians) à la distance s du dos (0 : reliure ; 1 : bord libre).
+// La feuille reste à plat jusqu'à c, puis s'enroule sur un cylindre de rayon r.
+const R_FIN = 0.2;
+function angleFeuille(s: number, q: number) {
+  const r = R_FIN + 0.32 * Math.sin(Math.PI * q);
+  const c = 1 - q * (1 + Math.PI * R_FIN);
+  return Math.min(Math.PI, Math.max(0, (s - c) / r));
+}
+
+// Lumière de la bougie (en haut à gauche, devant) et reflet (Blinn-Phong)
+const LUMIERE = normer([-0.75, -0.25, 0.62]);
+const REFLET = normer([LUMIERE[0], LUMIERE[1], LUMIERE[2] + 1]);
+function normer(v: number[]) {
+  const n = Math.hypot(...v);
+  return v.map((x) => x / n);
+}
+
+/** Voile de lumière ou d'ombre d'un morceau de feuille, selon son angle */
+function teinte(th: number, recto: boolean) {
+  let nx = -Math.sin(th);
+  let nz = Math.cos(th);
+  if (!recto) {
+    nx = -nx;
+    nz = -nz;
+  }
+  const diffus = Math.max(0, nx * LUMIERE[0] + nz * LUMIERE[2]) / LUMIERE[2];
+  const brillant = Math.pow(Math.max(0, nx * REFLET[0] + nz * REFLET[2]), 60);
+  const d = (diffus - 1) * (diffus < 1 ? (recto ? 0.62 : 0.4) : 0.16) + brillant * 0.42;
+  return d < 0
+    ? `rgba(34,20,6,${Math.min(recto ? 0.62 : 0.38, -d).toFixed(3)})`
+    : `rgba(255,246,222,${Math.min(0.42, d).toFixed(3)})`;
+}
+
+const douce = (k: number) => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
+const sortie = (k: number) => 1 - Math.pow(1 - k, 3);
+
+interface Tour {
+  sens: Sens;
+  vers: number;
+  n: number;
+  largeur: number;
+  bandes: HTMLElement[];
+  lumRecto: HTMLElement[];
+  lumVerso: HTMLElement[];
+  q: number;
+}
 
 function initialiser(g: HTMLElement) {
   const $ = <T extends Element>(sel: string) => g.querySelector<T>(sel)!;
@@ -16,11 +69,14 @@ function initialiser(g: HTMLElement) {
   const pages = $<HTMLElement>("[data-pages]");
   const chapitres = [...g.querySelectorAll<HTMLElement>("[data-chapitre]")];
   const feuille = $<HTMLElement>("[data-feuille]");
-  const recto = $<HTMLElement>("[data-recto]");
-  const verso = $<HTMLElement>("[data-verso]");
-  const ombreRecto = $<HTMLElement>("[data-ombre-recto]");
-  const ombreVerso = $<HTMLElement>("[data-ombre-verso]");
   const fige = $<HTMLElement>("[data-fige]");
+  const ombreDroite = $<HTMLElement>("[data-ombre-droite]");
+  const ombreGauche = $<HTMLElement>("[data-ombre-gauche]");
+  const objet = $<HTMLElement>("[data-objet]");
+  const plat = $<HTMLElement>("[data-plat]");
+  const fermoir = $<HTMLElement>("[data-fermoir]");
+  const premiere = $<HTMLElement>("[data-premiere]");
+  const dedans = $<HTMLElement>("[data-dedans]");
   const commandes = $<HTMLElement>("[data-commandes]");
   const precedent = $<HTMLButtonElement>("[data-precedent]");
   const suivant = $<HTMLButtonElement>("[data-suivant]");
@@ -35,7 +91,8 @@ function initialiser(g: HTMLElement) {
   const dernier = chapitres.length - 1;
   const grandEcran = () => window.matchMedia("(min-width: 58rem)").matches;
   let courant = 0;
-  let occupe = false;
+  let tour: Tour | null = null;
+  let suite: number | null = null;
   let toutAffiche = false;
   let dejaDecouvert = false;
 
@@ -45,7 +102,7 @@ function initialiser(g: HTMLElement) {
   if (poussiere) poussiereDOr(poussiere, 0.00011);
   activer(0, false);
 
-  // ----- Ouverture du grimoire -----
+  // ----- Ouverture : le fermoir saute, le livre se redresse, le plat pivote -----
   couverture.addEventListener("click", () => {
     if (g.dataset.etat !== "ferme") return;
     compter("cabinet-legende-ouverture");
@@ -53,22 +110,70 @@ function initialiser(g: HTMLElement) {
       g.dataset.etat = "ouvert";
       commandes.hidden = false;
       coin.hidden = courant === dernier;
+      premiere.replaceChildren();
+      dedans.replaceChildren();
       const titre = chapitres[courant].querySelector<HTMLElement>(".chapitre__titre");
       titre?.focus({ preventScroll: true });
       const haut = g.getBoundingClientRect().top;
       const doux = moinsDAnimations() ? "auto" : "smooth";
       if (haut < 0 || haut > window.innerHeight * 0.5) g.scrollIntoView({ behavior: doux, block: "start" });
       else if (grandEcran()) commandes.scrollIntoView({ behavior: doux, block: "nearest" });
+      plusTard(preparerGravures);
     };
     if (moinsDAnimations()) return fin();
+
+    // La première page sous le plat, et ce qu'on voit à l'intérieur du plat
+    if (grandEcran()) {
+      premiere.replaceChildren(copie(chapitres[0].querySelector("[data-page-droite]")));
+      dedans.replaceChildren(copie(chapitres[0].querySelector("[data-page-gauche]")));
+    } else {
+      premiere.replaceChildren(copie(chapitres[0]));
+      const garde = document.createElement("div");
+      garde.className = "garde";
+      dedans.replaceChildren(garde);
+    }
     g.dataset.etat = "ouverture";
-    window.setTimeout(fin, 950);
+    const ep = g.querySelector<HTMLElement>(".couverture__dos")?.offsetWidth ?? 24;
+    const carton = 3;
+    const pose = getComputedStyle(objet).transform;
+    objet.style.transition = "none";
+    fermoir.animate(
+      [
+        { transform: `translateZ(${ep / 2 + 1}px)`, opacity: 1 },
+        { transform: `translateZ(${ep / 2 + 1}px) translateX(0.8rem) rotateY(75deg)`, opacity: 0 },
+      ],
+      { duration: 420, easing: "cubic-bezier(.55,0,.8,.3)", fill: "forwards" },
+    );
+    objet.animate([{ transform: pose === "none" ? "translateZ(0)" : pose }, { transform: `translateZ(${-(ep / 2 - carton)}px)` }], {
+      duration: 950,
+      delay: 180,
+      easing: "cubic-bezier(.42,.05,.22,1)",
+      fill: "forwards",
+    });
+    g.querySelector(".couverture__ombre")?.animate([{ opacity: 1 }, { opacity: 0 }], {
+      duration: 900,
+      delay: 300,
+      fill: "forwards",
+    });
+    plat
+      .animate(
+        [
+          { transform: `translateZ(${ep / 2 - carton}px) rotateY(0deg)` },
+          { transform: `translateZ(${ep / 2 - carton}px) rotateY(-180deg)` },
+        ],
+        { duration: 1100, delay: 620, easing: "cubic-bezier(.48,.02,.24,1)", fill: "forwards" },
+      )
+      .finished.catch(() => undefined)
+      .then(fin);
   });
 
   // ----- Navigation -----
+  let clicIgnore = 0;
   precedent.addEventListener("click", () => aller(courant - 1));
   suivant.addEventListener("click", () => aller(courant + 1));
-  coin.addEventListener("click", () => aller(courant + 1));
+  coin.addEventListener("click", () => {
+    if (performance.now() > clicIgnore) aller(courant + 1);
+  });
   puces.forEach((p) => p.addEventListener("click", () => aller(Number(p.dataset.aller))));
 
   g.addEventListener("keydown", (e) => {
@@ -82,20 +187,89 @@ function initialiser(g: HTMLElement) {
     }
   });
 
-  // Glisser du doigt (ou de la souris) sur les pages
-  let depart: { x: number; y: number } | null = null;
+  // ----- Tourner la page en la tirant (doigt ou souris) -----
+  interface Geste {
+    id: number;
+    x0: number;
+    y0: number;
+    u0: number;
+    sens?: Sens;
+    u: number;
+    vitesse: number;
+    t: number;
+  }
+  let geste: Geste | null = null;
+
+  /** Position horizontale du pointeur, en largeurs de page depuis la reliure */
+  function enPages(x: number) {
+    const r = pages.getBoundingClientRect();
+    const large = grandEcran();
+    const largeur = large ? r.width / 2 : r.width;
+    return (x - (r.left + (large ? r.width / 2 : 0))) / largeur;
+  }
+
   pages.addEventListener("pointerdown", (e) => {
+    if (g.dataset.etat !== "ouvert" || toutAffiche || tour) return;
     if (e.pointerType === "mouse" && e.button !== 0) return;
-    depart = { x: e.clientX, y: e.clientY };
+    const u0 = enPages(e.clientX);
+    // Sur grand écran, on attrape la page par son bord extérieur
+    if (grandEcran() && Math.abs(u0) < 0.4) return;
+    if (e.pointerType === "mouse") e.preventDefault();
+    geste = { id: e.pointerId, x0: e.clientX, y0: e.clientY, u0, u: u0, vitesse: 0, t: e.timeStamp };
   });
-  pages.addEventListener("pointerup", (e) => {
-    if (!depart || toutAffiche) return;
-    const dx = e.clientX - depart.x;
-    const dy = e.clientY - depart.y;
-    depart = null;
-    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.3) aller(courant + (dx < 0 ? 1 : -1));
+
+  pages.addEventListener("pointermove", (e) => {
+    if (!geste || e.pointerId !== geste.id) return;
+    const dx = e.clientX - geste.x0;
+    const dy = e.clientY - geste.y0;
+    if (!geste.sens) {
+      // On attend un vrai mouvement de côté ; un geste franchement vertical est laissé au défilement
+      if (Math.abs(dx) < 8) {
+        if (Math.abs(dy) > 40) geste = null;
+        return;
+      }
+      if (Math.abs(dy) > 2 * Math.abs(dx)) {
+        geste = null;
+        return;
+      }
+      const sens: Sens = dx < 0 ? 1 : -1;
+      const permis = grandEcran() ? (sens > 0 ? geste.u0 > 0 : geste.u0 < 0) : true;
+      if (!permis || courant + sens < 0 || courant + sens > dernier) {
+        geste = null;
+        return;
+      }
+      geste.sens = sens;
+      tour = preparer(sens, courant + sens);
+      try {
+        pages.setPointerCapture(e.pointerId);
+      } catch {
+        /* rien */
+      }
+    }
+    if (!tour || !geste.sens) return;
+    const u = enPages(e.clientX);
+    const dt = Math.max(1, e.timeStamp - geste.t);
+    geste.vitesse = 0.7 * geste.vitesse + 0.3 * (((u - geste.u) / dt) * 1000);
+    geste.u = u;
+    geste.t = e.timeStamp;
+    const facteur = Math.min(3, Math.max(1, geste.sens > 0 ? 2 / (1 + geste.u0) : 2 / (1 - geste.u0)));
+    const cible = geste.sens > 0 ? 1 + (u - geste.u0) * facteur : -1 + (u - geste.u0) * facteur;
+    poser(tour, avanceePour(geste.sens > 0 ? cible : -cible));
   });
-  pages.addEventListener("pointercancel", () => (depart = null));
+
+  const lacher = (e: PointerEvent, annule: boolean) => {
+    if (!geste || e.pointerId !== geste.id) return;
+    const g0 = geste;
+    geste = null;
+    if (!g0.sens || !tour) return;
+    clicIgnore = performance.now() + 350;
+    const t = tour;
+    const elan = -g0.sens * g0.vitesse; // > 0 : le geste pousse la page vers sa fin
+    const fait = !annule && (t.q > 0.42 || (elan > 1.2 && t.q > 0.06));
+    animer(t, fait ? 1 : 0, 180 + 560 * (fait ? 1 - t.q : t.q), sortie, () => terminer(t, fait));
+  };
+  pages.addEventListener("pointerup", (e) => lacher(e, false));
+  pages.addEventListener("pointercancel", (e) => lacher(e, true));
 
   // ----- Tout lire d'une traite -----
   let observateur: IntersectionObserver | null = null;
@@ -132,7 +306,10 @@ function initialiser(g: HTMLElement) {
 
   function activer(i: number, annoncer = true) {
     courant = i;
-    chapitres.forEach((c, j) => c.classList.toggle("chapitre--active", j === i));
+    chapitres.forEach((c, j) => {
+      c.classList.toggle("chapitre--active", j === i);
+      c.classList.remove("chapitre--dessous", "chapitre--partant");
+    });
     puces.forEach((p, j) => p.setAttribute("aria-current", String(j === i)));
     precedent.setAttribute("aria-disabled", String(i === 0));
     suivant.setAttribute("aria-disabled", String(i === dernier));
@@ -150,6 +327,286 @@ function initialiser(g: HTMLElement) {
     compter("cabinet-legende-fin");
   }
 
+  // ----- Tourner une page (clic, clavier, chapitres) -----
+  function aller(vers: number) {
+    if (toutAffiche || g.dataset.etat !== "ouvert" || vers < 0 || vers > dernier || vers === courant) return;
+    if (tour || geste) {
+      suite = vers;
+      return;
+    }
+    if (moinsDAnimations()) {
+      const focus = chapitres[courant].contains(document.activeElement);
+      activer(vers);
+      chapitres[vers].animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, easing: "ease-out" });
+      if (focus) chapitres[vers].querySelector<HTMLElement>(".chapitre__titre")?.focus({ preventScroll: true });
+      return montrerLeHaut();
+    }
+    const sens: Sens = vers > courant ? 1 : -1;
+    const t = preparer(sens, vers);
+    tour = t;
+    animer(t, 1, grandEcran() ? 1050 : 850, douce, () => terminer(t, true));
+  }
+
+  /** Prépare la feuille qui tourne, la page figée et la page d'en dessous. */
+  function preparer(sens: Sens, vers: number): Tour {
+    const large = grandEcran();
+    const r = pages.getBoundingClientRect();
+    const largeur = large ? r.width / 2 : r.width;
+    const de = chapitres[courant];
+    const a = chapitres[vers];
+    let recto: Element | null;
+    let verso: Element;
+    let dessous = a;
+    fige.replaceChildren();
+    fige.hidden = true;
+    if (large) {
+      const gauche = (c: HTMLElement) => c.querySelector("[data-page-gauche]");
+      const droite = (c: HTMLElement) => c.querySelector("[data-page-droite]");
+      // La feuille : recto = une page de droite, verso = la page de gauche suivante
+      recto = sens > 0 ? droite(de) : droite(a);
+      verso = copie(sens > 0 ? gauche(a) : gauche(de));
+      fige.replaceChildren(copie(sens > 0 ? gauche(de) : droite(de)));
+      pages.style.setProperty("--fige-x", sens > 0 ? "0px" : `${largeur}px`);
+      fige.hidden = false;
+    } else {
+      // Une page à la fois : au dos, le vélin où l'on devine l'encre à l'envers
+      const pageQuiTourne = sens > 0 ? de : a;
+      recto = pageQuiTourne;
+      verso = copie(pageQuiTourne);
+      verso.classList.add("dos-page");
+      verso.querySelectorAll<HTMLElement>(".page__gravure").forEach((n) => (n.style.visibility = "hidden"));
+      if (sens < 0) dessous = de;
+    }
+    pages.style.setProperty("--lp", `${largeur}px`);
+    const n = large ? 18 : 14;
+    const t: Tour = { sens, vers, n, largeur, bandes: [], lumRecto: [], lumVerso: [], q: 0 };
+    construireBandes(t, copie(recto), verso);
+    de.classList.remove("chapitre--active");
+    if (de !== dessous) de.classList.add("chapitre--partant");
+    dessous.classList.add("chapitre--dessous");
+    feuille.hidden = false;
+    poser(t, 0);
+    return t;
+  }
+
+  function construireBandes(t: Tour, recto: Element, verso: Element) {
+    const w = t.largeur / t.n;
+    const face = (cote: "recto" | "verso", modele: Element, decalage: number) => {
+      const f = document.createElement("div");
+      f.className = `bande__face bande__face--${cote}`;
+      const contenu = document.createElement("div");
+      contenu.className = "bande__contenu";
+      contenu.style.left = `${decalage}px`;
+      contenu.style.width = `${t.largeur}px`;
+      contenu.append(modele.cloneNode(true));
+      const lumiere = document.createElement("span");
+      lumiere.className = "bande__lumiere";
+      f.append(contenu, lumiere);
+      (cote === "recto" ? t.lumRecto : t.lumVerso).push(lumiere);
+      return f;
+    };
+    let parent: HTMLElement = feuille;
+    feuille.replaceChildren();
+    for (let i = 0; i < t.n; i++) {
+      const bande = document.createElement("div");
+      bande.className = "bande";
+      bande.style.width = `${w}px`;
+      bande.append(face("recto", recto, -i * w), face("verso", verso, (i + 1) * w + 1 - t.largeur));
+      parent.append(bande);
+      t.bandes.push(bande);
+      parent = bande;
+    }
+  }
+
+  /** Courbe la feuille pour l'avancée q, l'éclaire et pose son ombre. */
+  function poser(t: Tour, q: number) {
+    t.q = q;
+    const th = (s: number) => (t.sens > 0 ? angleFeuille(s, q) : Math.PI - angleFeuille(s, q));
+    let prec = 0;
+    let x = 0;
+    let z = 0;
+    let xMax = 0;
+    let xMin = 0;
+    let zMax = 0;
+    let zAuMin = 0;
+    for (let i = 0; i < t.n; i++) {
+      const a = th(i / t.n);
+      const m = th((i + 0.5) / t.n);
+      const b = th((i + 1) / t.n);
+      t.bandes[i].style.transform = `rotateY(${(prec - m).toFixed(4)}rad)`;
+      prec = m;
+      t.lumRecto[i].style.background = `linear-gradient(90deg,${teinte(a, true)},${teinte(m, true)},${teinte(b, true)})`;
+      t.lumVerso[i].style.background = `linear-gradient(90deg,${teinte(b, false)},${teinte(m, false)},${teinte(a, false)})`;
+      x += Math.cos(m) / t.n;
+      z += Math.sin(m) / t.n;
+      if (x > xMax) xMax = x;
+      if (x < xMin) {
+        xMin = x;
+        zAuMin = z;
+      }
+      if (z > zMax) zMax = z;
+    }
+    const L = t.largeur;
+    // Ombre portée sur la page de droite, au pied de la courbe
+    const lD = (0.05 + 0.55 * zMax) * L;
+    ombreDroite.style.transform = `translateX(${(xMax * L).toFixed(1)}px) scaleX(${(lD / 100).toFixed(3)})`;
+    ombreDroite.style.opacity = xMax < 0.999 ? Math.min(1, zMax * 5).toFixed(3) : "0";
+    // Ombre sur la page de gauche quand la feuille s'y pose
+    const lG = (0.04 + 0.6 * zAuMin) * L;
+    ombreGauche.style.transform = `translateX(${(xMin * L - lG).toFixed(1)}px) scaleX(${(lG / 100).toFixed(3)})`;
+    ombreGauche.style.opacity = xMin < -0.02 ? Math.min(1, zAuMin * 5 + 0.15).toFixed(3) : "0";
+  }
+
+  /** Avancée q pour laquelle le bord libre de la feuille est en x (en largeurs de page). */
+  const tableBord: number[] = [];
+  for (let k = 0; k <= 64; k++) {
+    const q = k / 64;
+    let x = 0;
+    for (let i = 0; i < 24; i++) x += Math.cos(angleFeuille((i + 0.5) / 24, q)) / 24;
+    tableBord.push(x);
+  }
+  function avanceePour(x: number) {
+    if (x >= tableBord[0]) return 0;
+    if (x <= tableBord[64]) return 1;
+    let k = 0;
+    while (k < 63 && tableBord[k + 1] > x) k++;
+    const f = (tableBord[k] - x) / (tableBord[k] - tableBord[k + 1]);
+    return (k + f) / 64;
+  }
+
+  function animer(t: Tour, cible: number, duree: number, courbe: (k: number) => number, fin: () => void) {
+    const depart = t.q;
+    const debut = performance.now();
+    const etape = (maintenant: number) => {
+      if (tour !== t) return;
+      const k = Math.min(1, (maintenant - debut) / duree);
+      poser(t, depart + (cible - depart) * courbe(k));
+      if (k < 1) requestAnimationFrame(etape);
+      else fin();
+    };
+    requestAnimationFrame(etape);
+  }
+
+  function terminer(t: Tour, fait: boolean) {
+    if (tour !== t) return;
+    const focus = chapitres[courant].contains(document.activeElement);
+    feuille.replaceChildren();
+    feuille.hidden = true;
+    fige.replaceChildren();
+    fige.hidden = true;
+    ombreDroite.style.opacity = "0";
+    ombreGauche.style.opacity = "0";
+    tour = null;
+    if (fait) {
+      activer(t.vers);
+      if (focus) chapitres[t.vers].querySelector<HTMLElement>(".chapitre__titre")?.focus({ preventScroll: true });
+      montrerLeHaut();
+    } else {
+      activer(courant, false);
+    }
+    if (suite !== null) {
+      const s = suite;
+      suite = null;
+      aller(s);
+    }
+  }
+
+  // ----- Gravures en image, pour les feuilles qui tournent -----
+  // Chaque copie d'une page referait le calcul du filtre « gravure » (une
+  // trentaine de bandes par feuille) : on le fait une fois par illustration,
+  // dans une image que toutes les bandes partagent. Même rendu, au pixel près.
+  const gravures = new Map<Element, { w: number; h: number; url: string; image: HTMLImageElement }>();
+  let gravuresEnCours = false;
+  const plusTard = (f: () => void) =>
+    "requestIdleCallback" in window ? requestIdleCallback(f, { timeout: 1500 }) : setTimeout(f, 300);
+  let minuteurTaille = 0;
+  window.addEventListener("resize", () => {
+    clearTimeout(minuteurTaille);
+    minuteurTaille = window.setTimeout(() => g.dataset.etat === "ouvert" && plusTard(preparerGravures), 400);
+  });
+
+  // Le vélin des pages ne sert qu'une fois le livre ouvert : on le charge après la page,
+  // ou dès que la main s'approche de la couverture
+  const velin = () => g.classList.add("grimoire--velin");
+  if (document.readyState === "complete") plusTard(velin);
+  else window.addEventListener("load", () => plusTard(velin), { once: true });
+  for (const evt of ["pointerenter", "pointerdown", "focus"]) couverture.addEventListener(evt, velin, { once: true });
+
+  async function preparerGravures() {
+    const filtre = document.getElementById("grimoire-gravure");
+    if (gravuresEnCours || !filtre) return;
+    gravuresEnCours = true;
+    const ns = "http://www.w3.org/2000/svg";
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    try {
+      for (const svg of g.querySelectorAll(".livre__pages > .chapitre .page__gravure svg.vignette")) {
+        const r = svg.getBoundingClientRect();
+        const w = Math.round(r.width);
+        const h = Math.round(r.height);
+        const deja = gravures.get(svg);
+        if (!w || !h || (deja && deja.w === w && deja.h === h)) continue;
+        const dessin = svg.cloneNode(true) as SVGSVGElement;
+        dessin.setAttribute("width", String(w));
+        dessin.setAttribute("height", String(h));
+        const f = filtre.cloneNode(true) as SVGFilterElement;
+        f.setAttribute("filterUnits", "userSpaceOnUse");
+        f.setAttribute("width", String(w));
+        f.setAttribute("height", String(h));
+        const racine = document.createElementNS(ns, "svg");
+        racine.setAttribute("xmlns", ns);
+        racine.setAttribute("width", String(w * dpr));
+        racine.setAttribute("height", String(h * dpr));
+        racine.setAttribute("viewBox", `0 0 ${w} ${h}`);
+        const defs = document.createElementNS(ns, "defs");
+        defs.append(f);
+        const groupe = document.createElementNS(ns, "g");
+        groupe.setAttribute("filter", `url(#${f.id})`);
+        groupe.append(dessin);
+        racine.append(defs, groupe);
+        const source = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(racine)], { type: "image/svg+xml" }));
+        const image = new Image();
+        image.src = source;
+        await image.decode();
+        const toile = document.createElement("canvas");
+        toile.width = w * dpr;
+        toile.height = h * dpr;
+        toile.getContext("2d")?.drawImage(image, 0, 0);
+        URL.revokeObjectURL(source);
+        const png = await new Promise<Blob | null>((ok) => toile.toBlob(ok, "image/png"));
+        if (!png) continue;
+        // L'image reste décodée en mémoire : les copies s'affichent dès la première image du tour
+        const pret = new Image();
+        pret.src = URL.createObjectURL(png);
+        await pret.decode();
+        if (deja) URL.revokeObjectURL(deja.url);
+        gravures.set(svg, { w, h, url: pret.src, image: pret });
+      }
+    } catch {
+      /* navigateur qui refuse : les copies gardent le dessin vectoriel */
+    }
+    gravuresEnCours = false;
+  }
+
+  /** Dans une copie, remplace chaque illustration par sa gravure en image (si elle est prête). */
+  function graver(source: Element, c: HTMLElement) {
+    const originaux = source.querySelectorAll(".page__gravure svg.vignette");
+    c.querySelectorAll(".page__gravure svg.vignette").forEach((svg, i) => {
+      const o = originaux[i];
+      const gravure = o && gravures.get(o);
+      if (!gravure) return;
+      const r = o.getBoundingClientRect();
+      if (Math.round(r.width) !== gravure.w || Math.round(r.height) !== gravure.h) return;
+      const img = document.createElement("img");
+      img.className = "vignette";
+      img.alt = "";
+      img.width = gravure.w;
+      img.height = gravure.h;
+      img.decoding = "sync";
+      img.src = gravure.url;
+      svg.replaceWith(img);
+    });
+  }
+
   /**
    * Copie décorative d'un morceau de page. Les identifiants sont renommés
    * (titres, dégradés et découpes des illustrations) : sinon les copies
@@ -157,15 +614,18 @@ function initialiser(g: HTMLElement) {
    */
   let numeroCopie = 0;
   function copie(element: Element | null) {
-    if (!element) return document.createTextNode("");
-    const c = element.cloneNode(true) as HTMLElement;
+    const c = (element ? element.cloneNode(true) : document.createElement("div")) as HTMLElement;
     const suffixe = `-copie${++numeroCopie}`;
     const noms = new Map<string, string>();
+    if (c.id) c.removeAttribute("id");
+    c.removeAttribute("aria-labelledby");
+    c.classList.remove("chapitre--active", "chapitre--dessous", "chapitre--partant");
     c.querySelectorAll("[id]").forEach((n) => {
       noms.set(n.id, n.id + suffixe);
       n.id = n.id + suffixe;
     });
     c.querySelectorAll("[tabindex]").forEach((n) => n.removeAttribute("tabindex"));
+    if (element) graver(element, c);
     if (noms.size) {
       c.querySelectorAll("*").forEach((n) => {
         for (const attr of [...n.attributes]) {
@@ -180,92 +640,6 @@ function initialiser(g: HTMLElement) {
     return c;
   }
 
-  function aller(vers: number) {
-    if (occupe || toutAffiche || vers < 0 || vers > dernier || vers === courant) return;
-    const sens = vers > courant ? 1 : -1;
-    const ancien = chapitres[courant];
-    const nouveau = chapitres[vers];
-
-    if (moinsDAnimations()) {
-      activer(vers);
-      return montrerLeHaut();
-    }
-    occupe = true;
-    const finir = () => {
-      occupe = false;
-    };
-
-    if (grandEcran()) {
-      // Une feuille tourne autour de la reliure : recto = la page de droite,
-      // verso = la page de gauche du chapitre suivant (ou l'inverse en arrière).
-      if (sens > 0) {
-        recto.replaceChildren(copie(ancien.querySelector(".chapitre__texte")));
-        verso.replaceChildren(copie(nouveau.querySelector(".chapitre__vignette")));
-        fige.replaceChildren(copie(ancien.querySelector(".chapitre__vignette")));
-        fige.classList.add("fige--gauche");
-        fige.classList.remove("fige--droite");
-      } else {
-        recto.replaceChildren(copie(nouveau.querySelector(".chapitre__texte")));
-        verso.replaceChildren(copie(ancien.querySelector(".chapitre__vignette")));
-        fige.replaceChildren(copie(ancien.querySelector(".chapitre__texte")));
-        fige.classList.add("fige--droite");
-        fige.classList.remove("fige--gauche");
-      }
-      feuille.hidden = false;
-      fige.hidden = false;
-      activer(vers);
-      const debut = sens > 0 ? 0 : -180;
-      const finAngle = sens > 0 ? -180 : 0;
-      const options: KeyframeAnimationOptions = { duration: 1150, easing: "cubic-bezier(.62,.04,.28,1)", fill: "both" };
-      const animation = feuille.animate(
-        [
-          { transform: `rotateY(${debut}deg)` },
-          { transform: `rotateY(${(debut + finAngle) / 2}deg) translateZ(18px)`, offset: 0.5 },
-          { transform: `rotateY(${finAngle}deg)` },
-        ],
-        options,
-      );
-      const ombre = [{ opacity: 0 }, { opacity: 0.55, offset: 0.5 }, { opacity: 0 }];
-      ombreRecto.animate(ombre, options);
-      ombreVerso.animate(ombre, options);
-      animation.finished
-        .catch(() => undefined)
-        .then(() => {
-          feuille.hidden = true;
-          fige.hidden = true;
-          recto.replaceChildren();
-          verso.replaceChildren();
-          fige.replaceChildren();
-          animation.cancel();
-          finir();
-        });
-      return;
-    }
-
-    // Téléphone : la page de dessus pivote autour de la reliure
-    const tourne = sens > 0 ? ancien : nouveau;
-    tourne.classList.add("chapitre--tourne");
-    activer(vers);
-    montrerLeHaut();
-    const kf =
-      sens > 0
-        ? [
-            { transform: "rotateY(0deg)", opacity: 1 },
-            { transform: "rotateY(-100deg)", opacity: 0 },
-          ]
-        : [
-            { transform: "rotateY(-100deg)", opacity: 0 },
-            { transform: "rotateY(0deg)", opacity: 1 },
-          ];
-    const animation = tourne.animate(kf, { duration: 700, easing: "cubic-bezier(.55,.05,.3,1)" });
-    animation.finished
-      .catch(() => undefined)
-      .then(() => {
-        tourne.classList.remove("chapitre--tourne");
-        finir();
-      });
-  }
-
   /** Sur téléphone, la nouvelle page se lit depuis le haut : on y remonte si besoin. */
   function montrerLeHaut() {
     if (grandEcran()) return;
@@ -275,3 +649,7 @@ function initialiser(g: HTMLElement) {
     }
   }
 }
+
+// En dernier : les constantes du module sont prêtes.
+const grimoire = document.querySelector<HTMLElement>("[data-grimoire]");
+if (grimoire) initialiser(grimoire);
