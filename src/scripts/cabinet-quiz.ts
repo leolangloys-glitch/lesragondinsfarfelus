@@ -13,6 +13,22 @@ import {
   type IdProfil,
   type Profil,
 } from "../data/quiz";
+import {
+  copierSvg,
+  enJpeg,
+  espacement,
+  fond,
+  imageSvg,
+  L,
+  lignesEquilibrees,
+  logo,
+  pied,
+  pilule,
+  TEXTE,
+  texteOr,
+  TITRE,
+  toileStory,
+} from "./cabinet-story";
 
 const SLUG = "quel-festivalier-es-tu";
 const MAX_JOUEURS = 6;
@@ -41,21 +57,8 @@ export function demarrerQuiz() {
   let lienPartage = `${location.origin}${location.pathname}`;
 
   // ---------- Outils ----------
-  let copies = 0;
   /** Copie d'un emblème, avec des identifiants uniques (dégradés, masques). */
-  const embleme = (id: IdProfil) => {
-    const modele = gabaritEmblemes?.content.querySelector(`[data-embleme="${id}"]`);
-    const svg = (modele?.cloneNode(true) as SVGSVGElement | undefined) ?? document.createElementNS("http://www.w3.org/2000/svg", "svg");
-    const suffixe = `-c${++copies}`;
-    svg.querySelectorAll("[id]").forEach((el) => (el.id += suffixe));
-    svg.querySelectorAll("*").forEach((el) => {
-      for (const attr of ["fill", "stroke", "mask", "clip-path", "filter"]) {
-        const v = el.getAttribute(attr);
-        if (v?.startsWith("url(#")) el.setAttribute(attr, v.replace(/\)$/, `${suffixe})`));
-      }
-    });
-    return svg;
-  };
+  const embleme = (id: IdProfil) => copierSvg(gabaritEmblemes?.content.querySelector(`[data-embleme="${id}"]`));
 
   const afficher = (nom: string) => {
     ecrans.forEach((e) => (e.hidden = e.dataset.ecran !== nom));
@@ -158,7 +161,7 @@ export function demarrerQuiz() {
     e.preventDefault();
     const noms = [...listePrenoms.querySelectorAll<HTMLInputElement>("input")].map((c, i) => c.value.trim() || `Mystère ${i + 1}`);
     if (noms.length < 2) {
-      erreurBande.textContent = "Il faut au moins deux personnes devant le miroir.";
+      erreurBande.textContent = "Il faut au moins deux personnes devant le miroir (lui ne compte pas).";
       return;
     }
     joueurs = noms.map((nom) => ({ nom, reponses: [] }));
@@ -232,7 +235,7 @@ export function demarrerQuiz() {
   const reveler = async () => {
     afficher("revelation");
     const texte = $(".revelation__texte");
-    texte.textContent = mode === "groupe" ? "Le miroir se trouble… il vous regarde tous." : "Le miroir se trouble…";
+    texte.textContent = mode === "groupe" ? "Le miroir se trouble… il vous regarde tous. Ça risque d'être long." : "Le miroir se trouble… il réfléchit (c'est son métier).";
     const resultats = joueurs.map((j) => profilGagnant(j.reponses));
     // L'image se prépare pendant que le miroir se trouble
     const preparation = mode === "groupe" ? preparerImageGroupe(resultats) : preparerImageSolo(resultats[0]);
@@ -280,8 +283,8 @@ export function demarrerQuiz() {
       dominant,
       nom: dominant ? profils[dominant].bande : "un joyeux mélange de farfelus",
       texte: dominant
-        ? `${max} portraits sur ${resultats.length} se ressemblent : le miroir n'a jamais vu une bande aussi assortie.`
-        : "Chacun son style, et c'est exactement ce qui fait les meilleures bandes de festival.",
+        ? `${max} portraits sur ${resultats.length} se ressemblent : le miroir soupçonne une entente préalable.`
+        : "Chacun son style : le miroir a dû s'asseoir. C'est exactement ce qui fait les meilleures bandes de festival.",
       jour: dominant ? profils[dominant].jour : "Le pass 3 jours, évidemment",
     };
   };
@@ -365,7 +368,7 @@ export function demarrerQuiz() {
 
   $("[data-partager-image]").addEventListener("click", async () => {
     if (!image) {
-      dire("L'image se prépare, réessayez dans une seconde.");
+      dire("L'image se maquille encore : réessayez dans une seconde.");
       return;
     }
     const fichier = new File([image.blob], image.nom, { type: image.blob.type });
@@ -401,7 +404,7 @@ export function demarrerQuiz() {
     }
     try {
       await navigator.clipboard.writeText(`${texte} ${lienPartage}`);
-      dire("Lien copié : envoyez-le à qui vous voulez !");
+      dire("Lien copié : à vous de piéger vos amis !");
     } catch {
       dire(lienPartage);
     }
@@ -420,171 +423,8 @@ export function demarrerQuiz() {
 // Dessin des images (1080 × 1920, format story)
 // ======================================================================
 
-const L = 1080;
-const H = 1920;
-const TITRE = '"Fraunces Variable", Georgia, serif';
-const TEXTE = '"Outfit Variable", system-ui, sans-serif';
-
-const charger = (src: string) =>
-  new Promise<HTMLImageElement>((ok, ko) => {
-    const img = new Image();
-    img.decoding = "async";
-    img.onload = () => ok(img);
-    img.onerror = ko;
-    img.src = src;
-  });
-
-const imageSvg = async (svg: SVGSVGElement) => {
-  svg.setAttribute("width", "480");
-  svg.setAttribute("height", "480");
-  const xml = new XMLSerializer().serializeToString(svg);
-  const url = URL.createObjectURL(new Blob([xml], { type: "image/svg+xml" }));
-  try {
-    return await charger(url);
-  } finally {
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-  }
-};
-
-async function fond(ctx: CanvasRenderingContext2D) {
-  await Promise.all([
-    document.fonts.load(`600 90px ${TITRE}`),
-    document.fonts.load(`italic 400 40px ${TITRE}`),
-    document.fonts.load(`600 36px ${TEXTE}`),
-  ]).catch(() => {});
-  const degrade = ctx.createLinearGradient(0, 0, 0, H);
-  degrade.addColorStop(0, "#0c4a45");
-  degrade.addColorStop(0.45, "#063431");
-  degrade.addColorStop(1, "#021816");
-  ctx.fillStyle = degrade;
-  ctx.fillRect(0, 0, L, H);
-  try {
-    const ciel = await charger("/brouillon/ciel-etoiles.webp");
-    for (let y = 0; y < H; y += ciel.height) ctx.drawImage(ciel, (L - ciel.width) / 2, y);
-    ctx.globalAlpha = 0.6;
-    for (let y = -ciel.height / 2; y < H; y += ciel.height) ctx.drawImage(ciel, (L - ciel.width) / 2 + 300, y);
-    ctx.globalAlpha = 1;
-  } catch {
-    /* sans étoiles */
-  }
-  const halo = ctx.createRadialGradient(L / 2, 900, 40, L / 2, 900, 760);
-  halo.addColorStop(0, "rgba(255, 220, 160, 0.22)");
-  halo.addColorStop(1, "rgba(255, 220, 160, 0)");
-  ctx.fillStyle = halo;
-  ctx.fillRect(0, 0, L, H);
-  const vignette = ctx.createRadialGradient(L / 2, H / 2, 600, L / 2, H / 2, 1200);
-  vignette.addColorStop(0, "rgba(0, 0, 0, 0)");
-  vignette.addColorStop(1, "rgba(0, 0, 0, 0.55)");
-  ctx.fillStyle = vignette;
-  ctx.fillRect(0, 0, L, H);
-  // Filet doré tout autour
-  ctx.strokeStyle = "rgba(216, 179, 106, 0.6)";
-  ctx.lineWidth = 3;
-  ctx.strokeRect(36, 36, L - 72, H - 72);
-  ctx.strokeStyle = "rgba(216, 179, 106, 0.3)";
-  ctx.lineWidth = 1.5;
-  ctx.strokeRect(50, 50, L - 100, H - 100);
-}
-
-async function logo(ctx: CanvasRenderingContext2D, y: number, largeur: number) {
-  try {
-    const img = await charger("/brouillon/logo-moyen.webp");
-    const h = (img.height / img.width) * largeur;
-    ctx.drawImage(img, (L - largeur) / 2, y, largeur, h);
-    return y + h;
-  } catch {
-    ctx.fillStyle = "#fff6d8";
-    ctx.font = `600 80px ${TITRE}`;
-    ctx.textAlign = "center";
-    ctx.fillText("Les Ragondins Farfelus", L / 2, y + 80);
-    return y + 110;
-  }
-}
-
-/** Lignes équilibrées : même nombre de lignes, mais de longueurs voisines. */
-function lignesEquilibrees(ctx: CanvasRenderingContext2D, texte: string, largeur: number) {
-  const base = lignes(ctx, texte, largeur);
-  if (base.length < 2) return base;
-  let meilleur = base;
-  for (let w = largeur - 20; w > largeur * 0.45; w -= 20) {
-    const essai = lignes(ctx, texte, w);
-    if (essai.length > base.length) break;
-    meilleur = essai;
-  }
-  return meilleur;
-}
-
-function lignes(ctx: CanvasRenderingContext2D, texte: string, largeur: number) {
-  const mots = texte.split(" ");
-  const res: string[] = [];
-  let ligne = "";
-  for (const mot of mots) {
-    const essai = ligne ? `${ligne} ${mot}` : mot;
-    if (ctx.measureText(essai).width > largeur && ligne) {
-      res.push(ligne);
-      ligne = mot;
-    } else ligne = essai;
-  }
-  if (ligne) res.push(ligne);
-  return res;
-}
-
-function espacement(ctx: CanvasRenderingContext2D, px: number) {
-  if ("letterSpacing" in ctx) (ctx as unknown as { letterSpacing: string }).letterSpacing = `${px}px`;
-}
-
-function texteOr(ctx: CanvasRenderingContext2D, texte: string, x: number, y: number, taille: number) {
-  const g = ctx.createLinearGradient(0, y - taille * 0.85, 0, y + taille * 0.15);
-  g.addColorStop(0, "#fff8df");
-  g.addColorStop(0.4, "#fbeec4");
-  g.addColorStop(0.75, "#d8b36a");
-  g.addColorStop(1, "#b98c4a");
-  ctx.shadowColor = "rgba(0, 0, 0, 0.5)";
-  ctx.shadowOffsetY = 4;
-  ctx.shadowBlur = 8;
-  ctx.fillStyle = g;
-  ctx.fillText(texte, x, y);
-  ctx.shadowColor = "transparent";
-  ctx.shadowOffsetY = 0;
-  ctx.shadowBlur = 0;
-}
-
-function pied(ctx: CanvasRenderingContext2D) {
-  ctx.textAlign = "center";
-  espacement(ctx, 5);
-  ctx.font = `600 30px ${TEXTE}`;
-  ctx.fillStyle = "#fbeec4";
-  ctx.fillText("28 · 29 · 30 MAI 2027 · DOMAINE DE BRIQUEMAULT", L / 2, 1788);
-  espacement(ctx, 1);
-  ctx.font = `600 34px ${TEXTE}`;
-  ctx.fillStyle = "#ffa0cb";
-  ctx.fillText("lesragondinsfarfelus.com", L / 2, 1846);
-  espacement(ctx, 0);
-}
-
-function pilule(ctx: CanvasRenderingContext2D, texte: string, y: number) {
-  ctx.font = `600 38px ${TEXTE}`;
-  ctx.textAlign = "center";
-  const w = ctx.measureText(texte).width + 90;
-  const x = (L - w) / 2;
-  const h = 76;
-  ctx.beginPath();
-  ctx.roundRect(x, y - h / 2, w, h, h / 2);
-  const g = ctx.createLinearGradient(0, y - h / 2, 0, y + h / 2);
-  g.addColorStop(0, "#ffe1ee");
-  g.addColorStop(0.5, "#ffa0cb");
-  g.addColorStop(1, "#d76d9d");
-  ctx.fillStyle = g;
-  ctx.fill();
-  ctx.fillStyle = "#3a0b22";
-  ctx.fillText(texte, L / 2, y + 13);
-}
-
 async function dessinerSolo(p: Profil, svg: SVGSVGElement): Promise<Blob> {
-  const toile = document.createElement("canvas");
-  toile.width = L;
-  toile.height = H;
-  const ctx = toile.getContext("2d")!;
+  const { toile, ctx } = toileStory();
   await fond(ctx);
   await logo(ctx, 96, 520);
 
@@ -717,7 +557,7 @@ async function dessinerSolo(p: Profil, svg: SVGSVGElement): Promise<Blob> {
   }
 
   pied(ctx);
-  return new Promise((ok, ko) => toile.toBlob((b) => (b ? ok(b) : ko(new Error("image"))), "image/jpeg", 0.9));
+  return enJpeg(toile);
 }
 
 async function dessinerBande(
@@ -725,10 +565,7 @@ async function dessinerBande(
   nomBande: string,
   jour: string,
 ): Promise<Blob> {
-  const toile = document.createElement("canvas");
-  toile.width = L;
-  toile.height = H;
-  const ctx = toile.getContext("2d")!;
+  const { toile, ctx } = toileStory();
   await fond(ctx);
   await logo(ctx, 90, 420);
 
@@ -813,5 +650,5 @@ async function dessinerBande(
   });
 
   pied(ctx);
-  return new Promise((ok, ko) => toile.toBlob((b) => (b ? ok(b) : ko(new Error("image"))), "image/jpeg", 0.9));
+  return enJpeg(toile);
 }

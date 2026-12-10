@@ -7,7 +7,7 @@ import Embleme from "../../components/cabinet/quiz/Embleme.astro";
 import Icone from "../../components/cabinet/quiz/Icone.astro";
 import MiroirMagique from "../../components/cabinet/quiz/MiroirMagique.astro";
 import type { Question } from "../../components/Faq.astro";
-import { nomTitre, ordreProfils, profils, questionsQuiz } from "../../data/quiz";
+import { ordreProfils, questionsQuiz } from "../../data/quiz";
 import { SITE, festival } from "../../data/site";
 
 const slug = "quel-festivalier-es-tu";
@@ -15,11 +15,7 @@ const lettres = ["A", "B", "C", "D"];
 
 const questions: Question[] = [
   {
-    q: "Combien de temps dure le quiz « Quel festivalier es-tu ? » ?",
-    r: "Environ deux minutes&nbsp;: sept questions, quatre réponses à chaque fois. C'est gratuit, sans inscription, sur téléphone comme sur ordinateur.",
-  },
-  {
-    q: "Peut-on faire le quiz à plusieurs ?",
+    q: "Peut-on faire le quiz « Quel festivalier es-tu ? » à plusieurs ?",
     r: "Oui&nbsp;: choisissez «&nbsp;Entre amis&nbsp;», entrez de 2 à 6 prénoms, puis passez-vous le téléphone. Chacun répond à son tour, et le miroir révèle le portrait de chacun et le nom de votre bande.",
   },
   {
@@ -28,7 +24,7 @@ const questions: Question[] = [
   },
   {
     q: "Comment partager mon résultat en story Instagram ?",
-    r: "Le bouton «&nbsp;Partager mon portrait&nbsp;» ouvre le partage du téléphone avec une image au format story (1080 × 1920)&nbsp;; sur ordinateur, l'image est téléchargée. Vous pouvez aussi envoyer le quiz à un ami&nbsp;: le lien affiche votre profil et l'invite à découvrir le sien.",
+    r: "Le bouton «&nbsp;Partager mon portrait&nbsp;» ouvre le partage du téléphone avec une image au format story (1080 × 1920)&nbsp;; sur ordinateur, l'image est téléchargée. «&nbsp;Défier un ami&nbsp;» envoie un lien qui affiche votre profil et l'invite à découvrir le sien.",
   },
   {
     q: "Quel pass choisir selon mon profil ?",
@@ -57,8 +53,8 @@ import Decouverte from "../../components/cabinet/Decouverte.astro";
   <div slot="scene" class="quiz" data-quiz>
     <noscript>
       <p class="quiz__sans-js">
-        Le miroir de poche a besoin de JavaScript pour lire en vous. Activez-le, ou découvrez les six profils
-        juste en dessous.
+        Le miroir de poche a besoin de JavaScript pour lire en vous. Activez-le, puis rechargez la page&nbsp;: il
+        vous attend.
       </p>
     </noscript>
 
@@ -74,10 +70,11 @@ import Decouverte from "../../components/cabinet/Decouverte.astro";
         <MiroirMagique id="miroir-accueil" />
       </div>
       <div class="accueil__texte">
-        <h2 class="quiz__titre" tabindex="-1" data-focus>Le miroir ne ment jamais</h2>
+        <h2 class="quiz__titre" tabindex="-1" data-focus>Le miroir ne ment jamais <span class="quiz__titre-petit">(il exagère un peu, parfois)</span></h2>
         <p class="quiz__intro">
           Sept questions, une seule vérité&nbsp;: quel festivalier sommeille en vous&nbsp;? Noctambule,
-          illusionniste, rockeur, costumé, explorateur ou gardien du grand final…
+          illusionniste, rockeur, costumé, explorateur ou gardien du grand final… Attention&nbsp;: le miroir a
+          beaucoup d'humour et aucune pitié.
         </p>
         <div class="quiz__modes">
           <button class="bouton-laiton bouton-laiton--rose" type="button" data-mode="solo">
@@ -87,7 +84,7 @@ import Decouverte from "../../components/cabinet/Decouverte.astro";
             Entre amis <span class="quiz__petit">(2 à 6)</span>
           </button>
         </div>
-        <p class="quiz__note">Environ 2 minutes · rien n'est envoyé, tout reste sur votre téléphone.</p>
+        <p class="quiz__note">Environ 2 minutes · rien n'est envoyé&nbsp;: le miroir est d'une discrétion absolue.</p>
       </div>
     </div>
 
@@ -95,7 +92,8 @@ import Decouverte from "../../components/cabinet/Decouverte.astro";
     <form class="quiz__ecran bande" data-ecran="bande" hidden novalidate>
       <h2 class="quiz__titre" tabindex="-1" data-focus>Qui ose se regarder dans le miroir&nbsp;?</h2>
       <p class="quiz__intro">
-        De 2 à 6 personnes, un seul téléphone. Les prénoms restent ici&nbsp;: ils ne sont jamais envoyés.
+        De 2 à 6 personnes, un seul téléphone. Les prénoms restent ici&nbsp;: le miroir ne répète rien, il se
+        contente de juger.
       </p>
       <ol class="bande__liste" data-prenoms></ol>
       <button class="bande__ajouter" type="button" data-ajouter>
@@ -112,7 +110,7 @@ import Decouverte from "../../components/cabinet/Decouverte.astro";
     <div class="quiz__ecran passage" data-ecran="passage" hidden>
       <p class="passage__sur">Passez le téléphone à</p>
       <h2 class="passage__nom titre-grave" tabindex="-1" data-focus data-passage-nom></h2>
-      <p class="quiz__intro">Les autres détournent les yeux&nbsp;: le miroir garde les secrets.</p>
+      <p class="quiz__intro">Les autres détournent les yeux&nbsp;: le miroir garde les secrets. Et il voit les tricheurs.</p>
       <button class="bouton-laiton bouton-laiton--rose" type="button" data-passage-ok>C'est mon tour&nbsp;!</button>
     </div>
 
@@ -230,33 +228,11 @@ import Decouverte from "../../components/cabinet/Decouverte.astro";
 
   <h2>Quel festivalier êtes-vous&nbsp;? Le quiz des Ragondins Farfelus</h2>
   <p>
-    Le miroir de poche est la sixième vitrine du cabinet de curiosités. Sept questions sur votre façon de
-    vivre un festival, et il révèle votre profil parmi six festivaliers. Chaque portrait conseille un jour du
-    festival Les Ragondins Farfelus, les {festival.dates.affichage} au {festival.lieu.nom}, dans le Loiret.
-  </p>
-  <p>
-    À faire seul, ou entre amis&nbsp;: en mode «&nbsp;Entre amis&nbsp;», de deux à six personnes se passent
-    le téléphone, chacun répond à son tour, et le miroir révèle le portrait de chacun et le nom de votre
-    bande. De quoi savoir enfin qui vous suivra jusqu'au bout de la nuit du vendredi, et qui vous attendra
-    pour le grand final du dimanche.
-  </p>
-  <h3>Les six profils du miroir</h3>
-  <ul class="profils-liste">
-    {
-      ordreProfils.map((id) => (
-        <li>
-          <strong>{nomTitre(profils[id])}</strong>&nbsp;: {profils[id].pourquoi.charAt(0).toLowerCase()}
-          {profils[id].pourquoi.slice(1)} <em>({profils[id].jour})</em>
-        </li>
-      ))
-    }
-  </ul>
-  <p>
-    Votre portrait se partage en story, avec une image au format 1080 × 1920 à publier sur Instagram ou à
-    envoyer à la bande. Ensuite, place au vrai&nbsp;: <a href="/programmation/">la programmation</a>{" "}
-    (24 groupes, artistes et DJ, 13 à 15 magiciens sur scène et en close-up, et le{" "}
-    <a href="/programmation/#concours">concours du meilleur costume</a>) et{" "}
-    <a href="/billetterie/">les pass 1, 2 et 3 jours</a>.
+    Le miroir de poche pose sept questions sur votre façon de vivre un festival et révèle, en deux minutes, quel
+    festivalier vous êtes&nbsp;: noctambule, illusionniste, rockeur, costumé, explorateur ou gardien du grand final. À
+    faire seul, ou entre amis en se passant le téléphone, avec une image à partager en story. Chaque portrait conseille
+    un jour du festival Les Ragondins Farfelus, les {festival.dates.affichage} au {festival.lieu.nom} (Loiret)&nbsp;:{" "}
+    <a href="/programmation/">voir la programmation</a>.
   </p>
 </Curiosite>
 
@@ -309,6 +285,15 @@ import Decouverte from "../../components/cabinet/Decouverte.astro";
     margin: 0 0 0.6rem;
     font-size: clamp(1.7rem, 5.5vw, 2.6rem);
     color: var(--laiton-clair);
+  }
+
+  .quiz__titre-petit {
+    display: block;
+    margin-top: 0.2rem;
+    font-size: max(0.95rem, 0.5em);
+    font-style: italic;
+    font-weight: 400;
+    color: var(--rose);
   }
 
   .quiz__titre:focus,
@@ -1035,15 +1020,6 @@ import Decouverte from "../../components/cabinet/Decouverte.astro";
 
   .decouverte :global(a) {
     color: var(--rose);
-  }
-
-  /* ---------- Texte ---------- */
-  .profils-liste {
-    padding-left: 1.2rem;
-  }
-
-  .profils-liste li {
-    margin-bottom: 0.4rem;
   }
 
   @media (prefers-reduced-motion: reduce) {
