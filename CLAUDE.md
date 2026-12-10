@@ -114,8 +114,10 @@ n°2 pas encore commencée). Tout ce qui suit est provisoire.
 
 ## Pages du site
 
-Menu principal : Programmation · Le Domaine · Édition 2026 · Infos · Cashless ·
-Bénévoles · Partenaires + bouton Billetterie (Domaine et Édition 2026 ajoutés à
+Menu principal : Programmation · Le Domaine · Édition 2026 · Curiosités · Infos ·
+Cashless · Bénévoles · Partenaires + bouton Billetterie (« Curiosités » = le
+cabinet de curiosités, décembre 2026 ; tient encore sur une ligne à 1100 px ;
+Domaine et Édition 2026 ajoutés à
 la demande de l'équipe, novembre 2026, qui ne les retrouvait pas ; menu burger
 en dessous de 1100 px de large, sinon le menu ne tient pas sur une ligne ; sous
 1100 px, un petit bouton Billetterie reste visible à côté du burger, décembre
@@ -126,7 +128,7 @@ dans « Nous trouver »), Mentions légales, Confidentialité. Menus :
 
 | Page | Fichier |
 | --- | --- |
-| Accueil : entrée par le miroir, puis le haut sur fond noir (titre, infos), le festival en bref, trois arches musique / magie / nature **avec une photo chacune** (concert guitare 2026, magicien sur scène 2026, cascade du domaine : aucune n'est répétée ailleurs sur l'accueil), programme (chaque carte de jour mène à `/programmation/#vendredi`…), billetterie, retour 2026 (4 photos + lien), le lieu | `src/pages/index.astro` |
+| Accueil : entrée par le miroir, puis le haut sur fond noir (titre, infos), le festival en bref, trois arches musique / magie / nature **avec une photo chacune** (concert guitare 2026, magicien sur scène 2026, cascade du domaine : aucune n'est répétée ailleurs sur l'accueil), programme (chaque carte de jour mène à `/programmation/#vendredi`…), billetterie, invitation au cabinet de curiosités, retour 2026 (4 photos + lien), le lieu | `src/pages/index.astro` |
 | Programmation (compte à rebours « Prochaine révélation », 3 jours, plateaux musique/magie : les artistes publiés, puis le bloc « Encore à révéler » de chaque jour) | `programmation.astro` |
 | Une page par artiste (photo, texte, écoute, clip, liens), créée toute seule pour chaque fiche publiée | `artistes/[slug].astro` |
 | Billetterie : « Pass 3 jours + camping » mis en avant (grande carte), puis pass vendredi / samedi / dimanche en arches (ambiance, accroche, chiffres du programme, « pour qui », bouton « Être prévenu » vers la newsletter tant que la billetterie n'est pas ouverte, « Réserver » ensuite), « Dans tous les pass », gratuités, module du prestataire, FAQ. Textes vendeurs (novembre 2026) : les 3 jours aussi désirables, surprises chaque jour, dimanche « Le grand final » ; pass 1, 2 et 3 jours confirmés, camping avec tous les pass, **tarifs à venir** | `billetterie.astro` |
@@ -139,6 +141,7 @@ dans « Nous trouver »), Mentions légales, Confidentialité. Menus :
 | Le Domaine de Briquemault | `domaine.astro` |
 | Espace presse (accréditation + formulaire, « Ils parlent de nous », en bref, ressources) | `presse.astro` |
 | Édition 2026 (« Vous avez été nombreux, merci encore ! », **la magie en 2026** juste après l'en-tête, aftermovie, photothèque, partenaires) | `edition-2026.astro` |
+| Le cabinet de curiosités : la pièce (rideaux, six vitrines, tiroir secret) et six curiosités (voir « Le cabinet de curiosités ») | `cabinet/index.astro`, `cabinet/<curiosité>.astro` |
 | Les newsletters (archives) ; chaque lettre a une page web et une version e-mail | `lettres/index.astro`, `lettres/[slug]/` |
 | Mentions légales, confidentialité, page 404 | `mentions-legales.astro`, `confidentialite.astro`, `404.astro` |
 
@@ -162,9 +165,45 @@ depuis les gares : à l'étude »), jamais « à compléter ».
 - Presse : les ressources (logo, photos, dossier) sont « Sur demande » par
   e-mail (objet déjà rempli).
 
+## Le cabinet de curiosités (`/cabinet/`, décembre 2026)
+
+- **Demande de l'équipe** : une expérience « de dingue », entièrement codée,
+  comme « Le bureau » du site d'Antoine Langloys (antoinelangloys.com/bureau :
+  six expériences de mentalisme derrière une porte). Choix : un **cabinet de
+  curiosités « de dessin animé, mais haut de gamme »** caché derrière le
+  miroir, avec la boutique enchantée, la légende et le quiz à partager (seul
+  ou à plusieurs).
+- **La pièce** (`src/pages/cabinet/index.astro`) : rideaux de velours à la
+  première visite de la session (pas avec « réduire les animations »), mur
+  damassé, appliques, poussière d'or, meuble laqué vert à fronton (hublot
+  avec les étoiles de la graphiste), six vitrines en arche (objets en SVG
+  animés, `src/components/cabinet/objets/`), sol en damier, compteur
+  « X sur 6 curiosités découvertes » (retenu dans le navigateur seulement,
+  `localStorage`), **tiroir secret** ouvert à 6/6 : fond d'écran à télécharger
+  (1080×1920, logo + dates). Texte et FAQ pour Google sous le meuble.
+- **Les six curiosités** (données `src/data/cabinet.ts`, gabarit commun
+  `src/layouts/Curiosite.astro`, matières communes `src/styles/cabinet.css`,
+  outils `src/scripts/cabinet.ts`) : I tour de cartes (la carte pensée
+  disparaît), II boule de cristal (lit dans les pensées), III platine (boîte à
+  rythmes, sons synthétisés : aucun droit), IV grimoire (la légende, conte
+  provisoire **à relire par l'équipe**), V boutique enchantée (prototypes,
+  **aucun prix ni achat** : « Être prévenu de l'ouverture »), VI miroir de
+  poche (quiz « Quel Ragondin es-tu ? », seul ou entre amis, image story à
+  partager). Chaque page : scène interactive, texte + FAQ structurée, autres
+  vitrines, appel « La vraie magie, c'est en vrai » (billetterie,
+  programmation). Fondu enchaîné entre la pièce et les pages (View
+  Transitions). **Pas de dessin de ragondin** tant que la mascotte est en
+  refonte. Ne jamais révéler le secret des tours.
+- Partout : menu « Curiosités », pied de page, section de l'accueil
+  (`src/components/cabinet/Teaser.astro`, avant « Retour sur 2026 »),
+  `llms.txt`, plan du site, image de partage `public/partage/cabinet.jpg`
+  (+ une par curiosité, `cabinet-<slug>.jpg`).
+
 ## L'interface d'administration (adresse secrète)
 
-- **Sveltia CMS** (version figée 0.256.1, chargée depuis unpkg), configuré dans
+- **Sveltia CMS** (version figée 0.256.1, chargée depuis unpkg **avec son
+  empreinte `integrity`** : en changeant de version, recalculer l'empreinte,
+  sinon l'administration ne se charge plus), configuré dans
   `config.yml`. Pas de serveur ni de base de données : chaque
   enregistrement crée un commit sur **`main`**, le site se reconstruit tout seul
   (≈ 2 min). Elle ne fonctionne donc **qu'une fois le site fusionné dans
@@ -649,7 +688,31 @@ depuis les gares : à l'étude »), jamais « à compléter ».
 - Contenus éditables : collections Astro dans `src/content.config.ts`
   (artistes, lettres, presse) ; vidéos YouTube et lecteur Spotify chargés
   seulement au clic (RGPD) : `src/components/Video.astro`, `src/lib/medias.ts`.
-- L'aperçu ignore l'administration et les versions e-mail des lettres.
+- L'aperçu ignore l'administration et les versions e-mail des lettres (et
+  retire la CSP, inutile dans l'aperçu).
+- **Sécurité (décembre 2026, demande de l'équipe)** :
+  - politique de sécurité du contenu (CSP) en `<meta>` dans chaque page
+    (`politiqueSecurite` dans `site.ts`, seulement dans le site construit) :
+    scripts du site seulement, cadres YouTube (nocookie) et Spotify, envois
+    vers Brevo ; les services réglés dans l'administration (newsletter,
+    billetterie, cashless, mesure d'audience) sont ajoutés tout seuls. **Pour
+    intégrer un nouveau service (cadre, script), l'ajouter dans
+    `politiqueSecurite`**, sinon le navigateur le bloque ;
+  - `referrer` strict, `/.well-known/security.txt` (contact, expire fin
+    2027 : à prolonger), SRI de l'administration ;
+  - GitHub Pages ne permet pas d'en-têtes HTTP (HSTS, `frame-ancestors`) ;
+  - conseils donnés à l'équipe : double authentification GitHub et OVH,
+    « Enforce HTTPS » coché, chez OVH DNSSEC + enregistrement CAA
+    (letsencrypt.org) + DMARC pour les e-mails.
+- Icônes d'application (`apple-touch-icon.png`, `icone-192/512.png`,
+  `icone-masquable-512.png`, dessin du `favicon.svg`) et
+  `manifest.webmanifest` (ouverture sur `/#site`, sans le miroir).
+- **Liens vers les magiciens cités** (demande de l'équipe, décembre 2026) :
+  `magiciens2026` dans `site.ts` + `NomMagicien.astro` (nouvel onglet,
+  `sameAs` dans les données structurées). Mao la magicienne : son Instagram
+  (pas de site trouvé) ; Antonio : **lien à fournir par l'équipe**. Antoine
+  et Laurent Langloys : liens à mettre seulement là où ils sont cités (pas
+  cités sur le site pour l'instant).
 - `public/brouillon/` : visuels de la graphiste (logo, miroir, escalier, sol,
   image de partage). **La graphiste a donné son accord (novembre 2026)** : ils
   sont maintenant dans le dépôt et seront publiés avec le site.
