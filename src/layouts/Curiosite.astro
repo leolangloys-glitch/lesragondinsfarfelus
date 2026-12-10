@@ -1,0 +1,305 @@
+---
+// Gabarit commun des six curiosités du cabinet : en-tête (objet, plaque,
+// titre), scène interactive (slot « scene »), explications et questions
+// fréquentes, les autres curiosités, puis l'appel au festival.
+import "../styles/cabinet.css";
+import Base from "./Base.astro";
+import Objet from "../components/cabinet/Objet.astro";
+import Faq, { type Question } from "../components/Faq.astro";
+import { curiosites, trouverCuriosite } from "../data/cabinet";
+import { SITE, faqSchema, festival, liensExternes } from "../data/site";
+
+interface Props {
+  slug: string;
+  /** Questions fréquentes (affichées et données structurées FAQPage) */
+  questions?: Question[];
+  /** Données structurées propres à la curiosité (Quiz, ShortStory…) */
+  donnees?: object[];
+  /** Image de partage (1200 × 630) */
+  image?: string;
+}
+
+const { slug, questions = [], donnees = [], image = "/partage/cabinet.jpg" } = Astro.props;
+const c = trouverCuriosite(slug);
+const url = `${SITE}/cabinet/${slug}/`;
+const autres = curiosites.filter((x) => x.slug !== slug);
+const rang = curiosites.findIndex((x) => x.slug === slug);
+const suivante = curiosites[(rang + 1) % curiosites.length];
+
+const page = {
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  "@id": `${url}#page`,
+  url,
+  name: c.titreSeo,
+  description: c.description,
+  inLanguage: "fr-FR",
+  primaryImageOfPage: `${SITE}${image}`,
+  isPartOf: {
+    "@type": "CollectionPage",
+    "@id": `${SITE}/cabinet/#cabinet`,
+    name: "Le cabinet de curiosités des Ragondins Farfelus",
+    url: `${SITE}/cabinet/`,
+  },
+  about: { "@type": "Festival", name: `${festival.nom} 2027`, url: `${SITE}/` },
+  publisher: { "@type": "Organization", "@id": `${SITE}/#organisation`, name: festival.nom },
+};
+---
+
+<Base
+  titre={c.titreSeo}
+  nomCourt={c.nom}
+  description={c.description}
+  image={image}
+  donneesStructurees={[page, ...(questions.length ? [faqSchema(questions)] : []), ...donnees]}
+>
+  <div class="curiosite mur-damasse">
+    <nav class="curiosite__fil" aria-label="Dans le cabinet">
+      <a class="curiosite__retour" href="/cabinet/"><span aria-hidden="true">←</span> Retour au cabinet</a>
+      <span class="curiosite__vitrine">Vitrine {c.numero} sur VI</span>
+    </nav>
+
+    <header class="curiosite__entete">
+      <div class="curiosite__objet" style={`view-transition-name: objet-${slug}`}>
+        <Objet slug={slug} id={`entete-${slug}`} />
+      </div>
+      <div class="curiosite__titres">
+        <h1>
+          <span class="surtitre">{c.surtitre}</span><span class="sr-only"> : </span>
+          <span class="titre-grave">{c.nom}</span>
+        </h1>
+        <p class="curiosite__accroche">{c.accroche}</p>
+      </div>
+    </header>
+
+    <section class="curiosite__scene scene-velours cadre-dore" aria-label={`${c.nom} : l'expérience`}>
+      <slot name="scene" />
+    </section>
+  </div>
+
+  <section class="section fond-nuit curiosite__texte" aria-label="En savoir plus">
+    <div class="contenu">
+      <slot />
+      {
+        questions.length > 0 && (
+          <div class="curiosite__faq">
+            <h2>Questions fréquentes</h2>
+            <Faq questions={questions} />
+          </div>
+        )
+      }
+    </div>
+  </section>
+
+  <section class="section autres mur-damasse" aria-labelledby="titre-autres">
+    <div class="contenu">
+      <div class="titre-section">
+        <span class="surtitre">Le cabinet de curiosités</span>
+        <h2 id="titre-autres">Les autres vitrines</h2>
+      </div>
+      <ul class="autres__liste">
+        {
+          autres.map((a) => (
+            <li>
+              <a class="autres__carte" href={`/cabinet/${a.slug}/`}>
+                <span class="autres__objet">
+                  <Objet slug={a.slug} id={`autre-${a.slug}`} />
+                </span>
+                <span class="autres__texte">
+                  <span class="autres__numero">Vitrine {a.numero}</span>
+                  <strong>{a.nom}</strong>
+                  <span>{a.etiquette}</span>
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <p class="autres__suivante">
+        <a class="bouton-laiton bouton-laiton--discret" href={`/cabinet/${suivante.slug}/`}>
+          Vitrine suivante : {suivante.nom} <span aria-hidden="true">→</span>
+        </a>
+      </p>
+    </div>
+  </section>
+
+  <section class="section fond-vert appel" aria-labelledby="titre-appel">
+    <div class="contenu appel__contenu">
+      <span class="surtitre">{festival.dates.affichage} · {festival.lieu.nom}</span>
+      <h2 id="titre-appel">La vraie magie, c'est en vrai</h2>
+      <p class="intro">
+        Au festival, les magiciens jouent sur scène et en close-up, à quelques centimètres de vous, et la
+        musique ne s'arrête qu'au petit matin&nbsp;: trois jours de concerts, de DJ sets et de surprises au bord
+        du Loing, à 1&nbsp;h&nbsp;30 de Paris.
+      </p>
+      <div class="boutons">
+        <a class="bouton bouton--rose" href="/billetterie/" data-goatcounter-click="clic-billetterie-cabinet">
+          {liensExternes.billetterie ? "Réserver mon billet" : "Voir les pass"}
+        </a>
+        <a class="bouton bouton--contour" href="/programmation/">Découvrir la programmation</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .curiosite {
+    padding: calc(var(--hauteur-entete) + 1.25rem) var(--marge) clamp(2.5rem, 7vw, 4.5rem);
+  }
+
+  .curiosite__fil {
+    max-width: var(--largeur-max);
+    margin: 0 auto 1rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    font-size: 0.95rem;
+  }
+
+  .curiosite__retour {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 2.75rem;
+    color: var(--laiton-clair);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .curiosite__retour:hover {
+    color: #fff;
+    text-decoration: underline;
+  }
+
+  .curiosite__vitrine {
+    color: var(--creme-doux);
+    font-family: var(--font-titre);
+    font-style: italic;
+  }
+
+  .curiosite__entete {
+    max-width: var(--largeur-max);
+    margin: 0 auto clamp(1.25rem, 4vw, 2rem);
+    display: grid;
+    grid-template-columns: clamp(5.5rem, 22vw, 9rem) 1fr;
+    align-items: center;
+    gap: clamp(0.75rem, 3vw, 2rem);
+  }
+
+  .curiosite__objet {
+    filter: drop-shadow(0 10px 24px rgba(0, 0, 0, 0.5)) drop-shadow(0 0 22px rgba(255, 214, 150, 0.18));
+  }
+
+  .curiosite h1 {
+    display: grid;
+    gap: 0.2rem;
+    margin: 0;
+    font-size: clamp(2rem, 7vw, 3.6rem);
+    line-height: 1.02;
+  }
+
+  .curiosite h1 .surtitre {
+    margin: 0;
+  }
+
+  .curiosite__accroche {
+    margin: 0.6rem 0 0;
+    color: var(--creme-doux);
+    font-size: clamp(1.02rem, 2.4vw, 1.2rem);
+    max-width: 36rem;
+  }
+
+  .curiosite__scene {
+    max-width: var(--largeur-max);
+    margin: 0 auto;
+    min-height: min(34rem, 78svh);
+  }
+
+  .curiosite__texte :global(h2) {
+    font-size: clamp(1.7rem, 4vw, 2.4rem);
+  }
+
+  .curiosite__texte :global(p),
+  .curiosite__texte :global(li) {
+    color: var(--creme-doux);
+    max-width: 46rem;
+  }
+
+  .curiosite__faq {
+    margin-top: clamp(2.5rem, 6vw, 4rem);
+  }
+
+  .autres__liste {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  }
+
+  .autres__carte {
+    display: grid;
+    grid-template-columns: 4.5rem 1fr;
+    align-items: center;
+    gap: 0.9rem;
+    height: 100%;
+    padding: 0.9rem 1.1rem;
+    border-radius: 1rem;
+    color: var(--creme);
+    text-decoration: none;
+    background: linear-gradient(180deg, rgba(13, 63, 58, 0.85), rgba(4, 30, 28, 0.9));
+    box-shadow: inset 0 0 0 1px rgba(216, 179, 106, 0.35);
+    transition: transform 0.3s var(--ease-magie), box-shadow 0.3s;
+  }
+
+  .autres__carte:hover {
+    color: var(--creme);
+    transform: translateY(-3px);
+    box-shadow:
+      inset 0 0 0 1px rgba(251, 238, 196, 0.8),
+      0 14px 30px rgba(0, 0, 0, 0.4);
+  }
+
+  .autres__texte {
+    display: grid;
+    gap: 0.1rem;
+    line-height: 1.3;
+  }
+
+  .autres__texte strong {
+    font-family: var(--font-titre);
+    font-size: 1.15rem;
+    color: var(--laiton-clair);
+  }
+
+  .autres__texte span:last-child {
+    color: var(--creme-doux);
+    font-size: 0.95rem;
+  }
+
+  .autres__numero {
+    font-size: 0.75rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--rose);
+  }
+
+  .autres__suivante {
+    margin: 2rem 0 0;
+    text-align: center;
+  }
+
+  .appel__contenu {
+    text-align: center;
+  }
+
+  .appel__contenu .intro {
+    margin-inline: auto;
+  }
+
+  .appel__contenu .boutons {
+    justify-content: center;
+  }
+</style>
