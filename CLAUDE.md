@@ -728,6 +728,28 @@ depuis les gares : à l'étude »), jamais « à compléter ».
   - titres raccourcis (Billetterie, Partenaires, Presse) ; description des
     mentions légales ; `llms.txt` : révélations et newsletter.
   Non modifiable : GitHub Pages met en cache 10 min seulement (note « cache »).
+- **Typographie automatique** (décembre 2026) : `outils/typographie.mjs` pose
+  à la construction les espaces insécables (avant : ; ? ! », après «) dans
+  tout le site (texte, titres, alt, aria-label…), sauf l'administration,
+  les scripts et le code. Inutile de les taper dans les textes.
+- **Formulaires accessibles** : erreurs en français sous chaque champ
+  (`aria-invalid` + `aria-describedby`), résumé annoncé, focus sur le premier
+  champ à corriger (`Formulaire.astro`). **Menu** : Échap le ferme et rend le
+  focus au burger ; il se ferme quand le focus ou un clic sort de l'en-tête.
+- **Référencement** : titres de 65 caractères au plus, nom compris (le
+  suffixe « · Les Ragondins Farfelus » en prend 25) ; mentions légales et
+  confidentialité dans le plan du site ; pas de canonique ni de hreflang sur
+  les pages `noindex` (404) ; `imageAlt` (prop de `Base.astro`) pour le texte
+  de l'image de partage.
+- **Données « Festival »** : `evenementSchema(siteUrl, artistes)` ajoute en
+  `performer` de chaque jour les artistes publiés (`src/lib/artistes.ts`) ;
+  billets en `PreOrder` tant que le lien de billetterie est vide, puis
+  `InStock`. Les autres pages renvoient au festival par
+  `{ "@id": "…/#festival" }`, jamais par un `Festival` incomplet.
+- **Audit du 10/12/2026** (hors cabinet) : Lighthouse accessibilité, bonnes
+  pratiques et SEO à 100 sur toutes les pages (404 : SEO 66, normal car
+  `noindex`), axe sans erreur (menu ouvert, visionneuse, formulaires en
+  erreur), clavier, 320 px, texte à 200 %.
 - **Attention au nom** : un autre événement « Ragondin » existe (billetterie
   HelloAsso d'une autre association, août 2026). Toujours écrire le nom
   complet « Les Ragondins Farfelus » + « Loiret » / « Briquemault ».
