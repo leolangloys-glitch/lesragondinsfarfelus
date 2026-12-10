@@ -1,26 +1,42 @@
 // La platine enchantée : une boîte à rythmes en WebAudio. Tous les sons sont
-// fabriqués en direct par le navigateur (aucun enregistrement, aucun droit).
-// Le morceau se partage dans l'adresse (#m=…) : rien n'est envoyé.
+// fabriqués en direct par le navigateur (aucun enregistrement, aucun droit) :
+// cordes pincées (Karplus-Strong) pour les guitares et les basses, piano en
+// synthèse additive, batterie acoustique recréée, réverbération de pièce.
+// Le vendredi reste électro (synthés). La grille d'accords change à chaque
+// mesure (quatre mesures). Le morceau se partage dans l'adresse (#m=…) : rien
+// n'est envoyé.
 
-import { compter, decouvertes, marquerDecouverte, moinsDAnimations } from "./cabinet";
+import { compter, marquerDecouverte, moinsDAnimations } from "./cabinet";
 
+/** Les six pistes. Leur nom (et leur son) change avec le style du soir : voir `Kit.pistes`. */
 export const PISTES = [
-  { id: "kick", nom: "Grosse caisse", couleur: "#ffa0cb" },
-  { id: "snare", nom: "Caisse claire", couleur: "#fbeec4" },
-  { id: "hat", nom: "Charleston", couleur: "#7fe0c4" },
-  { id: "clap", nom: "Clap", couleur: "#c4a0ff" },
-  { id: "bass", nom: "Basse", couleur: "#e0b25c" },
-  { id: "melo", nom: "Mélodie", couleur: "#ff6fb5" },
+  { id: "kick", couleur: "#ffa0cb" },
+  { id: "snare", couleur: "#fbeec4" },
+  { id: "hat", couleur: "#7fe0c4" },
+  { id: "extra", couleur: "#c4a0ff" },
+  { id: "bass", couleur: "#e0b25c" },
+  { id: "melo", couleur: "#ff6fb5" },
 ] as const;
 
-type Accord = { basse: number; notes: [number, number, number, number] };
+type Accord = {
+  /** Note de basse (MIDI) */
+  basse: number;
+  /** Notes de la mélodie (synthé ou piano) */
+  notes: [number, number, number, number];
+  /** Les cordes jouées à la guitare (accord de puissance en rock, accord ouvert en pop) */
+  guitare: number[];
+};
 
 export interface Kit {
   jour: string;
   nom: string;
   style: string;
   tempo: number;
-  /** Quatre accords (un par temps de la mesure) */
+  /** Le nom des six pistes */
+  pistes: [string, string, string, string, string, string];
+  /** Les instruments, en quelques mots (annoncés au changement de soir) */
+  ambiance: string;
+  /** La grille d'accords : un accord par mesure, le motif tourne sur quatre mesures */
   accords: [Accord, Accord, Accord, Accord];
   /** Quelle note de l'accord joue la mélodie à chaque pas */
   contour: number[];
@@ -34,11 +50,14 @@ export const KITS: Kit[] = [
     nom: "L'éveil",
     style: "électro",
     tempo: 124,
+    pistes: ["Grosse caisse", "Caisse claire", "Charleston", "Clap", "Basse", "Synthé"],
+    ambiance: "boîte à rythmes, basse et synthé",
+    // la m, fa, do, sol
     accords: [
-      { basse: 45, notes: [69, 72, 76, 81] },
-      { basse: 41, notes: [65, 69, 72, 77] },
-      { basse: 48, notes: [67, 72, 76, 79] },
-      { basse: 43, notes: [67, 71, 74, 79] },
+      { basse: 45, notes: [69, 72, 76, 81], guitare: [] },
+      { basse: 41, notes: [65, 69, 72, 77], guitare: [] },
+      { basse: 48, notes: [67, 72, 76, 79], guitare: [] },
+      { basse: 43, notes: [67, 71, 74, 79], guitare: [] },
     ],
     contour: [0, 2, 1, 3, 2, 0, 3, 1, 0, 2, 1, 3, 3, 2, 1, 0],
     motif: [
@@ -54,19 +73,22 @@ export const KITS: Kit[] = [
     jour: "Samedi",
     nom: "La grande nuit",
     style: "rock",
-    tempo: 132,
+    tempo: 128,
+    pistes: ["Grosse caisse", "Caisse claire", "Charleston", "Cymbale", "Basse", "Guitare"],
+    ambiance: "guitares saturées, basse et batterie",
+    // mi, do, sol, ré (accords de puissance)
     accords: [
-      { basse: 40, notes: [64, 67, 71, 76] },
-      { basse: 48, notes: [64, 67, 72, 76] },
-      { basse: 43, notes: [62, 67, 71, 74] },
-      { basse: 50, notes: [62, 66, 69, 74] },
+      { basse: 40, notes: [64, 67, 71, 76], guitare: [40, 47, 52] },
+      { basse: 48, notes: [64, 67, 72, 76], guitare: [48, 55, 60] },
+      { basse: 43, notes: [62, 67, 71, 74], guitare: [43, 50, 55] },
+      { basse: 50, notes: [62, 66, 69, 74], guitare: [50, 57, 62] },
     ],
     contour: [3, 3, 2, 1, 3, 3, 2, 0, 3, 3, 2, 1, 0, 1, 2, 3],
     motif: [
       "x.......x.x.....",
       "....x.......x...",
       "x.x.x.x.x.x.x.x.",
-      "................",
+      "x...............",
       "x.x.x.x.x.x.x.x.",
       "x..x..x.x..x..x.",
     ],
@@ -75,28 +97,224 @@ export const KITS: Kit[] = [
     jour: "Dimanche",
     nom: "Le grand final",
     style: "pop",
-    tempo: 110,
+    tempo: 104,
+    pistes: ["Grosse caisse", "Claps", "Charleston", "Guitare", "Basse", "Piano"],
+    ambiance: "piano, guitare claire, basse et batterie",
+    // do, sol, la mineur, fa (I–V–vi–IV)
     accords: [
-      { basse: 48, notes: [72, 76, 79, 84] },
-      { basse: 43, notes: [71, 74, 79, 83] },
-      { basse: 45, notes: [72, 76, 81, 84] },
-      { basse: 41, notes: [72, 77, 81, 84] },
+      { basse: 48, notes: [72, 76, 79, 84], guitare: [48, 52, 55, 60, 64] },
+      { basse: 43, notes: [71, 74, 79, 83], guitare: [43, 47, 50, 55, 59, 67] },
+      { basse: 45, notes: [72, 76, 81, 84], guitare: [45, 52, 57, 60, 64] },
+      { basse: 41, notes: [72, 77, 81, 84], guitare: [41, 48, 53, 57, 60, 65] },
     ],
     contour: [0, 1, 2, 1, 0, 1, 2, 3, 2, 1, 0, 1, 2, 3, 2, 1],
     motif: [
       "x.....x.x.......",
       "....x.......x...",
-      "x.x.x.x.x.x.x.xx",
-      "....x.......x...",
-      "x..x..x.x..x..x.",
-      "x.x...x.x.x...xx",
+      "x.x.x.x.x.x.x.x.",
+      "x.x.x.x.x.x.x.x.",
+      "x.....x.x...x...",
+      "x..x..x...x..x..",
     ],
   },
 ];
 
+/** Le soir chargé à l'arrivée (le plus « vrais instruments ») */
+export const KIT_DEPART = 2;
+
 const NB_PAS = 16;
 const SLUG = "platine";
 const hz = (midi: number) => 440 * 2 ** ((midi - 69) / 12);
+
+/** Ordre des cordes pour les arpèges de la guitare pop (pas 0 à 7 d'une demi-mesure) */
+const ARPEGE = [0, 2, 3, 4, 1, 3, 4, 2];
+
+// ======================================================================
+// Les instruments, calculés une fois puis gardés (cordes et piano)
+// ======================================================================
+
+/** Taux d'échantillonnage des notes précalculées : assez pour des cordes, léger en mémoire */
+const TAUX = 22050;
+
+type Corde = {
+  /** Amortissement des aigus à chaque aller-retour (0 = brillant, 0,5 = sourd) */
+  amorti: number;
+  /** Temps pour que la note s'éteigne (s) */
+  tenue: number;
+  /** Douceur de l'attaque (0 = médiator, 1 = pulpe du doigt) */
+  douceur: number;
+  /** Position du médiator sur la corde (0 à 0,5) */
+  position: number;
+};
+
+/** Corde pincée (algorithme de Karplus-Strong, accordé finement par un filtre passe-tout). */
+export function corde(d: Float32Array, sr: number, f: number, o: Corde) {
+  const periode = sr / f;
+  const b = o.amorti;
+  const n = Math.max(2, Math.floor(periode - b - 0.1));
+  const delta = periode - b - n;
+  const c = (1 - delta) / (1 + delta);
+  const ligne = new Float32Array(n);
+  let doux = 0;
+  for (let i = 0; i < n; i++) {
+    doux += (1 - o.douceur) * (Math.random() * 2 - 1 - doux);
+    ligne[i] = doux;
+  }
+  // Le médiator ne pince pas la corde en son milieu : on retire un écho de l'impulsion
+  const m = Math.max(1, Math.round(n * o.position));
+  const copie = ligne.slice();
+  let moyenne = 0;
+  for (let i = 0; i < n; i++) {
+    ligne[i] = copie[i] - copie[(i - m + n) % n];
+    moyenne += ligne[i];
+  }
+  moyenne /= n;
+  let crete = 0;
+  for (let i = 0; i < n; i++) {
+    ligne[i] -= moyenne;
+    crete = Math.max(crete, Math.abs(ligne[i]));
+  }
+  const echelle = 1 / (crete || 1);
+  for (let i = 0; i < n; i++) ligne[i] *= echelle;
+
+  const rho = Math.pow(0.001, 1 / (f * o.tenue));
+  let avant = 0;
+  let apEntree = 0;
+  let apSortie = 0;
+  for (let t = 0, i = 0; t < d.length; t++) {
+    const y = ligne[i];
+    d[t] = y;
+    const filtre = (1 - b) * y + b * avant;
+    avant = y;
+    const ap = c * filtre + apEntree - c * apSortie;
+    apEntree = filtre;
+    apSortie = ap;
+    ligne[i] = ap * rho;
+    if (++i === n) i = 0;
+  }
+  // Pas de clic au départ
+  for (let t = 0; t < 24 && t < d.length; t++) d[t] *= t / 24;
+}
+
+/** Piano : harmoniques légèrement inharmoniques, deux cordes par note, marteau et double extinction. */
+export function piano(d: Float32Array, sr: number, f: number) {
+  const k = Math.max(1, Math.min(12, Math.floor(6500 / f)));
+  const inharmonie = 0.00018 * Math.sqrt(f / 261.6);
+  const longue = 2.6 * Math.pow(261.6 / f, 0.45);
+  for (let h = 1; h <= k; h++) {
+    const fh = h * f * Math.sqrt(1 + inharmonie * h * h);
+    if (fh > sr * 0.45) break;
+    const amplitude = (h === 1 ? 1 : 0.85 / Math.pow(h, 1.15)) * Math.exp(-0.1 * (h - 1)) * 0.5;
+    const courte = 0.22 / Math.sqrt(h);
+    const tardive = longue / Math.pow(h, 0.7);
+    for (const desaccord of [-0.0004, 0.0004]) {
+      const w = (2 * Math.PI * fh * (1 + desaccord)) / sr;
+      const cw = Math.cos(w);
+      const sw = Math.sin(w);
+      const phase = Math.random() * Math.PI * 2;
+      let x = Math.cos(phase);
+      let y = Math.sin(phase);
+      let e1 = amplitude * 0.6;
+      let e2 = amplitude * 0.4;
+      const d1 = Math.exp(-1 / (sr * courte));
+      const d2 = Math.exp(-1 / (sr * tardive));
+      for (let t = 0; t < d.length; t++) {
+        d[t] += (e1 + e2) * y;
+        const nx = x * cw - y * sw;
+        y = x * sw + y * cw;
+        x = nx;
+        e1 *= d1;
+        e2 *= d2;
+      }
+    }
+  }
+  // Le marteau : une attaque franche et un petit choc feutré
+  const attaque = Math.round(sr * 0.002);
+  let choc = 0;
+  for (let t = 0; t < d.length; t++) {
+    if (t < attaque) d[t] *= t / attaque;
+    if (t < sr * 0.03) {
+      choc += 0.25 * (Math.random() * 2 - 1 - choc);
+      d[t] += choc * 0.12 * Math.exp(-t / (sr * 0.006));
+    }
+  }
+  let crete = 0;
+  for (let t = 0; t < d.length; t++) crete = Math.max(crete, Math.abs(d[t]));
+  const echelle = 0.9 / (crete || 1);
+  for (let t = 0; t < d.length; t++) d[t] *= echelle;
+}
+
+/** Les réglages de chaque corde */
+export const CORDES: Record<string, Corde & { duree: number }> = {
+  // guitare électrique saturée : brillante et longue
+  sature: { amorti: 0.22, tenue: 5, douceur: 0.05, position: 0.13, duree: 2.4 },
+  // guitare claire (pop)
+  claire: { amorti: 0.3, tenue: 3.2, douceur: 0.15, position: 0.18, duree: 2.4 },
+  // basse au médiator (rock)
+  mediator: { amorti: 0.42, tenue: 2.2, douceur: 0.2, position: 0.2, duree: 1.6 },
+  // basse aux doigts, ronde (pop)
+  doigts: { amorti: 0.5, tenue: 1.8, douceur: 0.85, position: 0.3, duree: 1.6 },
+};
+
+type TypeCorde = keyof typeof CORDES;
+
+/**
+ * Les notes calculées en avance (pendant que la page se repose, avant même le
+ * premier « Lecture ») : le moteur les reprend ensuite sans rien recalculer.
+ */
+const brutes = new Map<string, Float32Array>();
+const calculer = (cle: string, duree: number, remplir: (d: Float32Array, sr: number) => void) => {
+  let d = brutes.get(cle);
+  if (!d) {
+    d = new Float32Array(Math.ceil(duree * TAUX));
+    remplir(d, TAUX);
+    brutes.set(cle, d);
+  }
+  return d;
+};
+const cleCorde = (type: TypeCorde, midi: number, variante = 0) => `${type}${variante}:${midi}`;
+const donneesCorde = (type: TypeCorde, midi: number, variante = 0) =>
+  calculer(cleCorde(type, midi, variante), CORDES[type].duree, (d, sr) => corde(d, sr, hz(midi), CORDES[type]));
+const donneesPiano = (midi: number) => calculer(`piano:${midi}`, 2.2, (d, sr) => piano(d, sr, hz(midi)));
+
+/** Toutes les notes dont un soir a besoin */
+function notesDuKit(kit: number): [string, () => Float32Array][] {
+  const k = KITS[kit];
+  const liste = new Map<string, () => Float32Array>();
+  for (const a of k.accords) {
+    if (kit === 1) {
+      a.guitare.forEach((m) => [0, 1].forEach((v) => liste.set(cleCorde("sature", m, v), () => donneesCorde("sature", m, v))));
+      liste.set(cleCorde("mediator", a.basse - 12), () => donneesCorde("mediator", a.basse - 12));
+    } else if (kit === 2) {
+      a.guitare.forEach((m) => liste.set(cleCorde("claire", m), () => donneesCorde("claire", m)));
+      [0, 7].forEach((dm) => liste.set(cleCorde("doigts", a.basse - 12 + dm), () => donneesCorde("doigts", a.basse - 12 + dm)));
+      [...k.contour.map((c) => a.notes[c]), a.basse + 12, a.notes[1] - 12].forEach((m) =>
+        liste.set(`piano:${m}`, () => donneesPiano(m)),
+      );
+    }
+  }
+  return [...liste];
+}
+
+/** Calcule par petits morceaux (8 ms), sans bloquer la page */
+function parMorceaux(travaux: (() => unknown)[]) {
+  const suite = () => {
+    const fin = performance.now() + 8;
+    while (travaux.length && performance.now() < fin) travaux.shift()!();
+    if (travaux.length) setTimeout(suite, 0);
+  };
+  suite();
+}
+
+/** Quand la page a fini ce qu'elle avait à faire */
+const auRepos = (f: () => void) => {
+  const w = window as unknown as { requestIdleCallback?: (f: () => void, o?: { timeout: number }) => number };
+  if (w.requestIdleCallback) w.requestIdleCallback(f, { timeout: 2000 });
+  else setTimeout(f, 400);
+};
+
+/** Prépare les notes d'un soir avant que le moteur existe */
+export const prechauffer = (kit: number) => parMorceaux(notesDuKit(kit).map(([, f]) => f));
 
 // ======================================================================
 // Le moteur sonore
@@ -104,21 +322,25 @@ const hz = (midi: number) => 440 * 2 ** ((midi - 69) / 12);
 
 type Moteur = ReturnType<typeof creerMoteur>;
 
-function creerMoteur() {
-  // Safari : jouer même si le téléphone est en mode silencieux
-  const session = (navigator as unknown as { audioSession?: { type: string } }).audioSession;
-  if (session) {
-    try {
-      session.type = "playback";
-    } catch {
-      /* tant pis */
+/** Crée le moteur sonore (un contexte peut être fourni, par exemple pour un rendu hors ligne). */
+export function creerMoteur(contexte?: BaseAudioContext) {
+  let ctx = contexte as AudioContext;
+  if (!ctx) {
+    // Safari : jouer même si le téléphone est en mode silencieux
+    const session = (navigator as unknown as { audioSession?: { type: string } }).audioSession;
+    if (session) {
+      try {
+        session.type = "playback";
+      } catch {
+        /* tant pis */
+      }
     }
+    const Ctx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+    ctx = new Ctx({ latencyHint: "interactive" });
   }
-  const Ctx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-  const ctx = new Ctx({ latencyHint: "interactive" });
 
   const compresseur = ctx.createDynamicsCompressor();
-  compresseur.threshold.value = -14;
+  compresseur.threshold.value = -16;
   compresseur.knee.value = 8;
   compresseur.ratio.value = 6;
   compresseur.attack.value = 0.004;
@@ -129,29 +351,150 @@ function creerMoteur() {
   bus.gain.value = 0.8;
   bus.connect(compresseur).connect(volume).connect(ctx.destination);
 
-  // Écho (pour la mélodie)
+  const filtre = (type: BiquadFilterType, freq: number, q = 0.7, gain = 0) => {
+    const f = ctx.createBiquadFilter();
+    f.type = type;
+    f.frequency.value = freq;
+    f.Q.value = q;
+    f.gain.value = gain;
+    return f;
+  };
+
+  const panoramique = (pan: number) => {
+    if (typeof ctx.createStereoPanner !== "function") return ctx.createGain();
+    const p = ctx.createStereoPanner();
+    p.pan.value = pan;
+    return p;
+  };
+
+  // Écho (synthé du vendredi)
   const echo = ctx.createDelay(2);
   const retour = ctx.createGain();
   retour.gain.value = 0.32;
-  const filtreEcho = ctx.createBiquadFilter();
-  filtreEcho.type = "lowpass";
-  filtreEcho.frequency.value = 2400;
+  const filtreEcho = filtre("lowpass", 2400);
   const sortieEcho = ctx.createGain();
   sortieEcho.gain.value = 0.35;
   echo.connect(filtreEcho).connect(retour).connect(echo);
   filtreEcho.connect(sortieEcho).connect(bus);
 
-  // Bruit blanc (caisse claire, charleston, clap)
-  const bruit = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
-  const d = bruit.getChannelData(0);
-  for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-
-  // Distorsion douce (basse rock)
-  const courbe = new Float32Array(1024);
-  for (let i = 0; i < courbe.length; i++) {
-    const x = (i / (courbe.length - 1)) * 2 - 1;
-    courbe[i] = Math.tanh(3 * x);
+  // Réverbération de pièce (réponse impulsionnelle fabriquée : bruit qui s'éteint et s'assombrit)
+  const salle = ctx.createConvolver();
+  {
+    const sr = ctx.sampleRate;
+    const n = Math.floor(sr * 1.5);
+    const ir = ctx.createBuffer(2, n, sr);
+    for (let c = 0; c < 2; c++) {
+      const d = ir.getChannelData(c);
+      let sombre = 0;
+      for (let i = 0; i < n; i++) {
+        const t = i / sr;
+        const lissage = 0.25 + 0.7 * (t / 1.5);
+        sombre += (1 - lissage) * (Math.random() * 2 - 1 - sombre);
+        d[i] = sombre * Math.exp(-t * 4.6) * (t < 0.01 ? t / 0.01 : 1);
+      }
+    }
+    salle.buffer = ir;
   }
+  const sortieSalle = ctx.createGain();
+  sortieSalle.gain.value = 0.55;
+  salle.connect(sortieSalle).connect(bus);
+  /** Une sortie (avec une part de réverbération) */
+  const sortie = (reverb: number, pan = 0) => {
+    const entree = ctx.createGain();
+    const p = panoramique(pan);
+    entree.connect(p).connect(bus);
+    if (reverb > 0) {
+      const envoi = ctx.createGain();
+      envoi.gain.value = reverb;
+      p.connect(envoi).connect(salle);
+    }
+    return entree;
+  };
+
+  // Bruit blanc (caisse claire, charleston, clap, cymbale)
+  const bruit = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+  {
+    const d = bruit.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  }
+
+  // Métal (charleston et cymbale) : six ondes carrées non harmoniques
+  const metal = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 2), ctx.sampleRate);
+  {
+    const d = metal.getChannelData(0);
+    const freqs = [205.3, 304.4, 369.6, 522.7, 540, 800].map((f) => f * 1.7);
+    for (let i = 0; i < d.length; i++) {
+      let s = 0;
+      for (const f of freqs) s += Math.sin((2 * Math.PI * f * i) / ctx.sampleRate) > 0 ? 1 : -1;
+      d[i] = s / 6 + (Math.random() * 2 - 1) * 0.25;
+    }
+  }
+
+  // Distorsion (basse électro et ampli de la guitare rock)
+  const courbe = (force: number) => {
+    const t = new Float32Array(2048);
+    for (let i = 0; i < t.length; i++) {
+      const x = (i / (t.length - 1)) * 2 - 1;
+      // un peu asymétrique, comme un vrai ampli à lampes
+      t[i] = Math.tanh(force * (x + 0.08)) - Math.tanh(force * 0.08);
+    }
+    return t;
+  };
+  const courbeDouce = courbe(3);
+
+  // Les sorties de chaque instrument
+  const sorties = {
+    kick: sortie(0.06),
+    snare: sortie(0.28),
+    hat: sortie(0.1, 0.3),
+    crash: sortie(0.25, -0.25),
+    clap: sortie(0.22, 0),
+    basse: sortie(0.04),
+    claire: sortie(0.28, -0.35),
+    piano: sortie(0.26, 0.22),
+  };
+
+  // La guitare claire : un peu de douceur dans les aigus
+  const tonClair = filtre("lowpass", 5200, 0.6);
+  tonClair.connect(filtre("highpass", 90)).connect(sorties.claire);
+
+  // Deux guitares saturées, à gauche et à droite (comme une prise doublée en studio)
+  const amplis = [-0.7, 0.7].map((pan) => {
+    const entree = ctx.createGain();
+    const disto = ctx.createWaveShaper();
+    disto.curve = courbe(5);
+    disto.oversample = "4x";
+    const fin = ctx.createGain();
+    fin.gain.value = 0.11;
+    entree
+      .connect(filtre("highpass", 120))
+      .connect(disto)
+      .connect(filtre("peaking", 750, 0.9, 3))
+      .connect(filtre("peaking", 2800, 1.2, -2))
+      .connect(filtre("lowpass", 4300, 0.9))
+      .connect(filtre("lowpass", 6500, 0.7))
+      .connect(fin)
+      .connect(sortie(0.16, pan));
+    return entree;
+  });
+
+  // Les notes précalculées, rangées dans des tampons du moteur (la copie
+  // calculée en avance est alors libérée)
+  const memoire = new Map<string, AudioBuffer>();
+  const tampon = (cle: string, donnees: () => Float32Array) => {
+    let b = memoire.get(cle);
+    if (!b) {
+      const d = donnees();
+      b = ctx.createBuffer(1, d.length, TAUX);
+      b.getChannelData(0).set(d);
+      memoire.set(cle, b);
+      brutes.delete(cle);
+    }
+    return b;
+  };
+  const noteCorde = (type: TypeCorde, midi: number, variante = 0) =>
+    tampon(cleCorde(type, midi, variante), () => donneesCorde(type, midi, variante));
+  const notePiano = (midi: number) => tampon(`piano:${midi}`, () => donneesPiano(midi));
 
   const env = (g: GainNode, t: number, max: number, fin: number, attaque = 0.004) => {
     g.gain.setValueAtTime(0.0001, t);
@@ -167,34 +510,39 @@ function creerMoteur() {
     return s;
   };
 
-  const filtre = (type: BiquadFilterType, freq: number, q = 0.7) => {
-    const f = ctx.createBiquadFilter();
-    f.type = type;
-    f.frequency.value = freq;
-    f.Q.value = q;
-    return f;
+  /** Joue une note précalculée : gain, durée tenue, puis extinction (main sur les cordes) */
+  const jouerTampon = (b: AudioBuffer, t: number, gain: number, tenue: number, vers: AudioNode, lache = 0.06) => {
+    const s = ctx.createBufferSource();
+    s.buffer = b;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(gain, t);
+    g.gain.setTargetAtTime(0.0001, t + tenue, lache / 3);
+    s.connect(g).connect(vers);
+    s.start(t);
+    s.stop(Math.min(t + b.duration, t + tenue + lache * 2));
+    return g;
   };
 
-  const sons = {
-    kick(t: number, kit: number) {
+  // ---------- La batterie électro (vendredi) ----------
+  const electro = {
+    kick(t: number) {
       const o = ctx.createOscillator();
       const g = ctx.createGain();
       o.type = "sine";
-      o.frequency.setValueAtTime(kit === 1 ? 135 : 165, t);
-      o.frequency.exponentialRampToValueAtTime(kit === 1 ? 52 : 44, t + 0.12);
-      env(g, t, 1, kit === 0 ? 0.5 : 0.36, 0.003);
+      o.frequency.setValueAtTime(165, t);
+      o.frequency.exponentialRampToValueAtTime(44, t + 0.12);
+      env(g, t, 1, 0.5, 0.003);
       o.connect(g).connect(bus);
       o.start(t);
       o.stop(t + 0.6);
-      // Petit clic d'attaque, pour l'entendre aussi sur un téléphone
       const c = ctx.createGain();
       env(c, t, 0.22, 0.02, 0.001);
       source(t, 0.03).connect(filtre("highpass", 3500)).connect(c).connect(bus);
     },
-    snare(t: number, kit: number) {
+    snare(t: number) {
       const g = ctx.createGain();
-      env(g, t, kit === 1 ? 0.6 : 0.45, kit === 1 ? 0.26 : 0.18, 0.002);
-      source(t, 0.3).connect(filtre("highpass", kit === 1 ? 900 : 1300)).connect(g).connect(bus);
+      env(g, t, 0.45, 0.18, 0.002);
+      source(t, 0.3).connect(filtre("highpass", 1300)).connect(g).connect(bus);
       const o = ctx.createOscillator();
       const go = ctx.createGain();
       o.type = "triangle";
@@ -205,141 +553,224 @@ function creerMoteur() {
       o.start(t);
       o.stop(t + 0.15);
     },
-    hat(t: number, kit: number, pas: number) {
+    hat(t: number) {
       const g = ctx.createGain();
-      const ouvert = kit === 2 && pas % 4 === 2;
-      env(g, t, ouvert ? 0.2 : 0.24, ouvert ? 0.16 : kit === 1 ? 0.06 : 0.045, 0.001);
+      env(g, t, 0.24, 0.045, 0.001);
       source(t, 0.2).connect(filtre("highpass", 7200)).connect(filtre("peaking", 10000, 1)).connect(g).connect(bus);
+    },
+    bass(t: number, midi: number, duree: number) {
+      const g = ctx.createGain();
+      const o = ctx.createOscillator();
+      o.type = "sawtooth";
+      o.frequency.value = hz(midi);
+      const f = filtre("lowpass", 2200, 8);
+      f.frequency.setValueAtTime(2400, t);
+      f.frequency.exponentialRampToValueAtTime(280, t + 0.16);
+      env(g, t, 0.3, Math.min(0.32, duree * 1.6));
+      o.connect(f).connect(g).connect(bus);
+      o.start(t);
+      o.stop(t + 0.4);
+    },
+    synthe(t: number, midi: number) {
+      const g = ctx.createGain();
+      const envoi = ctx.createGain();
+      g.connect(bus);
+      g.connect(envoi).connect(echo);
+      envoi.gain.value = 0.9;
+      const o = ctx.createOscillator();
+      o.type = "square";
+      o.frequency.value = hz(midi);
+      const f = filtre("lowpass", 3200, 2);
+      f.frequency.setValueAtTime(4200, t);
+      f.frequency.exponentialRampToValueAtTime(900, t + 0.22);
+      env(g, t, 0.1, 0.28);
+      o.connect(f).connect(g);
+      o.start(t);
+      o.stop(t + 0.32);
+    },
+  };
+
+  // ---------- La batterie acoustique (samedi, plus douce le dimanche) ----------
+  const batterie = {
+    kick(t: number, fort: boolean) {
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type = "sine";
+      o.frequency.setValueAtTime(fort ? 128 : 110, t);
+      o.frequency.exponentialRampToValueAtTime(fort ? 54 : 50, t + 0.07);
+      o.frequency.exponentialRampToValueAtTime(46, t + 0.3);
+      env(g, t, fort ? 1 : 0.95, fort ? 0.4 : 0.34, 0.002);
+      o.connect(g).connect(sorties.kick);
+      o.start(t);
+      o.stop(t + 0.45);
+      // Une harmonique, pour l'entendre aussi sur un téléphone
+      const o2 = ctx.createOscillator();
+      const g2 = ctx.createGain();
+      o2.type = "triangle";
+      o2.frequency.setValueAtTime(fort ? 240 : 200, t);
+      o2.frequency.exponentialRampToValueAtTime(95, t + 0.05);
+      env(g2, t, 0.25, 0.08, 0.002);
+      o2.connect(g2).connect(sorties.kick);
+      o2.start(t);
+      o2.stop(t + 0.1);
+      // Le clic de la batte sur la peau
+      const c = ctx.createGain();
+      env(c, t, fort ? 0.4 : 0.2, 0.018, 0.0008);
+      source(t, 0.03).connect(filtre("bandpass", 3200, 0.8)).connect(c).connect(sorties.kick);
+    },
+    snare(t: number, fort: boolean) {
+      // Le fût (deux modes de la peau)
+      for (const [f0, f1, vol] of [[200, 175, 0.42], [340, 320, 0.2]] as const) {
+        const o = ctx.createOscillator();
+        const g = ctx.createGain();
+        o.type = "triangle";
+        o.frequency.setValueAtTime(f0, t);
+        o.frequency.exponentialRampToValueAtTime(f1, t + 0.05);
+        env(g, t, vol * (fort ? 1.25 : 0.7), 0.12, 0.001);
+        o.connect(g).connect(sorties.snare);
+        o.start(t);
+        o.stop(t + 0.16);
+      }
+      // Le timbre (les ressorts sous la peau)
+      const g = ctx.createGain();
+      env(g, t, fort ? 0.65 : 0.3, fort ? 0.26 : 0.18, 0.001);
+      source(t, 0.32)
+        .connect(filtre("highpass", 1400))
+        .connect(filtre("peaking", 5200, 0.8, 4))
+        .connect(g)
+        .connect(sorties.snare);
+    },
+    hat(t: number, fort: boolean, ouvert: boolean) {
+      const g = ctx.createGain();
+      env(g, t, fort ? 0.7 : 0.45, ouvert ? 0.3 : fort ? 0.06 : 0.045, 0.001);
+      const s = ctx.createBufferSource();
+      s.buffer = metal;
+      s.connect(filtre("bandpass", 10000, 0.9)).connect(filtre("highpass", 7000)).connect(g).connect(sorties.hat);
+      s.start(t, Math.random() * 1.5);
+      s.stop(t + 0.35);
+    },
+    crash(t: number) {
+      const g = ctx.createGain();
+      env(g, t, 0.26, 1.8, 0.002);
+      const s = ctx.createBufferSource();
+      s.buffer = metal;
+      s.connect(filtre("highpass", 4200)).connect(g).connect(sorties.crash);
+      s.start(t, Math.random() * 0.2);
+      s.stop(t + 1.9);
+      const g2 = ctx.createGain();
+      env(g2, t, 0.18, 1.4, 0.002);
+      const s2 = ctx.createBufferSource();
+      s2.buffer = bruit;
+      s2.loop = true;
+      s2.connect(filtre("highpass", 5500)).connect(g2).connect(sorties.crash);
+      s2.start(t, Math.random() * 0.5);
+      s2.stop(t + 1.5);
     },
     clap(t: number) {
       const g = ctx.createGain();
       g.gain.setValueAtTime(0.0001, t);
       [0, 0.011, 0.022].forEach((dt) => {
-        g.gain.setValueAtTime(0.6, t + dt);
-        g.gain.exponentialRampToValueAtTime(0.08, t + dt + 0.009);
+        g.gain.setValueAtTime(0.5, t + dt);
+        g.gain.exponentialRampToValueAtTime(0.07, t + dt + 0.009);
       });
-      g.gain.setValueAtTime(0.45, t + 0.033);
+      g.gain.setValueAtTime(0.38, t + 0.033);
       g.gain.exponentialRampToValueAtTime(0.0001, t + 0.22);
-      source(t, 0.3).connect(filtre("bandpass", 1500, 1.1)).connect(g).connect(bus);
+      source(t, 0.3).connect(filtre("bandpass", 1500, 1.1)).connect(g).connect(sorties.clap);
     },
-    bass(t: number, kit: number, midi: number, duree: number) {
-      const g = ctx.createGain();
-      if (kit === 0) {
-        const o = ctx.createOscillator();
-        o.type = "sawtooth";
-        o.frequency.value = hz(midi);
-        const f = filtre("lowpass", 2200, 8);
-        f.frequency.setValueAtTime(2400, t);
-        f.frequency.exponentialRampToValueAtTime(280, t + 0.16);
-        env(g, t, 0.3, Math.min(0.32, duree * 1.6));
-        o.connect(f).connect(g).connect(bus);
-        o.start(t);
-        o.stop(t + 0.4);
-      } else if (kit === 1) {
-        const f = filtre("lowpass", 1600, 1);
-        const disto = ctx.createWaveShaper();
-        disto.curve = courbe;
-        g.gain.setValueAtTime(0.0001, t);
-        g.gain.exponentialRampToValueAtTime(0.14, t + 0.006);
-        g.gain.setValueAtTime(0.14, t + duree * 0.85);
-        g.gain.exponentialRampToValueAtTime(0.0001, t + duree * 1.1);
-        disto.connect(f).connect(g).connect(bus);
-        for (const [type, cents] of [["sawtooth", -8], ["square", 8]] as const) {
-          const o = ctx.createOscillator();
-          o.type = type;
-          o.frequency.value = hz(midi);
-          o.detune.value = cents;
-          o.connect(disto);
-          o.start(t);
-          o.stop(t + duree * 1.2);
-        }
+  };
+
+  // ---------- Les cordes et le piano ----------
+  const instruments = {
+    /** Accord de puissance saturé ; étouffé de la paume quand la note suivante arrive tout de suite */
+    guitareRock(t: number, accord: Accord, tenue: number, etouffe: boolean) {
+      amplis.forEach((ampli, cote) => {
+        const debut = t + cote * 0.009;
+        const vers = etouffe ? filtre("lowpass", 1400, 0.8) : ctx.createGain();
+        vers.connect(ampli);
+        accord.guitare.forEach((midi, i) => {
+          const g = jouerTampon(noteCorde("sature", midi, cote), debut + i * 0.006, 1, tenue, vers, 0.05);
+          if (etouffe) g.gain.setTargetAtTime(0.25, debut + i * 0.006 + 0.01, 0.06);
+        });
+      });
+    },
+    /** Guitare claire : accord gratté en début de demi-mesure, arpège sinon */
+    guitarePop(t: number, accord: Accord, pas: number, tenue: number) {
+      const cordes = accord.guitare;
+      if (pas % 8 === 0) {
+        cordes.forEach((midi, i) => jouerTampon(noteCorde("claire", midi), t + i * 0.014, 0.17, tenue, tonClair, 0.08));
       } else {
-        for (const [type, mult, vol] of [["triangle", 1, 0.5], ["sine", 2, 0.16]] as const) {
-          const o = ctx.createOscillator();
-          const go = ctx.createGain();
-          o.type = type;
-          o.frequency.value = hz(midi) * mult;
-          env(go, t, vol, 0.34);
-          o.connect(go).connect(bus);
-          o.start(t);
-          o.stop(t + 0.4);
-        }
+        const midi = cordes[ARPEGE[pas % 8] % cordes.length];
+        jouerTampon(noteCorde("claire", midi), t, 0.3, tenue, tonClair, 0.1);
       }
     },
-    melo(t: number, kit: number, midi: number) {
-      const g = ctx.createGain();
-      const envoi = ctx.createGain();
-      g.connect(bus);
-      g.connect(envoi).connect(echo);
-      if (kit === 0) {
-        envoi.gain.value = 0.9;
-        const o = ctx.createOscillator();
-        o.type = "square";
-        o.frequency.value = hz(midi);
-        const f = filtre("lowpass", 3200, 2);
-        f.frequency.setValueAtTime(4200, t);
-        f.frequency.exponentialRampToValueAtTime(900, t + 0.22);
-        env(g, t, 0.1, 0.28);
-        o.connect(f).connect(g);
-        o.start(t);
-        o.stop(t + 0.32);
-      } else if (kit === 1) {
-        envoi.gain.value = 0.45;
-        const f = filtre("lowpass", 2600, 2);
-        env(g, t, 0.08, 0.42, 0.01);
-        f.connect(g);
-        for (const cents of [-10, 10]) {
-          const o = ctx.createOscillator();
-          o.type = "sawtooth";
-          o.frequency.value = hz(midi);
-          o.detune.value = cents;
-          o.connect(f);
-          o.start(t);
-          o.stop(t + 0.45);
-        }
-      } else {
-        envoi.gain.value = 0.7;
-        env(g, t, 0.16, 0.75, 0.003);
-        for (const [mult, vol, fin] of [[1, 1, 0.75], [2.01, 0.45, 0.25], [3, 0.18, 0.12]] as const) {
-          const o = ctx.createOscillator();
-          const go = ctx.createGain();
-          o.type = "sine";
-          o.frequency.value = hz(midi) * mult;
-          go.gain.setValueAtTime(vol, t);
-          go.gain.exponentialRampToValueAtTime(0.001, t + fin);
-          o.connect(go).connect(g);
-          o.start(t);
-          o.stop(t + 0.8);
+    basse(t: number, midi: number, tenue: number, rock: boolean) {
+      const vers = filtre("lowpass", rock ? 2200 : 1100, 0.7);
+      vers.connect(sorties.basse);
+      jouerTampon(noteCorde(rock ? "mediator" : "doigts", midi), t, rock ? 0.6 : 0.7, tenue, vers, 0.04);
+    },
+    piano(t: number, accord: Accord, midi: number, pas: number, tenue: number) {
+      jouerTampon(notePiano(midi), t, 0.28, tenue, sorties.piano, 0.15);
+      // La main gauche, au début de chaque demi-mesure
+      if (pas % 8 === 0) {
+        for (const grave of [accord.basse + 12, accord.notes[1] - 12]) {
+          jouerTampon(notePiano(grave), t + 0.004, 0.12, tenue + 0.3, sorties.piano, 0.2);
         }
       }
     },
   };
 
+  /** Prépare à l'avance les notes d'un soir (sans bloquer la page) */
+  const preparer = (kit: number) => parMorceaux(notesDuKit(kit).map(([cle, f]) => () => tampon(cle, f)));
+
   return {
     ctx,
+    preparer,
     reglerEcho(dureePas: number) {
       echo.delayTime.setTargetAtTime(Math.min(1.9, dureePas * 3), ctx.currentTime, 0.05);
     },
-    jouer(piste: number, t: number, kit: number, pas: number, dureePas: number) {
+    /**
+     * Joue une case. `mesure` choisit l'accord de la grille, `longueur` est le
+     * nombre de pas jusqu'à la prochaine case allumée de la piste (la note tient jusque-là).
+     */
+    jouer(piste: number, t: number, kit: number, pas: number, dureePas: number, mesure = 0, longueur = 2) {
       const k = KITS[kit];
-      const accord = k.accords[Math.floor(pas / 4)];
-      switch (PISTES[piste].id) {
+      const accord = k.accords[mesure % 4];
+      const id = PISTES[piste].id;
+      if (kit === 0) {
+        switch (id) {
+          case "kick":
+            return electro.kick(t);
+          case "snare":
+            return electro.snare(t);
+          case "hat":
+            return electro.hat(t);
+          case "extra":
+            return batterie.clap(t);
+          case "bass":
+            return electro.bass(t, accord.basse + (pas % 2 === 1 ? 12 : 0), dureePas);
+          case "melo":
+            return electro.synthe(t, accord.notes[k.contour[pas]]);
+        }
+      }
+      const rock = kit === 1;
+      switch (id) {
         case "kick":
-          return sons.kick(t, kit);
+          return batterie.kick(t, rock);
         case "snare":
-          return sons.snare(t, kit);
+          if (!rock) batterie.clap(t);
+          return batterie.snare(t, rock);
         case "hat":
-          return sons.hat(t, kit, pas);
-        case "clap":
-          return sons.clap(t);
+          return batterie.hat(t, rock, !rock && pas % 8 === 6);
+        case "extra":
+          return rock ? batterie.crash(t) : instruments.guitarePop(t, accord, pas, Math.min(longueur + 3, 8) * dureePas);
         case "bass": {
-          let note = accord.basse;
-          if (kit === 0 && pas % 2 === 1) note += 12;
-          if (kit === 2 && pas % 8 === 6) note += 7;
-          return sons.bass(t, kit, note, dureePas);
+          const note = accord.basse - 12 + (!rock && pas % 8 === 6 ? 7 : 0);
+          return instruments.basse(t, note, Math.min(longueur, rock ? 2 : 6) * dureePas * 0.92, rock);
         }
         case "melo":
-          return sons.melo(t, kit, accord.notes[k.contour[pas]]);
+          return rock
+            ? instruments.guitareRock(t, accord, Math.min(longueur, 8) * dureePas * 0.95, longueur <= 1)
+            : instruments.piano(t, accord, accord.notes[k.contour[pas]], pas, Math.min(longueur + 2, 10) * dureePas);
       }
     },
   };
@@ -350,6 +781,12 @@ function creerMoteur() {
 // ======================================================================
 
 const versGrille = (motif: string[]) => motif.map((ligne) => [...ligne].map((c) => c === "x"));
+
+/** Nombre de pas jusqu'à la prochaine case allumée de la même piste (la note tient jusque-là) */
+const longueur = (ligne: boolean[], i: number) => {
+  for (let n = 1; n < NB_PAS; n++) if (ligne[(i + n) % NB_PAS]) return n;
+  return NB_PAS;
+};
 
 function encoder(grille: boolean[][], kit: number, tempo: number) {
   const hex = grille
@@ -380,14 +817,19 @@ function surprise(kit: number): boolean[][] {
           if (kit === 0) return i % 4 === 0 || (i % 2 === 0 && tirage(0.1));
           return i === 0 || i === 8 || (i % 2 === 0 && tirage(0.3));
         case "snare":
-          return i === 4 || i === 12 ? kit !== 0 || tirage(0.3) : tirage(i % 2 ? 0.05 : 0.08);
+          return i === 4 || i === 12 ? kit !== 0 || tirage(0.3) : tirage(i % 2 ? 0.04 : 0.07);
         case "hat":
-          return kit === 0 ? (i % 4 === 2 ? tirage(0.95) : tirage(0.3)) : i % 2 === 0 ? tirage(0.9) : tirage(0.25);
-        case "clap":
-          return i === 4 || i === 12 ? tirage(kit === 1 ? 0.2 : 0.9) : tirage(0.04);
+          return kit === 0 ? (i % 4 === 2 ? tirage(0.95) : tirage(0.3)) : i % 2 === 0 ? tirage(0.9) : tirage(0.2);
+        case "extra":
+          // clap (vendredi), cymbale (samedi), guitare (dimanche)
+          if (kit === 1) return i === 0 ? tirage(0.8) : false;
+          if (kit === 2) return i % 2 === 0 ? tirage(0.85) : tirage(0.1);
+          return i === 4 || i === 12 ? tirage(0.9) : tirage(0.04);
         case "bass":
+          if (kit === 1) return i % 2 === 0 ? tirage(0.85) : tirage(0.1);
           return i % 2 === 0 ? tirage(0.55) : tirage(0.22);
         default:
+          if (kit === 1) return i % 2 === 0 ? tirage(0.6) : tirage(0.25);
           return i % 2 === 0 ? tirage(0.5) : tirage(0.18);
       }
     }),
@@ -404,7 +846,9 @@ export function demarrerPlatine() {
   const $ = <T extends Element = HTMLElement>(sel: string) => racine.querySelector<T>(sel)!;
 
   const pads = PISTES.map((_, p) => [...racine.querySelectorAll<HTMLButtonElement>(`[data-piste="${p}"] .pas`)]);
+  const groupes = PISTES.map((_, p) => racine.querySelector<HTMLElement>(`[data-piste="${p}"]`)!);
   const noms = [...racine.querySelectorAll<HTMLElement>(".piste__nom")];
+  const libelles = [...racine.querySelectorAll<HTMLElement>("[data-libelle]")];
   const boutonsKit = [...racine.querySelectorAll<HTMLButtonElement>("[data-kit]")];
   const lecture = $<HTMLButtonElement>("[data-lecture]");
   const texteLecture = $("[data-lecture-texte]");
@@ -416,12 +860,13 @@ export function demarrerPlatine() {
   const halo = racine.querySelector<SVGElement>(".gramophone__halo");
   const pavillon = racine.querySelector<SVGElement>(".gramophone__pavillon");
 
-  let grille = versGrille(KITS[0].motif);
-  let kit = 0;
-  let tempo = KITS[0].tempo;
+  let grille = versGrille(KITS[KIT_DEPART].motif);
+  let kit = KIT_DEPART;
+  let tempo = KITS[KIT_DEPART].tempo;
   let moteur: Moteur | null = null;
   let joue = false;
   let pas = 0;
+  let mesure = 0;
   let prochain = 0;
   let minuterie = 0;
   let image = 0;
@@ -448,6 +893,14 @@ export function demarrerPlatine() {
   const majKit = () => {
     boutonsKit.forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.kit) === kit)));
     racine.dataset.kit = String(kit);
+    // Le nom des pistes suit le style du soir (guitare, piano, synthé…)
+    KITS[kit].pistes.forEach((nom, p) => {
+      if (libelles[p]) libelles[p].textContent = nom;
+      groupes[p]?.setAttribute("aria-label", nom);
+      pads[p].forEach((b, i) => b.setAttribute("aria-label", `${nom}, pas ${i + 1}`));
+    });
+    if (moteur) moteur.preparer(kit);
+    else auRepos(() => prechauffer(kit));
   };
 
   const majTempo = () => {
@@ -509,6 +962,7 @@ export function demarrerPlatine() {
       try {
         moteur = creerMoteur();
         moteur.reglerEcho(dureePas());
+        moteur.preparer(kit);
       } catch {
         dire("Votre navigateur ne peut pas jouer de son ici, désolé.");
         return null;
@@ -523,18 +977,19 @@ export function demarrerPlatine() {
     if (joue) return;
     const m = await reveiller();
     if (!m) return;
-    m.jouer(p, m.ctx.currentTime + 0.01, kit, i, dureePas());
+    m.jouer(p, m.ctx.currentTime + 0.01, kit, i, dureePas(), 0, 2);
   };
 
   const planifier = () => {
     if (!moteur) return;
     while (prochain < moteur.ctx.currentTime + 0.12) {
       grille.forEach((ligne, p) => {
-        if (ligne[pas]) moteur!.jouer(p, prochain, kit, pas, dureePas());
+        if (ligne[pas]) moteur!.jouer(p, prochain, kit, pas, dureePas(), mesure, longueur(ligne, pas));
       });
       file.push({ pas, t: prochain });
       prochain += dureePas();
       pas = (pas + 1) % NB_PAS;
+      if (pas === 0) mesure = (mesure + 1) % 4;
     }
   };
 
@@ -599,6 +1054,7 @@ export function demarrerPlatine() {
     if (!m) return;
     joue = true;
     pas = 0;
+    mesure = 0;
     file.length = 0;
     prochain = m.ctx.currentTime + 0.06;
     planifier();
@@ -636,7 +1092,7 @@ export function demarrerPlatine() {
     b.addEventListener("click", () => {
       const k = Number(b.dataset.kit);
       charger(versGrille(KITS[k].motif), k, KITS[k].tempo);
-      dire(`${KITS[k].jour} · ${KITS[k].nom} : le motif ${KITS[k].style} est chargé.`);
+      dire(`${KITS[k].jour} · ${KITS[k].nom}, en ${KITS[k].style} : ${KITS[k].ambiance}.`);
       if (!joue) demarrer();
     }),
   );
@@ -676,13 +1132,13 @@ export function demarrerPlatine() {
   });
 
 
-  // ---------- Départ : morceau partagé ou vendredi ----------
+  // ---------- Départ : morceau partagé ou soir par défaut ----------
   const partage = decoder(location.hash);
   if (partage) {
     charger(partage.grille, partage.kit, partage.tempo);
     $("[data-ami]").hidden = false;
   } else {
-    charger(grille, 0, KITS[0].tempo);
+    charger(grille, KIT_DEPART, KITS[KIT_DEPART].tempo);
   }
   placerFocus(0, 0, false);
   deck.addEventListener("click", () => (joue ? arreter() : demarrer()));

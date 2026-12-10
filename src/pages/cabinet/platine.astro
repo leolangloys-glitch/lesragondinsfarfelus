@@ -5,19 +5,15 @@
 import Curiosite from "../../layouts/Curiosite.astro";
 import Gramophone from "../../components/cabinet/platine/Gramophone.astro";
 import type { Question } from "../../components/Faq.astro";
-import { KITS, PISTES } from "../../scripts/cabinet-platine";
+import { KITS, KIT_DEPART, PISTES } from "../../scripts/cabinet-platine";
 import { SITE, festival } from "../../data/site";
 
 const slug = "platine";
 
 const questions: Question[] = [
   {
-    q: "Faut-il installer quelque chose pour jouer de la platine enchantée ?",
-    r: "Non. La platine fonctionne directement dans le navigateur, sur téléphone comme sur ordinateur, gratuitement et sans compte.",
-  },
-  {
     q: "D'où viennent les sons de la platine ?",
-    r: "Ils sont fabriqués en direct par votre navigateur (synthèse sonore)&nbsp;: aucun enregistrement, aucun extrait de morceau existant. Votre composition vous appartient.",
+    r: "Ils sont fabriqués en direct par votre navigateur&nbsp;: les cordes de guitare et de basse sont pincées par le calcul, le piano et la batterie sont recréés note par note. Aucun enregistrement, aucun extrait de morceau existant&nbsp;: votre composition vous appartient.",
   },
   {
     q: "Comment partager mon morceau ?",
@@ -39,7 +35,7 @@ const oeuvre = {
   "@id": `${SITE}/cabinet/${slug}/#platine`,
   name: "La platine enchantée",
   description:
-    "Une boîte à rythmes en ligne : six instruments, seize pas, trois motifs (électro, rock, pop) et un morceau à partager par un lien.",
+    "Une boîte à rythmes en ligne avec de vrais instruments recréés par le navigateur (batterie, basse, guitare, piano, synthé) : seize pas, trois styles (rock, pop, électro) et un morceau à partager par un lien.",
   url: `${SITE}/cabinet/${slug}/`,
   inLanguage: "fr-FR",
   isAccessibleForFree: true,
@@ -52,7 +48,7 @@ import Decouverte from "../../components/cabinet/Decouverte.astro";
 ---
 
 <Curiosite slug={slug} questions={questions} donnees={[oeuvre]} image={`/partage/cabinet-${slug}.jpg`}>
-  <div slot="scene" class="platine" data-platine data-kit="0">
+  <div slot="scene" class="platine" data-platine data-kit={KIT_DEPART}>
     <noscript>
       <p class="platine__sans-js">La platine a besoin de JavaScript pour jouer : activez-le pour composer votre morceau.</p>
     </noscript>
@@ -72,7 +68,7 @@ import Decouverte from "../../components/cabinet/Decouverte.astro";
         <div class="soirs" role="group" aria-label="Les trois soirs du festival">
           {
             KITS.map((k, i) => (
-              <button class="soir" type="button" data-kit={i} aria-pressed={i === 0 ? "true" : "false"}>
+              <button class="soir" type="button" data-kit={i} aria-pressed={i === KIT_DEPART ? "true" : "false"}>
                 <span class="soir__jour">{k.jour}</span>
                 <span class="soir__nom">{k.nom}</span>
                 <span class="soir__style">{k.style}</span>
@@ -91,8 +87,8 @@ import Decouverte from "../../components/cabinet/Decouverte.astro";
           </button>
           <div class="tempo">
             <label class="tempo__label" for="tempo">Tempo</label>
-            <input class="tempo__curseur" id="tempo" type="range" min="80" max="160" step="1" value="124" data-tempo />
-            <output class="tempo__valeur" for="tempo" data-tempo-valeur>124 BPM</output>
+            <input class="tempo__curseur" id="tempo" type="range" min="80" max="160" step="1" value={KITS[KIT_DEPART].tempo} data-tempo />
+            <output class="tempo__valeur" for="tempo" data-tempo-valeur>{KITS[KIT_DEPART].tempo} BPM</output>
           </div>
         </div>
 
@@ -114,10 +110,10 @@ import Decouverte from "../../components/cabinet/Decouverte.astro";
       </p>
       {
         PISTES.map((piste, p) => (
-          <div class="piste" data-piste={p} role="group" aria-label={piste.nom} style={`--couleur: ${piste.couleur}`}>
+          <div class="piste" data-piste={p} role="group" aria-label={KITS[KIT_DEPART].pistes[p]} style={`--couleur: ${piste.couleur}`}>
             <span class="piste__nom" aria-hidden="true">
               <span class="piste__pastille" />
-              {piste.nom}
+              <span data-libelle>{KITS[KIT_DEPART].pistes[p]}</span>
             </span>
             <div class="piste__pas">
               {Array.from({ length: 16 }, (_, i) => (
@@ -125,8 +121,8 @@ import Decouverte from "../../components/cabinet/Decouverte.astro";
                   class="pas"
                   type="button"
                   tabindex="-1"
-                  aria-pressed={KITS[0].motif[p][i] === "x" ? "true" : "false"}
-                  aria-label={`${piste.nom}, pas ${i + 1}`}
+                  aria-pressed={KITS[KIT_DEPART].motif[p][i] === "x" ? "true" : "false"}
+                  aria-label={`${KITS[KIT_DEPART].pistes[p]}, pas ${i + 1}`}
                 />
               ))}
             </div>
@@ -138,25 +134,15 @@ import Decouverte from "../../components/cabinet/Decouverte.astro";
     <Decouverte />
   </div>
 
-  <h2>Une boîte à rythmes magique, à jouer dans le navigateur</h2>
+  <h2>Composez votre morceau rock, pop ou électro, en ligne</h2>
   <p>
-    La platine enchantée est la troisième vitrine du cabinet de curiosités du festival Les Ragondins Farfelus.
-    Six instruments (grosse caisse, caisse claire, charleston, clap, basse et mélodie), seize pas par mesure&nbsp;:
-    allumez des cases, appuyez sur «&nbsp;Lecture&nbsp;», et la platine joue votre boucle en continu. La basse
-    et la mélodie suivent toujours de jolis accords&nbsp;: impossible de jouer faux.
-  </p>
-  <p>
-    Trois motifs vous attendent, un par soir du festival&nbsp;: «&nbsp;Vendredi · L'éveil&nbsp;» en électro,
-    pour la soirée d'ouverture et ses DJ sets jusque tard dans la nuit&nbsp;; «&nbsp;Samedi · La grande nuit&nbsp;»
-    en rock, comme la grande soirée des têtes d'affiche&nbsp;; «&nbsp;Dimanche · Le grand final&nbsp;» en pop,
-    pour la journée à vivre entre amis ou en famille. Changez le tempo, demandez une «&nbsp;Surprise&nbsp;»,
-    puis partagez votre morceau&nbsp;: le lien contient toute votre composition.
-  </p>
-  <p>
-    Au {festival.lieu.nom}, les {festival.dates.affichage}, la musique se joue en vrai&nbsp;: 24 groupes,
-    artistes et DJ (pop, rock, électro et DJ sets) et 13 à 15 magiciens sur trois jours.{" "}
-    <a href="/programmation/">Découvrez la programmation</a> et <a href="/billetterie/">choisissez votre pass</a>{" "}
-    (1, 2 ou 3 jours, camping possible avec tous les pass).
+    La platine enchantée est la troisième vitrine du cabinet de curiosités du festival Les Ragondins Farfelus&nbsp;:
+    une boîte à rythmes gratuite, sans application, avec de vrais instruments recréés par le navigateur
+    (batterie, basse, guitare, piano, synthé). Choisissez votre soir, rock, pop ou électro, allumez les cases&nbsp;:
+    les accords suivent une jolie grille, impossible de jouer faux. Puis partagez votre morceau par un lien, et
+    venez écouter les vrais&nbsp;: 24 groupes, artistes et DJ, les {festival.dates.affichage}
+    au {festival.lieu.nom}.{" "}
+    <a href="/programmation/">Découvrir la programmation</a>
   </p>
 </Curiosite>
 
