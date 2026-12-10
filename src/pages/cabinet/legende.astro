@@ -1,0 +1,1217 @@
+---
+// Curiosité IV : le grimoire, la légende des Ragondins Farfelus.
+// Tout le texte est dans le HTML (lisible sans JavaScript, et par Google) ;
+// le script ne fait que montrer les chapitres un par un, pages tournées.
+import Curiosite from "../../layouts/Curiosite.astro";
+import Vignette from "../../components/cabinet/legende/Vignette.astro";
+import type { Question } from "../../components/Faq.astro";
+import { chapitres } from "../../data/legende";
+import { SITE, festival } from "../../data/site";
+
+const slug = "legende";
+const url = `${SITE}/cabinet/${slug}/`;
+const { lieu } = festival;
+
+const etoile = (x: number, y: number, r: number) =>
+  `M${x} ${y - r}l${0.3 * r} ${0.7 * r} ${0.7 * r} ${0.3 * r}-${0.7 * r} ${0.3 * r}-${0.3 * r} ${0.7 * r}-${0.3 * r}-${0.7 * r}-${0.7 * r}-${0.3 * r} ${0.7 * r}-${0.3 * r}z`;
+
+const texteComplet = chapitres.map((c) => `${c.titre}. ${c.texte.join(" ")}`).join("\n\n");
+const nombreDeMots = texteComplet.split(/\s+/).filter(Boolean).length;
+
+const questions: Question[] = [
+  {
+    q: "La légende des Ragondins Farfelus est-elle une histoire vraie ?",
+    r: `C'est un conte, écrit pour le festival. Le décor, lui, est bien réel&nbsp;: le ${lieu.nom}, ses deux tours rondes sans toit, ses douves et son Orangerie de Cristal existent vraiment, au bord du Loing. <a href="/domaine/">Découvrir le domaine</a>.`,
+  },
+  {
+    q: "Où se trouve le domaine de la légende ?",
+    r: `Au ${lieu.nom}, ${lieu.rue}, ${lieu.codePostal} ${lieu.commune} (Loiret), entre Montargis et Gien, à environ 1&nbsp;h&nbsp;30 de Paris. <a href="/venir/">Comment venir au festival</a>.`,
+  },
+  {
+    q: "Quand le monde des Ragondins se réveille-t-il ?",
+    r: `Les ${festival.dates.affichage}&nbsp;: le vendredi «&nbsp;L'éveil&nbsp;», le samedi «&nbsp;La grande nuit&nbsp;» et le dimanche «&nbsp;Le grand final&nbsp;», entre amis ou en famille. <a href="/programmation/">Voir le programme</a>.`,
+  },
+  {
+    q: "Qu'est-ce qui change au château en 2027 ?",
+    r: `Le château fort sera illuminé, avec une scène sur pilotis au-dessus des douves&nbsp;: c'est la grande nouveauté de la 2e édition. <a href="/domaine/">Les lieux du festival</a>.`,
+  },
+  {
+    q: "Pourquoi ne voit-on jamais les ragondins en entier ?",
+    r: "Parce que ce sont des gardiens très discrets&nbsp;! Dans le grimoire, on n'aperçoit que leurs yeux, leurs moustaches, le bout de leur queue et leurs empreintes. Pour les rencontrer, il faut passer le miroir…",
+  },
+  {
+    q: "Peut-on lire la légende d'une traite ?",
+    r: "Oui&nbsp;: sous le grimoire, le bouton «&nbsp;Lire le conte d'une traite&nbsp;» affiche les six chapitres à la suite, sans animation. Sans JavaScript, ils s'affichent aussi tous d'un coup.",
+  },
+];
+
+const recit = {
+  "@context": "https://schema.org",
+  "@type": "ShortStory",
+  "@id": `${url}#legende`,
+  name: "La légende des Ragondins Farfelus",
+  headline: "La légende des Ragondins Farfelus : le monde qui s'éveille une fois par an au bord du Loing",
+  description:
+    "Un conte en six chapitres : le domaine qui dort au bord du Loing, les ragondins gardiens des douves, le miroir qui sert de portail, la nuit où la musique rencontra l'illusion, et le prochain éveil, les 28, 29 et 30 mai 2027.",
+  url,
+  inLanguage: "fr-FR",
+  genre: ["Conte", "Merveilleux"],
+  isAccessibleForFree: true,
+  wordCount: nombreDeMots,
+  author: { "@type": "Organization", "@id": `${SITE}/#organisation`, name: festival.nom },
+  publisher: { "@type": "Organization", "@id": `${SITE}/#organisation`, name: festival.nom },
+  isPartOf: { "@type": "CollectionPage", "@id": `${SITE}/cabinet/#cabinet` },
+  mainEntityOfPage: { "@id": `${url}#page` },
+  contentLocation: {
+    "@type": "Place",
+    name: lieu.nom,
+    address: {
+      "@type": "PostalAddress",
+      streetAddress: lieu.rue,
+      postalCode: lieu.codePostal,
+      addressLocality: lieu.commune,
+      addressRegion: lieu.departement,
+      addressCountry: lieu.pays,
+    },
+  },
+  about: [
+    { "@type": "Festival", name: `${festival.nom} 2027`, url: `${SITE}/`, startDate: festival.dates.debut, endDate: festival.dates.fin },
+    { "@type": "Thing", name: "Musique et magie" },
+  ],
+  hasPart: chapitres.map((c, i) => ({
+    "@type": "CreativeWork",
+    position: i + 1,
+    name: `Chapitre ${c.numero} : ${c.titre}`,
+    url: `${url}#chapitre-${i + 1}`,
+  })),
+  text: texteComplet,
+};
+---
+
+<Curiosite slug={slug} questions={questions} donnees={[recit]} image={`/partage/cabinet-${slug}.jpg`}>
+  <div slot="scene" class="grimoire" data-grimoire data-etat="ferme">
+    <canvas class="grimoire__poussiere" data-poussiere aria-hidden="true"></canvas>
+    <span class="grimoire__eclat" aria-hidden="true"></span>
+
+    <!-- Couverture (montrée par le script ; sans JavaScript, le livre est ouvert) -->
+    <button class="couverture" type="button" data-couverture hidden aria-label="Ouvrir le grimoire : la légende des Ragondins Farfelus">
+      <span class="couverture__avant" aria-hidden="true">
+        <svg class="couverture__decor" viewBox="0 0 300 400" preserveAspectRatio="none" focusable="false">
+          <defs>
+            <linearGradient id="couv-or" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#fbeec4"></stop>
+              <stop offset=".5" stop-color="#d8b36a"></stop>
+              <stop offset="1" stop-color="#8a6431"></stop>
+            </linearGradient>
+          </defs>
+          <g fill="none" stroke="url(#couv-or)">
+            <rect x="18" y="18" width="264" height="364" rx="6" stroke-width="2.2"></rect>
+            <rect x="26" y="26" width="248" height="348" rx="4" stroke-width=".8" stroke-opacity=".7"></rect>
+          </g>
+          <g fill="url(#couv-or)">
+            <path d="M18 46c14 0 28-14 28-28h-10c0 10-8 18-18 18z"></path>
+            <path d="M282 46c-14 0-28-14-28-28h10c0 10 8 18 18 18z"></path>
+            <path d="M18 354c14 0 28 14 28 28h-10c0-10-8-18-18-18z"></path>
+            <path d="M282 354c-14 0-28 14-28 28h10c0-10 8-18 18-18z"></path>
+          </g>
+        </svg>
+        <svg class="couverture__medaillon" viewBox="0 0 120 120" focusable="false">
+          <defs>
+            <linearGradient id="couv-med-or" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#fbeec4"></stop>
+              <stop offset=".5" stop-color="#d8b36a"></stop>
+              <stop offset="1" stop-color="#8a6431"></stop>
+            </linearGradient>
+            <radialGradient id="couv-med-fond" cx=".5" cy=".6" r=".6">
+              <stop offset="0" stop-color="#2a8a79"></stop>
+              <stop offset="1" stop-color="#052a27"></stop>
+            </radialGradient>
+          </defs>
+          <circle cx="60" cy="60" r="56" fill="none" stroke="url(#couv-med-or)" stroke-width="2"></circle>
+          <circle cx="60" cy="60" r="50" fill="none" stroke="url(#couv-med-or)" stroke-width=".8" stroke-dasharray="2 3"></circle>
+          <path d="M40 92V56a20 20 0 0 1 40 0v36z" fill="url(#couv-med-fond)" stroke="url(#couv-med-or)" stroke-width="2.4"></path>
+          <path d={etoile(60, 64, 9)} fill="#fbeec4"></path>
+          <path d="M70 46a6 6 0 1 1-5-8 5 5 0 0 0 5 8z" fill="url(#couv-med-or)"></path>
+          <path d="M36 94h48" stroke="url(#couv-med-or)" stroke-width="2.4" stroke-linecap="round"></path>
+          <path d={etoile(60, 14, 4)} fill="#ffa0cb"></path>
+        </svg>
+        <span class="couverture__titre">
+          <span class="couverture__petit">La légende des</span>
+          <span class="couverture__grand">Ragondins Farfelus</span>
+        </span>
+        <span class="couverture__sous">Conte à lire au bord des douves</span>
+        <span class="couverture__appel">Ouvrir le grimoire</span>
+      </span>
+      <span class="couverture__fermoir" aria-hidden="true"></span>
+    </button>
+
+    <div class="livre" data-livre>
+      <div class="livre__pages" data-pages>
+        {
+          chapitres.map((c, i) => (
+            <article
+              class="chapitre"
+              id={`chapitre-${i + 1}`}
+              data-chapitre
+              data-numero={c.numero}
+              data-titre={c.titre}
+              aria-labelledby={`titre-chapitre-${i + 1}`}
+            >
+              <div class="chapitre__vignette">
+                <Vignette n={i + 1} id={`vignette-${i + 1}`} />
+                <svg class="chapitre__orne" viewBox="0 0 160 24" aria-hidden="true" focusable="false">
+                  <path d="M6 12h52M102 12h52" stroke="#b58c4a" stroke-width="1" />
+                  <path d="M58 12c6-6 10-6 14 0M102 12c-6-6-10-6-14 0" fill="none" stroke="#b58c4a" />
+                  <text x="80" y="17" text-anchor="middle" font-family="Fraunces Variable, Georgia, serif" font-size="15" font-weight="650" fill="#8a6431">
+                    {c.numero}
+                  </text>
+                </svg>
+              </div>
+              <div class="chapitre__texte">
+                <h2 class="chapitre__titre" id={`titre-chapitre-${i + 1}`} tabindex="-1">
+                  <span class="chapitre__numero">Chapitre {c.numero}</span>
+                  <span class="sr-only"> : </span>
+                  {c.titre}
+                </h2>
+                {c.texte.map((para, j) => (
+                  <p class:list={["chapitre__para", { "chapitre__para--lettrine": j === 0 }]}>{para}</p>
+                ))}
+                <p class="chapitre__folio" aria-hidden="true">
+                  — {i + 1} —
+                </p>
+              </div>
+            </article>
+          ))
+        }
+
+        <!-- Feuille qui tourne et page figée pendant l'animation (copies décoratives) -->
+        <div class="feuille" data-feuille aria-hidden="true" hidden>
+          <div class="feuille__face feuille__recto" data-recto></div>
+          <div class="feuille__face feuille__verso" data-verso></div>
+          <span class="feuille__ombre feuille__ombre--recto" data-ombre-recto></span>
+          <span class="feuille__ombre feuille__ombre--verso" data-ombre-verso></span>
+        </div>
+        <div class="fige" data-fige aria-hidden="true" hidden></div>
+
+        <button class="livre__coin" type="button" data-coin tabindex="-1" aria-hidden="true" hidden>
+          <span class="sr-only">Page suivante</span>
+        </button>
+      </div>
+      <span class="livre__signet" aria-hidden="true"></span>
+    </div>
+
+    <div class="grimoire__commandes" data-commandes hidden>
+      <p class="grimoire__ou" aria-hidden="true" data-ou>Chapitre I sur VI</p>
+      <nav class="grimoire__nav" aria-label="Chapitres de la légende">
+        <button class="bouton-laiton bouton-laiton--discret grimoire__fleche" type="button" data-precedent>
+          <span aria-hidden="true">←</span> <span class="grimoire__fleche-texte">Précédent</span>
+        </button>
+        <ol class="grimoire__puces">
+          {
+            chapitres.map((c, i) => (
+              <li>
+                <button class="grimoire__puce" type="button" data-aller={i} aria-label={`Chapitre ${c.numero} : ${c.titre}`}>
+                  {c.numero}
+                </button>
+              </li>
+            ))
+          }
+        </ol>
+        <button class="bouton-laiton grimoire__fleche" type="button" data-suivant>
+          <span class="grimoire__fleche-texte">Suivant</span> <span aria-hidden="true">→</span>
+        </button>
+      </nav>
+      <p class="sr-only" aria-live="polite" data-annonce></p>
+    </div>
+
+    <div class="grimoire__fin" aria-live="polite" data-zone-decouverte>
+      <p class="decouverte" data-decouverte hidden>
+        <span class="decouverte__etoile" aria-hidden="true">✦</span>
+        <span>Curiosité découverte&nbsp;: <strong data-total>1</strong> sur 6</span>
+        <a href="/cabinet/">Retour au cabinet</a>
+      </p>
+    </div>
+
+    <p class="grimoire__tout">
+      <button class="grimoire__tout-bouton" type="button" data-tout-lire hidden>Lire le conte d'une traite</button>
+    </p>
+
+    <noscript>
+      <p class="grimoire__noscript">
+        Le grimoire tourne ses pages avec JavaScript&nbsp;; sans lui, la légende se lit d'une traite, juste au-dessus.
+      </p>
+    </noscript>
+  </div>
+
+  <h2>La légende du festival Les Ragondins Farfelus</h2>
+  <p>
+    Chaque festival a son histoire&nbsp;; celle des Ragondins Farfelus se lit comme un conte. Dans le grimoire du cabinet de
+    curiosités, six courts chapitres racontent le monde mystérieux qui s'éveille une fois par an au <a href="/domaine/"
+      >{lieu.nom}</a
+    >, à {lieu.commune}, dans le Loiret&nbsp;: un domaine historique au bord du Loing, ses deux tours rondes, ses douves,
+    son Orangerie de Cristal… et ses gardiens moustachus.
+  </p>
+  <p>
+    La légende est inventée, le décor est bien réel. Pour la 2e édition, les {festival.dates.affichage}, le château fort sera
+    illuminé et une scène sur pilotis surgira au-dessus des douves.
+  </p>
+  <p>
+    Pour vivre la suite en vrai&nbsp;: trois jours de concerts (groupes, artistes et DJ&nbsp;: pop, rock, électro) et de magie,
+    sur scène et en close-up, au milieu du public. <a href="/programmation/">Découvrez la programmation</a> et <a
+      href="/billetterie/">choisissez votre pass</a
+    >&nbsp;: 1, 2 ou 3 jours, camping possible avec tous les pass.
+  </p>
+</Curiosite>
+
+<script>
+  import "../../scripts/cabinet-legende";
+</script>
+
+<style>
+  /* ---------- La scène ---------- */
+  .grimoire {
+    --encre: #2b2214;
+    --papier: #fbf2da;
+    --grain-papier: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .3 0 0 0 0 .12 0 0 0 .16 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E");
+    position: relative;
+    display: grid;
+    justify-items: center;
+    gap: 1.1rem;
+    padding-block: clamp(0.5rem, 3vw, 1.5rem) 0.5rem;
+    perspective: 1800px;
+  }
+
+  .grimoire > :where(:not(.grimoire__poussiere, .grimoire__eclat)) {
+    position: relative;
+    z-index: 1;
+  }
+
+  .grimoire__poussiere {
+    position: absolute;
+    inset: -2rem;
+    width: calc(100% + 4rem);
+    height: calc(100% + 4rem);
+    pointer-events: none;
+  }
+
+  .grimoire__eclat {
+    position: absolute;
+    left: 50%;
+    top: 14rem;
+    width: 30rem;
+    height: 30rem;
+    margin: -15rem 0 0 -15rem;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 236, 190, 0.75), rgba(255, 214, 150, 0.18) 40%, transparent 70%);
+    opacity: 0;
+    transform: scale(0.3);
+    pointer-events: none;
+  }
+
+  /* ---------- Couverture ---------- */
+  .couverture {
+    display: none;
+  }
+
+  .grimoire--anime[data-etat="ferme"] .couverture,
+  .grimoire--anime[data-etat="ouverture"] .couverture {
+    position: relative;
+    display: block;
+    width: min(100%, 21rem);
+    aspect-ratio: 3 / 4;
+    margin: 0.4rem 0 1.2rem;
+    padding: 0;
+    border: 0;
+    border-radius: 0.35rem 0.9rem 0.9rem 0.35rem;
+    cursor: pointer;
+    color: inherit;
+    font: inherit;
+    text-align: center;
+    background: none;
+    transform-origin: 0 50%;
+    transform-style: preserve-3d;
+    transition:
+      transform 1s cubic-bezier(0.55, 0.05, 0.3, 1),
+      opacity 0.5s 0.5s;
+    animation: couverture-respire 5s ease-in-out infinite;
+  }
+
+  .couverture__avant {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template-rows: 1fr auto auto auto;
+    justify-items: center;
+    align-content: center;
+    gap: 0.4rem;
+    padding: 12% 12% 10%;
+    border-radius: inherit;
+    overflow: hidden;
+    background:
+      linear-gradient(90deg, rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0.1) 7%, rgba(255, 255, 255, 0.06) 9%, transparent 12%),
+      radial-gradient(ellipse 80% 60% at 50% 40%, rgba(255, 230, 170, 0.16), transparent 70%),
+      var(--grain-papier),
+      linear-gradient(160deg, #14594f, #0a3b35 55%, #052522);
+    box-shadow:
+      inset 0 0 0 1px rgba(251, 238, 196, 0.35),
+      inset -6px 0 12px rgba(0, 0, 0, 0.35),
+      /* épaisseur des pages, à droite et en bas */
+      3px 3px 0 #efe2bf,
+      5px 5px 0 #d8c69b,
+      7px 7px 0 #ecdcb4,
+      9px 9px 0 #c9b484,
+      10px 10px 0 #0a3631,
+      18px 26px 40px rgba(0, 0, 0, 0.6);
+  }
+
+  .couverture__decor {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  .couverture__medaillon {
+    align-self: end;
+    width: 42%;
+    max-width: 8.5rem;
+    filter: drop-shadow(0 3px 0 rgba(0, 0, 0, 0.4)) drop-shadow(0 0 16px rgba(255, 220, 150, 0.25));
+  }
+
+  .couverture__titre {
+    display: grid;
+    gap: 0.15rem;
+    margin-top: 0.6rem;
+    font-family: var(--font-titre);
+    line-height: 1.02;
+    font-variation-settings: "SOFT" 100, "WONK" 1;
+  }
+
+  .couverture__petit {
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--laiton);
+  }
+
+  .couverture__grand {
+    font-size: clamp(1.7rem, 7vw, 2.15rem);
+    font-weight: 700;
+    background: linear-gradient(180deg, #fff8df 0%, var(--laiton-clair) 35%, var(--laiton) 70%, #b98c4a 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.5));
+  }
+
+  .couverture__sous {
+    font-family: var(--font-titre);
+    font-style: italic;
+    font-size: 0.95rem;
+    color: var(--creme-doux);
+  }
+
+  .couverture__appel {
+    margin-top: 0.9rem;
+    padding: 0.55rem 1.3rem;
+    border-radius: 999px;
+    font: 650 0.95rem/1.1 var(--font-texte);
+    color: #241604;
+    background: linear-gradient(180deg, var(--laiton-clair), var(--laiton) 50%, #a97b3d);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.75),
+      0 3px 0 #4a3412,
+      0 8px 18px rgba(0, 0, 0, 0.45);
+    animation: couverture-appel 2.4s ease-in-out infinite;
+  }
+
+  .couverture__fermoir {
+    position: absolute;
+    right: -0.55rem;
+    top: 50%;
+    width: 2.6rem;
+    height: 1.5rem;
+    margin-top: -0.75rem;
+    border-radius: 0.35rem;
+    background: linear-gradient(180deg, var(--laiton-clair), var(--laiton) 55%, var(--laiton-fonce));
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.7),
+      0 3px 8px rgba(0, 0, 0, 0.5);
+    transition: transform 0.35s var(--ease-magie);
+  }
+
+  .couverture__fermoir::after {
+    content: "";
+    position: absolute;
+    right: 0.45rem;
+    top: 50%;
+    width: 0.6rem;
+    height: 0.6rem;
+    margin-top: -0.3rem;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #ffd6e8, #e0558f 60%, #7d2557);
+    box-shadow: 0 0 8px rgba(255, 160, 203, 0.8);
+  }
+
+  .couverture:hover .couverture__fermoir {
+    transform: translateX(0.35rem);
+  }
+
+  .couverture:focus-visible {
+    outline: 3px solid var(--rose);
+    outline-offset: 6px;
+  }
+
+  .grimoire--anime[data-etat="ouverture"] .couverture {
+    transform: rotateY(-150deg);
+    opacity: 0;
+    animation: none;
+  }
+
+  .grimoire--anime[data-etat="ouverture"] .couverture__fermoir {
+    transform: translateX(1rem);
+    opacity: 0;
+  }
+
+  .grimoire--anime[data-etat="ouverture"] .grimoire__eclat {
+    animation: grimoire-eclat 1.3s ease-out forwards;
+  }
+
+  @keyframes couverture-respire {
+    0%,
+    100% {
+      transform: rotateY(0deg) translateY(0);
+    }
+    50% {
+      transform: rotateY(-4deg) translateY(-4px);
+    }
+  }
+
+  @keyframes couverture-appel {
+    0%,
+    100% {
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.75),
+        0 3px 0 #4a3412,
+        0 0 0 0 rgba(251, 238, 196, 0.5);
+    }
+    50% {
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.75),
+        0 3px 0 #4a3412,
+        0 0 0 0.55rem rgba(251, 238, 196, 0);
+    }
+  }
+
+  @keyframes grimoire-eclat {
+    0% {
+      opacity: 0;
+      transform: scale(0.3);
+    }
+    40% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+      transform: scale(1.4);
+    }
+  }
+
+  /* ---------- Le livre ouvert ---------- */
+  .livre {
+    position: relative;
+    width: min(100%, 34rem);
+    padding: 0.45rem 0.45rem 0.7rem 0.6rem;
+    border-radius: 0.5rem 0.8rem 0.8rem 0.5rem;
+    background:
+      var(--grain-papier),
+      linear-gradient(160deg, #14594f, #0a3b35 55%, #052522);
+    box-shadow:
+      inset 0 0 0 1px rgba(251, 238, 196, 0.45),
+      inset 0 0 0 4px #062b28,
+      inset 0 0 0 5px rgba(216, 179, 106, 0.35),
+      0 30px 60px rgba(0, 0, 0, 0.55),
+      0 0 80px rgba(255, 214, 150, 0.12);
+  }
+
+  .grimoire--anime[data-etat="ferme"] .livre,
+  .grimoire--anime[data-etat="ouverture"] .livre {
+    display: none;
+  }
+
+  .grimoire--anime[data-etat="ouvert"] .livre {
+    animation: livre-apparait 0.8s var(--ease-magie) both;
+  }
+
+  @keyframes livre-apparait {
+    from {
+      opacity: 0;
+      transform: translateY(14px) rotateX(10deg) scale(0.95);
+    }
+  }
+
+  .livre__pages {
+    position: relative;
+    display: grid;
+    border-radius: 0.2rem 0.45rem 0.45rem 0.2rem;
+    background:
+      linear-gradient(90deg, rgba(70, 45, 15, 0.38), rgba(110, 80, 30, 0.12) 4%, transparent 10%, transparent 95%, rgba(90, 60, 20, 0.22)),
+      var(--grain-papier),
+      linear-gradient(90deg, #f3e6c6, #fdf6e3 30%, #fbf2da 80%, #efe0b8);
+    box-shadow:
+      1px 1px 0 #e9dab4,
+      2px 2px 0 #d3c194,
+      3px 3px 0 #efe1bd,
+      4px 4px 0 #c8b483,
+      0 8px 18px rgba(0, 0, 0, 0.35);
+    perspective: 2600px;
+    touch-action: pan-y;
+  }
+
+  .livre__signet {
+    position: absolute;
+    right: 18%;
+    top: calc(100% - 0.9rem);
+    width: 0.95rem;
+    height: 2.8rem;
+    background: linear-gradient(90deg, #d76d9d, #ffc2dc 45%, #ffa0cb 60%, #c45d8c);
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%);
+    filter: drop-shadow(0 4px 4px rgba(0, 0, 0, 0.4));
+    transform-origin: 50% 0;
+    animation: signet 6s ease-in-out infinite;
+  }
+
+  @keyframes signet {
+    0%,
+    100% {
+      transform: rotate(0deg);
+    }
+    50% {
+      transform: rotate(4deg);
+    }
+  }
+
+  /* ---------- Un chapitre (une page sur téléphone, une double page sur grand écran) ---------- */
+  .chapitre {
+    display: grid;
+    align-content: start;
+    gap: 0.9rem;
+    padding: 1.4rem 1.25rem 1rem 1.6rem;
+    color: var(--encre);
+  }
+
+  .chapitre + .chapitre {
+    border-top: 1px dashed rgba(138, 100, 49, 0.4);
+  }
+
+  .grimoire--anime .chapitre {
+    grid-area: 1 / 1;
+    visibility: hidden;
+  }
+
+  .grimoire--anime .chapitre + .chapitre {
+    border-top: 0;
+  }
+
+  .grimoire--anime .chapitre--active,
+  .grimoire--anime .chapitre--tourne {
+    visibility: visible;
+  }
+
+  .grimoire--anime .chapitre:not(.chapitre--active, .chapitre--tourne) :global(*) {
+    animation-play-state: paused !important;
+  }
+
+  .chapitre--tourne {
+    z-index: 3;
+    border-radius: inherit;
+    background:
+      linear-gradient(90deg, rgba(70, 45, 15, 0.38), rgba(110, 80, 30, 0.12) 4%, transparent 10%, transparent 95%, rgba(90, 60, 20, 0.22)),
+      var(--grain-papier),
+      linear-gradient(90deg, #f3e6c6, #fdf6e3 30%, #fbf2da 80%, #efe0b8);
+    transform-origin: 0 50%;
+    backface-visibility: hidden;
+    box-shadow: 8px 0 24px rgba(40, 25, 5, 0.25);
+  }
+
+  .chapitre__vignette {
+    width: min(100%, 16rem);
+    margin: 0 auto;
+  }
+
+  .chapitre__orne {
+    display: none;
+  }
+
+  .chapitre__titre {
+    display: grid;
+    gap: 0.2rem;
+    margin: 0 0 0.75rem;
+    font-family: var(--font-titre);
+    font-size: clamp(1.4rem, 5.2vw, 1.75rem);
+    font-weight: 650;
+    line-height: 1.12;
+    color: #0b3b33;
+    font-variation-settings: "SOFT" 100, "WONK" 1;
+    text-wrap: balance;
+  }
+
+  .chapitre__titre:focus {
+    outline: none;
+  }
+
+  .chapitre__titre:focus-visible {
+    outline: 2px solid #a3386c;
+    outline-offset: 4px;
+  }
+
+  .chapitre__numero {
+    font-family: var(--font-texte);
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: #a3386c;
+  }
+
+  .chapitre__para {
+    margin: 0 0 0.75em;
+    font-family: var(--font-titre);
+    font-size: 1.04rem;
+    line-height: 1.62;
+    color: var(--encre);
+    text-align: justify;
+    hyphens: auto;
+    font-variation-settings: "SOFT" 50;
+  }
+
+  .chapitre__para--lettrine::first-letter {
+    float: left;
+    margin: 0.08em 0.14em 0 0;
+    padding: 0.1em 0.14em 0.04em;
+    font-family: var(--font-titre);
+    font-size: 3.3em;
+    font-weight: 700;
+    line-height: 0.88;
+    color: #fbeec4;
+    background: linear-gradient(180deg, #0f4c45, #052a27);
+    border: 2px solid #c9a15f;
+    border-radius: 0.12em;
+  }
+
+  .chapitre__folio {
+    margin: 0.6rem 0 0;
+    text-align: center;
+    font-family: var(--font-titre);
+    font-style: italic;
+    font-size: 0.9rem;
+    color: #8a6431;
+  }
+
+  /* Coin de page qui invite à tourner */
+  .livre__coin {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    z-index: 4;
+    width: 2.6rem;
+    height: 2.6rem;
+    padding: 0;
+    border: 0;
+    cursor: pointer;
+    border-radius: 0 0 0.45rem 0;
+    background: linear-gradient(315deg, #d6c08e 0 50%, #fbf1d8 50%, #efdfb8 78%, #dcc690);
+    transition:
+      width 0.3s var(--ease-magie),
+      height 0.3s var(--ease-magie);
+    animation: coin 3.2s ease-in-out infinite;
+  }
+
+  .livre__coin[hidden] {
+    display: none;
+  }
+
+  .livre__coin:hover {
+    width: 3.6rem;
+    height: 3.6rem;
+  }
+
+  @keyframes coin {
+    0%,
+    80%,
+    100% {
+      width: 2.6rem;
+      height: 2.6rem;
+    }
+    88% {
+      width: 3.3rem;
+      height: 3.3rem;
+    }
+  }
+
+  /* ---------- Feuille qui tourne (grand écran) ---------- */
+  .feuille {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: 50%;
+    z-index: 6;
+    transform-origin: 0 50%;
+    transform-style: preserve-3d;
+    pointer-events: none;
+  }
+
+  .feuille__face,
+  .fige {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    overflow: hidden;
+    color: var(--encre);
+  }
+
+  .feuille__face {
+    backface-visibility: hidden;
+  }
+
+  .feuille__recto,
+  .fige--droite {
+    border-radius: 0 0.45rem 0.45rem 0;
+    background:
+      linear-gradient(90deg, rgba(70, 45, 15, 0.4), rgba(110, 80, 30, 0.14) 7%, transparent 16%, transparent 95%, rgba(90, 60, 20, 0.22)),
+      var(--grain-papier),
+      linear-gradient(90deg, #f6ead0, #fdf6e3 40%, #efe0b8);
+  }
+
+  .feuille__verso,
+  .fige--gauche {
+    border-radius: 0.45rem 0 0 0.45rem;
+    background:
+      linear-gradient(270deg, rgba(70, 45, 15, 0.4), rgba(110, 80, 30, 0.14) 7%, transparent 16%, transparent 95%, rgba(90, 60, 20, 0.22)),
+      var(--grain-papier),
+      linear-gradient(270deg, #f6ead0, #fdf6e3 40%, #efe0b8);
+  }
+
+  .feuille__verso {
+    transform: rotateY(180deg);
+  }
+
+  .feuille__ombre {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    pointer-events: none;
+    backface-visibility: hidden;
+    background: linear-gradient(90deg, rgba(40, 25, 5, 0.55), rgba(40, 25, 5, 0.1));
+  }
+
+  .feuille__ombre--verso {
+    transform: rotateY(180deg);
+    background: linear-gradient(270deg, rgba(40, 25, 5, 0.55), rgba(40, 25, 5, 0.1));
+  }
+
+  .fige[hidden],
+  .feuille[hidden] {
+    display: none;
+  }
+
+  .fige {
+    z-index: 5;
+    top: 0;
+    bottom: 0;
+    width: 50%;
+  }
+
+  .fige--gauche {
+    left: 0;
+    right: auto;
+  }
+
+  .fige--droite {
+    left: auto;
+    right: 0;
+  }
+
+  /* ---------- Commandes ---------- */
+  /* La scène ne coupe plus ce qui dépasse en « défilement » : la barre de
+     navigation peut ainsi rester collée en bas de l'écran pendant la lecture. */
+  :global(.curiosite__scene:has([data-grimoire])) {
+    overflow: clip;
+  }
+
+  .grimoire__commandes {
+    display: grid;
+    justify-items: center;
+    gap: 0.6rem;
+    width: min(100%, 40rem);
+  }
+
+  .grimoire__commandes[hidden] {
+    display: none;
+  }
+
+  .grimoire__ou {
+    margin: 0;
+    font-family: var(--font-titre);
+    font-style: italic;
+    color: var(--laiton-clair);
+  }
+
+  .grimoire__nav {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    grid-template-areas: "prec puces suiv";
+    align-items: center;
+    gap: 0.4rem;
+    width: 100%;
+  }
+
+  .grimoire__puces {
+    grid-area: puces;
+    display: flex;
+    justify-content: center;
+    gap: 0.2rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .grimoire__puce {
+    display: grid;
+    place-items: center;
+    width: 2.1rem;
+    height: 2.1rem;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    cursor: pointer;
+    font: 650 0.85rem/1 var(--font-titre);
+    color: var(--laiton-clair);
+    background: rgba(4, 30, 28, 0.7);
+    box-shadow: inset 0 0 0 1.5px rgba(216, 179, 106, 0.6);
+    transition:
+      background 0.3s,
+      color 0.3s,
+      transform 0.3s var(--ease-magie);
+  }
+
+  .grimoire__puce:hover {
+    transform: translateY(-2px);
+    background: rgba(216, 179, 106, 0.2);
+  }
+
+  .grimoire__puce[aria-current="true"] {
+    color: #241604;
+    background: linear-gradient(180deg, var(--laiton-clair), var(--laiton) 55%, #a97b3d);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.7),
+      0 0 14px rgba(251, 238, 196, 0.45);
+  }
+
+  .grimoire__puce:focus-visible,
+  .grimoire__fleche:focus-visible,
+  .grimoire__tout-bouton:focus-visible,
+  .decouverte a:focus-visible {
+    outline: 3px solid var(--rose);
+    outline-offset: 3px;
+  }
+
+  .grimoire__fleche {
+    min-height: 2.75rem;
+    min-width: 2.75rem;
+    padding-inline: 0.9rem;
+  }
+
+  /* Téléphone : barre collée en bas pendant la lecture, flèches seules */
+  @media (max-width: 57.99rem) {
+    .grimoire {
+      margin-inline: calc(-1 * clamp(0.5rem, 2.5vw, 1rem));
+    }
+
+    .grimoire > .grimoire__commandes {
+      position: sticky;
+      bottom: max(0.6rem, env(safe-area-inset-bottom));
+      z-index: 8;
+      padding: 0.45rem;
+      border-radius: 999px;
+      background: rgba(3, 24, 22, 0.9);
+      box-shadow:
+        inset 0 0 0 1px rgba(216, 179, 106, 0.45),
+        0 12px 30px rgba(0, 0, 0, 0.55);
+      -webkit-backdrop-filter: blur(8px);
+      backdrop-filter: blur(8px);
+    }
+
+    .grimoire__ou {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+    }
+
+    .grimoire__fleche {
+      padding: 0;
+      width: 2.75rem;
+      font-size: 1.1rem;
+    }
+
+    .grimoire__fleche-texte {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+    }
+
+    .chapitre__para {
+      text-align: left;
+      hyphens: manual;
+    }
+  }
+
+  /* Très petits écrans (320 px) : la barre tient sur une ligne,
+     cibles d'au moins 24 px */
+  @media (max-width: 23rem) {
+    .grimoire > .grimoire__commandes {
+      padding: 0.35rem;
+    }
+
+    .grimoire__nav {
+      gap: 0.2rem;
+    }
+
+    .grimoire__puces {
+      gap: 0.1rem;
+    }
+
+    .grimoire__puce {
+      width: 1.6rem;
+      height: 1.6rem;
+      font-size: 0.7rem;
+    }
+
+    .grimoire__fleche {
+      width: 2.4rem;
+      min-width: 2.4rem;
+      min-height: 2.4rem;
+    }
+  }
+
+  .grimoire__fleche[data-precedent] {
+    grid-area: prec;
+  }
+
+  .grimoire__fleche[data-suivant] {
+    grid-area: suiv;
+  }
+
+  .grimoire__fleche[aria-disabled="true"] {
+    opacity: 0.4;
+    cursor: default;
+    transform: none;
+  }
+
+  .grimoire__fin {
+    min-height: 0;
+  }
+
+  .decouverte {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem 0.9rem;
+    margin: 0;
+    padding: 0.7rem 1.3rem;
+    border-radius: 999px;
+    color: var(--creme);
+    text-align: center;
+    background: linear-gradient(180deg, rgba(74, 18, 51, 0.92), rgba(42, 8, 28, 0.92));
+    box-shadow:
+      inset 0 0 0 1.5px rgba(255, 160, 203, 0.65),
+      0 10px 26px rgba(0, 0, 0, 0.45),
+      0 0 30px rgba(255, 160, 203, 0.25);
+    animation: decouverte 0.8s var(--ease-magie) both;
+  }
+
+  .decouverte[hidden] {
+    display: none;
+  }
+
+  .decouverte strong {
+    color: var(--laiton-clair);
+  }
+
+  .decouverte__etoile {
+    color: var(--laiton-clair);
+  }
+
+  .decouverte a {
+    color: var(--rose);
+    font-weight: 600;
+  }
+
+  @keyframes decouverte {
+    from {
+      opacity: 0;
+      transform: translateY(8px) scale(0.96);
+    }
+  }
+
+  .grimoire__tout {
+    margin: 0;
+  }
+
+  .grimoire__tout-bouton {
+    min-height: 2.75rem;
+    padding: 0.4rem 0.9rem;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    font: 500 0.95rem/1.2 var(--font-texte);
+    color: var(--creme-doux);
+    text-decoration: underline;
+    text-decoration-color: rgba(216, 179, 106, 0.6);
+    text-underline-offset: 0.25em;
+  }
+
+  .grimoire__tout-bouton:hover {
+    color: var(--laiton-clair);
+  }
+
+  .grimoire__tout-bouton[hidden] {
+    display: none;
+  }
+
+  .grimoire__noscript {
+    margin: 0;
+    color: var(--creme-doux);
+    text-align: center;
+  }
+
+  /* ---------- Grand écran : la double page ---------- */
+  @media (min-width: 58rem) {
+    .grimoire--anime[data-etat="ferme"] .couverture,
+    .grimoire--anime[data-etat="ouverture"] .couverture {
+      width: 24rem;
+    }
+
+    .livre {
+      width: min(100%, 60rem);
+      padding: 0.55rem 0.6rem 0.8rem;
+    }
+
+    .livre__pages {
+      background:
+        linear-gradient(
+          90deg,
+          rgba(90, 60, 20, 0.22),
+          transparent 2.5%,
+          transparent 43%,
+          rgba(110, 80, 30, 0.14) 47%,
+          rgba(70, 45, 15, 0.42) 50%,
+          rgba(110, 80, 30, 0.14) 53%,
+          transparent 57%,
+          transparent 97.5%,
+          rgba(90, 60, 20, 0.22)
+        ),
+        var(--grain-papier),
+        linear-gradient(90deg, #efe0b8, #fdf6e3 18%, #fbf2da 46%, #f3e6c6 50%, #fbf2da 54%, #fdf6e3 82%, #efe0b8);
+      border-radius: 0.45rem;
+    }
+
+    /* Le signet pend sous la page de droite, à l'écart des commandes */
+    .livre__signet {
+      right: 11%;
+    }
+
+    .chapitre {
+      grid-template-columns: 1fr 1fr;
+      gap: 0;
+      padding: 0;
+    }
+
+    .chapitre__vignette,
+    .chapitre__texte {
+      min-width: 0;
+    }
+
+    .chapitre__vignette {
+      display: grid;
+      align-content: center;
+      justify-items: center;
+      gap: 1rem;
+      width: auto;
+      margin: 0;
+      padding: 2.4rem 3rem 2rem 2.6rem;
+    }
+
+    .chapitre__vignette :global(.vignette) {
+      width: min(100%, 22rem);
+    }
+
+    .chapitre__orne {
+      display: block;
+      width: 9rem;
+    }
+
+    .chapitre__texte {
+      padding: 2.4rem 2.6rem 1.8rem 3rem;
+    }
+
+    .chapitre--tourne {
+      /* sur grand écran, c'est la feuille qui tourne */
+      background: none;
+      box-shadow: none;
+    }
+
+    .grimoire__nav {
+      gap: 0.75rem;
+    }
+
+    .grimoire__puces {
+      gap: 0.35rem;
+    }
+
+    .grimoire__puce {
+      width: 2.5rem;
+      height: 2.5rem;
+    }
+
+    .feuille__recto > :global(.chapitre__texte) {
+      padding: 2.4rem 2.6rem 1.8rem 3rem;
+    }
+
+    .feuille__verso > :global(.chapitre__vignette),
+    .fige--gauche > :global(.chapitre__vignette) {
+      padding: 2.4rem 3rem 2rem 2.6rem;
+    }
+  }
+
+  @media (max-width: 22rem) {
+    .chapitre {
+      padding: 1.2rem 1rem 0.9rem 1.25rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .couverture,
+    .couverture__appel,
+    .livre__signet,
+    .livre__coin,
+    .decouverte {
+      animation: none !important;
+      transition: none !important;
+    }
+
+    .grimoire--anime[data-etat="ouvert"] .livre {
+      animation: none;
+    }
+  }
+</style>
