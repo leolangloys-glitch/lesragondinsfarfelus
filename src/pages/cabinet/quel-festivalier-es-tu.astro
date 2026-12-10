@@ -1,5 +1,5 @@
 ---
-// Vitrine VI : le miroir de poche, « Quel Ragondin es-tu ? ». Un quiz de sept
+// Vitrine VI : le miroir de poche, « Quel festivalier es-tu ? ». Un quiz de sept
 // questions, seul ou entre amis (on se passe le téléphone), et une image à
 // partager en story. Tout reste dans la page : rien n'est envoyé.
 import Curiosite from "../../layouts/Curiosite.astro";
@@ -10,12 +10,12 @@ import type { Question } from "../../components/Faq.astro";
 import { nomTitre, ordreProfils, profils, questionsQuiz } from "../../data/quiz";
 import { SITE, festival } from "../../data/site";
 
-const slug = "quel-ragondin-es-tu";
+const slug = "quel-festivalier-es-tu";
 const lettres = ["A", "B", "C", "D"];
 
 const questions: Question[] = [
   {
-    q: "Combien de temps dure le quiz « Quel Ragondin es-tu ? » ?",
+    q: "Combien de temps dure le quiz « Quel festivalier es-tu ? » ?",
     r: "Environ deux minutes&nbsp;: sept questions, quatre réponses à chaque fois. C'est gratuit, sans inscription, sur téléphone comme sur ordinateur.",
   },
   {
@@ -40,7 +40,7 @@ const quiz = {
   "@context": "https://schema.org",
   "@type": "Quiz",
   "@id": `${SITE}/cabinet/${slug}/#quiz`,
-  name: "Quel Ragondin es-tu ? Le quiz du festival Les Ragondins Farfelus",
+  name: "Quel festivalier es-tu ? Le quiz du festival Les Ragondins Farfelus",
   description:
     "Sept questions pour découvrir quel festivalier vous êtes parmi six profils, seul ou entre amis, avec une image à partager en story.",
   url: `${SITE}/cabinet/${slug}/`,

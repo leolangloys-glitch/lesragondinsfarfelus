@@ -1,4 +1,4 @@
-// Le quiz du miroir de poche : « Quel Ragondin es-tu ? ». Sept questions, six
+// Le quiz du miroir de poche : « Quel festivalier es-tu ? ». Sept questions, six
 // profils de festivaliers. Textes provisoires : à relire par l'équipe.
 // Rien n'est envoyé : les réponses et les prénoms restent dans la page.
 

@@ -1,6 +1,6 @@
 ---
 // Dessin de l'objet d'une curiosité (vitrines du cabinet, en-tête des pages).
-import Cartes from "./objets/Cartes.astro";
+import Gobelets from "./objets/Gobelets.astro";
 import BouleCristal from "./objets/BouleCristal.astro";
 import Platine from "./objets/Platine.astro";
 import Grimoire from "./objets/Grimoire.astro";
@@ -15,12 +15,12 @@ interface Props {
 
 const { slug, id = `o-${slug}` } = Astro.props;
 const Dessin = {
-  "tour-de-cartes": Cartes,
+  gobelets: Gobelets,
   "boule-de-cristal": BouleCristal,
   platine: Platine,
   legende: Grimoire,
   boutique: Boutique,
-  "quel-ragondin-es-tu": MiroirPoche,
+  "quel-festivalier-es-tu": MiroirPoche,
 }[slug];
 ---
 

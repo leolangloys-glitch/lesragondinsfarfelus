@@ -23,25 +23,25 @@ export interface Curiosite {
 
 export const curiosites: Curiosite[] = [
   {
-    slug: "tour-de-cartes",
-    nom: "Le jeu de la Dame de cœur",
-    etiquette: "Un tour de cartes",
-    accroche: "Pensez à une carte. Une seule. Elle va disparaître du jeu.",
-    surtitre: "Tour de magie en ligne",
-    titreSeo: "Tour de cartes en ligne : la carte qui disparaît",
+    slug: "gobelets",
+    nom: "Le jeu des gobelets",
+    etiquette: "Suivez la balle",
+    accroche: "Trois gobelets, une balle, un bonimenteur qui triche. Suivez bien.",
+    surtitre: "Jeu de magie en ligne",
+    titreSeo: "Jeu des gobelets en ligne : suivez la balle",
     description:
-      "Un vrai tour de magie à faire sur votre téléphone : pensez à une carte, elle disparaît. Le cabinet de curiosités du festival Les Ragondins Farfelus.",
+      "Le jeu des gobelets du festival Les Ragondins Farfelus : suivez la balle sous les gobelets… si vous pouvez. Un jeu de magie gratuit, sur téléphone.",
     numero: "I",
   },
   {
     slug: "boule-de-cristal",
     nom: "La boule de cristal",
-    etiquette: "Elle lit dans les pensées",
-    accroche: "Choisissez un nombre en secret : la boule le devine.",
-    surtitre: "Expérience de mentalisme",
-    titreSeo: "Boule de cristal : elle lit dans vos pensées",
+    etiquette: "Quel Ragondin es-tu ?",
+    accroche: "Trois questions, et la boule voit quel Ragondin sommeille en vous.",
+    surtitre: "Le test de la boule de cristal",
+    titreSeo: "Boule de cristal : quel Ragondin Farfelu es-tu ?",
     description:
-      "Pensez à un nombre, suivez les consignes, et la boule de cristal devine votre symbole. Une expérience de magie du festival Les Ragondins Farfelus.",
+      "Trois questions à la boule de cristal, et elle vous dit quel Ragondin Farfelu vous êtes, avec la prophécie de votre week-end au festival.",
     numero: "II",
   },
   {
@@ -50,9 +50,9 @@ export const curiosites: Curiosite[] = [
     etiquette: "Composez votre son",
     accroche: "Touchez les cases, la platine joue votre morceau du festival.",
     surtitre: "Boîte à rythmes en ligne",
-    titreSeo: "Platine enchantée : composez votre son électro",
+    titreSeo: "Platine enchantée : composez votre morceau rock, pop ou électro",
     description:
-      "Une boîte à rythmes magique : composez votre boucle électro, rock ou pop et partagez-la. Le cabinet de curiosités des Ragondins Farfelus.",
+      "Guitares, basse, piano, batterie : composez votre boucle rock, pop ou électro et partagez-la. Le cabinet de curiosités des Ragondins Farfelus.",
     numero: "III",
   },
   {
@@ -78,14 +78,14 @@ export const curiosites: Curiosite[] = [
     numero: "V",
   },
   {
-    slug: "quel-ragondin-es-tu",
+    slug: "quel-festivalier-es-tu",
     nom: "Le miroir de poche",
-    etiquette: "Quel Ragondin es-tu ?",
-    accroche: "Sept questions, un miroir qui ne ment jamais, et votre portrait à partager.",
+    etiquette: "Quel festivalier es-tu ?",
+    accroche: "Sept questions, un miroir qui ne ment jamais (enfin, presque), et votre portrait à partager.",
     surtitre: "Le quiz du festival",
-    titreSeo: "Quiz : quel Ragondin Farfelu es-tu ?",
+    titreSeo: "Quiz : quel festivalier farfelu es-tu ?",
     description:
-      "Le quiz du festival Les Ragondins Farfelus : sept questions pour découvrir quel festivalier vous êtes, et une image à partager en story.",
+      "Le quiz du festival Les Ragondins Farfelus : sept questions pour savoir quel festivalier vous êtes, seul ou entre amis, et une image à partager.",
     numero: "VI",
   },
 ];

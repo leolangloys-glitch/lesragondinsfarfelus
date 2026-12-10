@@ -81,7 +81,7 @@ ${distances}
 - [Devenir partenaire](${SITE}/partenaires/) (partenaires ${partenaires.annee} : ${partenaires.liste.map((p) => p.nom).join(", ")}) : Club VIP, sponsoring et mécénat (dons ouvrant droit à une réduction d'impôt de 60 % pour les entreprises et 66 % pour les particuliers)
 - [Espace presse](${SITE}/presse/) : accréditations, revue de presse, contact presse
 - [Édition 2026](${SITE}/edition-2026/) : retour sur la 1re édition, photos, aftermovie
-- [Le cabinet de curiosités](${SITE}/cabinet/) : tour de cartes, boule de cristal, platine, légende du festival, boutique et quiz « Quel Ragondin es-tu ? »
+- [Le cabinet de curiosités](${SITE}/cabinet/) : jeu des gobelets, boule de cristal « Quel Ragondin es-tu ? », platine, légende du festival, boutique et quiz « Quel festivalier es-tu ? »
 - [Les newsletters](${SITE}/lettres/)
 
 Version complète du site en texte (toutes les pages) : ${SITE}/llms-full.txt
