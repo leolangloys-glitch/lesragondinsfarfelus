@@ -136,7 +136,7 @@ export const politiqueSecurite = [
   `img-src 'self' data: blob: https://i.ytimg.com ${origines(mesureAudience)}`,
   "font-src 'self' data:",
   "media-src 'self' blob:",
-  `connect-src 'self' ${origines(reglages.newsletter, mesureAudience)}`,
+  `connect-src 'self' blob: ${origines(reglages.newsletter, mesureAudience)}`,
   `frame-src https://www.youtube-nocookie.com https://open.spotify.com ${origines(reglages.billetterie, reglages.rechargeCashless)}`,
   `form-action 'self' ${origines(reglages.newsletter)}`,
   "object-src 'none'",
