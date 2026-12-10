@@ -181,6 +181,8 @@
   position: relative;
   isolation: isolate;
   overflow: hidden;
+  /* « clip » plutôt que « hidden » : laisse fonctionner position: sticky dedans */
+  overflow: clip;
   background:
     radial-gradient(ellipse 60% 45% at 50% 0%, rgba(255, 226, 170, 0.28), transparent 70%),
     radial-gradient(ellipse 90% 70% at 50% 110%, rgba(0, 0, 0, 0.7), transparent 65%),

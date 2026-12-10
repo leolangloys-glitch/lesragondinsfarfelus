@@ -31,8 +31,6 @@ function initialiser(e: HTMLElement) {
   const compte = $<HTMLElement>("[data-compte]");
   const sonnette = $<HTMLButtonElement>("[data-sonnette]");
   const bulle = $<HTMLElement>("[data-bulle]");
-  const decouverte = $<HTMLElement>("[data-decouverte]");
-  const total = $<HTMLElement>("[data-total]");
   const annonce = $<HTMLElement>("[data-annonce]");
   const poussiere = e.querySelector<HTMLCanvasElement>("[data-poussiere]");
 
@@ -263,7 +261,5 @@ function initialiser(e: HTMLElement) {
     if (dejaDecouvert) return;
     dejaDecouvert = true;
     marquerDecouverte(SLUG);
-    total.textContent = String(decouvertes().length || 1);
-    decouverte.hidden = false;
   }
 }

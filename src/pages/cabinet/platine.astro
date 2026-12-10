@@ -48,6 +48,7 @@ const oeuvre = {
   about: { "@type": "Festival", name: `${festival.nom} 2027`, url: `${SITE}/` },
   publisher: { "@type": "Organization", "@id": `${SITE}/#organisation`, name: festival.nom },
 };
+import Decouverte from "../../components/cabinet/Decouverte.astro";
 ---
 
 <Curiosite slug={slug} questions={questions} donnees={[oeuvre]} image={`/partage/cabinet-${slug}.jpg`}>
@@ -134,7 +135,7 @@ const oeuvre = {
       }
     </div>
 
-    <p class="decouverte" data-decouverte role="status"></p>
+    <Decouverte />
   </div>
 
   <h2>Une boîte à rythmes magique, à jouer dans le navigateur</h2>
@@ -153,8 +154,8 @@ const oeuvre = {
   </p>
   <p>
     Au {festival.lieu.nom}, les {festival.dates.affichage}, la musique se joue en vrai&nbsp;: 24 groupes,
-    artistes et DJ (pop, rock, électro et DJ sets) et 13 à 15 magiciens sur trois jours.
-    <a href="/programmation/">Découvrez la programmation</a> et <a href="/billetterie/">choisissez votre pass</a>
+    artistes et DJ (pop, rock, électro et DJ sets) et 13 à 15 magiciens sur trois jours.{" "}
+    <a href="/programmation/">Découvrez la programmation</a> et <a href="/billetterie/">choisissez votre pass</a>{" "}
     (1, 2 ou 3 jours, camping possible avec tous les pass).
   </p>
 </Curiosite>

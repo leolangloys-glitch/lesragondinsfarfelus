@@ -86,6 +86,7 @@ const recit = {
   })),
   text: texteComplet,
 };
+import Decouverte from "../../components/cabinet/Decouverte.astro";
 ---
 
 <Curiosite slug={slug} questions={questions} donnees={[recit]} image={`/partage/cabinet-${slug}.jpg`}>
@@ -224,12 +225,8 @@ const recit = {
       <p class="sr-only" aria-live="polite" data-annonce></p>
     </div>
 
-    <div class="grimoire__fin" aria-live="polite" data-zone-decouverte>
-      <p class="decouverte" data-decouverte hidden>
-        <span class="decouverte__etoile" aria-hidden="true">✦</span>
-        <span>Curiosité découverte&nbsp;: <strong data-total>1</strong> sur 6</span>
-        <a href="/cabinet/">Retour au cabinet</a>
-      </p>
+    <div class="grimoire__fin" data-zone-decouverte>
+      <Decouverte />
     </div>
 
     <p class="grimoire__tout">

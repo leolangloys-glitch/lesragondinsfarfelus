@@ -29,8 +29,6 @@ function initialiser(g: HTMLElement) {
   const annonce = $<HTMLElement>("[data-annonce]");
   const coin = $<HTMLButtonElement>("[data-coin]");
   const toutLire = $<HTMLButtonElement>("[data-tout-lire]");
-  const decouverte = $<HTMLElement>("[data-decouverte]");
-  const total = $<HTMLElement>("[data-total]");
   const poussiere = g.querySelector<HTMLCanvasElement>("[data-poussiere]");
 
   const dernier = chapitres.length - 1;
@@ -149,8 +147,6 @@ function initialiser(g: HTMLElement) {
     dejaDecouvert = true;
     marquerDecouverte(SLUG);
     compter("cabinet-legende-fin");
-    total.textContent = String(decouvertes().length || 1);
-    decouverte.hidden = false;
   }
 
   /**
