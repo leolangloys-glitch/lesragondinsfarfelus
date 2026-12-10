@@ -3,6 +3,7 @@ import { defineConfig } from "astro/config";
 import sitemap from "@astrojs/sitemap";
 import referencement from "./outils/referencement.mjs";
 import typographie from "./outils/typographie.mjs";
+import { dateDePage } from "./outils/dates-pages.mjs";
 import vignettes from "./outils/vignettes.mjs";
 
 // https://docs.astro.build/
@@ -18,8 +19,11 @@ export default defineConfig({
       // Toutes les pages indexables, sauf les versions e-mail des newsletters
       // (faites pour l'outil d'envoi, en noindex)
       filter: (page) => !/\/lettres\/[^/]+\/email\//.test(page),
-      // Date de dernière mise à jour (celle de la construction du site)
-      lastmod: new Date(),
+      // Date de la dernière vraie modification de chaque page (historique git)
+      serialize(item) {
+        item.lastmod = dateDePage(new URL(item.url).pathname).toISOString();
+        return item;
+      },
       i18n: { defaultLocale: "fr", locales: { fr: "fr-FR" } },
     }),
     // Espaces insécables de la typographie française dans toutes les pages
