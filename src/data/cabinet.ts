@@ -38,7 +38,7 @@ export const curiosites: Curiosite[] = [
     nom: "La boule de cristal",
     etiquette: "Quel Ragondin es-tu ?",
     accroche: "Trois questions, et la boule voit quel Ragondin sommeille en vous.",
-    surtitre: "Le test de la boule de cristal",
+    surtitre: "Le test de la voyante",
     titreSeo: "Boule de cristal : quel Ragondin Farfelu es-tu ?",
     description:
       "Trois questions à la boule de cristal, et elle vous dit quel Ragondin Farfelu vous êtes, avec la prophécie de votre week-end au festival.",
