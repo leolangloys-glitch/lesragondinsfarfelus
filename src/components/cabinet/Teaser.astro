@@ -1,0 +1,175 @@
+---
+// Invitation au cabinet de curiosités, sur la page d'accueil : une étagère
+// avec les six objets, chacun menant à sa curiosité.
+import "../../styles/cabinet.css";
+import Objet from "./Objet.astro";
+import { curiosites } from "../../data/cabinet";
+---
+
+<section class="section teaser-cabinet mur-damasse" aria-labelledby="titre-teaser-cabinet">
+  <div class="contenu teaser-cabinet__grille">
+    <div class="teaser-cabinet__texte">
+      <span class="surtitre">En attendant mai</span>
+      <h2 id="titre-teaser-cabinet">
+        Poussez la porte du <span class="titre-grave">cabinet de curiosités</span>
+      </h2>
+      <p>
+        Derrière le miroir dort une pièce oubliée. Six vitrines, six expériences à vivre sur votre
+        téléphone&nbsp;: un tour de cartes qui marche vraiment, une boule de cristal qui lit dans les
+        pensées, une platine pour composer votre son, la légende du festival, la boutique enchantée et le
+        quiz «&nbsp;Quel Ragondin es-tu&nbsp;?&nbsp;», à faire seul ou entre amis.
+      </p>
+      <p class="teaser-cabinet__boutons">
+        <a class="bouton-laiton" href="/cabinet/">Entrer dans le cabinet</a>
+        <a class="teaser-cabinet__quiz" href="/cabinet/quel-ragondin-es-tu/">Faire le quiz</a>
+      </p>
+    </div>
+
+    <ul class="teaser-cabinet__etagere" aria-label="Les six curiosités">
+      {
+        curiosites.map((c) => (
+          <li>
+            <a href={`/cabinet/${c.slug}/`} class="teaser-cabinet__objet">
+              <span class="teaser-cabinet__dessin" style={`view-transition-name: objet-${c.slug}`}>
+                <Objet slug={c.slug} id={`accueil-${c.slug}`} />
+              </span>
+              <span class="teaser-cabinet__nom">{c.nom}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .teaser-cabinet {
+    position: relative;
+    border-top: 1px solid rgba(216, 179, 106, 0.25);
+    border-bottom: 1px solid rgba(216, 179, 106, 0.25);
+  }
+
+  .teaser-cabinet__grille {
+    display: grid;
+    gap: clamp(2rem, 5vw, 3.5rem);
+    align-items: center;
+  }
+
+  @media (min-width: 60rem) {
+    .teaser-cabinet__grille {
+      grid-template-columns: 1fr 1.15fr;
+    }
+  }
+
+  .teaser-cabinet h2 {
+    font-size: clamp(2rem, 5.5vw, 3rem);
+    line-height: 1.05;
+    margin: 0.3rem 0 1rem;
+  }
+
+  .teaser-cabinet h2 .titre-grave {
+    display: inline;
+  }
+
+  .teaser-cabinet__texte p {
+    color: var(--creme-doux);
+    max-width: 34rem;
+  }
+
+  .teaser-cabinet__boutons {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem 1.5rem;
+    margin-top: 1.5rem;
+  }
+
+  .teaser-cabinet__quiz {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    color: var(--laiton-clair);
+    font-weight: 600;
+  }
+
+  .teaser-cabinet__quiz:hover {
+    color: #fff;
+  }
+
+  /* L'étagère : bois laqué, niches de velours, tablettes de laiton */
+  .teaser-cabinet__etagere {
+    list-style: none;
+    margin: 0;
+    padding: clamp(0.9rem, 3vw, 1.4rem);
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: clamp(0.6rem, 2vw, 1rem);
+    border-radius: 1.4rem 1.4rem 0.8rem 0.8rem;
+    background:
+      repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.02) 0 1px, transparent 1px 7px),
+      linear-gradient(180deg, var(--bois-clair), var(--bois) 40%, var(--bois-ombre));
+    box-shadow:
+      inset 0 0 0 1px rgba(251, 238, 196, 0.45),
+      inset 0 0 0 6px var(--bois),
+      inset 0 0 0 7px rgba(216, 179, 106, 0.5),
+      0 30px 60px rgba(0, 0, 0, 0.5);
+  }
+
+  .teaser-cabinet__objet {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    gap: 0.45rem;
+    height: 100%;
+    padding: 0.9rem 0.5rem 0.75rem;
+    border-radius: 999px 999px 0.5rem 0.5rem;
+    color: var(--creme);
+    text-decoration: none;
+    text-align: center;
+    background:
+      radial-gradient(ellipse 80% 50% at 50% 0%, rgba(255, 226, 170, 0.25), transparent 70%),
+      repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.2) 0 2px, transparent 2px 12px),
+      linear-gradient(180deg, var(--velours-clair), var(--velours));
+    box-shadow:
+      inset 0 0 0 1.5px rgba(216, 179, 106, 0.65),
+      inset 0 -14px 20px rgba(0, 0, 0, 0.4),
+      0 6px 0 -2px var(--laiton-fonce);
+    transition: transform 0.35s var(--ease-magie), box-shadow 0.35s;
+  }
+
+  .teaser-cabinet__etagere li:nth-child(even) .teaser-cabinet__objet {
+    background:
+      radial-gradient(ellipse 80% 50% at 50% 0%, rgba(255, 226, 170, 0.25), transparent 70%),
+      repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.2) 0 2px, transparent 2px 12px),
+      linear-gradient(180deg, #17564c, var(--velours-vert));
+  }
+
+  .teaser-cabinet__objet:hover,
+  .teaser-cabinet__objet:focus-visible {
+    color: var(--creme);
+    transform: translateY(-4px);
+    box-shadow:
+      inset 0 0 0 1.5px var(--laiton-clair),
+      inset 0 -14px 20px rgba(0, 0, 0, 0.4),
+      0 6px 0 -2px var(--laiton-fonce),
+      0 0 28px rgba(255, 214, 150, 0.3);
+  }
+
+  .teaser-cabinet__dessin {
+    width: min(100%, 6.5rem);
+    filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.5));
+  }
+
+  .teaser-cabinet__nom {
+    font-family: var(--font-titre);
+    font-size: clamp(0.82rem, 2.6vw, 1rem);
+    line-height: 1.15;
+    color: var(--laiton-clair);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .teaser-cabinet__objet {
+      transition: none;
+    }
+  }
+</style>

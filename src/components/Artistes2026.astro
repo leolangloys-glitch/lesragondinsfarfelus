@@ -3,6 +3,7 @@
 // 1re édition, qui renvoie vers la page Édition 2026. Les noms viennent de
 // l'administration (« Souvenirs 2026 > La musique en 2026 »).
 import souvenirs from "../data/souvenirs.json";
+import NomMagicien from "./NomMagicien.astro";
 import { srcsetPhoto, vignette } from "../lib/medias";
 
 const musique = souvenirs.musique2026 ?? { parrain: "", artistes: [] };
@@ -45,7 +46,9 @@ const une =
         )
       }
       &#32;Et de la magie partout&nbsp;: du close-up pendant les deux jours, au milieu du public, et
-      un spectacle sur scène par <strong>Antonio</strong> et <strong>Mao la magicienne</strong>.
+      un spectacle sur scène par <strong><NomMagicien qui="antonio" /></strong> et <strong
+        ><NomMagicien qui="mao" /></strong
+      >.
     </p>
     <a class="bouton bouton--rose" href="/edition-2026/#musique">Revivre l'édition 2026</a>
   </div>

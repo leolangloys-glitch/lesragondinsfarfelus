@@ -75,6 +75,7 @@ const jours = [
   };
 });
 const pluriel = (n: number, un: string, plusieurs: string) => (n > 1 ? plusieurs : un);
+import NomMagicien from "../components/NomMagicien.astro";
 ---
 
 <Base
@@ -131,8 +132,8 @@ const pluriel = (n: number, un: string, plusieurs: string) => (n > 1 ? plusieurs
       </div>
       <p class="rappel-2026">
         Un avant-goût&nbsp;? En 2026, deux jours de concerts avec {souvenirs.musique2026?.parrain || "notre parrain"}{" "}
-        en parrain, de la magie en close-up et un spectacle sur scène par Antonio et Mao la
-        magicienne.&#32;
+        en parrain, de la magie en close-up et un spectacle sur scène par <NomMagicien qui="antonio" /> et
+        <NomMagicien qui="mao" />.&#32;
         <a href="/edition-2026/#musique">Revivre l'édition 2026</a>
       </p>
     </div>

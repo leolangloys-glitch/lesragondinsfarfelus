@@ -4,6 +4,7 @@ import type { APIRoute } from "astro";
 import souvenirs from "../data/souvenirs.json";
 import { contact, festival, liensExternes, SITE, trajets } from "../data/site";
 import partenaires from "../data/partenaires.json";
+import { curiosites } from "../data/cabinet";
 
 export const GET: APIRoute = () => {
   const distances = trajets
@@ -34,6 +35,11 @@ Domaine historique de 10 hectares au bord du Loing, entre Montargis et Gien. Sit
 ## L'édition 2026
 
 La 1re édition a eu lieu les 30 et 31 mai 2026 au Domaine de Briquemault : concerts, DJ sets, magie, projections lumineuses sur le manoir. ${souvenirs.musique2026?.parrain ? `Côté musique : deux jours de concerts, avec ${souvenirs.musique2026.parrain} (${souvenirs.musique2026.parrainPrecision || "parrain du festival"})${souvenirs.musique2026.coupDeCoeur?.nom ? `, ${souvenirs.musique2026.coupDeCoeur.nom} (coup de cœur de l'équipe)` : ""}${(souvenirs.musique2026.artistes ?? []).length ? ` et, sur scène, ${souvenirs.musique2026.artistes.join(", ")}` : ""}. ` : ""}Côté magie : du close-up pendant les deux jours (à table, dans les allées, au milieu du public) et un spectacle de magie sur scène par Antonio et Mao la magicienne. Photos et aftermovie : ${SITE}/edition-2026/
+
+## Le cabinet de curiosités (expériences en ligne)
+
+Avant le festival, le site propose un cabinet de curiosités : six expériences gratuites à vivre sur téléphone ou ordinateur, sans application ni compte (rien n'est envoyé : la progression reste dans le navigateur). ${SITE}/cabinet/
+${curiosites.map((c) => `- [${c.nom}](${SITE}/cabinet/${c.slug}/) : ${c.description}`).join("\n")}
 
 ## Bénévoles
 
@@ -75,6 +81,7 @@ ${distances}
 - [Devenir partenaire](${SITE}/partenaires/) (partenaires ${partenaires.annee} : ${partenaires.liste.map((p) => p.nom).join(", ")}) : Club VIP, sponsoring et mécénat (dons ouvrant droit à une réduction d'impôt de 60 % pour les entreprises et 66 % pour les particuliers)
 - [Espace presse](${SITE}/presse/) : accréditations, revue de presse, contact presse
 - [Édition 2026](${SITE}/edition-2026/) : retour sur la 1re édition, photos, aftermovie
+- [Le cabinet de curiosités](${SITE}/cabinet/) : tour de cartes, boule de cristal, platine, légende du festival, boutique et quiz « Quel Ragondin es-tu ? »
 - [Les newsletters](${SITE}/lettres/)
 
 Version complète du site en texte (toutes les pages) : ${SITE}/llms-full.txt
