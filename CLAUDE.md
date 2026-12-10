@@ -205,6 +205,22 @@ depuis les gares : à l'étude »), jamais « à compléter ».
   amis » de 2 à 6 prénoms jamais envoyés, image story 1080×1920, lien
   `?profil=…` « Votre ami est… et vous ? »). Bandeau commun « Curiosité
   découverte : X sur 6 » : `src/components/cabinet/Decouverte.astro`.
+- **Retours de Léo sur l'aperçu (10/12/2026)**, appliqués :
+  - le tour de cartes (« nul ») est remplacé par **le jeu des gobelets**
+    (vitrine I, `/cabinet/gobelets/`) ;
+  - la boule de cristal ne devine plus de symbole : **3 questions, et elle dit
+    « Tu es le Ragondin fêtard »**, etc. (« Quel Ragondin es-tu ? ») ;
+  - le quiz du miroir, très aimé, est renommé **« Quel festivalier es-tu ? »**
+    (`/cabinet/quel-festivalier-es-tu/`) pour ne pas doubler la boule, avec
+    des textes plus drôles (« c'est quand même les Ragondins Farfelus ») ;
+  - platine : plus de vrais instruments (guitares, basse, piano, batterie
+    acoustique), surtout en rock et pop ;
+  - grimoire raccourci (« les gens ne liront pas jusqu'au bout ») ;
+  - texte sous chaque curiosité réduit à un court paragraphe + 3 à 4
+    questions de FAQ ;
+  - boutique : **pas les t-shirts de 2026** (décision de Léo) ; les objets
+    sont **floutés, « Bientôt dévoilé »**, pour montrer qu'ils ne sont pas
+    encore sortis ; t-shirt en vert et rose.
 - Partout : menu « Curiosités », pied de page, section de l'accueil
   (`src/components/cabinet/Teaser.astro`, avant « Retour sur 2026 »),
   `llms.txt`, plan du site, image de partage `public/partage/cabinet.jpg`
