@@ -676,11 +676,25 @@ const collection = {
   }
 
   /* ---------- Le meuble ---------- */
+  /* L'ombre du meuble est une forme fixe floutée derrière lui (et non un
+     filtre sur le meuble entier, qui devait être recalculé à chaque image
+     des objets animés des vitrines) */
   .meuble {
     position: relative;
+    isolation: isolate;
     max-width: 62rem;
     margin: 0 auto;
-    filter: drop-shadow(0 30px 40px rgba(0, 0, 0, 0.55));
+  }
+
+  .meuble::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 14% 0.5% -26px;
+    border-radius: 0.6rem 0.6rem 2.5rem 2.5rem;
+    background: rgba(0, 0, 0, 0.55);
+    filter: blur(28px);
+    pointer-events: none;
   }
 
   .meuble__fronton {

@@ -238,6 +238,29 @@ depuis les gares : à l'étude »), jamais « à compléter ».
     le style ; grille d'accords sur 4 mesures ;
   - **grimoire** : 4 pages courtes (50 mots max), barre « Page X sur 4 », tout
     le texte dans le HTML, données `ShortStory` ;
+  - **grimoire réaliste (10/12/2026, Léo : « que le grimoire fasse vrai
+    grimoire »)** : livre fermé en 3D CSS (cuir, nerfs, coins et fermoir en
+    laiton, tranche dorée, signet, bougie), le plat tourne sur sa charnière ;
+    pages en vélin, lettrines enluminées, illustrations en gravure (filtre SVG
+    `#grimoire-gravure`) ; page qui se courbe (bandes 3D, ombre, reflet), à
+    tirer par le coin au doigt ou à la souris, clic et clavier la tournent
+    seuls, double page à partir de 58rem ; fondu avec « réduire les
+    animations ». Textures `public/grimoire/` (CC0 ambientCG + code, 92 Ko,
+    `LICENCES.txt`). Le vélin se charge après la page ; « 365ᵉ » écrit en
+    `<sup>` (sinon 105 Ko de police en plus). Lighthouse téléphone 96-98 ;
+  - **rideaux (10/12/2026, Léo : « vrai rideau ultra quali »)** : velours
+    calculé en WebGL sans bibliothèque (`src/scripts/cabinet-rideaux.ts`) :
+    plis irréguliers, creux, reflets, grain, galon et franges dorés,
+    lambrequin festonné, embrasses à glands. Au repos : une image rendue
+    d'avance par le même code (`public/cabinet/rideaux/`, 124 Ko en tout,
+    aucune texture extérieure, `LICENCES.txt`). WebGL se prépare au premier
+    geste ; à l'ouverture, les plis se resserrent, le bas traîne et se
+    balance, puis les rideaux se figent, retenus par les embrasses, et
+    s'effacent. Sans WebGL : secours en CSS. Couleur ou nombre de plis :
+    `FORMATS` dans le script, puis refaire les images avec `rendreRepos`.
+    L'ombre du meuble est une forme floutée fixe (`.meuble::after`) et non un
+    `filter` sur tout le meuble (recalculé à chaque image des objets animés :
+    30 images/s au lieu de 46) ;
   - **boutique** : t-shirt vert ou rose, tote bag, briquet « souvenir »,
     affiche, badge, tous **flous derrière une vitre givrée** avec un sceau
     « Bientôt dévoilé » ; toucher un objet le rend presque net une seconde
