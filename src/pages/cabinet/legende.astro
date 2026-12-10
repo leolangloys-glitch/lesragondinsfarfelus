@@ -15,6 +15,9 @@ const { lieu } = festival;
 const etoile = (x: number, y: number, r: number) =>
   `M${x} ${y - r}l${0.3 * r} ${0.7 * r} ${0.7 * r} ${0.3 * r}-${0.7 * r} ${0.3 * r}-${0.3 * r} ${0.7 * r}-${0.3 * r}-${0.7 * r}-${0.7 * r}-${0.3 * r} ${0.7 * r}-${0.3 * r}z`;
 
+/** Espaces insécables devant : ; ? ! (typographie française) */
+const insecables = (t: string) => t.replace(/ ([:;?!])/g, "\u00a0$1");
+
 const texteComplet = chapitres.map((c) => `${c.titre}. ${c.texte.join(" ")}`).join("\n\n");
 const nombreDeMots = texteComplet.split(/\s+/).filter(Boolean).length;
 
@@ -35,14 +38,6 @@ const questions: Question[] = [
     q: "Qu'est-ce qui change au château en 2027 ?",
     r: `Le château fort sera illuminé, avec une scène sur pilotis au-dessus des douves&nbsp;: c'est la grande nouveauté de la 2e édition. <a href="/domaine/">Les lieux du festival</a>.`,
   },
-  {
-    q: "Pourquoi ne voit-on jamais les ragondins en entier ?",
-    r: "Parce que ce sont des gardiens très discrets&nbsp;! Dans le grimoire, on n'aperçoit que leurs yeux, leurs moustaches, le bout de leur queue et leurs empreintes. Pour les rencontrer, il faut passer le miroir…",
-  },
-  {
-    q: "Peut-on lire la légende d'une traite ?",
-    r: "Oui&nbsp;: sous le grimoire, le bouton «&nbsp;Lire le conte d'une traite&nbsp;» affiche les six chapitres à la suite, sans animation. Sans JavaScript, ils s'affichent aussi tous d'un coup.",
-  },
 ];
 
 const recit = {
@@ -52,7 +47,7 @@ const recit = {
   name: "La légende des Ragondins Farfelus",
   headline: "La légende des Ragondins Farfelus : le monde qui s'éveille une fois par an au bord du Loing",
   description:
-    "Un conte en six chapitres : le domaine qui dort au bord du Loing, les ragondins gardiens des douves, le miroir qui sert de portail, la nuit où la musique rencontra l'illusion, et le prochain éveil, les 28, 29 et 30 mai 2027.",
+    "Un conte en quatre courtes pages : le domaine qui dort au bord du Loing, les ragondins gardiens des douves, le miroir qui sert de portail, et le grand réveil où la musique rencontre l'illusion, les 28, 29 et 30 mai 2027.",
   url,
   inLanguage: "fr-FR",
   genre: ["Conte", "Merveilleux"],
@@ -159,7 +154,7 @@ import Decouverte from "../../components/cabinet/Decouverte.astro";
               aria-labelledby={`titre-chapitre-${i + 1}`}
             >
               <div class="chapitre__vignette">
-                <Vignette n={i + 1} id={`vignette-${i + 1}`} />
+                <Vignette n={c.vignette} id={`vignette-${i + 1}`} />
                 <svg class="chapitre__orne" viewBox="0 0 160 24" aria-hidden="true" focusable="false">
                   <path d="M6 12h52M102 12h52" stroke="#b58c4a" stroke-width="1" />
                   <path d="M58 12c6-6 10-6 14 0M102 12c-6-6-10-6-14 0" fill="none" stroke="#b58c4a" />
@@ -175,10 +170,10 @@ import Decouverte from "../../components/cabinet/Decouverte.astro";
                   {c.titre}
                 </h2>
                 {c.texte.map((para, j) => (
-                  <p class:list={["chapitre__para", { "chapitre__para--lettrine": j === 0 }]}>{para}</p>
+                  <p class:list={["chapitre__para", { "chapitre__para--lettrine": j === 0 }]}>{insecables(para)}</p>
                 ))}
                 <p class="chapitre__folio" aria-hidden="true">
-                  — {i + 1} —
+                  {i === chapitres.length - 1 ? "— Fin —" : `— ${i + 1} —`}
                 </p>
               </div>
             </article>
@@ -202,7 +197,8 @@ import Decouverte from "../../components/cabinet/Decouverte.astro";
     </div>
 
     <div class="grimoire__commandes" data-commandes hidden>
-      <p class="grimoire__ou" aria-hidden="true" data-ou>Chapitre I sur VI</p>
+      <span class="grimoire__progression" aria-hidden="true"><span data-progression></span></span>
+      <p class="grimoire__ou" aria-hidden="true" data-ou>Page 1 sur {chapitres.length}</p>
       <nav class="grimoire__nav" aria-label="Chapitres de la légende">
         <button class="bouton-laiton bouton-laiton--discret grimoire__fleche" type="button" data-precedent>
           <span aria-hidden="true">←</span> <span class="grimoire__fleche-texte">Précédent</span>
@@ -255,21 +251,12 @@ import Decouverte from "../../components/cabinet/Decouverte.astro";
 
   <h2>La légende du festival Les Ragondins Farfelus</h2>
   <p>
-    Chaque festival a son histoire&nbsp;; celle des Ragondins Farfelus se lit comme un conte. Dans le grimoire du cabinet de
-    curiosités, six courts chapitres racontent le monde mystérieux qui s'éveille une fois par an au <a href="/domaine/"
-      >{lieu.nom}</a
-    >, à {lieu.commune}, dans le Loiret&nbsp;: un domaine historique au bord du Loing, ses deux tours rondes, ses douves,
-    son Orangerie de Cristal… et ses gardiens moustachus.
-  </p>
-  <p>
-    La légende est inventée, le décor est bien réel. Pour la 2e édition, les {festival.dates.affichage}, le château fort sera
-    illuminé et une scène sur pilotis surgira au-dessus des douves.
-  </p>
-  <p>
-    Pour vivre la suite en vrai&nbsp;: trois jours de concerts (groupes, artistes et DJ&nbsp;: pop, rock, électro) et de magie,
-    sur scène et en close-up, au milieu du public. <a href="/programmation/">Découvrez la programmation</a> et <a
-      href="/billetterie/">choisissez votre pass</a
-    >&nbsp;: 1, 2 ou 3 jours, camping possible avec tous les pass.
+    Chaque festival a son histoire&nbsp;; celle des Ragondins Farfelus tient en quatre pages, à lire en une minute dans le
+    grimoire du cabinet de curiosités. Le conte est inventé, mais le décor est bien réel&nbsp;: le{" "}
+    <a href="/domaine/">{lieu.nom}</a>, à {lieu.commune} (Loiret), ses deux tours rondes et ses douves au bord du Loing.
+    Pour la 2e édition, les {festival.dates.affichage}, le château fort sera illuminé, avec une scène sur pilotis&nbsp;:
+    trois jours de musique et de magie, sur scène et en close-up.{" "}
+    <a href="/programmation/">Découvrir la programmation</a>
   </p>
 </Curiosite>
 
@@ -647,7 +634,7 @@ import Decouverte from "../../components/cabinet/Decouverte.astro";
   }
 
   .chapitre__vignette {
-    width: min(100%, 16rem);
+    width: min(100%, 21rem);
     margin: 0 auto;
   }
 
@@ -870,6 +857,30 @@ import Decouverte from "../../components/cabinet/Decouverte.astro";
     color: var(--laiton-clair);
   }
 
+  /* Le fil d'or de la lecture : on voit qu'il ne reste presque rien à lire */
+  .grimoire__progression {
+    display: block;
+    width: min(100%, 22rem);
+    height: 0.3rem;
+    margin: 0 auto;
+    border-radius: 999px;
+    background: rgba(216, 179, 106, 0.18);
+    box-shadow: inset 0 0 0 1px rgba(216, 179, 106, 0.3);
+    overflow: hidden;
+  }
+
+  .grimoire__progression > span {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, var(--laiton), var(--laiton-clair), var(--rose));
+    box-shadow: 0 0 10px rgba(251, 238, 196, 0.6);
+    transform: scaleX(var(--avancee, 0.25));
+    transform-origin: 0 50%;
+    transition: transform 0.6s var(--ease-magie);
+  }
+
   .grimoire__nav {
     display: grid;
     grid-template-columns: auto 1fr auto;
@@ -953,6 +964,16 @@ import Decouverte from "../../components/cabinet/Decouverte.astro";
         0 12px 30px rgba(0, 0, 0, 0.55);
       -webkit-backdrop-filter: blur(8px);
       backdrop-filter: blur(8px);
+    }
+
+    /* Le fil d'or, fin, en haut de la barre */
+    .grimoire__progression {
+      position: absolute;
+      top: 0.2rem;
+      left: 3.6rem;
+      right: 3.6rem;
+      width: auto;
+      height: 0.2rem;
     }
 
     .grimoire__ou {
@@ -1163,7 +1184,7 @@ import Decouverte from "../../components/cabinet/Decouverte.astro";
     }
 
     .chapitre__vignette :global(.vignette) {
-      width: min(100%, 22rem);
+      width: min(100%, 25rem);
     }
 
     .chapitre__orne {
