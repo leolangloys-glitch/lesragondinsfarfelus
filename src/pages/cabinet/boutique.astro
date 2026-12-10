@@ -1,0 +1,1121 @@
+---
+// Curiosité V : la boutique enchantée. Des PROTOTYPES à regarder, essayer et
+// mettre de côté : aucun prix, aucun achat, aucune donnée « Product ».
+// « Être prévenu de l'ouverture » mène au bloc newsletter en bas de page.
+import Curiosite from "../../layouts/Curiosite.astro";
+import Tresor from "../../components/cabinet/boutique/Tresor.astro";
+import type { Question } from "../../components/Faq.astro";
+import { couleursTshirt, tresors } from "../../data/boutique";
+import { festival, restezInformes } from "../../data/site";
+
+const slug = "boutique";
+
+const questions: Question[] = [
+  {
+    q: "La boutique des Ragondins Farfelus est-elle ouverte ?",
+    r: `Pas encore&nbsp;: les trésors présentés ici sont des prototypes. Modèles, couleurs et disponibilité seront dévoilés à l'ouverture de la boutique. Pour être prévenu, <a href="#titre-newsletter">${restezInformes}</a>.`,
+  },
+  {
+    q: "Quels objets seront proposés ?",
+    r: "Les premières idées&nbsp;: un t-shirt, un tote bag, un briquet de collection, l'affiche du festival et un badge émaillé, aux couleurs de l'univers dessiné par la graphiste du festival. La sélection finale sera annoncée à l'ouverture.",
+  },
+  {
+    q: "Où et comment se procurer les trésors ?",
+    r: "Tout sera annoncé à l'ouverture de la boutique. En attendant, rien n'est en vente sur cette page&nbsp;: vous pouvez seulement regarder, essayer les couleurs et mettre vos préférés de côté.",
+  },
+  {
+    q: "Ma liste d'envies est-elle enregistrée quelque part ?",
+    r: "Seulement dans votre navigateur, sur cet appareil&nbsp;: rien n'est envoyé ni enregistré ailleurs. Elle sert juste à vous souvenir de vos coups de cœur.",
+  },
+  {
+    q: "Les couleurs du t-shirt sont-elles définitives ?",
+    r: "Non&nbsp;: rose, vert forêt, crème et noir nuit sont des pistes. Les couleurs définitives seront dévoilées à l'ouverture de la boutique.",
+  },
+];
+---
+
+<Curiosite slug={slug} questions={questions} image={`/partage/cabinet-${slug}.jpg`}>
+  <div slot="scene" class="echoppe" data-echoppe style={`--tissu: ${couleursTshirt[0].valeur}`}>
+    <canvas class="echoppe__poussiere" data-poussiere aria-hidden="true"></canvas>
+
+    <!-- Le store et l'enseigne -->
+    <div class="store" aria-hidden="true"></div>
+    <div class="enseigne">
+      <span class="enseigne__chaine enseigne__chaine--gauche" aria-hidden="true"></span>
+      <span class="enseigne__chaine enseigne__chaine--droite" aria-hidden="true"></span>
+      <p class="enseigne__panneau">
+        <span class="enseigne__nom">La boutique enchantée</span>
+        <span class="enseigne__statut">Ouverture prochaine</span>
+      </p>
+    </div>
+
+    <div class="echoppe__coeur">
+      <!-- Le présentoir de velours, sous sa cloche de verre -->
+      <div class="presentoir" aria-hidden="true">
+        <span class="presentoir__halo"></span>
+        <div class="presentoir__vitrine">
+          <div class="presentoir__objets" data-objets>
+            {
+              tresors.map((t, i) => (
+                <div class:list={["presentoir__objet", { "presentoir__objet--actif": i === 0 }]} data-objet={t.id}>
+                  {t.id === "tshirt" ? (
+                    <div class="tshirt3d" data-tshirt>
+                      <div class="tshirt3d__face">
+                        <Tresor objet="tshirt" id="presentoir-tshirt-avant" />
+                      </div>
+                      <div class="tshirt3d__face tshirt3d__face--dos">
+                        <Tresor objet="tshirt" face="dos" id="presentoir-tshirt-dos" />
+                      </div>
+                    </div>
+                  ) : (
+                    <Tresor objet={t.id} id={`presentoir-${t.id}`} />
+                  )}
+                </div>
+              ))
+            }
+          </div>
+          <span class="presentoir__cloche" data-cloche></span>
+          <span class="presentoir__etincelles" data-etincelles></span>
+        </div>
+        <svg class="presentoir__socle" viewBox="0 0 320 92" focusable="false">
+          <defs>
+            <radialGradient id="socle-velours" cx=".5" cy=".4" r=".7">
+              <stop offset="0" stop-color="#b8487f"></stop>
+              <stop offset=".6" stop-color="#7d2557"></stop>
+              <stop offset="1" stop-color="#4a1233"></stop>
+            </radialGradient>
+            <linearGradient id="socle-bois" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#03201d"></stop>
+              <stop offset=".35" stop-color="#17594f"></stop>
+              <stop offset=".6" stop-color="#0d4640"></stop>
+              <stop offset="1" stop-color="#021614"></stop>
+            </linearGradient>
+            <linearGradient id="socle-or" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#7c5a2b"></stop>
+              <stop offset=".35" stop-color="#fbeec4"></stop>
+              <stop offset=".6" stop-color="#d8b36a"></stop>
+              <stop offset="1" stop-color="#6e4f26"></stop>
+            </linearGradient>
+          </defs>
+          <ellipse cx="160" cy="84" rx="150" ry="8" fill="#000" opacity=".45"></ellipse>
+          <path d="M22 24v44c0 9 62 17 138 17s138-8 138-17V24z" fill="url(#socle-bois)"></path>
+          <path d="M22 42c0 9 62 17 138 17s138-8 138-17" fill="none" stroke="url(#socle-or)" stroke-width="2.2"></path>
+          <path d="M22 66c0 9 62 17 138 17s138-8 138-17" fill="none" stroke="url(#socle-or)" stroke-width="3"></path>
+          <ellipse cx="160" cy="24" rx="138" ry="17" fill="url(#socle-velours)"></ellipse>
+          <ellipse cx="160" cy="24" rx="138" ry="17" fill="none" stroke="url(#socle-or)" stroke-width="3"></ellipse>
+          <ellipse cx="150" cy="20" rx="80" ry="7" fill="#fff" opacity=".08"></ellipse>
+        </svg>
+      </div>
+
+      <!-- L'étagère : choisir un trésor -->
+      <div class="etagere">
+        <p class="etagere__titre" id="titre-etagere">Choisissez un trésor sur l'étagère</p>
+        <ul class="etagere__rang" aria-labelledby="titre-etagere">
+          {
+            tresors.map((t, i) => (
+              <li>
+                <button
+                  class="tresor"
+                  type="button"
+                  data-tresor={t.id}
+                  aria-pressed={i === 0 ? "true" : "false"}
+                  aria-label={`Poser sur le présentoir : ${t.nom}`}
+                >
+                  <span class="tresor__vitrine">
+                    <Tresor objet={t.id} id={`etagere-${t.id}`} />
+                  </span>
+                  <span class="tresor__etiquette" aria-hidden="true">
+                    {t.etiquette}
+                  </span>
+                  <span class="tresor__envie" aria-hidden="true" data-marque-envie hidden>
+                    ✦
+                  </span>
+                </button>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+      <!-- La fiche du trésor posé sur le présentoir -->
+      <div class="fiche" data-fiche>
+        <h2 class="plaque fiche__plaque">
+          <span class="plaque__numero" data-fiche-numero>Trésor I sur V · prototype</span>
+          <span class="plaque__nom" data-fiche-nom>{tresors[0].nom}</span>
+        </h2>
+        <p class="fiche__texte" data-fiche-texte>{tresors[0].description}</p>
+
+        <div class="fiche__essayage" data-essayage>
+          <fieldset class="nuancier">
+            <legend>Essayer une couleur&nbsp;: <span data-couleur-nom>{couleursTshirt[0].nom}</span></legend>
+            <div class="nuancier__pastilles">
+              {
+                couleursTshirt.map((c, i) => (
+                  <label class="nuancier__pastille" title={c.nom}>
+                    <input type="radio" name="couleur-tshirt" value={c.valeur} data-nom={c.nom} checked={i === 0} />
+                    <span class="nuancier__rond" style={`--couleur: ${c.valeur}`} aria-hidden="true" />
+                    <span class="sr-only">{c.nom}</span>
+                  </label>
+                ))
+              }
+            </div>
+          </fieldset>
+          <button class="bouton-laiton bouton-laiton--discret fiche__tourner" type="button" data-tourner>
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
+              <path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+              <path d="M18 2.5v4.6h-4.6M6 21.5v-4.6h4.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+            <span data-tourner-texte>Voir le dos</span>
+          </button>
+        </div>
+
+        <button class="bouton-laiton fiche__envie" type="button" data-envie aria-pressed="false">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
+            <path d="M12 2.5l2.4 6.6 6.6 2.4-6.6 2.4L12 20.5l-2.4-6.6-6.6-2.4 6.6-2.4z" fill="currentColor"></path>
+          </svg>
+          <span data-envie-texte>Mettre de côté</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Le comptoir : la liste d'envies et la clochette -->
+    <div class="comptoir">
+      <div class="registre">
+        <p class="registre__titre">
+          Mes envies <span class="registre__compte" data-compte>0</span>
+        </p>
+        <ul class="registre__liste" data-liste-envies></ul>
+        <p class="registre__vide" data-registre-vide>Rien de côté pour l'instant&nbsp;: touchez «&nbsp;Mettre de côté&nbsp;» sur un trésor.</p>
+        <p class="registre__note">Gardée sur cet appareil seulement.</p>
+      </div>
+      <div class="comptoir__appel">
+        <div class="comptoir__ligne">
+          <button class="sonnette" type="button" data-sonnette aria-label="Sonner la clochette du comptoir">
+            <svg viewBox="0 0 64 56" aria-hidden="true" focusable="false">
+              <defs>
+                <linearGradient id="sonnette-or" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#fbeec4"></stop>
+                  <stop offset=".5" stop-color="#d8b36a"></stop>
+                  <stop offset="1" stop-color="#7c5a2b"></stop>
+                </linearGradient>
+              </defs>
+              <rect x="6" y="44" width="52" height="7" rx="3" fill="#0b3b35" stroke="url(#sonnette-or)" stroke-width="1.5"></rect>
+              <path class="sonnette__cloche" d="M10 44a22 22 0 0 1 44 0z" fill="url(#sonnette-or)"></path>
+              <path d="M16 40a16 16 0 0 1 10-14" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="2.4" stroke-linecap="round"></path>
+              <rect class="sonnette__bouton" x="29" y="15" width="6" height="8" rx="1.5" fill="url(#sonnette-or)"></rect>
+              <circle class="sonnette__bouton" cx="32" cy="14" r="4" fill="url(#sonnette-or)"></circle>
+            </svg>
+          </button>
+          <a class="bouton-laiton bouton-laiton--rose comptoir__prevenu" href="#titre-newsletter" data-goatcounter-click="clic-boutique-prevenu">
+            Être prévenu de l'ouverture
+          </a>
+        </div>
+        <p class="comptoir__bulle" data-bulle hidden></p>
+        <p class="comptoir__note">Prototypes&nbsp;: modèles, couleurs et disponibilité dévoilés à l'ouverture de la boutique.</p>
+      </div>
+    </div>
+
+    <div class="echoppe__fin" aria-live="polite">
+      <p class="decouverte" data-decouverte hidden>
+        <span class="decouverte__etoile" aria-hidden="true">✦</span>
+        <span>Curiosité découverte&nbsp;: <strong data-total>1</strong> sur 6</span>
+        <a href="/cabinet/">Retour au cabinet</a>
+      </p>
+    </div>
+    <p class="sr-only" aria-live="polite" data-annonce></p>
+
+    <noscript>
+      <p class="echoppe__noscript">
+        Pour poser les trésors sur le présentoir et essayer les couleurs, activez JavaScript. Ils sont tous là, sur l'étagère.
+      </p>
+    </noscript>
+  </div>
+
+  <h2>La boutique du festival Les Ragondins Farfelus</h2>
+  <p>
+    T-shirts, tote bags, affiches, badges… La boutique enchantée du festival de musique et de magie Les Ragondins Farfelus
+    prépare ses premiers trésors, aux couleurs de l'univers dessiné par {festival.graphiste}, la graphiste du festival&nbsp;: le
+    vert profond des nuits du Loiret, le rose et l'or du miroir.
+  </p>
+  <p>
+    Ce ne sont encore que des prototypes&nbsp;: essayez les couleurs, mettez vos préférés de côté et {restezInformes}
+    pour être prévenu de l'ouverture.
+  </p>
+  <p>
+    Le plus beau des souvenirs reste de passer le portail en vrai, les {festival.dates.affichage} au <a href="/domaine/"
+      >{festival.lieu.nom}</a
+    > (Loiret). <a href="/programmation/">La programmation</a> se dévoile peu à peu&nbsp;: groupes, artistes et DJ, magie sur
+    scène et en close-up. Les <a href="/billetterie/">pass 1, 2 et 3 jours</a> vous attendent, camping possible avec tous les
+    pass.
+  </p>
+</Curiosite>
+
+<script>
+  import "../../scripts/cabinet-boutique";
+</script>
+
+<style>
+  .echoppe {
+    --cadre: clamp(1.25rem, 4vw, 2rem);
+    position: relative;
+    display: grid;
+    gap: clamp(1rem, 3vw, 1.6rem);
+  }
+
+  .echoppe > :where(:not(.echoppe__poussiere)) {
+    position: relative;
+    z-index: 1;
+  }
+
+  .echoppe__poussiere {
+    position: absolute;
+    inset: calc(-1 * var(--cadre));
+    width: calc(100% + 2 * var(--cadre));
+    height: calc(100% + 2 * var(--cadre));
+    pointer-events: none;
+  }
+
+  /* ---------- Store à festons et enseigne suspendue ---------- */
+  .store {
+    height: 3.6rem;
+    margin: calc(-1 * var(--cadre)) calc(-1 * var(--cadre)) 0;
+    background:
+      linear-gradient(180deg, rgba(0, 0, 0, 0.35), transparent 40%, rgba(255, 255, 255, 0.12) 85%, transparent),
+      repeating-linear-gradient(90deg, #f59ac4 0 1.6rem, #ffc3dc 1.6rem 1.75rem, #f59ac4 1.75rem 2.2rem, #0d4a44 2.2rem 4.4rem);
+    -webkit-mask:
+      linear-gradient(#000, #000) top / 100% 2.5rem no-repeat,
+      radial-gradient(circle at 50% 0, #000 1.12rem, transparent 1.17rem) 0 2.45rem / 2.2rem 1.2rem repeat-x;
+    mask:
+      linear-gradient(#000, #000) top / 100% 2.5rem no-repeat,
+      radial-gradient(circle at 50% 0, #000 1.12rem, transparent 1.17rem) 0 2.45rem / 2.2rem 1.2rem repeat-x;
+    border-top: 5px solid var(--laiton);
+  }
+
+  .enseigne {
+    position: relative;
+    justify-self: center;
+    margin-top: -1.2rem;
+    padding-top: 1.6rem;
+    transform-origin: 50% 0;
+    animation: enseigne 6s ease-in-out infinite;
+  }
+
+  .enseigne__chaine {
+    position: absolute;
+    top: 0;
+    width: 3px;
+    height: 1.8rem;
+    background: repeating-linear-gradient(180deg, var(--laiton-clair) 0 4px, var(--laiton-fonce) 4px 6px);
+  }
+
+  .enseigne__chaine--gauche {
+    left: 18%;
+  }
+
+  .enseigne__chaine--droite {
+    right: 18%;
+  }
+
+  .enseigne__panneau {
+    display: grid;
+    justify-items: center;
+    gap: 0.15rem;
+    margin: 0;
+    padding: 0.65rem clamp(1.2rem, 5vw, 2.2rem) 0.7rem;
+    border-radius: 0.7rem;
+    text-align: center;
+    background:
+      radial-gradient(ellipse 80% 70% at 50% 30%, rgba(255, 230, 170, 0.14), transparent 70%),
+      linear-gradient(180deg, #14524a, #06302c);
+    box-shadow:
+      inset 0 0 0 1.5px var(--laiton),
+      inset 0 0 0 4px #062b28,
+      inset 0 0 0 5px rgba(216, 179, 106, 0.45),
+      0 14px 28px rgba(0, 0, 0, 0.5);
+  }
+
+  .enseigne__nom {
+    font-family: var(--font-titre);
+    font-size: clamp(1.35rem, 5.4vw, 2rem);
+    font-weight: 700;
+    line-height: 1.1;
+    font-variation-settings: "SOFT" 100, "WONK" 1;
+    background: linear-gradient(180deg, #fff8df 0%, var(--laiton-clair) 35%, var(--laiton) 70%, #b98c4a 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.45));
+  }
+
+  .enseigne__statut {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--rose);
+  }
+
+  @keyframes enseigne {
+    0%,
+    100% {
+      transform: rotate(-1.2deg);
+    }
+    50% {
+      transform: rotate(1.2deg);
+    }
+  }
+
+  /* ---------- Cœur de l'échoppe : présentoir, étagère, fiche ---------- */
+  .echoppe__coeur {
+    display: grid;
+    grid-template-areas:
+      "presentoir"
+      "etagere"
+      "fiche";
+    gap: clamp(1rem, 3vw, 1.6rem);
+  }
+
+  .presentoir {
+    grid-area: presentoir;
+    position: relative;
+    display: grid;
+    justify-items: center;
+    padding-top: 0.5rem;
+  }
+
+  .presentoir__halo {
+    position: absolute;
+    left: 50%;
+    top: 46%;
+    width: min(30rem, 120%);
+    aspect-ratio: 1.3;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    background: radial-gradient(ellipse, rgba(255, 228, 170, 0.3), rgba(255, 160, 203, 0.08) 45%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .presentoir__vitrine {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    place-items: end center;
+    width: clamp(12.5rem, 58vw, 19rem);
+    aspect-ratio: 1 / 1.08;
+    margin-bottom: clamp(-2.6rem, -7vw, -1.6rem);
+    perspective: 1200px;
+  }
+
+  .presentoir__objets {
+    display: grid;
+    width: 84%;
+    margin-bottom: 8%;
+  }
+
+  .presentoir__objet {
+    grid-area: 1 / 1;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(10px) scale(0.92);
+    transition:
+      opacity 0.45s var(--ease-magie),
+      transform 0.6s var(--ease-magie),
+      visibility 0s 0.45s;
+  }
+
+  .presentoir__objet--actif {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition:
+      opacity 0.5s var(--ease-magie),
+      transform 0.7s var(--ease-magie),
+      visibility 0s;
+    animation: flotte 5s ease-in-out infinite;
+  }
+
+  @keyframes flotte {
+    0%,
+    100% {
+      translate: 0 0;
+    }
+    50% {
+      translate: 0 -7px;
+    }
+  }
+
+  .tshirt3d {
+    display: grid;
+    transform-style: preserve-3d;
+    transition: transform 0.95s cubic-bezier(0.55, 0.05, 0.25, 1);
+  }
+
+  .tshirt3d--dos {
+    transform: rotateY(180deg);
+  }
+
+  .tshirt3d__face {
+    grid-area: 1 / 1;
+    backface-visibility: hidden;
+  }
+
+  .tshirt3d__face--dos {
+    transform: rotateY(180deg);
+  }
+
+  .presentoir__cloche {
+    position: absolute;
+    inset: 0 1% 1.4rem;
+    z-index: 2;
+    border-radius: 48% 48% 9% 9% / 52% 52% 5% 5%;
+    background:
+      linear-gradient(100deg, rgba(220, 255, 245, 0.2), rgba(220, 255, 245, 0.04) 22%, transparent 45%, transparent 72%, rgba(220, 255, 245, 0.14) 92%),
+      radial-gradient(ellipse 30% 16% at 34% 14%, rgba(255, 255, 255, 0.35), transparent 70%);
+    box-shadow:
+      inset 0 0 0 1.5px rgba(220, 255, 245, 0.38),
+      inset 10px 0 24px rgba(255, 255, 255, 0.07),
+      inset -10px 0 24px rgba(0, 0, 0, 0.12);
+    pointer-events: none;
+  }
+
+  .presentoir__cloche::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: -0.85rem;
+    width: 1.6rem;
+    height: 1.2rem;
+    margin-left: -0.8rem;
+    border-radius: 50% 50% 40% 40%;
+    background: radial-gradient(circle at 35% 30%, #fff5d6, var(--laiton) 55%, var(--laiton-fonce));
+    box-shadow: 0 3px 6px rgba(0, 0, 0, 0.4);
+  }
+
+  .presentoir__cloche::after {
+    /* reflet vertical sur le verre */
+    content: "";
+    position: absolute;
+    left: 14%;
+    top: 18%;
+    width: 7%;
+    height: 56%;
+    border-radius: 999px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0));
+  }
+
+  .presentoir__etincelles {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    pointer-events: none;
+  }
+
+  .presentoir__etincelles :global(.etincelle) {
+    position: absolute;
+    left: 50%;
+    top: 55%;
+    width: 0.7rem;
+    height: 0.7rem;
+    margin: -0.35rem 0 0 -0.35rem;
+    clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+    background: #fbeec4;
+    filter: drop-shadow(0 0 4px rgba(255, 220, 150, 0.9));
+  }
+
+  .presentoir__socle {
+    position: relative;
+    z-index: 0;
+    width: clamp(15rem, 70vw, 23rem);
+    height: auto;
+  }
+
+  /* ---------- Étagère ---------- */
+  .etagere {
+    grid-area: etagere;
+  }
+
+  .etagere__titre {
+    margin: 0 0 0.4rem;
+    text-align: center;
+    font-family: var(--font-titre);
+    font-style: italic;
+    color: var(--laiton-clair);
+  }
+
+  .etagere__rang {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .etagere__rang li {
+    position: relative;
+    grid-column: span 2;
+    display: grid;
+    justify-items: center;
+    padding-bottom: 1.6rem;
+  }
+
+  .etagere__rang li:nth-child(4) {
+    grid-column: 2 / span 2;
+  }
+
+  /* La planche de bois laqué, bordée d'or */
+  .etagere__rang li::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 1.1rem;
+    height: 0.75rem;
+    background: linear-gradient(180deg, var(--laiton-clair) 0, var(--laiton) 2px, #17594f 3px, #0b3b35 55%, #052522);
+    box-shadow: 0 10px 14px rgba(0, 0, 0, 0.45);
+    z-index: 0;
+  }
+
+  .etagere__rang li:first-child::after,
+  .etagere__rang li:nth-child(4)::after {
+    border-radius: 0.3rem 0 0 0.3rem;
+  }
+
+  .etagere__rang li:nth-child(3)::after,
+  .etagere__rang li:last-child::after {
+    border-radius: 0 0.3rem 0.3rem 0;
+  }
+
+  .tresor {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    justify-items: center;
+    width: 100%;
+    padding: 0.4rem 0.2rem 0;
+    border: 0;
+    border-radius: 0.8rem;
+    cursor: pointer;
+    color: inherit;
+    background: none;
+    transition: transform 0.35s var(--ease-magie);
+  }
+
+  .tresor:hover {
+    transform: translateY(-4px);
+  }
+
+  .tresor:focus-visible {
+    outline: 3px solid var(--rose);
+    outline-offset: 2px;
+  }
+
+  .tresor__vitrine {
+    width: clamp(4.6rem, 22vw, 7.2rem);
+    margin-bottom: -0.55rem;
+    filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.45));
+    transition:
+      filter 0.4s,
+      opacity 0.4s;
+  }
+
+  .tresor[aria-pressed="true"] .tresor__vitrine {
+    filter: drop-shadow(0 0 14px rgba(255, 220, 150, 0.75)) drop-shadow(0 8px 10px rgba(0, 0, 0, 0.45));
+  }
+
+  .tresor__etiquette {
+    position: absolute;
+    bottom: -1.35rem;
+    left: 50%;
+    padding: 0.12rem 0.55rem 0.16rem;
+    border-radius: 0.3rem;
+    transform: translateX(-50%) rotate(-3deg);
+    white-space: nowrap;
+    font: 650 0.78rem/1.2 var(--font-titre);
+    color: #2a1b08;
+    background: linear-gradient(180deg, var(--laiton-clair), var(--laiton) 60%, #a97b3d);
+    box-shadow: 0 3px 6px rgba(0, 0, 0, 0.45);
+  }
+
+  .tresor[aria-pressed="true"] .tresor__etiquette {
+    color: #3a0b22;
+    background: linear-gradient(180deg, #ffe1ee, var(--rose) 60%, #d76d9d);
+  }
+
+  .tresor__envie {
+    position: absolute;
+    top: 0.1rem;
+    right: 12%;
+    display: grid;
+    place-items: center;
+    width: 1.4rem;
+    height: 1.4rem;
+    border-radius: 50%;
+    font-size: 0.8rem;
+    color: #3a0b22;
+    background: var(--rose);
+    box-shadow: 0 0 10px rgba(255, 160, 203, 0.8);
+  }
+
+  .tresor__envie[hidden] {
+    display: none;
+  }
+
+  /* ---------- Fiche du trésor ---------- */
+  .fiche {
+    grid-area: fiche;
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: 0.9rem;
+    text-align: center;
+  }
+
+  .fiche__plaque {
+    margin: 0;
+    padding-inline: 1.6rem;
+  }
+
+  .fiche__plaque .plaque__nom {
+    font-size: clamp(1.25rem, 4.4vw, 1.6rem);
+  }
+
+  .fiche__texte {
+    max-width: 30rem;
+    margin: 0;
+    color: var(--creme-doux);
+    min-height: 4.8em;
+  }
+
+  .fiche__essayage {
+    display: grid;
+    justify-items: center;
+    gap: 0.75rem;
+  }
+
+  .fiche__essayage[hidden] {
+    display: none;
+  }
+
+  .nuancier {
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .nuancier legend {
+    margin: 0 auto 0.45rem;
+    padding: 0;
+    font-size: 0.92rem;
+    color: var(--creme-doux);
+  }
+
+  .nuancier legend span {
+    color: var(--laiton-clair);
+    font-weight: 600;
+  }
+
+  .nuancier__pastilles {
+    display: flex;
+    justify-content: center;
+    gap: 0.55rem;
+  }
+
+  .nuancier__pastille {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    cursor: pointer;
+  }
+
+  .nuancier__pastille input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .nuancier__rond {
+    width: 2.1rem;
+    height: 2.1rem;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.45), transparent 45%),
+      var(--couleur);
+    box-shadow:
+      inset 0 0 0 1px rgba(0, 0, 0, 0.3),
+      0 0 0 2px rgba(216, 179, 106, 0.35),
+      0 4px 10px rgba(0, 0, 0, 0.4);
+    transition:
+      box-shadow 0.3s,
+      transform 0.3s var(--ease-magie);
+    pointer-events: none;
+  }
+
+  .nuancier__pastille:hover .nuancier__rond {
+    transform: scale(1.08);
+  }
+
+  .nuancier__pastille input:checked + .nuancier__rond {
+    transform: scale(1.1);
+    box-shadow:
+      inset 0 0 0 1px rgba(0, 0, 0, 0.3),
+      0 0 0 3px var(--laiton-clair),
+      0 0 16px rgba(251, 238, 196, 0.6);
+  }
+
+  .nuancier__pastille input:focus-visible + .nuancier__rond {
+    outline: 3px solid var(--rose);
+    outline-offset: 4px;
+  }
+
+  .fiche__tourner,
+  .fiche__envie {
+    min-height: 2.9rem;
+  }
+
+  .fiche__envie[aria-pressed="true"] {
+    color: #3a0b22;
+    background:
+      linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.6) 45%, transparent 60%) -150% 0 / 250% 100% no-repeat,
+      linear-gradient(180deg, #ffe1ee, var(--rose) 50%, #d76d9d);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.75),
+      0 3px 0 #6b2147,
+      0 10px 24px rgba(0, 0, 0, 0.45),
+      0 0 22px rgba(255, 160, 203, 0.45);
+  }
+
+  .fiche__envie:focus-visible,
+  .fiche__tourner:focus-visible,
+  .sonnette:focus-visible,
+  .comptoir__prevenu:focus-visible,
+  .decouverte a:focus-visible {
+    outline: 3px solid var(--rose);
+    outline-offset: 3px;
+  }
+
+  /* ---------- Comptoir ---------- */
+  .comptoir {
+    display: grid;
+    gap: 1.1rem;
+    margin-top: 0.4rem;
+    padding: clamp(1rem, 3.5vw, 1.5rem);
+    border-radius: 0.9rem 0.9rem 0.5rem 0.5rem;
+    background:
+      linear-gradient(180deg, var(--laiton-clair) 0, var(--laiton) 3px, #1a5e55 4px, #0e463f 40%, #062b28),
+      #062b28;
+    box-shadow:
+      inset 0 -6px 0 rgba(0, 0, 0, 0.25),
+      0 18px 34px rgba(0, 0, 0, 0.45);
+  }
+
+  .registre {
+    position: relative;
+    padding: 0.9rem 1.1rem 0.8rem;
+    border-radius: 0.3rem;
+    color: #2b2214;
+    background:
+      repeating-linear-gradient(180deg, transparent 0 1.55rem, rgba(138, 100, 49, 0.18) 1.55rem calc(1.55rem + 1px)),
+      linear-gradient(180deg, #fdf6e3, #f1e3bf);
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35);
+    transform: rotate(-0.8deg);
+  }
+
+  .registre__titre {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0 0 0.3rem;
+    font-family: var(--font-titre);
+    font-style: italic;
+    font-size: 1.2rem;
+    font-weight: 650;
+    color: #0b3b33;
+  }
+
+  .registre__compte {
+    display: inline-grid;
+    place-items: center;
+    min-width: 1.6rem;
+    height: 1.6rem;
+    padding: 0 0.35rem;
+    border-radius: 999px;
+    font: 700 0.85rem/1 var(--font-texte);
+    font-style: normal;
+    color: #3a0b22;
+    background: var(--rose);
+  }
+
+  .registre__liste {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .registre__liste :global(li) {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-height: 1.55rem;
+    font-family: var(--font-titre);
+    font-size: 1rem;
+    animation: envie-arrive 0.5s var(--ease-magie) both;
+  }
+
+  .registre__liste :global(li)::before {
+    content: "✦";
+    color: #a3386c;
+    font-size: 0.8rem;
+  }
+
+  @keyframes envie-arrive {
+    from {
+      opacity: 0;
+      transform: translateX(-8px);
+    }
+  }
+
+  .registre__vide,
+  .registre__note {
+    margin: 0;
+    font-size: 0.9rem;
+    line-height: 1.55rem;
+    color: #5b4a2c;
+  }
+
+  .registre__vide[hidden] {
+    display: none;
+  }
+
+  .registre__note {
+    margin-top: 0.2rem;
+    font-size: 0.8rem;
+    font-style: italic;
+    color: #7a6542;
+  }
+
+  .comptoir__appel {
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: 0.7rem;
+    text-align: center;
+  }
+
+  .comptoir__ligne {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 0.8rem;
+  }
+
+  .sonnette {
+    display: grid;
+    place-items: center;
+    width: 3.6rem;
+    height: 3.2rem;
+    padding: 0;
+    border: 0;
+    border-radius: 0.6rem;
+    cursor: pointer;
+    background: none;
+  }
+
+  .sonnette svg {
+    width: 3.4rem;
+    height: auto;
+    overflow: visible;
+    filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.45));
+  }
+
+  .sonnette:hover svg {
+    filter: drop-shadow(0 0 10px rgba(255, 220, 150, 0.6)) drop-shadow(0 4px 6px rgba(0, 0, 0, 0.45));
+  }
+
+  .sonnette--ding .sonnette__cloche {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    animation: ding 0.6s ease-out;
+  }
+
+  .sonnette--ding .sonnette__bouton {
+    animation: appui 0.25s ease-out;
+  }
+
+  @keyframes ding {
+    20% {
+      transform: rotate(-7deg);
+    }
+    45% {
+      transform: rotate(6deg);
+    }
+    70% {
+      transform: rotate(-3deg);
+    }
+  }
+
+  @keyframes appui {
+    50% {
+      transform: translateY(4px);
+    }
+  }
+
+  .comptoir__bulle {
+    max-width: 24rem;
+    margin: 0;
+    padding: 0.6rem 1rem;
+    border-radius: 1rem;
+    color: #2b2214;
+    background: #fdf6e3;
+    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.4);
+    font-family: var(--font-titre);
+    font-style: italic;
+    animation: bulle 0.45s var(--ease-magie) both;
+  }
+
+  .comptoir__bulle[hidden] {
+    display: none;
+  }
+
+  @keyframes bulle {
+    from {
+      opacity: 0;
+      transform: translateY(6px) scale(0.95);
+    }
+  }
+
+  .comptoir__note {
+    max-width: 26rem;
+    margin: 0;
+    font-size: 0.88rem;
+    color: var(--creme-doux);
+  }
+
+  /* ---------- Fin : curiosité découverte ---------- */
+  .echoppe__fin {
+    justify-self: center;
+  }
+
+  .decouverte {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem 0.9rem;
+    margin: 0;
+    padding: 0.7rem 1.3rem;
+    border-radius: 999px;
+    color: var(--creme);
+    text-align: center;
+    background: linear-gradient(180deg, rgba(74, 18, 51, 0.92), rgba(42, 8, 28, 0.92));
+    box-shadow:
+      inset 0 0 0 1.5px rgba(255, 160, 203, 0.65),
+      0 10px 26px rgba(0, 0, 0, 0.45),
+      0 0 30px rgba(255, 160, 203, 0.25);
+    animation: bulle 0.8s var(--ease-magie) both;
+  }
+
+  .decouverte[hidden] {
+    display: none;
+  }
+
+  .decouverte strong,
+  .decouverte__etoile {
+    color: var(--laiton-clair);
+  }
+
+  .decouverte a {
+    color: var(--rose);
+    font-weight: 600;
+  }
+
+  .echoppe__noscript {
+    margin: 0;
+    text-align: center;
+    color: var(--creme-doux);
+  }
+
+  /* ---------- Grand écran ---------- */
+  @media (min-width: 52rem) {
+    .store {
+      height: 4.2rem;
+    }
+
+    .echoppe__coeur {
+      grid-template-columns: 1.15fr 1fr;
+      grid-template-areas:
+        "presentoir fiche"
+        "etagere etagere";
+      align-items: center;
+    }
+
+    .fiche {
+      justify-items: start;
+      text-align: left;
+    }
+
+    .nuancier legend {
+      margin-left: 0;
+    }
+
+    .nuancier__pastilles {
+      justify-content: flex-start;
+    }
+
+    .fiche__essayage {
+      justify-items: start;
+    }
+
+    .etagere__rang {
+      grid-template-columns: repeat(5, 1fr);
+    }
+
+    .etagere__rang li,
+    .etagere__rang li:nth-child(4) {
+      grid-column: auto;
+    }
+
+    .etagere__rang li::after,
+    .etagere__rang li:nth-child(3)::after,
+    .etagere__rang li:nth-child(4)::after {
+      border-radius: 0;
+    }
+
+    .etagere__rang li:first-child::after {
+      border-radius: 0.3rem 0 0 0.3rem;
+    }
+
+    .etagere__rang li:last-child::after {
+      border-radius: 0 0.3rem 0.3rem 0;
+    }
+
+    .comptoir {
+      grid-template-columns: minmax(16rem, 0.9fr) 1.1fr;
+      align-items: center;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .enseigne,
+    .presentoir__objet--actif,
+    .tshirt3d,
+    .registre__liste :global(li),
+    .decouverte,
+    .comptoir__bulle,
+    .sonnette--ding .sonnette__cloche,
+    .sonnette--ding .sonnette__bouton {
+      animation: none !important;
+      transition: none !important;
+    }
+
+    .presentoir__objet {
+      transition: none;
+    }
+  }
+</style>

@@ -1,0 +1,785 @@
+---
+// Vignettes enluminées du grimoire : une miniature de nuit par chapitre,
+// encadrée d'une arche dorée. Décor pur (aria-hidden) : le texte du chapitre
+// dit tout. Les ragondins ne sont jamais dessinés en entier (la mascotte est
+// en cours de dessin) : des yeux, des moustaches, une queue, des empreintes.
+interface Props {
+  /** Numéro du chapitre (1 à 6) */
+  n: number;
+  /** Préfixe des identifiants SVG (unique dans la page) */
+  id: string;
+}
+const { n, id: p } = Astro.props;
+
+/** Étoile à quatre branches centrée en (x, y), de rayon r */
+const etoile = (x: number, y: number, r: number) =>
+  `M${x} ${y - r}l${0.3 * r} ${0.7 * r} ${0.7 * r} ${0.3 * r}-${0.7 * r} ${0.3 * r}-${0.3 * r} ${0.7 * r}-${0.3 * r}-${0.7 * r}-${0.7 * r}-${0.3 * r} ${0.7 * r}-${0.3 * r}z`;
+
+/** Croche (note de musique) */
+const note = (x: number, y: number) =>
+  `M${x} ${y}a4.2 3.2 -20 1 0 0.1 0z M${x + 3.6} ${y - 1.2}v-15c3 1 7 3 7 8-2-3-4-4-7-4`;
+
+/** Empreinte de patte (coussinet + quatre doigts) tournée vers la droite */
+const empreinte = (x: number, y: number) => [
+  { cx: x, cy: y, rx: 2.4, ry: 1.8 },
+  { cx: x + 3, cy: y - 1.9, rx: 0.8, ry: 0.8 },
+  { cx: x + 3.7, cy: y - 0.5, rx: 0.8, ry: 0.8 },
+  { cx: x + 3.7, cy: y + 0.9, rx: 0.8, ry: 0.8 },
+  { cx: x + 3, cy: y + 2.3, rx: 0.8, ry: 0.8 },
+];
+
+const etoilesCiel: [number, number, number][] = [
+  [40, 36, 0.9],
+  [62, 24, 1.2],
+  [92, 30, 0.8],
+  [118, 18, 1],
+  [146, 28, 0.8],
+  [160, 54, 0.7],
+  [212, 66, 0.9],
+  [30, 70, 0.7],
+  [76, 52, 0.6],
+  [134, 48, 0.6],
+];
+
+const arche = "M16 172V66C16 30 60 10 120 10s104 20 104 56v106z";
+const archeInterieure = "M22 166V67C22 36 62 17 120 17s98 19 98 50v99z";
+---
+
+<svg class="vignette" viewBox="0 0 240 182" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id={`${p}-ciel`} x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#145b52" />
+      <stop offset=".55" stop-color="#073430" />
+      <stop offset="1" stop-color="#031d1b" />
+    </linearGradient>
+    <linearGradient id={`${p}-or`} x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fbeec4" />
+      <stop offset=".5" stop-color="#d8b36a" />
+      <stop offset="1" stop-color="#8a6431" />
+    </linearGradient>
+    <linearGradient id={`${p}-or-h`} x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#8a6431" />
+      <stop offset=".35" stop-color="#fbeec4" />
+      <stop offset=".6" stop-color="#d8b36a" />
+      <stop offset="1" stop-color="#7c5a2b" />
+    </linearGradient>
+    <linearGradient id={`${p}-eau`} x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0f4f48" />
+      <stop offset="1" stop-color="#021917" />
+    </linearGradient>
+    <linearGradient id={`${p}-pierre`} x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#082d29" />
+      <stop offset=".3" stop-color="#1f6359" />
+      <stop offset=".62" stop-color="#124741" />
+      <stop offset="1" stop-color="#05211e" />
+    </linearGradient>
+    <linearGradient id={`${p}-brique`} x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7d4555" />
+      <stop offset="1" stop-color="#4a2232" />
+    </linearGradient>
+    <radialGradient id={`${p}-lueur`}>
+      <stop offset="0" stop-color="#fff1c9" stop-opacity=".85" />
+      <stop offset="1" stop-color="#fff1c9" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id={`${p}-lueur-rose`}>
+      <stop offset="0" stop-color="#ff8fc4" stop-opacity=".75" />
+      <stop offset="1" stop-color="#ff8fc4" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id={`${p}-lueur-verte`}>
+      <stop offset="0" stop-color="#6ff2cc" stop-opacity=".6" />
+      <stop offset="1" stop-color="#6ff2cc" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id={`${p}-tain`} cx=".45" cy=".4" r=".7">
+      <stop offset="0" stop-color="#4fb3a0" />
+      <stop offset=".55" stop-color="#11524a" />
+      <stop offset="1" stop-color="#042522" />
+    </radialGradient>
+    <clipPath id={`${p}-cadre`}>
+      <path d={arche} />
+    </clipPath>
+    <!-- Les deux tours rondes sans toit et le mur à arcades -->
+    <path id={`${p}-tour-a`} d="M62 146V82l5-5 4 4 5-7 6 5 4-6 6 6 4-3 4 4v66z" />
+    <path id={`${p}-tour-b`} d="M148 146V90l4-4 4 3 5-6 5 5 5-4 4 3 3-2v61z" />
+    <path id={`${p}-mur`} d="M100 146V108l6-2 6 2 8-3 7 2 7-2 8 2 6-1v40z" />
+    <path
+      id={`${p}-arcades`}
+      d="M105 146v-14a5.5 5.5 0 0 1 11 0v14zM119 146v-14a5.5 5.5 0 0 1 11 0v14zM133 146v-14a5.5 5.5 0 0 1 11 0v14z"
+    />
+  </defs>
+
+  <g clip-path={`url(#${p}-cadre)`}>
+    {
+      n === 1 && (
+        <g>
+          <rect width="240" height="182" fill={`url(#${p}-ciel)`} />
+          <g class="vignette__scintille" fill="#fff6d8">
+            {etoilesCiel.map(([x, y, r], i) => (
+              <circle cx={x} cy={y} r={r} style={`animation-delay:${-i * 0.7}s`} />
+            ))}
+          </g>
+          <circle cx="184" cy="42" r="26" fill={`url(#${p}-lueur)`} opacity=".45" />
+          <mask id={`${p}-croissant`}>
+            <rect width="240" height="182" fill="#000" />
+            <circle cx="184" cy="42" r="12" fill="#fff" />
+            <circle cx="190" cy="37" r="11" fill="#000" />
+          </mask>
+          <rect width="240" height="182" fill={`url(#${p}-or)`} mask={`url(#${p}-croissant)`} />
+          <ellipse cx="36" cy="100" rx="9" ry="42" fill="#0a3a35" />
+          <ellipse cx="50" cy="110" rx="7" ry="32" fill="#0d463f" />
+          <ellipse cx="204" cy="104" rx="8" ry="38" fill="#0a3a35" />
+          <ellipse cx="215" cy="118" rx="6" ry="26" fill="#0d463f" />
+          <path d="M16 140c30-4 70-3 104-1s70 2 104-1v10H16z" fill="#0a3833" />
+          <use href={`#${p}-tour-a`} fill={`url(#${p}-pierre)`} />
+          <use href={`#${p}-tour-b`} fill={`url(#${p}-pierre)`} />
+          <use href={`#${p}-mur`} fill={`url(#${p}-brique)`} />
+          <use href={`#${p}-arcades`} fill="#031b18" />
+          <g fill="none" stroke="#000" stroke-opacity=".2" stroke-width=".8">
+            <path d="M62 92q19 4 38 0M62 108q19 4 38 0M62 124q19 4 38 0M62 138q19 4 38 0" />
+            <path d="M148 100q15 3 30 0M148 116q15 3 30 0M148 132q15 3 30 0" />
+            <path d="M100 114h48M100 122h48M100 130h4M145 130h3M100 138h4M145 138h3" stroke-dasharray="7 2" />
+          </g>
+          <path d="M79 106v-9a2 2 0 0 1 4 0v9zM87 128v-7a2 2 0 0 1 4 0v7zM161 110v-8a2 2 0 0 1 4 0v8z" fill="#021412" />
+          <rect x="16" y="146" width="208" height="28" fill={`url(#${p}-eau)`} />
+          <g transform="matrix(1 0 0 -1 0 292)" opacity=".2">
+            <use href={`#${p}-tour-a`} fill="#3b8a7c" />
+            <use href={`#${p}-tour-b`} fill="#3b8a7c" />
+            <use href={`#${p}-mur`} fill="#9a5a6c" />
+          </g>
+          <ellipse cx="184" cy="158" rx="9" ry="1.6" fill="#fbeec4" opacity=".5" />
+          <path
+            d="M30 154h22M70 158h30M120 152h18M150 163h34M40 167h26M190 155h18"
+            stroke="#fbeec4"
+            stroke-opacity=".3"
+            stroke-linecap="round"
+          />
+          <g class="vignette__zzz" font-family="Fraunces Variable, Georgia, serif" font-style="italic" font-weight="700" fill="#fbeec4">
+            <text x="108" y="98" font-size="9">z</text>
+            <text x="116" y="86" font-size="11">z</text>
+            <text x="126" y="72" font-size="14">z</text>
+          </g>
+        </g>
+      )
+    }
+
+    {
+      n === 2 && (
+        <g>
+          <rect width="240" height="182" fill={`url(#${p}-ciel)`} />
+          <g class="vignette__scintille" fill="#fff6d8">
+            {etoilesCiel.slice(0, 6).map(([x, y, r], i) => (
+              <circle cx={x} cy={y} r={r} style={`animation-delay:${-i * 0.9}s`} />
+            ))}
+          </g>
+          <path d="M16 74c40-6 80-2 104-4s70 4 104 0v12H16z" fill="#082f2b" />
+          <g stroke="#13584e" stroke-width="1.6" stroke-linecap="round">
+            <path d="M30 76v-16M34 77v-22M38 76v-12M196 76v-18M201 77v-24M206 76v-14" />
+          </g>
+          <ellipse cx="34" cy="55" rx="1.7" ry="4.5" fill="#5a3b24" />
+          <ellipse cx="201" cy="53" rx="1.7" ry="4.5" fill="#5a3b24" />
+          <rect x="16" y="80" width="208" height="102" fill={`url(#${p}-eau)`} />
+          <g fill="#fbeec4">
+            <ellipse cx="70" cy="96" rx="22" ry="1.8" opacity=".3" />
+            <ellipse cx="66" cy="102" rx="14" ry="1.4" opacity=".22" />
+            <ellipse cx="74" cy="108" rx="8" ry="1" opacity=".18" />
+          </g>
+          {[
+            [60, 148, 22, 6.5],
+            [186, 158, 26, 7.5],
+            [156, 118, 15, 4.5],
+            [82, 116, 12, 3.6],
+            [210, 130, 10, 3],
+          ].map(([cx, cy, rx, ry]) => (
+            <g>
+              <ellipse cx={cx} cy={cy} rx={rx} ry={ry} fill="#226b4f" stroke="#5aa57e" stroke-opacity=".6" stroke-width=".8" />
+              <path d={`M${cx} ${cy}L${cx + rx * 0.95} ${cy - ry * 0.35}L${cx + rx * 0.95} ${cy + ry * 0.35}z`} fill="#0b4640" />
+            </g>
+          ))}
+          <g transform="translate(184 152)">
+            <ellipse rx="3" ry="7" fill="#ffa0cb" stroke="#d9709f" stroke-width=".6" transform="rotate(-50) translate(0 -5)" />
+            <ellipse rx="3" ry="7" fill="#ffa0cb" stroke="#d9709f" stroke-width=".6" transform="rotate(50) translate(0 -5)" />
+            <ellipse rx="3" ry="7" fill="#ffc2dc" stroke="#d9709f" stroke-width=".6" transform="translate(0 -6)" />
+            <circle cy="-2" r="2" fill="#f3d27a" />
+          </g>
+          <g class="vignette__ondes" fill="none" stroke="#fff6d8" stroke-opacity=".3" stroke-width=".8">
+            <ellipse cx="120" cy="134" rx="28" ry="6" />
+            <ellipse cx="120" cy="134" rx="40" ry="8.5" />
+          </g>
+          <ellipse cx="120" cy="133" rx="20" ry="7" fill="#021613" />
+          <path d="M104 129q16-6 32 0" fill="none" stroke="#2c6b5f" stroke-opacity=".6" />
+          <circle cx="112" cy="129" r="8" fill={`url(#${p}-lueur)`} opacity=".7" />
+          <circle cx="128" cy="129" r="8" fill={`url(#${p}-lueur)`} opacity=".7" />
+          <g class="vignette__yeux">
+            <circle cx="112" cy="129" r="3" fill="#ffe7a0" />
+            <circle cx="128" cy="129" r="3" fill="#ffe7a0" />
+            <ellipse cx="112.4" cy="129" rx=".9" ry="2.2" fill="#1a1206" />
+            <ellipse cx="128.4" cy="129" rx=".9" ry="2.2" fill="#1a1206" />
+          </g>
+          <path
+            d="M105 134l-18-3M105 136l-17 2M135 134l18-3M135 136l17 2"
+            stroke="#fff6d8"
+            stroke-opacity=".6"
+            stroke-width=".7"
+            stroke-linecap="round"
+          />
+          <path d="M188 150c-1-9 5-15 13-15s14 6 13 15z" fill="#2b4c45" />
+          <path d="M193 140c3-3 8-3 11-1" fill="none" stroke="#5d8a7f" stroke-width="1.2" stroke-linecap="round" />
+          <path d="M191 145c-8 1-16 3-24 7 6 0 15-1 24-3z" fill="#2b1d14" />
+          <path d="M184 146v3M178 148v3M173 149v2.5" stroke="#4a3526" stroke-width=".7" />
+          <path d="M160 148h-8M162 153h-10" stroke="#fff6d8" stroke-opacity=".45" stroke-linecap="round" />
+          <g transform="rotate(-18 60 142)">
+            <circle cx="50" cy="142" r="4" fill="none" stroke={`url(#${p}-or)`} stroke-width="2" />
+            <path d="M54 142h14M64 142v3M67 142v4" stroke="#d8b36a" stroke-width="1.8" />
+          </g>
+          <path class="vignette__eclat" d={etoile(74, 132, 4)} fill="#fbeec4" />
+        </g>
+      )
+    }
+
+    {
+      n === 3 && (
+        <g>
+          <rect width="240" height="182" fill={`url(#${p}-ciel)`} />
+          <g class="vignette__scintille" fill="#fff6d8">
+            {etoilesCiel.map(([x, y, r], i) => (
+              <circle cx={x} cy={y + 20} r={r} style={`animation-delay:${-i * 0.6}s`} />
+            ))}
+          </g>
+          <linearGradient id={`${p}-velours`} x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#4a1233" />
+            <stop offset=".5" stop-color="#9c3b6e" />
+            <stop offset="1" stop-color="#4a1233" />
+          </linearGradient>
+          <path d="M16 10h40c-6 40-4 100 6 164H16z" fill={`url(#${p}-velours)`} />
+          <path d="M224 10h-40c6 40 4 100-6 164h46z" fill={`url(#${p}-velours)`} />
+          <path
+            d="M26 12c-2 50 0 110 4 162M40 12c-3 50-1 110 6 162M214 12c2 50 0 110-4 162M200 12c3 50 1 110-6 162"
+            fill="none"
+            stroke="#2c0818"
+            stroke-opacity=".55"
+            stroke-width="1.4"
+          />
+          <circle cx="53" cy="112" r="3.5" fill={`url(#${p}-or)`} />
+          <circle cx="187" cy="112" r="3.5" fill={`url(#${p}-or)`} />
+          <ellipse cx="120" cy="88" rx="62" ry="70" fill={`url(#${p}-lueur)`} opacity=".25" />
+          <ellipse cx="120" cy="168" rx="42" ry="5" fill="#000" opacity=".45" />
+          <path d="M112 146h16l6 16h-28z" fill={`url(#${p}-or-h)`} />
+          <ellipse cx="120" cy="164" rx="22" ry="4" fill={`url(#${p}-or)`} />
+          <ellipse cx="120" cy="86" rx="34" ry="48" fill={`url(#${p}-tain)`} />
+          <clipPath id={`${p}-glace`}>
+            <ellipse cx="120" cy="86" rx="34" ry="48" />
+          </clipPath>
+          <g clip-path={`url(#${p}-glace)`}>
+            <g class="vignette__ondes vignette__ondes--miroir" fill="none" stroke="#fff6d8" stroke-width="1">
+              <ellipse cx="120" cy="96" rx="10" ry="4" />
+              <ellipse cx="120" cy="96" rx="20" ry="8" />
+              <ellipse cx="120" cy="96" rx="30" ry="12" />
+            </g>
+            <g fill="#fff6d8" opacity=".8">
+              <circle cx="104" cy="62" r=".9" />
+              <circle cx="132" cy="70" r="1.1" />
+              <circle cx="118" cy="52" r=".7" />
+              <circle cx="138" cy="104" r=".8" />
+              <circle cx="102" cy="112" r=".9" />
+            </g>
+            <path d="M98 54c8-10 20-14 30-12" stroke="#fff" stroke-opacity=".35" stroke-width="4" stroke-linecap="round" fill="none" />
+          </g>
+          <ellipse cx="120" cy="86" rx="38" ry="52" fill="none" stroke={`url(#${p}-or-h)`} stroke-width="7" />
+          <ellipse cx="120" cy="86" rx="43" ry="57" fill="none" stroke="#d8b36a" stroke-opacity=".55" />
+          <ellipse cx="120" cy="86" rx="33.5" ry="47.5" fill="none" stroke="#8a6431" stroke-width="1.2" />
+          <path d="M106 34c0-9 6-13 14-13s14 4 14 13c-4-4-9-5-14-1-5-4-10-3-14 1z" fill={`url(#${p}-or)`} />
+          <path d={etoile(120, 15, 6)} fill="#ffa0cb" stroke="#c46a96" stroke-width=".5" />
+          <path d="M104 137c7 7 25 7 32 0-7 3-25 3-32 0z" fill={`url(#${p}-or)`} />
+          <circle cx="80" cy="86" r="3" fill={`url(#${p}-or)`} />
+          <circle cx="160" cy="86" r="3" fill={`url(#${p}-or)`} />
+          <g class="vignette__poussiere" fill="#fbeec4">
+            <circle cx="90" cy="150" r="1.1" />
+            <circle cx="150" cy="140" r=".9" />
+            <circle cx="72" cy="120" r=".8" />
+            <circle cx="168" cy="126" r="1.2" />
+            <circle cx="132" cy="150" r=".7" />
+          </g>
+        </g>
+      )
+    }
+
+    {
+      n === 4 && (
+        <g>
+          <rect width="240" height="182" fill={`url(#${p}-ciel)`} />
+          <g class="vignette__scintille" fill="#fff6d8">
+            {etoilesCiel.map(([x, y, r], i) => (
+              <circle cx={x} cy={y} r={r} style={`animation-delay:${-i * 0.5}s`} />
+            ))}
+          </g>
+          <ellipse cx="120" cy="124" rx="104" ry="42" fill={`url(#${p}-lueur)`} opacity=".32" />
+          <path d="M30 114l90-26 90 26z" fill="#0e443e" stroke="#d8b36a" stroke-opacity=".45" />
+          <path d="M60 106l60-17 60 17M90 97v13M120 89v21M150 97v13" fill="none" stroke="#d8b36a" stroke-opacity=".3" />
+          <rect x="34" y="113" width="172" height="38" fill="#0c3d37" />
+          <linearGradient id={`${p}-vitre`} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#fff1c9" stop-opacity=".9" />
+            <stop offset="1" stop-color="#d8b36a" stop-opacity=".45" />
+          </linearGradient>
+          <g fill={`url(#${p}-vitre)`} class="vignette__vitres">
+            {[0, 1, 2, 3, 4, 5, 6].map((i) => (
+              <path d={`M${41 + i * 23.5} 147v-20a8 8 0 0 1 16 0v20z`} />
+            ))}
+          </g>
+          <rect x="16" y="150" width="208" height="32" fill="#072d29" />
+          <ellipse cx="120" cy="108" rx="22" ry="14" fill={`url(#${p}-lueur)`} />
+          <linearGradient id={`${p}-chapeau`} x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#04120f" />
+            <stop offset=".4" stop-color="#1d4a44" />
+            <stop offset="1" stop-color="#04120f" />
+          </linearGradient>
+          <path d="M100 152l3-37h34l3 37z" fill={`url(#${p}-chapeau)`} />
+          <path d="M101.4 141h37.2l.6 6.5h-38.4z" fill="#ffa0cb" />
+          <ellipse cx="120" cy="152" rx="31" ry="6" fill="#061a17" stroke="#2c6b5f" />
+          <ellipse cx="120" cy="115" rx="17" ry="3.4" fill="#020b0a" stroke="#2c6b5f" stroke-width=".6" />
+          <g class="vignette__notes" fill="#e7c67f" stroke="#e7c67f" stroke-width="1.4" stroke-linejoin="round">
+            <path d={note(112, 100)} />
+            <path d={note(128, 82)} />
+            <path d={note(110, 64)} />
+          </g>
+          <g class="vignette__colombe">
+            <path
+              d="M146 40c-2-11 3-20 12-25-2 9 0 15 5 22zM152 41c5-9 13-13 22-13-4 7-9 12-15 15z"
+              fill="#fff6d8"
+              stroke="#cdb789"
+              stroke-width=".6"
+            />
+            <path
+              d="M138 46c7-4 18-5 26-1 3-2 7-2 9 0-2 1-3 2-4 4-5 6-17 8-25 4l-7 4 1-6c-2-1-1-3 0-5z"
+              fill="#fffaf0"
+              stroke="#cdb789"
+              stroke-width=".6"
+            />
+            <circle cx="166" cy="45" r=".9" fill="#2a1b08" />
+          </g>
+          <g transform="rotate(-14 56 78)">
+            <rect x="44" y="60" width="24" height="34" rx="2.5" fill="#fffaf0" stroke="#d8b36a" stroke-width=".9" />
+            <path d="M56 86c-6-4-8-7-8-10a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 3-2 6-8 10z" fill="#e0558f" />
+            <text x="47" y="68.5" font-size="7" font-weight="700" font-family="Fraunces Variable, Georgia, serif" fill="#a3386c">D</text>
+          </g>
+          <path class="vignette__chant" d="M73 66q5 6 1 13M79 61q8 10 1 22" fill="none" stroke="#fbeec4" stroke-opacity=".75" stroke-width="1.3" stroke-linecap="round" />
+          <g class="vignette__montre">
+            <circle cx="186" cy="92" r="11" fill="none" stroke="#d8b36a" stroke-width="1.6" stroke-dasharray="3 3" />
+            <path d="M186 92v-6M186 92l4 3" stroke="#d8b36a" stroke-width="1.2" stroke-linecap="round" />
+            <path d="M186 81v-4" stroke="#d8b36a" stroke-width="1.6" />
+            <path d={etoile(200, 82, 4)} fill="#fbeec4" />
+            <path d={etoile(172, 104, 3)} fill="#fbeec4" />
+          </g>
+        </g>
+      )
+    }
+
+    {
+      n === 5 && (
+        <g>
+          <linearGradient id={`${p}-ciel-fete`} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#0c3634" />
+            <stop offset=".6" stop-color="#26163a" />
+            <stop offset="1" stop-color="#120a1e" />
+          </linearGradient>
+          <linearGradient id={`${p}-faisceau-rose`} x1="0" y1="1" x2="0" y2="0">
+            <stop offset="0" stop-color="#ff8fc4" stop-opacity=".55" />
+            <stop offset="1" stop-color="#ff8fc4" stop-opacity="0" />
+          </linearGradient>
+          <linearGradient id={`${p}-faisceau-vert`} x1="0" y1="1" x2="0" y2="0">
+            <stop offset="0" stop-color="#6ff2cc" stop-opacity=".45" />
+            <stop offset="1" stop-color="#6ff2cc" stop-opacity="0" />
+          </linearGradient>
+          <linearGradient id={`${p}-tour-rose`} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#3a2240" />
+            <stop offset="1" stop-color="#d0629a" />
+          </linearGradient>
+          <linearGradient id={`${p}-tour-verte`} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#173f3a" />
+            <stop offset="1" stop-color="#46c79f" />
+          </linearGradient>
+          <linearGradient id={`${p}-mur-lumiere`} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#6a3446" />
+            <stop offset="1" stop-color="#e0a35f" />
+          </linearGradient>
+          <rect width="240" height="182" fill={`url(#${p}-ciel-fete)`} />
+          <g class="vignette__scintille" fill="#fff6d8">
+            {etoilesCiel.map(([x, y, r], i) => (
+              <circle cx={x} cy={y} r={r} style={`animation-delay:${-i * 0.4}s`} />
+            ))}
+          </g>
+          <g class="vignette__faisceaux">
+            <path d="M112 132L58 10h22z" fill={`url(#${p}-faisceau-rose)`} />
+            <path d="M128 132L182 10h-22z" fill={`url(#${p}-faisceau-vert)`} />
+            <path d="M120 132l-6-122h12z" fill={`url(#${p}-faisceau-rose)`} opacity=".7" />
+          </g>
+          <ellipse cx="80" cy="118" rx="44" ry="40" fill={`url(#${p}-lueur-rose)`} opacity=".55" />
+          <ellipse cx="164" cy="120" rx="36" ry="36" fill={`url(#${p}-lueur-verte)`} opacity=".55" />
+          <path d="M16 140c30-4 70-3 104-1s70 2 104-1v10H16z" fill="#1a1030" />
+          <use href={`#${p}-tour-a`} fill={`url(#${p}-tour-rose)`} />
+          <use href={`#${p}-tour-b`} fill={`url(#${p}-tour-verte)`} />
+          <use href={`#${p}-mur`} fill={`url(#${p}-mur-lumiere)`} />
+          <use href={`#${p}-arcades`} fill="#2a0f22" />
+          <path d="M79 106v-9a2 2 0 0 1 4 0v9zM87 128v-7a2 2 0 0 1 4 0v7zM161 110v-8a2 2 0 0 1 4 0v8z" fill="#ffe7a0" opacity=".9" />
+          <g fill="none" stroke="#000" stroke-opacity=".18" stroke-width=".8">
+            <path d="M62 92q19 4 38 0M62 108q19 4 38 0M62 124q19 4 38 0" />
+            <path d="M148 100q15 3 30 0M148 116q15 3 30 0" />
+          </g>
+          <rect x="16" y="146" width="208" height="36" fill="#0a0d1e" />
+          <g stroke-linecap="round">
+            <path d="M44 156h44M150 160h48M60 166h30M136 170h40" stroke="#ff8fc4" stroke-opacity=".45" />
+            <path d="M96 158h20M168 154h30M30 168h20" stroke="#6ff2cc" stroke-opacity=".4" />
+          </g>
+          <g stroke="#3a2618" stroke-width="2.6">
+            <path d="M84 136v38M102 136v38M120 136v38M138 136v38M156 136v38" />
+          </g>
+          <path d="M84 150l18 10M102 150l-18 10M138 150l18 10M156 150l-18 10" stroke="#3a2618" stroke-opacity=".8" />
+          <rect x="78" y="131" width="84" height="6" rx="1" fill="#3a2618" />
+          <path d="M78 131h84" stroke={`url(#${p}-or-h)`} stroke-width="1.4" />
+          <path d="M92 131a28 26 0 0 1 56 0" fill="none" stroke="#d8b36a" stroke-opacity=".5" />
+          <g class="vignette__guirlande" fill="#ffe7a0">
+            {Array.from({ length: 13 }, (_, i) => {
+              const a = (Math.PI * i) / 12;
+              return (
+                <circle
+                  cx={(120 - 28 * Math.cos(a)).toFixed(1)}
+                  cy={(131 - 26 * Math.sin(a)).toFixed(1)}
+                  r="1.5"
+                  style={`animation-delay:${-i * 0.25}s`}
+                />
+              );
+            })}
+          </g>
+          <g class="vignette__yeux">
+            <circle cx="40" cy="168" r="1.5" fill="#ffe7a0" />
+            <circle cx="47" cy="168" r="1.5" fill="#ffe7a0" />
+            <circle cx="194" cy="171" r="1.5" fill="#ffe7a0" />
+            <circle cx="201" cy="171" r="1.5" fill="#ffe7a0" />
+          </g>
+          <circle cx="43.5" cy="168" r="7" fill={`url(#${p}-lueur)`} opacity=".5" />
+          <circle cx="197.5" cy="171" r="7" fill={`url(#${p}-lueur)`} opacity=".5" />
+        </g>
+      )
+    }
+
+    {
+      n === 6 && (
+        <g>
+          <rect width="240" height="182" fill={`url(#${p}-ciel)`} />
+          <ellipse cx="120" cy="100" rx="96" ry="80" fill={`url(#${p}-lueur)`} opacity=".3" />
+          <g class="vignette__scintille" fill="#fff6d8">
+            {etoilesCiel.map(([x, y, r], i) => (
+              <circle cx={x} cy={y + 8} r={r} style={`animation-delay:${-i * 0.8}s`} />
+            ))}
+          </g>
+          <path d="M16 150c40-5 160-5 208 0v32H16z" fill="#072d29" />
+          <radialGradient id={`${p}-portail`} cx=".5" cy=".6" r=".7">
+            <stop offset="0" stop-color="#7fe0c8" />
+            <stop offset=".45" stop-color="#1d7466" />
+            <stop offset="1" stop-color="#062b28" />
+          </radialGradient>
+          <path d="M92 158V88a28 28 0 0 1 56 0v70z" fill={`url(#${p}-portail)`} />
+          <clipPath id={`${p}-dans-portail`}>
+            <path d="M92 158V88a28 28 0 0 1 56 0v70z" />
+          </clipPath>
+          <g clip-path={`url(#${p}-dans-portail)`}>
+            <g class="vignette__ondes vignette__ondes--portail" fill="none" stroke="#fff6d8" stroke-width="1">
+              <ellipse cx="120" cy="118" rx="8" ry="3" />
+              <ellipse cx="120" cy="118" rx="18" ry="6" />
+              <ellipse cx="120" cy="118" rx="28" ry="9" />
+            </g>
+          </g>
+          <path d="M86 160V87a34 34 0 0 1 68 0v73" fill="none" stroke={`url(#${p}-or-h)`} stroke-width="5" />
+          <path d="M80 160V86a40 40 0 0 1 80 0v74" fill="none" stroke="#d8b36a" stroke-opacity=".5" />
+          <path d={etoile(120, 50, 6)} fill="#ffa0cb" stroke="#c46a96" stroke-width=".5" />
+          <g class="vignette__trois" fill={`url(#${p}-or)`}>
+            <path d={etoile(74, 58, 5)} />
+            <path d={etoile(120, 30, 7)} />
+            <path d={etoile(166, 58, 5)} />
+          </g>
+          <linearGradient id={`${p}-ruban`} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#ffd6e8" />
+            <stop offset=".6" stop-color="#ffa0cb" />
+            <stop offset="1" stop-color="#d76d9d" />
+          </linearGradient>
+          <path d="M52 126h16v14H52l5-7z" fill="#c45d8c" />
+          <path d="M188 126h-16v14h16l-5-7z" fill="#c45d8c" />
+          <rect x="62" y="122" width="116" height="16" rx="1.5" fill={`url(#${p}-ruban)`} />
+          <text
+            x="120"
+            y="133.6"
+            text-anchor="middle"
+            font-size="9.4"
+            font-weight="650"
+            font-family="Fraunces Variable, Georgia, serif"
+            fill="#3a0b22"
+          >
+            28 · 29 · 30 mai 2027
+          </text>
+          <g fill="#e7c67f" class="vignette__pas">
+            {[
+              [30, 172],
+              [44, 166],
+              [56, 172],
+              [68, 166],
+              [80, 171],
+            ].map(([x, y], i) =>
+              empreinte(x, y).map((e) => <ellipse {...e} style={`animation-delay:${i * 0.35}s`} />),
+            )}
+          </g>
+        </g>
+      )
+    }
+  </g>
+
+  <!-- Arche dorée de l'enluminure -->
+  <path d={arche} fill="none" stroke={`url(#${p}-or)`} stroke-width="3" />
+  <path d={archeInterieure} fill="none" stroke="#d8b36a" stroke-opacity=".6" stroke-width=".8" />
+  <path d={etoile(120, 10, 5)} fill={`url(#${p}-or)`} stroke="#7c5a2b" stroke-width=".4" />
+  <circle cx="16" cy="172" r="2.4" fill={`url(#${p}-or)`} />
+  <circle cx="224" cy="172" r="2.4" fill={`url(#${p}-or)`} />
+</svg>
+
+<style>
+  .vignette {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+    filter: drop-shadow(0 4px 8px rgba(40, 28, 8, 0.25));
+  }
+
+  .vignette__scintille circle {
+    animation: vignette-scintille 3.2s ease-in-out infinite;
+  }
+
+  .vignette__zzz text {
+    animation: vignette-zzz 4.5s ease-in-out infinite;
+  }
+
+  .vignette__zzz text:nth-child(2) {
+    animation-delay: -1.5s;
+  }
+
+  .vignette__zzz text:nth-child(3) {
+    animation-delay: -3s;
+  }
+
+  .vignette__yeux {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: vignette-cligne 5s ease-in-out infinite;
+  }
+
+  .vignette__ondes ellipse {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: vignette-onde 3.6s ease-out infinite;
+  }
+
+  .vignette__ondes ellipse:nth-child(2) {
+    animation-delay: -1.2s;
+  }
+
+  .vignette__ondes ellipse:nth-child(3) {
+    animation-delay: -2.4s;
+  }
+
+  .vignette__eclat,
+  .vignette__trois path {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: vignette-eclat 2.8s ease-in-out infinite;
+  }
+
+  .vignette__trois path:nth-child(2) {
+    animation-delay: -0.9s;
+  }
+
+  .vignette__trois path:nth-child(3) {
+    animation-delay: -1.8s;
+  }
+
+  .vignette__poussiere circle {
+    animation: vignette-monte 4.2s ease-in-out infinite;
+  }
+
+  .vignette__poussiere circle:nth-child(2n) {
+    animation-delay: -2.1s;
+  }
+
+  .vignette__poussiere circle:nth-child(3n) {
+    animation-delay: -1s;
+  }
+
+  .vignette__notes path {
+    animation: vignette-flotte 3s ease-in-out infinite;
+  }
+
+  .vignette__notes path:nth-child(2) {
+    animation-delay: -1s;
+  }
+
+  .vignette__notes path:nth-child(3) {
+    animation-delay: -2s;
+  }
+
+  .vignette__colombe {
+    animation: vignette-flotte 4s ease-in-out infinite;
+  }
+
+  .vignette__montre {
+    animation: vignette-disparait 5s ease-in-out infinite;
+  }
+
+  .vignette__chant {
+    animation: vignette-scintille 1.6s ease-in-out infinite;
+  }
+
+  .vignette__vitres {
+    animation: vignette-lueur 4s ease-in-out infinite;
+  }
+
+  .vignette__faisceaux path {
+    transform-box: view-box;
+    transform-origin: 120px 132px;
+    animation: vignette-balaye 6s ease-in-out infinite;
+  }
+
+  .vignette__faisceaux path:nth-child(2) {
+    animation-direction: reverse;
+  }
+
+  .vignette__guirlande circle {
+    animation: vignette-scintille 1.8s ease-in-out infinite;
+  }
+
+  .vignette__pas ellipse {
+    animation: vignette-pas 3.5s ease-in-out infinite;
+  }
+
+  @keyframes vignette-scintille {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.25;
+    }
+  }
+
+  @keyframes vignette-zzz {
+    0% {
+      opacity: 0;
+      transform: translate(0, 6px);
+    }
+    30%,
+    70% {
+      opacity: 0.95;
+    }
+    100% {
+      opacity: 0;
+      transform: translate(4px, -6px);
+    }
+  }
+
+  @keyframes vignette-cligne {
+    0%,
+    44%,
+    50%,
+    100% {
+      transform: scaleY(1);
+    }
+    47% {
+      transform: scaleY(0.1);
+    }
+  }
+
+  @keyframes vignette-onde {
+    0% {
+      opacity: 0.9;
+      transform: scale(0.4);
+    }
+    100% {
+      opacity: 0;
+      transform: scale(1.35);
+    }
+  }
+
+  @keyframes vignette-eclat {
+    0%,
+    100% {
+      opacity: 0.6;
+      transform: scale(0.8) rotate(0deg);
+    }
+    50% {
+      opacity: 1;
+      transform: scale(1.15) rotate(20deg);
+    }
+  }
+
+  @keyframes vignette-monte {
+    0% {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    50% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+      transform: translateY(-14px);
+    }
+  }
+
+  @keyframes vignette-flotte {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-3px);
+    }
+  }
+
+  @keyframes vignette-disparait {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    45%,
+    60% {
+      opacity: 0.05;
+    }
+  }
+
+  @keyframes vignette-lueur {
+    50% {
+      opacity: 0.7;
+    }
+  }
+
+  @keyframes vignette-balaye {
+    0%,
+    100% {
+      transform: rotate(-6deg);
+    }
+    50% {
+      transform: rotate(6deg);
+    }
+  }
+
+  @keyframes vignette-pas {
+    0%,
+    100% {
+      opacity: 0.35;
+    }
+    40% {
+      opacity: 1;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .vignette * {
+      animation: none !important;
+    }
+  }
+</style>
