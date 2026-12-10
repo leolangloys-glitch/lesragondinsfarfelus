@@ -255,7 +255,7 @@ export function demarrerQuiz() {
   const montrerPortrait = (id: IdProfil) => {
     const p = profils[id];
     $("[data-resultat-nom]").textContent = nomTitre(p);
-    $("[data-resultat-devise]").textContent = `« ${p.devise} »`;
+    $("[data-resultat-devise]").textContent = `« ${p.devise} »`;
     $("[data-resultat-texte]").textContent = p.texte;
     $("[data-resultat-pourquoi]").textContent = p.pourquoi;
     $("[data-resultat-jour]").textContent = p.jour;
@@ -283,8 +283,8 @@ export function demarrerQuiz() {
       dominant,
       nom: dominant ? profils[dominant].bande : "un joyeux mélange de farfelus",
       texte: dominant
-        ? `${max} portraits sur ${resultats.length} se ressemblent : le miroir soupçonne une entente préalable.`
-        : "Chacun son style : le miroir a dû s'asseoir. C'est exactement ce qui fait les meilleures bandes de festival.",
+        ? `${max} portraits sur ${resultats.length} se ressemblent : le miroir soupçonne une entente préalable.`
+        : "Chacun son style : le miroir a dû s'asseoir. C'est exactement ce qui fait les meilleures bandes de festival.",
       jour: dominant ? profils[dominant].jour : "Le pass 3 jours, évidemment",
     };
   };
@@ -333,12 +333,12 @@ export function demarrerQuiz() {
     image = null;
     apercu.removeAttribute("src");
     const p = profils[id];
-    apercu.alt = `Aperçu de l'image à partager : ${nomTitre(p)}`;
+    apercu.alt = `Aperçu de l'image à partager : ${nomTitre(p)}`;
     const blob = await dessinerSolo(p, embleme(id));
     image = {
       blob,
       nom: `ragondins-farfelus-${id}.jpg`,
-      texte: `Le miroir a parlé : je suis ${nomComplet(p)}. Et toi, quel festivalier es-tu ?`,
+      texte: `Le miroir a parlé : je suis ${nomComplet(p)}. Et toi, quel festivalier es-tu ?`,
     };
     majApercu(blob);
   };
@@ -347,7 +347,7 @@ export function demarrerQuiz() {
     image = null;
     apercu.removeAttribute("src");
     const a = analyseBande(resultats);
-    apercu.alt = `Aperçu de l'image à partager : ${a.nom}`;
+    apercu.alt = `Aperçu de l'image à partager : ${a.nom}`;
     const blob = await dessinerBande(
       joueurs.map((j, i) => ({ nom: j.nom, profil: profils[resultats[i]], embleme: embleme(resultats[i]) })),
       a.nom,
@@ -356,7 +356,7 @@ export function demarrerQuiz() {
     image = {
       blob,
       nom: "ragondins-farfelus-notre-bande.jpg",
-      texte: `Le miroir a parlé : nous sommes ${a.nom}. Et vous, quels festivaliers êtes-vous ?`,
+      texte: `Le miroir a parlé : nous sommes ${a.nom}. Et vous, quels festivaliers êtes-vous ?`,
     };
     majApercu(blob);
   };
@@ -368,14 +368,14 @@ export function demarrerQuiz() {
 
   $("[data-partager-image]").addEventListener("click", async () => {
     if (!image) {
-      dire("L'image se maquille encore : réessayez dans une seconde.");
+      dire("L'image se maquille encore : réessayez dans une seconde.");
       return;
     }
     const fichier = new File([image.blob], image.nom, { type: image.blob.type });
     compter("quiz-partage-image");
     if (navigator.canShare?.({ files: [fichier] })) {
       try {
-        await navigator.share({ files: [fichier], title: "Quel festivalier es-tu ?", text: `${image.texte} ${lienPartage}` });
+        await navigator.share({ files: [fichier], title: "Quel festivalier es-tu ?", text: `${image.texte} ${lienPartage}` });
         return;
       } catch (e) {
         if ((e as DOMException).name === "AbortError") return;
@@ -388,15 +388,15 @@ export function demarrerQuiz() {
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-    dire("Image téléchargée : publiez-la en story !");
+    dire("Image téléchargée : publiez-la en story !");
   });
 
   $("[data-partager-lien]").addEventListener("click", async () => {
-    const texte = image?.texte ?? "Quel festivalier es-tu ? Le miroir de poche du festival Les Ragondins Farfelus.";
+    const texte = image?.texte ?? "Quel festivalier es-tu ? Le miroir de poche du festival Les Ragondins Farfelus.";
     compter("quiz-partage-lien");
     if (navigator.share) {
       try {
-        await navigator.share({ title: "Quel festivalier es-tu ?", text: texte, url: lienPartage });
+        await navigator.share({ title: "Quel festivalier es-tu ?", text: texte, url: lienPartage });
         return;
       } catch (e) {
         if ((e as DOMException).name === "AbortError") return;
@@ -404,7 +404,7 @@ export function demarrerQuiz() {
     }
     try {
       await navigator.clipboard.writeText(`${texte} ${lienPartage}`);
-      dire("Lien copié : à vous de piéger vos amis !");
+      dire("Lien copié : à vous de piéger vos amis !");
     } catch {
       dire(lienPartage);
     }
@@ -551,7 +551,7 @@ async function dessinerSolo(p: Profil, svg: SVGSVGElement): Promise<Blob> {
   y += 20;
   ctx.font = `italic 400 42px ${TITRE}`;
   ctx.fillStyle = "#ffd6e8";
-  for (const ligne of lignesEquilibrees(ctx, `« ${p.devise} »`, 900)) {
+  for (const ligne of lignesEquilibrees(ctx, `« ${p.devise} »`, 900)) {
     ctx.fillText(ligne, ax, y);
     y += 54;
   }
@@ -591,7 +591,7 @@ async function dessinerBande(
   espacement(ctx, 8);
   ctx.font = `700 30px ${TEXTE}`;
   ctx.fillStyle = "#ffa0cb";
-  ctx.fillText("LE MIROIR A PARLÉ : NOUS SOMMES", L / 2, y + 30);
+  ctx.fillText("LE MIROIR A PARLÉ : NOUS SOMMES", L / 2, y + 30);
   espacement(ctx, 0);
   y += 70 + taille * 0.85;
   ctx.font = `600 ${taille}px ${TITRE}`;
@@ -600,7 +600,7 @@ async function dessinerBande(
     y += taille * 1.08;
   }
   const yPilule = y - taille * 1.08 + 80;
-  pilule(ctx, `Notre jour : ${jour}`, yPilule);
+  pilule(ctx, `Notre jour : ${jour}`, yPilule);
   y = yPilule + 94;
 
   // Les portraits, en cartes

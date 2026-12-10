@@ -31,12 +31,12 @@ export const profils: Record<IdProfil, Profil> = {
     id: "noctambule",
     article: "le ",
     nom: "Noctambule de l'Éveil",
-    devise: "Dormir ? Oui, en juin.",
+    devise: "Dormir ? Oui, en juin.",
     texte:
-      "Vous arrivez au coucher du soleil, vous repartez à son lever, et vous saluez la lune comme une vieille copine. Le vendredi, quand le portail s'ouvre, vous êtes déjà devant la scène : les DJ sets jusque tard dans la nuit sont votre habitat naturel. Votre lampe frontale ne vous sert qu'à une chose : retrouver la piste.",
+      "Vous arrivez au coucher du soleil, vous repartez à son lever, et vous saluez la lune comme une vieille copine. Le vendredi, quand le portail s'ouvre, vous êtes déjà devant la scène : les DJ sets jusque tard dans la nuit sont votre habitat naturel. Votre lampe frontale ne vous sert qu'à une chose : retrouver la piste.",
     traits: ["Infatigable (en apparence)", "Premier sur la piste", "Dernier à retrouver sa tente"],
     jour: "Vendredi · L'éveil",
-    pourquoi: "La soirée d'ouverture : premiers concerts, puis DJ sets jusque tard dans la nuit.",
+    pourquoi: "La soirée d'ouverture : premiers concerts, puis DJ sets jusque tard dans la nuit.",
     allie: "costume",
     bande: "une bande de noctambules qui ne dorment jamais",
   },
@@ -72,10 +72,10 @@ export const profils: Record<IdProfil, Profil> = {
     nom: "Costumé flamboyant",
     devise: "Ma valise pèse plus lourd que ma tente.",
     texte:
-      "Paillettes, LED, capes et chapeaux : vous ne venez pas au festival, vous y faites une entrée. Le concours du meilleur costume, sur le thème de la magie, vous y pensez depuis l'an dernier. Vous avez trois tenues de rechange, deux paires d'ailes et un plan B en cas de pluie (lui aussi à paillettes).",
+      "Paillettes, LED, capes et chapeaux : vous ne venez pas au festival, vous y faites une entrée. Le concours du meilleur costume, sur le thème de la magie, vous y pensez depuis l'an dernier. Vous avez trois tenues de rechange, deux paires d'ailes et un plan B en cas de pluie (lui aussi à paillettes).",
     traits: ["Créatif", "Lumineux (piles comprises)", "Photographié quatre cents fois par jour"],
     jour: "Les trois jours",
-    pourquoi: "Trois jours, trois tenues : il faut bien ça pour le concours du meilleur costume.",
+    pourquoi: "Trois jours, trois tenues : il faut bien ça pour le concours du meilleur costume.",
     allie: "gardien",
     bande: "une parade de costumés flamboyants",
   },
@@ -85,7 +85,7 @@ export const profils: Record<IdProfil, Profil> = {
     nom: "Explorateur du domaine",
     devise: "Je connais un passage secret. Enfin, presque. Enfin, non.",
     texte:
-      "Les ruines du château fort, la cascade, l'orangerie, les recoins du parc : vous avez tout exploré avant que les autres aient fini de planter leur tente (la vôtre non plus n'est pas finie, d'ailleurs). En 2027, le château fort sera illuminé, avec une scène sur pilotis : vous trouverez le meilleur point de vue. Et vous ne le direz à personne.",
+      "Les ruines du château fort, la cascade, l'orangerie, les recoins du parc : vous avez tout exploré avant que les autres aient fini de planter leur tente (la vôtre non plus n'est pas finie, d'ailleurs). En 2027, le château fort sera illuminé, avec une scène sur pilotis : vous trouverez le meilleur point de vue. Et vous ne le direz à personne.",
     traits: ["Curieux", "Lève-tôt (une fois)", "Sens de l'orientation discutable"],
     jour: "Vendredi · L'éveil",
     pourquoi: "Arriver dès l'ouverture du camping, pour explorer le domaine avant tout le monde.",
@@ -98,7 +98,7 @@ export const profils: Record<IdProfil, Profil> = {
     nom: "Gardien du grand final",
     devise: "Personne ne rentre avant le dernier morceau. J'ai compté.",
     texte:
-      "C'est vous qui rassemblez la bande : les amis, la famille, les cousins éloignés et le voisin qui passait par là. Vous avez prévu les goûters, les plaids, les pansements et un point de rendez-vous « au cas où ». Le dimanche, le grand final, est fait pour vous : de la musique, des spectacles de magie pour les plus jeunes et un dernier tour de piste ensemble. Vous comptez les têtes. Il en manque toujours une.",
+      "C'est vous qui rassemblez la bande : les amis, la famille, les cousins éloignés et le voisin qui passait par là. Vous avez prévu les goûters, les plaids, les pansements et un point de rendez-vous « au cas où ». Le dimanche, le grand final, est fait pour vous : de la musique, des spectacles de magie pour les plus jeunes et un dernier tour de piste ensemble. Vous comptez les têtes. Il en manque toujours une.",
     traits: ["Rassembleur", "Prévoyant (trois plaids)", "Cœur immense"],
     jour: "Dimanche · Le grand final",
     pourquoi: "La journée à vivre entre amis ou en famille, avec des spectacles de magie pour les enfants.",
@@ -126,9 +126,9 @@ export interface QuestionQuiz {
 export const questionsQuiz: QuestionQuiz[] = [
   {
     icone: "portail",
-    question: "Le portail s'ouvre. Votre premier réflexe ?",
+    question: "Le portail s'ouvre. Votre premier réflexe ?",
     reponses: [
-      { texte: "Foncer vers la musique : je l'entends déjà (c'est peut-être les balances)", points: { noctambule: 2, rockeur: 1 } },
+      { texte: "Foncer vers la musique : je l'entends déjà (c'est peut-être les balances)", points: { noctambule: 2, rockeur: 1 } },
       { texte: "Repérer les magiciens qui rôdent dans la foule, l'air de rien", points: { illusionniste: 2 } },
       { texte: "Explorer chaque recoin du domaine, avec ou sans plan", points: { explorateur: 2 } },
       { texte: "Compter la bande. Recompter. Il en manque un.", points: { gardien: 2 } },
@@ -136,7 +136,7 @@ export const questionsQuiz: QuestionQuiz[] = [
   },
   {
     icone: "malle",
-    question: "Dans votre sac, l'objet indispensable ?",
+    question: "Dans votre sac, l'objet indispensable ?",
     reponses: [
       { texte: "Des bouchons d'oreilles… que je n'utiliserai pas", points: { rockeur: 2 } },
       { texte: "Un jeu de cartes, pour piéger les magiciens à leur propre jeu", points: { illusionniste: 2 } },
@@ -146,9 +146,9 @@ export const questionsQuiz: QuestionQuiz[] = [
   },
   {
     icone: "lune",
-    question: "Il est deux heures du matin. Où êtes-vous ?",
+    question: "Il est deux heures du matin. Où êtes-vous ?",
     reponses: [
-      { texte: "Devant les platines, évidemment. Où d'autre ?", points: { noctambule: 2 } },
+      { texte: "Devant les platines, évidemment. Où d'autre ?", points: { noctambule: 2 } },
       { texte: "Au bord des douves, à discuter avec une grenouille", points: { explorateur: 2 } },
       { texte: "Au premier rang, la voix déjà cassée", points: { rockeur: 2 } },
       { texte: "Sous la tente, avec un masque de nuit et beaucoup de dignité", points: { gardien: 2 } },
@@ -156,7 +156,7 @@ export const questionsQuiz: QuestionQuiz[] = [
   },
   {
     icone: "carte",
-    question: "Un magicien vous tend un jeu : « Choisissez une carte. »",
+    question: "Un magicien vous tend un jeu : « Choisissez une carte. »",
     reponses: [
       { texte: "Je la prends en le fixant droit dans les yeux. Il ne m'aura pas.", points: { illusionniste: 2 } },
       { texte: "Je lui demande de faire apparaître la tête d'affiche", points: { rockeur: 2 } },
@@ -166,7 +166,7 @@ export const questionsQuiz: QuestionQuiz[] = [
   },
   {
     icone: "note",
-    question: "La bande-son idéale de votre week-end ?",
+    question: "La bande-son idéale de votre week-end ?",
     reponses: [
       { texte: "Un DJ set qui monte, qui monte, qui monte…", points: { noctambule: 2 } },
       { texte: "Des guitares, et un refrain à hurler avec des inconnus", points: { rockeur: 2 } },
@@ -179,14 +179,14 @@ export const questionsQuiz: QuestionQuiz[] = [
     question: "Le château fort s'illumine. Vous…",
     reponses: [
       { texte: "…cherchez le meilleur point de vue (sans escalader, promis)", points: { explorateur: 2 } },
-      { texte: "…chantez devant : quel décor de concert !", points: { rockeur: 2, noctambule: 1 } },
+      { texte: "…chantez devant : quel décor de concert !", points: { rockeur: 2, noctambule: 1 } },
       { texte: "…vous demandez, très sérieusement, si c'est un tour de magie", points: { illusionniste: 2 } },
       { texte: "…assortissez votre tenue aux lumières, en direct", points: { costume: 2 } },
     ],
   },
   {
     icone: "cle",
-    question: "Dimanche soir, le portail se referme. Votre souvenir préféré ?",
+    question: "Dimanche soir, le portail se referme. Votre souvenir préféré ?",
     reponses: [
       { texte: "Le dernier morceau, tous ensemble, bras dessus bras dessous", points: { gardien: 2, rockeur: 1 } },
       { texte: "Le tour qui m'a retourné le cerveau (il l'est toujours)", points: { illusionniste: 2 } },

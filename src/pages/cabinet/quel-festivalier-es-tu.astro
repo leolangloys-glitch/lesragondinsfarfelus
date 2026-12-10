@@ -15,19 +15,19 @@ const lettres = ["A", "B", "C", "D"];
 
 const questions: Question[] = [
   {
-    q: "Peut-on faire le quiz « Quel festivalier es-tu ? » à plusieurs ?",
+    q: "Peut-on faire le quiz « Quel festivalier es-tu ? » à plusieurs ?",
     r: "Oui&nbsp;: choisissez «&nbsp;Entre amis&nbsp;», entrez de 2 à 6 prénoms, puis passez-vous le téléphone. Chacun répond à son tour, et le miroir révèle le portrait de chacun et le nom de votre bande.",
   },
   {
-    q: "Mes réponses et les prénoms sont-ils enregistrés ?",
+    q: "Mes réponses et les prénoms sont-ils enregistrés ?",
     r: "Non. Tout reste dans la page, sur votre téléphone&nbsp;: rien n'est envoyé, et tout s'efface quand vous la quittez. Seule la vitrine «&nbsp;découverte&nbsp;» est retenue par votre navigateur, pour le compteur du cabinet.",
   },
   {
-    q: "Comment partager mon résultat en story Instagram ?",
+    q: "Comment partager mon résultat en story Instagram ?",
     r: "Le bouton «&nbsp;Partager mon portrait&nbsp;» ouvre le partage du téléphone avec une image au format story (1080 × 1920)&nbsp;; sur ordinateur, l'image est téléchargée. «&nbsp;Défier un ami&nbsp;» envoie un lien qui affiche votre profil et l'invite à découvrir le sien.",
   },
   {
-    q: "Quel pass choisir selon mon profil ?",
+    q: "Quel pass choisir selon mon profil ?",
     r: `Chaque portrait conseille un jour&nbsp;: vendredi «&nbsp;L'éveil&nbsp;» pour les noctambules et les explorateurs, samedi «&nbsp;La grande nuit&nbsp;» pour les rockeurs et les illusionnistes, dimanche «&nbsp;Le grand final&nbsp;» pour les gardiens, et les trois jours pour les costumés. Pass 1 jour, 2 jours ou 3 jours, camping possible avec tous les pass&nbsp;: <a href="/billetterie/">voir la billetterie</a>.`,
   },
 ];
@@ -36,14 +36,14 @@ const quiz = {
   "@context": "https://schema.org",
   "@type": "Quiz",
   "@id": `${SITE}/cabinet/${slug}/#quiz`,
-  name: "Quel festivalier es-tu ? Le quiz du festival Les Ragondins Farfelus",
+  name: "Quel festivalier es-tu ? Le quiz du festival Les Ragondins Farfelus",
   description:
     "Sept questions pour découvrir quel festivalier vous êtes parmi six profils, seul ou entre amis, avec une image à partager en story.",
   url: `${SITE}/cabinet/${slug}/`,
   inLanguage: "fr-FR",
   isAccessibleForFree: true,
   timeRequired: "PT2M",
-  about: { "@type": "Festival", name: `${festival.nom} 2027`, url: `${SITE}/` },
+  about: { "@id": `${SITE}/#festival` },
   publisher: { "@type": "Organization", "@id": `${SITE}/#organisation`, name: festival.nom },
 };
 import Decouverte from "../../components/cabinet/Decouverte.astro";
@@ -77,7 +77,7 @@ import Decouverte from "../../components/cabinet/Decouverte.astro";
           beaucoup d'humour et aucune pitié.
         </p>
         <div class="quiz__modes">
-          <button class="bouton-laiton bouton-laiton--rose" type="button" data-mode="solo">
+          <button class="bouton-laiton" type="button" data-mode="solo">
             <span data-libelle-solo>En solo face au miroir</span>
           </button>
           <button class="bouton-laiton bouton-laiton--discret" type="button" data-mode="groupe">
@@ -101,7 +101,7 @@ import Decouverte from "../../components/cabinet/Decouverte.astro";
       </button>
       <p class="quiz__erreur" data-erreur-bande role="alert"></p>
       <div class="quiz__actions">
-        <button class="bouton-laiton bouton-laiton--rose" type="submit">Commencer</button>
+        <button class="bouton-laiton" type="submit">Commencer</button>
         <button class="lien-retour" type="button" data-accueil>Retour</button>
       </div>
     </form>
@@ -111,7 +111,7 @@ import Decouverte from "../../components/cabinet/Decouverte.astro";
       <p class="passage__sur">Passez le téléphone à</p>
       <h2 class="passage__nom titre-grave" tabindex="-1" data-focus data-passage-nom></h2>
       <p class="quiz__intro">Les autres détournent les yeux&nbsp;: le miroir garde les secrets. Et il voit les tricheurs.</p>
-      <button class="bouton-laiton bouton-laiton--rose" type="button" data-passage-ok>C'est mon tour&nbsp;!</button>
+      <button class="bouton-laiton" type="button" data-passage-ok>C'est mon tour&nbsp;!</button>
     </div>
 
     <!-- Les questions -->
