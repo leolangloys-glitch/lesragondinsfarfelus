@@ -574,7 +574,6 @@ export function demarrerPlatine() {
       if (!decouvert && pasJoues >= NB_PAS * 2) {
         decouvert = true;
         marquerDecouverte(SLUG);
-        annoncerDecouverte();
       }
     }
     image = requestAnimationFrame(animer);
@@ -676,13 +675,6 @@ export function demarrerPlatine() {
     }
   });
 
-  const annoncerDecouverte = () => {
-    const zone = $("[data-decouverte]");
-    const lien = document.createElement("a");
-    lien.href = "/cabinet/";
-    lien.textContent = "Retour au cabinet";
-    zone.replaceChildren(`✦ Curiosité découverte : ${decouvertes().length} sur 6 · `, lien);
-  };
 
   // ---------- Départ : morceau partagé ou vendredi ----------
   const partage = decoder(location.hash);

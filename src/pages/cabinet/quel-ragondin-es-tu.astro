@@ -50,6 +50,7 @@ const quiz = {
   about: { "@type": "Festival", name: `${festival.nom} 2027`, url: `${SITE}/` },
   publisher: { "@type": "Organization", "@id": `${SITE}/#organisation`, name: festival.nom },
 };
+import Decouverte from "../../components/cabinet/Decouverte.astro";
 ---
 
 <Curiosite slug={slug} questions={questions} donnees={[quiz]} image={`/partage/cabinet-${slug}.jpg`}>
@@ -219,7 +220,7 @@ const quiz = {
         </button>
       </div>
       <p class="partage__message" data-message role="status"></p>
-      <p class="decouverte" data-decouverte role="status"></p>
+      <Decouverte />
     </div>
 
     <template id="quiz-emblemes">
@@ -252,9 +253,9 @@ const quiz = {
   </ul>
   <p>
     Votre portrait se partage en story, avec une image au format 1080 × 1920 à publier sur Instagram ou à
-    envoyer à la bande. Ensuite, place au vrai&nbsp;: <a href="/programmation/">la programmation</a>
-    (24 groupes, artistes et DJ, 13 à 15 magiciens sur scène et en close-up, et le
-    <a href="/programmation/#concours">concours du meilleur costume</a>) et
+    envoyer à la bande. Ensuite, place au vrai&nbsp;: <a href="/programmation/">la programmation</a>{" "}
+    (24 groupes, artistes et DJ, 13 à 15 magiciens sur scène et en close-up, et le{" "}
+    <a href="/programmation/#concours">concours du meilleur costume</a>) et{" "}
     <a href="/billetterie/">les pass 1, 2 et 3 jours</a>.
   </p>
 </Curiosite>

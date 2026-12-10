@@ -32,6 +32,7 @@ const questions: Question[] = [
     r: "Non&nbsp;: rose, vert forêt, crème et noir nuit sont des pistes. Les couleurs définitives seront dévoilées à l'ouverture de la boutique.",
   },
 ];
+import Decouverte from "../../components/cabinet/Decouverte.astro";
 ---
 
 <Curiosite slug={slug} questions={questions} image={`/partage/cabinet-${slug}.jpg`}>
@@ -215,12 +216,8 @@ const questions: Question[] = [
       </div>
     </div>
 
-    <div class="echoppe__fin" aria-live="polite">
-      <p class="decouverte" data-decouverte hidden>
-        <span class="decouverte__etoile" aria-hidden="true">✦</span>
-        <span>Curiosité découverte&nbsp;: <strong data-total>1</strong> sur 6</span>
-        <a href="/cabinet/">Retour au cabinet</a>
-      </p>
+    <div class="echoppe__fin">
+      <Decouverte />
     </div>
     <p class="sr-only" aria-live="polite" data-annonce></p>
 

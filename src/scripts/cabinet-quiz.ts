@@ -241,7 +241,6 @@ export function demarrerQuiz() {
     if (mode === "groupe") montrerBande(resultats);
     else montrerPortrait(resultats[0]);
     marquerDecouverte(SLUG);
-    annoncerDecouverte();
     compter(`quiz-${mode === "groupe" ? "bande" : resultats[0]}`);
     try {
       await preparation;
@@ -319,14 +318,6 @@ export function demarrerQuiz() {
     afficher("resultat-groupe");
   };
 
-  const annoncerDecouverte = () => {
-    const zone = $("[data-decouverte]");
-    const n = decouvertes().length;
-    const lien = document.createElement("a");
-    lien.href = "/cabinet/";
-    lien.textContent = "Retour au cabinet";
-    zone.replaceChildren(`✦ Curiosité découverte : ${n} sur 6 · `, lien);
-  };
 
   // ---------- Image à partager ----------
   const majApercu = (blob: Blob) => {
