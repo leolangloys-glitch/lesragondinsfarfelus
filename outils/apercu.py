@@ -79,6 +79,7 @@ def nom_page(chemin):
 def reecrire(html, principale):
     deja_integres.clear()
     html = html.replace("url(/_astro/", "url(polices/")  # « _ » est réservé par le service d'aperçu
+    html = re.sub(r'href="/_astro/([^"]+\.woff2)"', r'href="polices/\1"', html)  # polices préchargées
     html = re.sub(r'<link rel="stylesheet" href="([^"]+)">', lambda m: f"<style>{css_integre(m.group(1))}</style>", html)
     html = re.sub(r'<script type="module" src="([^"]+)"></script>', lambda m: js_integre(m.group(1)), html)
     html = html.replace("/brouillon/", "brouillon/").replace("/photos/", "photos/").replace('"/medias/', '"medias/').replace('href="/favicon.svg"', 'href="data:,"')
