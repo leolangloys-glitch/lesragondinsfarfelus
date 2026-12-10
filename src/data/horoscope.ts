@@ -1,4 +1,4 @@
-// L'horoscope du jour de la boule de cristal (vitrine II du cabinet de
+// L'horoscope du jour de la boule de cristal (vitrine IV du cabinet de
 // curiosités). Pour s'amuser : chaque jour, à minuit (heure de Paris), la
 // boule compose un nouvel horoscope pour chacun des douze signes, à partir
 // des réserves de phrases ci-dessous.
