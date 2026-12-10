@@ -7,3 +7,6 @@ dist/
 .DS_Store
 *.log
 .env
+
+# Copies de travail temporaires des assistants
+.claude/worktrees/
