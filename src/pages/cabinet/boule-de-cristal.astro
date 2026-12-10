@@ -1,0 +1,545 @@
+---
+// Vitrine II : la boule de cristal qui lit dans les pensées (mentalisme).
+import Curiosite from "../../layouts/Curiosite.astro";
+import Symboles from "../../components/cabinet/boule-de-cristal/Symboles.astro";
+import Boule from "../../components/cabinet/boule-de-cristal/Boule.astro";
+import Decouverte from "../../components/cabinet/tour-de-cartes/Decouverte.astro";
+import type { Question } from "../../components/Faq.astro";
+import { SITE, festival } from "../../data/site";
+import { trouverCuriosite } from "../../data/cabinet";
+
+const slug = "boule-de-cristal";
+const c = trouverCuriosite(slug);
+
+const etapes = ["Un nombre", "L'addition", "La soustraction", "Le grimoire", "La boule"];
+const chiffres = ["I", "II", "III", "IV", "V"];
+
+const questions: Question[] = [
+  {
+    q: "Comment la boule de cristal devine-t-elle mon symbole ?",
+    r: "Un magicien ne révèle jamais ses secrets, et une boule de cristal encore moins. Rejouez&nbsp;: les symboles changent de place à chaque partie, et elle trouve toujours.",
+  },
+  {
+    q: "La boule s'est trompée : que faire ?",
+    r: "Vérifiez les calculs&nbsp;: un nombre de 10 à 99, on additionne ses deux chiffres, puis on retire ce total au nombre de départ. Un petit glissement suffit à brouiller sa vision. Rejouez, elle est bonne joueuse.",
+  },
+  {
+    q: "Le site enregistre-t-il mon nombre ?",
+    r: "Non. Vous ne tapez rien et ne cliquez sur aucun nombre&nbsp;: tout reste dans votre tête. Rien n'est envoyé, et l'expérience n'utilise ni la caméra ni le micro.",
+  },
+  {
+    q: "Qu'est-ce que le mentalisme ?",
+    r: 'Une branche de la magie qui donne l\'illusion de lire dans les pensées, de deviner un choix ou de prédire l\'avenir. Au festival, la magie se vit aussi de tout près, en close-up, au milieu du public&nbsp;: <a href="/programmation/">voir la programmation</a>.',
+  },
+  {
+    q: "Quand et où a lieu le festival Les Ragondins Farfelus ?",
+    r: `Les ${festival.dates.affichage} au ${festival.lieu.nom}, à ${festival.lieu.commune} (Loiret), à 1&nbsp;h&nbsp;30 de Paris. <a href="/billetterie/">Voir les pass</a>.`,
+  },
+];
+
+const jeu = {
+  "@context": "https://schema.org",
+  "@type": "Game",
+  "@id": `${SITE}/cabinet/${slug}/#jeu`,
+  name: c.nom,
+  alternateName: "Boule de cristal : elle lit dans vos pensées",
+  description:
+    "Une expérience de mentalisme en ligne : pensez à un nombre, suivez les consignes, et la boule de cristal fait apparaître votre symbole. Gratuit, sans inscription, sans caméra.",
+  url: `${SITE}/cabinet/${slug}/`,
+  inLanguage: "fr-FR",
+  genre: ["Magie", "Mentalisme"],
+  isAccessibleForFree: true,
+  numberOfPlayers: { "@type": "QuantitativeValue", minValue: 1 },
+  isPartOf: { "@id": `${SITE}/cabinet/#cabinet` },
+  publisher: { "@id": `${SITE}/#organisation` },
+};
+---
+
+<Curiosite slug={slug} questions={questions} donnees={[jeu]} image={`/partage/cabinet-${slug}.jpg`}>
+  <div slot="scene" class="voyance" data-voyance>
+    <Symboles />
+    <canvas class="voyance__poussiere" aria-hidden="true"></canvas>
+
+    <div class="voyance__colonne-boule">
+      <button class="boule" type="button" data-boule disabled aria-label="Toucher la boule de cristal">
+        <span class="boule__anneau" aria-hidden="true"></span>
+        <Boule />
+      </button>
+      <p class="voyance__touchez" aria-hidden="true">Touchez la boule</p>
+    </div>
+
+    <div class="voyance__panneau">
+      <ol class="voyance__etapes" aria-label="Les étapes de l'expérience">
+        {
+          etapes.map((nom, i) => (
+            <li data-etape={i + 1} class={i === 0 ? "voyance__pastille--active" : undefined}>
+              <span aria-hidden="true">{chiffres[i]}</span>
+              <span class="sr-only">{nom}</span>
+            </li>
+          ))
+        }
+      </ol>
+
+      <div class="voyance__texte" data-texte aria-live="polite">
+        <p class="voyance__titre" data-titre>Pensez à un nombre entre 10 et 99.</p>
+        <p class="voyance__aide" data-aide>Gardez-le bien pour vous&nbsp;: la boule n'aime pas les tricheurs.</p>
+      </div>
+
+      <div class="voyance__grimoire" data-grimoire-zone hidden>
+        <p class="voyance__grimoire-titre" aria-hidden="true">Le grimoire des symboles</p>
+        <ol class="grimoire" data-grimoire aria-label="Le grimoire des symboles, des nombres 0 à 99" start="0"></ol>
+      </div>
+
+      <div class="voyance__actions">
+        <button class="bouton-laiton bouton-laiton--discret" type="button" data-precedent hidden>
+          <span aria-hidden="true">←</span> Étape précédente
+        </button>
+        <button class="bouton-laiton" type="button" data-suivant>C'est fait</button>
+      </div>
+
+      <div class="voyance__fin" data-fin hidden>
+        <button class="bouton-laiton" type="button" data-rejouer>Rejouer</button>
+        <button class="bouton-laiton bouton-laiton--discret" type="button" data-partager>Partager à un ami</button>
+      </div>
+      <p class="voyance__statut" role="status" data-statut></p>
+
+      <Decouverte />
+    </div>
+
+    <noscript>
+      <p class="voyance__sans-js">
+        La boule de cristal a besoin de JavaScript pour lire dans les pensées&nbsp;: activez-le, puis rechargez la page.
+      </p>
+    </noscript>
+  </div>
+
+  <h2>Une expérience de mentalisme à vivre en ligne</h2>
+  <p>
+    La boule de cristal des Ragondins Farfelus lit dans les pensées&nbsp;: vous choisissez un nombre en secret, vous
+    faites deux petits calculs, vous retenez un symbole… et la boule le fait apparaître dans son verre. Une expérience
+    de magie et de mentalisme à vivre seul ou entre amis, sur téléphone ou sur ordinateur, sans inscription et sans rien
+    installer.
+  </p>
+  <p>
+    Le mentalisme, c'est l'art de donner l'illusion de lire dans les pensées, de deviner un choix ou de prédire
+    l'avenir. Au festival de musique et de magie Les Ragondins Farfelus, les {festival.dates.affichage} au {
+      festival.lieu.nom
+    } (Loiret), les magiciens jouent sur scène et en close-up, au milieu du public&nbsp;: une magie fun,
+    impressionnante et pleine de surprises, à quelques centimètres de vos yeux.
+  </p>
+  <p>
+    <a href="/programmation/">La programmation</a> se dévoile au fil des semaines&nbsp;: des groupes, des artistes et des
+    DJ côté musique, des magiciens côté magie, trois jours au bord du Loing, à 1&nbsp;h&nbsp;30 de Paris.
+  </p>
+</Curiosite>
+
+<script>
+  import { bouleDeCristal } from "../../scripts/cabinet-boule";
+  const racine = document.querySelector<HTMLElement>("[data-voyance]");
+  if (racine) bouleDeCristal(racine);
+</script>
+
+<style is:global>
+  .voyance {
+    position: relative;
+    display: grid;
+    gap: clamp(1rem, 3vw, 2rem);
+    align-items: center;
+  }
+
+  @media (min-width: 56rem) {
+    .voyance {
+      grid-template-columns: minmax(15rem, 0.8fr) 1.2fr;
+    }
+  }
+
+  .voyance__poussiere {
+    position: absolute;
+    inset: -2rem;
+    width: calc(100% + 4rem);
+    height: calc(100% + 4rem);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .voyance > :not(canvas, svg) {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ---------- La boule ---------- */
+  .voyance__colonne-boule {
+    display: grid;
+    justify-items: center;
+    gap: 0.4rem;
+  }
+
+  .boule {
+    position: relative;
+    display: block;
+    width: min(13.5rem, 60vw);
+    margin: 0 auto;
+    padding: 0;
+    border: 0;
+    border-radius: 1.2rem;
+    background: none;
+    color: inherit;
+    cursor: default;
+    -webkit-tap-highlight-color: transparent;
+    filter: drop-shadow(0 18px 30px rgba(0, 0, 0, 0.5));
+  }
+
+  @media (min-width: 56rem) {
+    .boule {
+      width: min(100%, 22rem);
+    }
+  }
+
+  .boule:focus-visible {
+    outline: 3px solid var(--rose);
+    outline-offset: 6px;
+  }
+
+  .voyance--a-toucher .boule {
+    cursor: pointer;
+  }
+
+  .boule__anneau {
+    position: absolute;
+    left: 11.7%;
+    top: 7.6%;
+    width: 76.6%;
+    height: 70.2%;
+    border-radius: 50%;
+    pointer-events: none;
+    opacity: 0;
+  }
+
+  .voyance--a-toucher .boule__anneau {
+    opacity: 1;
+    animation: boule-appel 1.8s ease-out infinite;
+  }
+
+  @keyframes boule-appel {
+    from {
+      box-shadow:
+        0 0 0 0 rgba(255, 160, 203, 0.55),
+        0 0 0 0 rgba(251, 238, 196, 0.4);
+    }
+    to {
+      box-shadow:
+        0 0 0 22px rgba(255, 160, 203, 0),
+        0 0 0 44px rgba(251, 238, 196, 0);
+    }
+  }
+
+  .voyance--a-toucher .boule:hover .boule-svg,
+  .voyance--a-toucher .boule:focus-visible .boule-svg {
+    transform: scale(1.03);
+  }
+
+  .boule-svg {
+    transition: transform 0.5s var(--ease-magie);
+  }
+
+  .voyance__touchez {
+    margin: 0;
+    font-family: var(--font-titre);
+    font-style: italic;
+    font-size: 1.15rem;
+    color: var(--laiton-clair);
+    opacity: 0;
+    transform: translateY(-4px);
+    transition:
+      opacity 0.5s,
+      transform 0.5s var(--ease-magie);
+  }
+
+  .voyance--a-toucher .voyance__touchez {
+    opacity: 1;
+    transform: none;
+  }
+
+  .voyance.voyance--transe .boule__tourbillon {
+    opacity: 0.9;
+  }
+
+  .voyance.voyance--transe .boule__brume {
+    opacity: 0.35;
+  }
+
+  .voyance.voyance--transe .boule__halo {
+    animation-duration: 0.8s;
+  }
+
+  .voyance.voyance--vision .boule__vision {
+    opacity: 1;
+    transform: none;
+  }
+
+  .voyance.voyance--vision .boule__brume {
+    opacity: 0.55;
+  }
+
+  /* ---------- Le panneau des consignes ---------- */
+  .voyance__panneau {
+    display: grid;
+    gap: 1rem;
+    min-width: 0;
+  }
+
+  .voyance__etapes {
+    display: flex;
+    justify-content: center;
+    gap: 0.45rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  @media (min-width: 56rem) {
+    .voyance__etapes {
+      justify-content: flex-start;
+    }
+  }
+
+  .voyance__etapes li {
+    display: grid;
+    place-items: center;
+    min-width: 2.3rem;
+    height: 2.3rem;
+    padding: 0 0.35rem;
+    border-radius: 999px;
+    font-family: var(--font-titre);
+    font-weight: 700;
+    font-size: 0.85rem;
+    color: var(--laiton);
+    background: rgba(2, 22, 20, 0.55);
+    box-shadow: inset 0 0 0 1px rgba(216, 179, 106, 0.45);
+    transition:
+      background 0.4s,
+      color 0.4s,
+      transform 0.4s var(--ease-magie);
+  }
+
+  .voyance__etapes .voyance__pastille--faite {
+    color: #2a1b08;
+    background: linear-gradient(180deg, var(--laiton-clair), var(--laiton));
+  }
+
+  .voyance__etapes .voyance__pastille--active {
+    color: #fff;
+    background: linear-gradient(180deg, #a2427a, #4a1233);
+    box-shadow:
+      inset 0 0 0 1.5px var(--laiton-clair),
+      0 0 18px rgba(255, 160, 203, 0.4);
+    transform: scale(1.12);
+  }
+
+  .voyance__texte {
+    min-height: 7.2rem;
+    text-align: center;
+    transition:
+      opacity 0.2s,
+      transform 0.2s;
+  }
+
+  @media (min-width: 56rem) {
+    .voyance__texte {
+      text-align: left;
+    }
+  }
+
+  .voyance__texte--change {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+
+  .voyance__titre {
+    margin: 0 0 0.4rem;
+    font-family: var(--font-titre);
+    font-size: clamp(1.4rem, 4.4vw, 1.95rem);
+    font-variation-settings: "SOFT" 100, "WONK" 1;
+    line-height: 1.18;
+    color: var(--laiton-clair);
+  }
+
+  .voyance__aide {
+    margin: 0;
+    color: var(--creme-doux);
+    font-size: clamp(1rem, 2.4vw, 1.1rem);
+  }
+
+  .voyance__revele {
+    display: block;
+    margin-top: 0.2rem;
+    font-size: clamp(2.2rem, 8vw, 3.2rem);
+    line-height: 1.05;
+    background: linear-gradient(100deg, #fff8df 0%, var(--laiton-clair) 30%, var(--rose) 50%, var(--laiton-clair) 70%, #fff8df 100%)
+      0 0 / 250% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.45));
+    animation: voyance-brille 3.2s linear infinite;
+  }
+
+  @keyframes voyance-brille {
+    to {
+      background-position: -250% 0;
+    }
+  }
+
+  /* ---------- Le grimoire ---------- */
+  .voyance__grimoire[hidden] {
+    display: none;
+  }
+
+  .voyance__grimoire {
+    animation: grimoire-ouvre 0.7s var(--ease-magie) both;
+  }
+
+  @keyframes grimoire-ouvre {
+    from {
+      opacity: 0;
+      transform: translateY(12px) scale(0.98);
+    }
+  }
+
+  .voyance__grimoire-titre {
+    margin: 0 0 0.5rem;
+    font-family: var(--font-titre);
+    font-style: italic;
+    text-align: center;
+    color: var(--laiton-clair);
+  }
+
+  .grimoire {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 0.28rem;
+    margin: 0;
+    padding: 0.55rem;
+    list-style: none;
+    border-radius: 0.9rem;
+    background:
+      radial-gradient(ellipse at 50% 0%, rgba(255, 255, 255, 0.55), transparent 60%),
+      radial-gradient(ellipse at 50% 120%, rgba(138, 100, 49, 0.28), transparent 60%),
+      linear-gradient(180deg, #f8edd2, #efdcb2);
+    box-shadow:
+      inset 0 0 0 1px rgba(138, 100, 49, 0.45),
+      inset 0 0 0 5px #f6e9c9,
+      inset 0 0 0 6px rgba(138, 100, 49, 0.35),
+      0 16px 36px rgba(0, 0, 0, 0.45);
+  }
+
+  @media (min-width: 36rem) {
+    .grimoire {
+      grid-template-columns: repeat(13, 1fr);
+      padding: 0.75rem;
+    }
+  }
+
+  .grimoire__case {
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: 0.12rem;
+    min-width: 0;
+    padding: 0.32rem 0 0.38rem;
+    border-radius: 0.4rem;
+    background: rgba(255, 252, 240, 0.55);
+    box-shadow: inset 0 0 0 1px rgba(138, 100, 49, 0.2);
+  }
+
+  .grimoire__nombre {
+    font: 700 0.8rem/1 var(--font-texte);
+    font-variant-numeric: tabular-nums;
+    color: #3a2a12;
+  }
+
+  .grimoire__symbole {
+    width: 1.3rem;
+    height: 1.3rem;
+    fill: currentColor;
+  }
+
+  .encre-vert {
+    color: #0f5a50;
+  }
+
+  .encre-rose {
+    color: #c8285f;
+  }
+
+  .encre-or {
+    color: #87602c;
+  }
+
+  .encre-prune {
+    color: #7a2e5e;
+  }
+
+  /* ---------- Les boutons ---------- */
+  .voyance__actions,
+  .voyance__fin {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem;
+  }
+
+  @media (min-width: 56rem) {
+    .voyance__actions,
+    .voyance__fin {
+      justify-content: flex-start;
+    }
+  }
+
+  .voyance__actions [hidden],
+  .voyance__fin[hidden] {
+    display: none;
+  }
+
+  .voyance__statut {
+    margin: 0;
+    font-size: 0.95rem;
+    color: var(--laiton-clair);
+  }
+
+  .voyance__statut:empty {
+    display: none;
+  }
+
+  .voyance__panneau .decouverte__carte {
+    margin-top: 0;
+  }
+
+  .voyance__sans-js {
+    margin: 0;
+    text-align: center;
+    color: var(--laiton-clair);
+  }
+
+  .voyance:not(.voyance--pret) .voyance__actions {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .voyance__texte,
+    .boule-svg,
+    .voyance__touchez {
+      transition: none;
+    }
+
+    .voyance--a-toucher .boule__anneau,
+    .voyance__grimoire,
+    .voyance__revele {
+      animation: none;
+    }
+
+    .voyance--a-toucher .boule__anneau {
+      box-shadow: 0 0 0 4px rgba(255, 160, 203, 0.6);
+    }
+  }
+</style>

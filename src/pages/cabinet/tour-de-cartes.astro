@@ -1,0 +1,537 @@
+---
+// Vitrine I : le jeu de la Dame de cœur, un tour de cartes à vivre en ligne.
+import Curiosite from "../../layouts/Curiosite.astro";
+import Sprite from "../../components/cabinet/tour-de-cartes/Sprite.astro";
+import Decouverte from "../../components/cabinet/tour-de-cartes/Decouverte.astro";
+import type { Question } from "../../components/Faq.astro";
+import { SITE, festival } from "../../data/site";
+import { trouverCuriosite } from "../../data/cabinet";
+
+const slug = "tour-de-cartes";
+const c = trouverCuriosite(slug);
+
+const questions: Question[] = [
+  {
+    q: "Comment fonctionne le tour de la Dame de cœur ?",
+    r: "Un magicien ne révèle jamais ses secrets, et la Dame de cœur encore moins. Refaites le tour autant de fois que vous voulez&nbsp;: les cartes changent à chaque partie, et la vôtre disparaît toujours.",
+  },
+  {
+    q: "Le site voit-il la carte que j'ai choisie ?",
+    r: "Non. Vous ne cliquez sur aucune carte, rien n'est enregistré ni envoyé, et le tour n'utilise ni la caméra ni le micro. Votre carte reste dans votre tête.",
+  },
+  {
+    q: "Peut-on faire ce tour de magie à plusieurs ?",
+    r: "Oui&nbsp;: montrez l'écran à vos amis, chacun choisit sa carte en silence, puis lancez le tour. Vous pouvez aussi leur envoyer le lien avec le bouton «&nbsp;Faire le tour à un ami&nbsp;».",
+  },
+  {
+    q: "Y a-t-il des magiciens au festival Les Ragondins Farfelus ?",
+    r: 'Oui, c\'est un festival de musique et de magie&nbsp;: de la magie fun, impressionnante et pleine de surprises, sur scène et en close-up, de tout près, au milieu du public. <a href="/programmation/">Voir la programmation</a>.',
+  },
+  {
+    q: "Quand et où a lieu le festival ?",
+    r: `Les ${festival.dates.affichage} au ${festival.lieu.nom}, à ${festival.lieu.commune} (Loiret), à 1&nbsp;h&nbsp;30 de Paris. <a href="/billetterie/">Voir les pass</a>.`,
+  },
+];
+
+const jeu = {
+  "@context": "https://schema.org",
+  "@type": "Game",
+  "@id": `${SITE}/cabinet/${slug}/#jeu`,
+  name: c.nom,
+  alternateName: "Tour de cartes en ligne : la carte qui disparaît",
+  description:
+    "Un tour de magie en ligne : pensez à une figure parmi six, la Dame de cœur passe dans le jeu et votre carte disparaît. Gratuit, sans inscription, sans caméra.",
+  url: `${SITE}/cabinet/${slug}/`,
+  inLanguage: "fr-FR",
+  genre: ["Magie", "Tour de cartes"],
+  isAccessibleForFree: true,
+  numberOfPlayers: { "@type": "QuantitativeValue", minValue: 1 },
+  isPartOf: { "@id": `${SITE}/cabinet/#cabinet` },
+  publisher: { "@id": `${SITE}/#organisation` },
+};
+---
+
+<Curiosite slug={slug} questions={questions} donnees={[jeu]} image={`/partage/cabinet-${slug}.jpg`}>
+  <div slot="scene" class="tour tour--intro" data-tour>
+    <Sprite />
+    <canvas class="tour__poussiere" aria-hidden="true"></canvas>
+
+    <ol class="tour__etapes" aria-label="Les étapes du tour">
+      <li data-etape="1" class="tour__etape--active">
+        <span class="tour__chiffre" aria-hidden="true">I</span><span class="tour__nom">Les cartes</span>
+      </li>
+      <li data-etape="2"><span class="tour__chiffre" aria-hidden="true">II</span><span class="tour__nom">Le mélange</span></li>
+      <li data-etape="3">
+        <span class="tour__chiffre" aria-hidden="true">III</span><span class="tour__nom">La disparition</span>
+      </li>
+    </ol>
+
+    <div class="tour__texte" data-texte aria-live="polite">
+      <p class="tour__titre" data-titre>Bonsoir, je suis la Dame de cœur</p>
+      <p class="tour__recit" data-recit>
+        Magicienne de ce cabinet, je vais deviner la carte à laquelle vous pensez… et la faire disparaître.
+      </p>
+    </div>
+
+    <div class="tour__tapis" data-tapis>
+      <ul class="tour__cartes" data-cartes aria-hidden="true"></ul>
+      <div class="tour__lueur" data-lueur aria-hidden="true"></div>
+      <div class="tour__dame" data-dame aria-hidden="true">
+        <div class="tour__dame-flotte">
+          <svg viewBox="0 0 120 174"><use href="#cdc-D-coeur"></use></svg>
+        </div>
+      </div>
+    </div>
+
+    <div class="tour__actions">
+      <button class="bouton-laiton tour__action" type="button" data-action>Distribuer les cartes</button>
+      <div class="tour__fin" data-fin hidden>
+        <button class="bouton-laiton" type="button" data-recommencer>Recommencer</button>
+        <button class="bouton-laiton bouton-laiton--discret" type="button" data-partager>Faire le tour à un ami</button>
+      </div>
+      <p class="tour__statut" role="status" data-statut></p>
+    </div>
+
+    <Decouverte />
+
+    <noscript>
+      <p class="tour__sans-js">
+        La Dame de cœur a besoin de JavaScript pour distribuer ses cartes&nbsp;: activez-le, puis rechargez la page.
+      </p>
+    </noscript>
+  </div>
+
+  <h2>Un tour de magie en ligne, comme au festival</h2>
+  <p>
+    Le jeu de la Dame de cœur est un tour de cartes à faire seul ou entre amis, sur téléphone ou sur ordinateur&nbsp;:
+    vous pensez à une figure, la Dame de cœur passe dans le jeu, et votre carte disparaît. Aucune caméra, aucun micro,
+    aucune donnée envoyée&nbsp;: toute la magie se passe dans votre tête… et un peu dans les coulisses.
+  </p>
+  <p>
+    Ce tour de magie en ligne est l'une des six curiosités du cabinet des Ragondins Farfelus, le festival de musique et
+    de magie du Loiret. Les {festival.dates.affichage}, au {festival.lieu.nom}, la magie se vit en vrai&nbsp;: sur
+    scène, avec des spectacles drôles et pleins de surprises, et en close-up, quand un magicien fait apparaître et
+    disparaître les cartes à quelques centimètres de vos yeux, au milieu du public. Le dimanche, journée des familles,
+    les spectacles de magie sur scène sont aussi pensés pour les enfants.
+  </p>
+  <p>
+    Envie de voir les magiciens, les groupes, les artistes et les DJ&nbsp;? <a href="/programmation/"
+      >Découvrez la programmation</a
+    >&nbsp;: trois jours de concerts, de DJ sets et de magie au bord du Loing, à 1&nbsp;h&nbsp;30 de Paris.
+  </p>
+</Curiosite>
+
+<script>
+  import { tourDeCartes } from "../../scripts/cabinet-cartes";
+  const racine = document.querySelector<HTMLElement>("[data-tour]");
+  if (racine) tourDeCartes(racine);
+</script>
+
+<style is:global>
+  .tour {
+    position: relative;
+    display: grid;
+    gap: clamp(0.9rem, 2.5vw, 1.25rem);
+  }
+
+  .tour__poussiere {
+    position: absolute;
+    inset: -2rem;
+    width: calc(100% + 4rem);
+    height: calc(100% + 4rem);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .tour > :not(canvas, svg) {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ---------- Les étapes ---------- */
+  .tour__etapes {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.82rem;
+    color: var(--creme-doux);
+  }
+
+  .tour__etapes li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.28rem 0.75rem 0.28rem 0.32rem;
+    border-radius: 999px;
+    background: rgba(2, 22, 20, 0.55);
+    box-shadow: inset 0 0 0 1px rgba(216, 179, 106, 0.28);
+    transition:
+      background 0.4s,
+      color 0.4s,
+      box-shadow 0.4s;
+  }
+
+  .tour__chiffre {
+    display: inline-grid;
+    place-items: center;
+    min-width: 1.6rem;
+    height: 1.6rem;
+    padding: 0 0.3rem;
+    border-radius: 999px;
+    font-family: var(--font-titre);
+    font-weight: 700;
+    font-size: 0.78rem;
+    color: var(--laiton);
+    box-shadow: inset 0 0 0 1px rgba(216, 179, 106, 0.55);
+  }
+
+  /* Sur téléphone, seule l'étape en cours garde son nom en clair */
+  @media (max-width: 29.99rem) {
+    .tour__etapes li:not(.tour__etape--active) {
+      padding-right: 0.32rem;
+    }
+
+    .tour__etapes li:not(.tour__etape--active) .tour__nom {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  }
+
+  .tour__etapes .tour__etape--active {
+    color: #fff;
+    background: linear-gradient(180deg, rgba(125, 37, 87, 0.9), rgba(74, 18, 51, 0.9));
+    box-shadow:
+      inset 0 0 0 1px rgba(251, 238, 196, 0.7),
+      0 0 18px rgba(255, 160, 203, 0.25);
+  }
+
+  .tour__etape--active .tour__chiffre,
+  .tour__etape--faite .tour__chiffre {
+    color: #2a1b08;
+    background: linear-gradient(180deg, var(--laiton-clair), var(--laiton));
+  }
+
+  /* ---------- Le récit ---------- */
+  .tour__texte {
+    max-width: 38rem;
+    min-height: 6.6rem;
+    margin: 0 auto;
+    text-align: center;
+    transition:
+      opacity 0.22s,
+      transform 0.22s;
+  }
+
+  .tour__texte--change {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+
+  .tour__titre {
+    margin: 0 0 0.35rem;
+    font-family: var(--font-titre);
+    font-size: clamp(1.4rem, 4.6vw, 2rem);
+    font-variation-settings: "SOFT" 100, "WONK" 1;
+    line-height: 1.15;
+    color: var(--laiton-clair);
+  }
+
+  .tour__titre--revelation {
+    font-size: clamp(1.9rem, 7vw, 3rem);
+    background: linear-gradient(100deg, #fff8df 0%, var(--laiton-clair) 30%, var(--rose) 50%, var(--laiton-clair) 70%, #fff8df 100%)
+      0 0 / 250% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.45));
+    animation: tour-brille 3.2s linear infinite;
+  }
+
+  @keyframes tour-brille {
+    to {
+      background-position: -250% 0;
+    }
+  }
+
+  .tour__recit {
+    margin: 0;
+    color: var(--creme-doux);
+    font-size: clamp(1rem, 2.4vw, 1.12rem);
+  }
+
+  /* ---------- Le tapis de jeu ---------- */
+  .tour__tapis {
+    --ecart: clamp(0.55rem, 2vw, 1.1rem);
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-height: 21rem;
+    padding: clamp(1rem, 3vw, 1.75rem);
+    border-radius: 1.6rem;
+    background:
+      radial-gradient(ellipse 70% 60% at 50% 42%, rgba(255, 226, 170, 0.12), transparent 70%),
+      repeating-radial-gradient(circle at 30% 20%, rgba(255, 255, 255, 0.018) 0 1px, transparent 1px 3px),
+      radial-gradient(ellipse at 50% 40%, #146357, #0a3f38 55%, #062b27);
+    box-shadow:
+      inset 0 0 0 2px rgba(216, 179, 106, 0.6),
+      inset 0 0 0 7px #062b27,
+      inset 0 0 0 8px rgba(216, 179, 106, 0.3),
+      inset 0 20px 44px rgba(0, 0, 0, 0.45),
+      0 18px 40px rgba(0, 0, 0, 0.4);
+  }
+
+  @media (min-width: 48rem) {
+    .tour__tapis {
+      min-height: 17.5rem;
+    }
+  }
+
+  .tour__cartes {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-content: center;
+    gap: var(--ecart);
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .carte {
+    position: relative;
+    width: calc((100% - 2 * var(--ecart)) / 3);
+    max-width: 6.6rem;
+    aspect-ratio: 120 / 174;
+    perspective: 900px;
+    filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.45));
+  }
+
+  @media (min-width: 48rem) {
+    .carte {
+      width: calc((100% - 5 * var(--ecart)) / 6);
+      max-width: 8.6rem;
+    }
+  }
+
+  .carte__flotte,
+  .carte__corps {
+    position: absolute;
+    inset: 0;
+  }
+
+  .tour--choix .carte__flotte {
+    animation: carte-flotte 4.2s ease-in-out infinite;
+    animation-delay: calc(var(--i) * -0.7s);
+  }
+
+  @keyframes carte-flotte {
+    50% {
+      transform: translateY(-6px) rotate(0.6deg);
+    }
+  }
+
+  .carte__corps {
+    transform-style: preserve-3d;
+    transition: transform 0.75s var(--ease-magie);
+  }
+
+  .carte--dos .carte__corps {
+    transform: rotateY(180deg);
+  }
+
+  .carte__face {
+    position: absolute;
+    inset: 0;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+  }
+
+  .carte__face svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .carte__face--dos {
+    transform: rotateY(180deg);
+  }
+
+  /* ---------- La Dame de cœur ---------- */
+  .tour__dame {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    z-index: 4;
+    width: clamp(6.8rem, 24vw, 8.6rem);
+    aspect-ratio: 120 / 174;
+    transform: translate(-50%, -50%);
+    transform-style: preserve-3d;
+    pointer-events: none;
+  }
+
+  .tour--intro .tour__dame {
+    width: clamp(8.2rem, 34vw, 11rem);
+  }
+
+  .tour__dame[hidden] {
+    display: none;
+  }
+
+  .tour__dame::before {
+    content: "";
+    position: absolute;
+    inset: -45%;
+    z-index: -1;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 214, 150, 0.45), rgba(255, 160, 203, 0.18) 40%, transparent 68%);
+    animation: dame-halo 3.6s ease-in-out infinite;
+  }
+
+  .tour__dame-flotte {
+    width: 100%;
+    height: 100%;
+    filter: drop-shadow(0 14px 22px rgba(0, 0, 0, 0.55));
+    animation: dame-flotte 5s ease-in-out infinite;
+  }
+
+  .tour__dame svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  @keyframes dame-flotte {
+    50% {
+      transform: translateY(-8px) rotate(-1.5deg);
+    }
+  }
+
+  @keyframes dame-halo {
+    50% {
+      opacity: 0.6;
+      transform: scale(0.92);
+    }
+  }
+
+  /* Elle revient faire un clin d'œil dans le coin du tapis */
+  .tour__dame--coucou {
+    left: auto;
+    top: -1.6rem;
+    right: -0.7rem;
+    width: clamp(3.4rem, 11vw, 4.6rem);
+    transform: rotate(14deg);
+    animation: dame-coucou 0.9s var(--ease-magie) both;
+  }
+
+  .tour__dame--coucou::before {
+    inset: -30%;
+  }
+
+  @keyframes dame-coucou {
+    from {
+      opacity: 0;
+      transform: translate(40%, 30%) rotate(30deg);
+    }
+  }
+
+  .tour__lueur {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 18rem;
+    height: 18rem;
+    margin: -9rem 0 0 -9rem;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 236, 190, 0.9), rgba(255, 160, 203, 0.35) 40%, transparent 68%);
+    mix-blend-mode: screen;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 30;
+  }
+
+  .tour__eclat {
+    position: absolute;
+    z-index: 31;
+    width: 0.8rem;
+    height: 0.8rem;
+    pointer-events: none;
+    background: radial-gradient(circle, #fff, #fbeec4 40%, #d8b36a);
+    clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%);
+  }
+
+  /* ---------- Les boutons ---------- */
+  .tour__actions {
+    display: grid;
+    justify-items: center;
+    gap: 0.6rem;
+  }
+
+  .tour__fin {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem;
+  }
+
+  .tour__fin[hidden],
+  .tour__action[hidden] {
+    display: none;
+  }
+
+  .tour__action {
+    min-width: 13rem;
+  }
+
+  .tour__action[aria-disabled="true"] {
+    cursor: progress;
+    opacity: 0.55;
+    transform: none;
+  }
+
+  .tour__statut {
+    margin: 0;
+    min-height: 1.2em;
+    font-size: 0.95rem;
+    color: var(--laiton-clair);
+    text-align: center;
+  }
+
+  .tour__statut:empty {
+    min-height: 0;
+  }
+
+  .tour__sans-js {
+    margin: 0;
+    text-align: center;
+    color: var(--laiton-clair);
+  }
+
+  /* Sans JavaScript, on cache ce qui ne peut pas marcher */
+  .tour:not(.tour--pret) .tour__actions {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .carte__corps,
+    .tour__texte {
+      transition: none;
+    }
+
+    .tour--choix .carte__flotte,
+    .tour__dame::before,
+    .tour__dame-flotte,
+    .tour__dame--coucou,
+    .tour__titre--revelation {
+      animation: none;
+    }
+  }
+</style>
