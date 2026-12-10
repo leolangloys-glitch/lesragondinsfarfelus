@@ -837,6 +837,23 @@ depuis les gares : à l'étude »), jamais « à compléter ».
   d'accord (l'équipe lui demande).
 - Ne jamais demander ni accepter les mots de passe OVH ou GitHub : l'équipe
   fait elle-même les réglages, on la guide.
+- **Notoriété (10/12/2026)** : c'est le point faible (presque aucun site ne
+  renvoie vers le festival). Kit pour l'équipe publié en page privée
+  (Artifact « Kit notoriété Ragondins ») : fiche type, 17 démarches classées,
+  4 e-mails prêts. À retenir : l'office de tourisme compétent est **Gâtinais
+  Sud** (bureau de Châtillon-Coligny ; Montargis, Gien et Briare sont hors
+  territoire), qui crée la fiche **Tourinsoft** (reprise par Tourisme Loiret,
+  le Val de Loire, les offices, DATAtourisme) ; **L'Agenda du Loiret**
+  (OpenAgenda du Département) ; JDS (fiche 2026 à mettre à jour) ; Festivals
+  en France ; mairie (lien dans l'annuaire des associations, PanneauPocket) ;
+  liens des 18 partenaires. Google n'affiche pas de cartes « événement » en
+  France : passer par un post « Événement » sur la fiche Google du domaine.
+- **DNS vérifié (10/12/2026)** : DNSSEC actif, SPF bon (`-all`), DKIM OVH.
+  **Manquent** : CAA (`0 issue "letsencrypt.org"`) et DMARC (`_dmarc` TXT
+  `v=DMARC1; p=none; adkim=r; aspf=r`, puis `p=quarantine` après un mois, en
+  authentifiant d'abord le domaine dans Brevo si les newsletters partent d'une
+  adresse du domaine). Pas de HSTS (GitHub Pages) : possible en passant par
+  Cloudflare (gratuit), à décider avec l'équipe.
 - Après : inscription du festival dans les agendas
   (OpenAgenda, Tourisme Loiret, offices de tourisme de Montargis et Gien, JDS,
   Facebook événement), jetons d'accès à
