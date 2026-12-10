@@ -47,8 +47,8 @@ export const curiosites: Curiosite[] = [
   {
     slug: "platine",
     nom: "La platine enchantée",
-    etiquette: "Composez votre son",
-    accroche: "Touchez les cases, la platine joue votre morceau du festival.",
+    etiquette: "Composez votre morceau",
+    accroche: "Guitares, piano, batterie : touchez les cases, la platine joue votre morceau rock, pop ou électro.",
     surtitre: "Boîte à rythmes en ligne",
     titreSeo: "Platine enchantée : composez votre morceau rock, pop ou électro",
     description:
@@ -70,11 +70,11 @@ export const curiosites: Curiosite[] = [
     slug: "boutique",
     nom: "La boutique enchantée",
     etiquette: "Les trésors à emporter",
-    accroche: "T-shirts, briquets, affiches : les trésors du festival arrivent.",
+    accroche: "Les trésors du festival dorment sous un voile. Pas touche… enfin, juste un peu.",
     surtitre: "La boutique du festival",
     titreSeo: "Boutique : t-shirts et objets du festival",
     description:
-      "La boutique enchantée des Ragondins Farfelus : t-shirt, briquet, affiche et autres trésors du festival. Essayez les couleurs, soyez prévenu de l'ouverture.",
+      "La boutique enchantée des Ragondins Farfelus : t-shirts et trésors du festival encore sous le voile. Soyez prévenu de leur dévoilement et de l'ouverture.",
     numero: "V",
   },
   {

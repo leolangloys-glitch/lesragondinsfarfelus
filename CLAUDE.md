@@ -183,28 +183,47 @@ depuis les gares : à l'étude »), jamais « à compléter ».
   (1080×1920, logo + dates). Texte et FAQ pour Google sous le meuble.
 - **Les six curiosités** (données `src/data/cabinet.ts`, gabarit commun
   `src/layouts/Curiosite.astro`, matières communes `src/styles/cabinet.css`,
-  outils `src/scripts/cabinet.ts`) : I tour de cartes (la carte pensée
-  disparaît), II boule de cristal (lit dans les pensées), III platine (boîte à
-  rythmes, sons synthétisés : aucun droit), IV grimoire (la légende, conte
-  provisoire **à relire par l'équipe**), V boutique enchantée (prototypes,
+  outils `src/scripts/cabinet.ts`) : I jeu des gobelets, II boule de cristal
+  (« Quel Ragondin es-tu ? »), III platine (vrais instruments, sons
+  synthétisés : aucun droit), IV grimoire (la légende, conte provisoire **à
+  relire par l'équipe**), V boutique enchantée (objets **sous le voile**,
   **aucun prix ni achat** : « Être prévenu de l'ouverture »), VI miroir de
-  poche (quiz « Quel Ragondin es-tu ? », seul ou entre amis, image story à
-  partager). Chaque page : scène interactive, texte + FAQ structurée, autres
-  vitrines, appel « La vraie magie, c'est en vrai » (billetterie,
-  programmation). Fondu enchaîné entre la pièce et les pages (View
-  Transitions). **Pas de dessin de ragondin** tant que la mascotte est en
-  refonte. Ne jamais révéler le secret des tours.
-- Détails : Dame de cœur (12 figures originales, 5 cartes toutes différentes
-  des 6 montrées), boule de cristal (multiples de 9, symboles retirés à chaque
-  partie, grille de 7 ou 13 colonnes pour ne pas trahir le truc), platine
-  (6 pistes × 16 pas, motif partagé dans l'adresse `#m=…`), grimoire
-  (6 chapitres, tout le texte dans le HTML, données `ShortStory`), boutique
-  (t-shirt en 4 couleurs devant/dos, tote bag, briquet « souvenir », affiche,
-  badge ; « Mes envies » gardées sur l'appareil ; blague du tote bag à valider),
-  quiz (7 questions, 6 profils au masculin générique à valider, mode « Entre
-  amis » de 2 à 6 prénoms jamais envoyés, image story 1080×1920, lien
-  `?profil=…` « Votre ami est… et vous ? »). Bandeau commun « Curiosité
-  découverte : X sur 6 » : `src/components/cabinet/Decouverte.astro`.
+  poche (quiz « Quel festivalier es-tu ? », seul ou entre amis, image story à
+  partager). Chaque page : scène interactive, **un seul court paragraphe** +
+  4 questions de FAQ structurée, autres vitrines, appel « La vraie magie,
+  c'est en vrai » (billetterie, programmation). Fondu enchaîné entre la pièce
+  et les pages (View Transitions). **Pas de dessin de ragondin** tant que la
+  mascotte est en refonte. Ne jamais révéler le secret des tours.
+- Détails :
+  - **gobelets** : 3 manches (5, 8 puis 12 échanges, de plus en plus vite) ;
+    manches 1 et 2 honnêtes ; manche 3 : la balle a disparu, une boule à
+    facettes sort du gobelet choisi (point toujours accordé, score de 1 à 3) ;
+    répliques du bonimenteur **à relire par l'équipe** ; « Défier un ami » ;
+  - **boule de cristal** : 3 questions, 6 Ragondins (fêtard, à paillettes,
+    marmotte, gourmand, mystique, égaré : `src/data/ragondins.ts`), emblèmes
+    dans la boule (pas de ragondin dessiné), prophécie du week-end, jour
+    conseillé, lien `?ragondin=…`, image story 1080×1920 ; **la boule tutoie**
+    (voyante de foire), le reste du site vouvoie ;
+  - **platine** : 6 pistes × 16 pas, motif partagé dans l'adresse `#m=…` ;
+    rock (guitares saturées, basse, batterie, écho de salle) et pop (guitare
+    claire, piano, basse, batterie douce, claps) en vrais instruments
+    synthétisés, électro en synthé ; pop au démarrage ; noms des pistes selon
+    le style ; grille d'accords sur 4 mesures ;
+  - **grimoire** : 4 pages courtes (50 mots max), barre « Page X sur 4 », tout
+    le texte dans le HTML, données `ShortStory` ;
+  - **boutique** : t-shirt vert ou rose, tote bag, briquet « souvenir »,
+    affiche, badge, tous **flous derrière une vitre givrée** avec un sceau
+    « Bientôt dévoilé » ; toucher un objet le rend presque net une seconde
+    puis « Pas si vite ! » (`repliquesVoile`) ; pour les dévoiler, retirer le
+    flou ; « Mes envies » gardées sur l'appareil ; blague du tote bag à
+    valider ; **visuels des t-shirts 2026 non utilisés** (décision de Léo) ;
+  - **quiz** : 7 questions, 6 profils au masculin générique à valider, textes
+    farfelus, mode « Entre amis » de 2 à 6 prénoms jamais envoyés, image story
+    1080×1920 (outils communs `src/scripts/cabinet-story.ts`), lien
+    `?profil=…` « Votre ami est… et vous ? ».
+  - Bandeau commun « Curiosité découverte : X sur 6 » :
+    `src/components/cabinet/Decouverte.astro`. Événements comptés :
+    `cabinet-gobelets-partie`, `-fini`, `-partage`, etc.
 - **Retours de Léo sur l'aperçu (10/12/2026)**, appliqués :
   - le tour de cartes (« nul ») est remplacé par **le jeu des gobelets**
     (vitrine I, `/cabinet/gobelets/`) ;
