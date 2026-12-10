@@ -1,4 +1,4 @@
-// Le miroir de poche : « Quel Ragondin es-tu ? ». Seul ou entre amis (on se
+// Le miroir de poche : « Quel festivalier es-tu ? ». Seul ou entre amis (on se
 // passe le téléphone), puis un portrait et une image à partager en story.
 // Les réponses et les prénoms restent dans la page : rien n'est envoyé.
 
@@ -14,7 +14,7 @@ import {
   type Profil,
 } from "../data/quiz";
 
-const SLUG = "quel-ragondin-es-tu";
+const SLUG = "quel-festivalier-es-tu";
 const MAX_JOUEURS = 6;
 
 type Joueur = { nom: string; reponses: number[] };
@@ -335,7 +335,7 @@ export function demarrerQuiz() {
     image = {
       blob,
       nom: `ragondins-farfelus-${id}.jpg`,
-      texte: `Le miroir a parlé : je suis ${nomComplet(p)}. Et toi, quel Ragondin es-tu ?`,
+      texte: `Le miroir a parlé : je suis ${nomComplet(p)}. Et toi, quel festivalier es-tu ?`,
     };
     majApercu(blob);
   };
@@ -353,7 +353,7 @@ export function demarrerQuiz() {
     image = {
       blob,
       nom: "ragondins-farfelus-notre-bande.jpg",
-      texte: `Le miroir a parlé : nous sommes ${a.nom}. Et vous, quel Ragondin êtes-vous ?`,
+      texte: `Le miroir a parlé : nous sommes ${a.nom}. Et vous, quels festivaliers êtes-vous ?`,
     };
     majApercu(blob);
   };
@@ -372,7 +372,7 @@ export function demarrerQuiz() {
     compter("quiz-partage-image");
     if (navigator.canShare?.({ files: [fichier] })) {
       try {
-        await navigator.share({ files: [fichier], title: "Quel Ragondin es-tu ?", text: `${image.texte} ${lienPartage}` });
+        await navigator.share({ files: [fichier], title: "Quel festivalier es-tu ?", text: `${image.texte} ${lienPartage}` });
         return;
       } catch (e) {
         if ((e as DOMException).name === "AbortError") return;
@@ -389,11 +389,11 @@ export function demarrerQuiz() {
   });
 
   $("[data-partager-lien]").addEventListener("click", async () => {
-    const texte = image?.texte ?? "Quel Ragondin es-tu ? Le miroir de poche du festival Les Ragondins Farfelus.";
+    const texte = image?.texte ?? "Quel festivalier es-tu ? Le miroir de poche du festival Les Ragondins Farfelus.";
     compter("quiz-partage-lien");
     if (navigator.share) {
       try {
-        await navigator.share({ title: "Quel Ragondin es-tu ?", text: texte, url: lienPartage });
+        await navigator.share({ title: "Quel festivalier es-tu ?", text: texte, url: lienPartage });
         return;
       } catch (e) {
         if ((e as DOMException).name === "AbortError") return;
