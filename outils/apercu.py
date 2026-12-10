@@ -12,9 +12,9 @@ for dossier in ("brouillon", "medias", "monde", "photos"):
     if (dist / dossier).exists():
         shutil.copytree(dist / dossier, sortie / dossier)
 # Polices : les CSS sont écrites dans les pages (url(/_astro/…woff2)) -> copiées à côté
-(sortie / "_astro").mkdir(parents=True, exist_ok=True)
+(sortie / "polices").mkdir(parents=True, exist_ok=True)
 for police in (dist / "_astro").glob("*.woff2"):
-    shutil.copy(police, sortie / "_astro" / police.name)
+    shutil.copy(police, sortie / "polices" / police.name)
 for glb in (sortie / "monde").glob("*.glb") if (sortie / "monde").exists() else []:
     glb.rename(glb.with_name(glb.name + ".wasm"))
 
@@ -78,7 +78,7 @@ def nom_page(chemin):
 
 def reecrire(html, principale):
     deja_integres.clear()
-    html = html.replace("url(/_astro/", "url(_astro/")
+    html = html.replace("url(/_astro/", "url(polices/")  # « _ » est réservé par le service d'aperçu
     html = re.sub(r'<link rel="stylesheet" href="([^"]+)">', lambda m: f"<style>{css_integre(m.group(1))}</style>", html)
     html = re.sub(r'<script type="module" src="([^"]+)"></script>', lambda m: js_integre(m.group(1)), html)
     html = html.replace("/brouillon/", "brouillon/").replace("/photos/", "photos/").replace('"/medias/', '"medias/').replace('href="/favicon.svg"', 'href="data:,"')
