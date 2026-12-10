@@ -95,9 +95,9 @@ import Decouverte from "../../components/cabinet/Decouverte.astro";
     <span class="grimoire__eclat" aria-hidden="true"></span>
 
     <!-- Couverture (montrée par le script ; sans JavaScript, le livre est ouvert) -->
-    <button class="couverture" type="button" data-couverture hidden aria-label="Ouvrir le grimoire : la légende des Ragondins Farfelus">
-      <span class="couverture__avant" aria-hidden="true">
-        <svg class="couverture__decor" viewBox="0 0 300 400" preserveAspectRatio="none" focusable="false">
+    <button class="couverture" type="button" data-couverture hidden>
+      <span class="couverture__avant">
+        <svg class="couverture__decor" viewBox="0 0 300 400" preserveAspectRatio="none" focusable="false" aria-hidden="true">
           <defs>
             <linearGradient id="couv-or" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0" stop-color="#fbeec4"></stop>
@@ -116,7 +116,7 @@ import Decouverte from "../../components/cabinet/Decouverte.astro";
             <path d="M282 354c-14 0-28 14-28 28h10c0-10 8-18 18-18z"></path>
           </g>
         </svg>
-        <svg class="couverture__medaillon" viewBox="0 0 120 120" focusable="false">
+        <svg class="couverture__medaillon" viewBox="0 0 120 120" focusable="false" aria-hidden="true">
           <defs>
             <linearGradient id="couv-med-or" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0" stop-color="#fbeec4"></stop>
@@ -232,6 +232,19 @@ import Decouverte from "../../components/cabinet/Decouverte.astro";
     <p class="grimoire__tout">
       <button class="grimoire__tout-bouton" type="button" data-tout-lire hidden>Lire le conte d'une traite</button>
     </p>
+
+    <script is:inline>
+      // Le livre se ferme avant le premier affichage (pas de saut de la page au
+      // chargement) ; le script du grimoire fait ensuite le reste.
+      (function () {
+        var g = document.currentScript && document.currentScript.parentElement;
+        if (!g) return;
+        g.classList.add("grimoire--anime");
+        g.querySelectorAll("[data-couverture], [data-tout-lire]").forEach(function (e) {
+          e.hidden = false;
+        });
+      })();
+    </script>
 
     <noscript>
       <p class="grimoire__noscript">
