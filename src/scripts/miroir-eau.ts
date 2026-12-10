@@ -269,6 +269,29 @@ export function creerEau(o: Options): Eau | null {
     const c = toile.getContext("2d")!;
     c.imageSmoothingQuality = "high";
     c.drawImage(o.logo, 0, 0, toile.width, toile.height);
+    // Quelques points bien clairs des lettres, pour vérifier après le premier
+    // dessin que le titre est bien dans l'eau (sinon on garde le vrai titre)
+    temoins = [];
+    verifiable = true;
+    try {
+      const px = c.getImageData(0, 0, toile.width, toile.height).data;
+      const pas = Math.max(3, Math.round(toile.width / 60));
+      for (let y = pas; y < toile.height; y += pas)
+        for (let x = pas; x < toile.width; x += pas) {
+          const k = (y * toile.width + x) * 4;
+          if (px[k + 3] > 245 && px[k] + px[k + 1] + px[k + 2] > 600) temoins.push(x, y);
+        }
+      // une douzaine de points répartis sur tout le titre
+      const n = temoins.length / 2;
+      const choisis: number[] = [];
+      for (let i = 0; i < Math.min(12, n); i++) {
+        const j = Math.floor(((i + 0.5) * n) / Math.min(12, n));
+        choisis.push(Math.round(lx + temoins[j * 2]), Math.round(o.canvas.height - 1 - (ly + temoins[j * 2 + 1])));
+      }
+      temoins = choisis;
+    } catch {
+      verifiable = false; // lecture impossible : on fait confiance
+    }
     gl!.activeTexture(gl!.TEXTURE0);
     gl!.bindTexture(gl!.TEXTURE_2D, r.texture);
     gl!.texImage2D(gl!.TEXTURE_2D, 0, gl!.RGBA, gl!.RGBA, gl!.UNSIGNED_BYTE, toile);
@@ -295,6 +318,22 @@ export function creerEau(o: Options): Eau | null {
     return true;
   }
 
+  // Points des lettres du titre, en coordonnées du canvas (origine en bas)
+  let temoins: number[] = [];
+  let verifiable = false;
+  function titreDessine() {
+    if (!verifiable) return true;
+    // aucun point clair : le logo n'a même pas pu être recopié
+    if (temoins.length < 6) return false;
+    const p = new Uint8Array(4);
+    let clairs = 0;
+    for (let i = 0; i < temoins.length; i += 2) {
+      gl!.readPixels(temoins[i], temoins[i + 1], 1, 1, gl!.RGBA, gl!.UNSIGNED_BYTE, p);
+      if (p[0] + p[1] + p[2] > 480) clairs++;
+    }
+    return clairs >= temoins.length / 4;
+  }
+
   let boucle = 0;
   function image() {
     boucle = 0;
@@ -309,6 +348,13 @@ export function creerEau(o: Options): Eau | null {
       return;
     }
     if (!pret && !gl!.isContextLost()) {
+      if (!titreDessine()) {
+        // Le titre n'est pas dans l'eau (texture refusée par le téléphone) :
+        // l'eau reste cachée et on voit le vrai titre
+        fini = true;
+        echec(new Error("titre absent de l'eau"));
+        return;
+      }
       pret = true;
       o.surPret();
     }

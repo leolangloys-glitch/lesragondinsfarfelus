@@ -93,13 +93,26 @@ const jours = [
       var moteur = /^https?:\/\/([^/]*\.)?(google|bing|duckduckgo|qwant|ecosia|yahoo|yandex|brave|startpage|lilo|perplexity|chatgpt|openai|claude|copilot|gemini|mistral)\.[a-z.]+(\/|$)/i.test(r);
       if (location.hash === "#miroir" || (location.hash !== "#site" && !interne && !moteur && nav.type !== "back_forward")) {
         document.documentElement.classList.add("avec-miroir");
+        // Le titre d'abord (c'est lui qu'on doit voir avant de toucher le miroir)
+        var t = document.createElement("link");
+        t.rel = "preload";
+        t.as = "image";
+        t.type = "image/avif";
+        t.setAttribute("imagesrcset", "/brouillon/logo-480.avif 480w, /brouillon/logo-640.avif 640w, /brouillon/logo-840.avif 840w, /brouillon/logo-1200.avif 1200w");
+        t.setAttribute("imagesizes", "(max-aspect-ratio: 59/100) 70vw, 42vh");
+        t.setAttribute("fetchpriority", "high");
+        document.head.appendChild(t);
         // Les images du miroir ne sont chargées que quand il s'affiche (sinon,
         // par exemple en venant de Google, elles ralentiraient le site pour rien)
-        ["/brouillon/cadre-or.webp", "/brouillon/sol-damier.svg", "/brouillon/escalier.webp"].forEach(function (href) {
+        // (le cadre en trois tailles, comme dans la page : même srcset, même sizes)
+        ["/brouillon/cadre-or.webp", "/brouillon/sol-damier.svg", "/brouillon/escalier.webp"].forEach(function (href, n) {
           var l = document.createElement("link");
           l.rel = "preload";
           l.as = "image";
-          l.href = href;
+          if (n === 0) {
+            l.setAttribute("imagesrcset", "/brouillon/cadre-or-500.webp 500w, /brouillon/cadre-or-840.webp 840w, /brouillon/cadre-or.webp 1007w");
+            l.setAttribute("imagesizes", "(max-aspect-ratio: 59/100) 95vw, 57vh");
+          } else l.href = href;
           l.setAttribute("fetchpriority", "high");
           document.head.appendChild(l);
         });
@@ -121,6 +134,8 @@ const jours = [
       <img
         class="affiche__cadre"
         data-src="/brouillon/cadre-or.webp"
+        data-srcset="/brouillon/cadre-or-500.webp 500w, /brouillon/cadre-or-840.webp 840w, /brouillon/cadre-or.webp 1007w"
+        sizes="(max-aspect-ratio: 59/100) 95vw, 57vh"
         alt=""
         width="1007"
         height="1292"
@@ -131,15 +146,21 @@ const jours = [
 
       <div class="portail">
         <div class="portail__logo">
-          <img
-            src="/brouillon/logo.webp"
-            srcset="/brouillon/logo-petit.webp 564w, /brouillon/logo-moyen.webp 840w, /brouillon/logo.webp 1200w"
-            sizes="(max-width: 700px) 70vw, 540px"
-            alt=""
-            width="1200"
-            height="717"
-            fetchpriority="high"
-          />
+          <!-- Logo en AVIF (même grain, 2,5 fois plus léger), WebP sinon. Sa
+               largeur à l'écran : 60 % de l'affiche, soit 70vw en portrait
+               étroit et 42vh ailleurs (même règle dans le préchargement). -->
+          <picture>
+            <source type="image/avif" srcset="/brouillon/logo-480.avif 480w, /brouillon/logo-640.avif 640w, /brouillon/logo-840.avif 840w, /brouillon/logo-1200.avif 1200w" sizes="(max-aspect-ratio: 59/100) 70vw, 42vh" />
+            <img
+              src="/brouillon/logo.webp"
+              srcset="/brouillon/logo-petit.webp 564w, /brouillon/logo-moyen.webp 840w, /brouillon/logo.webp 1200w"
+              sizes="(max-aspect-ratio: 59/100) 70vw, 42vh"
+              alt=""
+              width="1200"
+              height="717"
+              fetchpriority="high"
+            />
+          </picture>
         </div>
       </div>
 
@@ -159,6 +180,7 @@ const jours = [
     // Le miroir s'affiche : on charge ses images (déjà demandées en tête de page)
     if (document.documentElement.classList.contains("avec-miroir"))
       document.querySelectorAll(".affiche img[data-src]").forEach(function (i) {
+        if (i.hasAttribute("data-srcset")) i.srcset = i.getAttribute("data-srcset");
         i.src = i.getAttribute("data-src");
       });
   </script>
@@ -167,15 +189,18 @@ const jours = [
   <section class="haut" aria-labelledby="titre-festival">
     <div class="portail">
       <h1 id="titre-festival" class="portail__logo" tabindex="-1">
-        <img
-          src="/brouillon/logo.webp"
-          srcset="/brouillon/logo-petit.webp 564w, /brouillon/logo-moyen.webp 840w, /brouillon/logo.webp 1200w"
-          sizes="(max-width: 700px) 70vw, 500px"
-          alt="Les Ragondins Farfelus, festival de musique et de magie dans le Loiret"
-          width="1200"
-          height="717"
-          fetchpriority="high"
-        />
+        <picture>
+          <source type="image/avif" srcset="/brouillon/logo-480.avif 480w, /brouillon/logo-640.avif 640w, /brouillon/logo-840.avif 840w, /brouillon/logo-1200.avif 1200w" sizes="(max-width: 700px) 70vw, 500px" />
+          <img
+            src="/brouillon/logo.webp"
+            srcset="/brouillon/logo-petit.webp 564w, /brouillon/logo-moyen.webp 840w, /brouillon/logo.webp 1200w"
+            sizes="(max-width: 700px) 70vw, 500px"
+            alt="Les Ragondins Farfelus, festival de musique et de magie dans le Loiret"
+            width="1200"
+            height="717"
+            fetchpriority="high"
+          />
+        </picture>
       </h1>
       <p class="portail__badge">Festival de musique et de magie</p>
       <div class="portail__infos">
@@ -807,6 +832,16 @@ const jours = [
   .affiche .portail__logo {
     margin: 0;
     width: 60cqw;
+  }
+
+  .portail__logo picture {
+    display: contents;
+  }
+
+  /* Avant que leur adresse soit posée (data-src), Chrome dessinerait le
+     contour vide de ces images sur un réseau lent */
+  .affiche img:not([src]) {
+    visibility: hidden;
   }
 
   .affiche .portail__logo img {
