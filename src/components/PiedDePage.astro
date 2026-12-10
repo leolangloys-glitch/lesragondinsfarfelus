@@ -2,6 +2,13 @@
 import Newsletter from "./Newsletter.astro";
 import { festival, liensExternes, menuPied, pseudoInstagram } from "../data/site";
 
+interface Props {
+  /** Date de la dernière modification de la page (absente sur la 404) */
+  miseAJour?: Date;
+}
+const { miseAJour } = Astro.props;
+const dateLisible = miseAJour?.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Paris" });
+
 const reseaux = [
   { nom: pseudoInstagram ? `Instagram ${pseudoInstagram}` : "Instagram", href: liensExternes.instagram },
   { nom: "Facebook", href: liensExternes.facebook },
@@ -66,6 +73,14 @@ const ICONE = `<svg class="icone-instagram" viewBox="0 0 24 24" width="20" heigh
     © 2027 {festival.nom} · Festival de musique et de magie · Édité par l'association {festival.editeur}
     <br />
     Identité visuelle&nbsp;: {festival.graphiste}
+    {
+      miseAJour && (
+        <>
+          <br />
+          Page mise à jour le <time datetime={miseAJour.toISOString()}>{dateLisible}</time>
+        </>
+      )
+    }
   </p>
 </footer>
 

@@ -9,7 +9,9 @@ import policeTexte from "@fontsource-variable/outfit/files/outfit-latin-wght-nor
 import policeTitres from "@fontsource-variable/fraunces/files/fraunces-latin-full-normal.woff2?url";
 import Entete from "../components/Entete.astro";
 import PiedDePage from "../components/PiedDePage.astro";
+import { dateDePage } from "../../outils/dates-pages.mjs";
 import {
+  SITE,
   festival,
   filArianeSchema,
   mesureAudience,
@@ -38,6 +40,8 @@ interface Props {
   indexer?: boolean;
   /** Page « nue » : ni en-tête ni pied de page (l'accueil, qui n'est que le miroir) */
   epure?: boolean;
+  /** Type de la page pour les données structurées (AboutPage, CollectionPage…) */
+  typePage?: string;
 }
 
 const {
@@ -50,6 +54,7 @@ const {
   nomCourt,
   indexer = true,
   epure = false,
+  typePage = "WebPage",
 } = Astro.props;
 
 const titreComplet = accueil ? titre : `${titre} · ${festival.nom}`;
@@ -62,7 +67,35 @@ const communes = !indexer
   : accueil
     ? [siteWebSchema(), organisationSchema()]
     : [filArianeSchema(nomCourt ?? titre, Astro.url.pathname)];
-const tout = [...communes, ...propres];
+// La page elle-même, reliée au site, au festival et à l'organisateur, avec la
+// date de sa dernière vraie modification. Si la page décrit déjà son propre
+// nœud (cabinet), on lui ajoute seulement cette date.
+const modifiee = dateDePage(Astro.url.pathname);
+const typesPage = ["WebPage", "CollectionPage", "AboutPage", "ContactPage", "FAQPage", "ItemPage"];
+const pagePropre = propres.find((d: any) => typesPage.includes(d?.["@type"]) && String(d?.["@id"] ?? "").includes("#")) as
+  | Record<string, unknown>
+  | undefined;
+if (pagePropre && !pagePropre.dateModified) pagePropre.dateModified = modifiee.toISOString();
+const pageWeb =
+  indexer && canonique && !pagePropre
+    ? {
+        "@context": "https://schema.org",
+        "@type": typePage,
+        "@id": `${canonique}#page`,
+        url: canonique,
+        name: titreComplet,
+        description,
+        inLanguage: "fr-FR",
+        isPartOf: { "@id": `${SITE}/#site` },
+        about: { "@id": `${SITE}/#festival` },
+        publisher: { "@id": `${SITE}/#organisation` },
+        ...(typePage === "AboutPage" ? { mainEntity: { "@id": `${SITE}/#organisation` } } : {}),
+        primaryImageOfPage: { "@type": "ImageObject", url: imageAbsolue, width: 1200, height: 630 },
+        dateModified: modifiee.toISOString(),
+        ...(accueil ? {} : { breadcrumb: { "@id": `${canonique}#fil` } }),
+      }
+    : null;
+const tout = [...communes, ...(pageWeb ? [pageWeb] : []), ...propres];
 const jsonLd = tout.length ? JSON.stringify(tout) : null;
 const { latitude, longitude } = festival.lieu;
 // L'affiche (accueil) ou l'image de la page (photo + titre de la page)
@@ -111,6 +144,7 @@ const altImage =
     {verification.google && <meta name="google-site-verification" content={verification.google} />}
     {verification.bing && <meta name="msvalidate.01" content={verification.bing} />}
     <link rel="alternate" type="text/plain" title="Résumé du festival pour les assistants IA" href="/llms.txt" />
+    <link rel="alternate" type="application/rss+xml" title="Actualités des Ragondins Farfelus" href="/rss.xml" />
     {
       /* Mesure d'audience sans cookie (GoatCounter), seulement si un code est réglé */
       mesureAudience && (
@@ -143,6 +177,6 @@ const altImage =
     <main id="contenu">
       <slot />
     </main>
-    {!epure && <PiedDePage />}
+    {!epure && <PiedDePage miseAJour={indexer ? modifiee : undefined} />}
   </body>
 </html>

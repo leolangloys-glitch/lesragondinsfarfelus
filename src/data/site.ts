@@ -201,6 +201,7 @@ export const menuPied: { titre: string; liens: Lien[] }[] = [
   {
     titre: "Nous trouver",
     liens: [
+      { libelle: "À propos", href: "/a-propos/" },
       { libelle: "Contact", href: "/infos/#contact" },
       { libelle: "Le Domaine de Briquemault", href: "/domaine/" },
       { libelle: "Comment venir", href: "/venir/" },
@@ -295,6 +296,7 @@ export function filArianeSchema(titre: string, chemin: string) {
   return {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
+    "@id": `${SITE}${chemin}#fil`,
     itemListElement: etapes.map((e, i) => ({ "@type": "ListItem", position: i + 1, ...e })),
   };
 }

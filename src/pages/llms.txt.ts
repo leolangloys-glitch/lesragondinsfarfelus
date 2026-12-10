@@ -71,6 +71,7 @@ ${distances}
 ## Pages
 
 - [Accueil](${SITE}/) : présentation du festival
+- [À propos](${SITE}/a-propos/) : qui organise le festival (association 7 DE COEUR), son histoire, ses engagements
 - [Programmation](${SITE}/programmation/) : les trois jours, la musique et la magie, et le concours du meilleur costume sur le thème de la magie (au sens large : LED, paillettes, couleurs ; les déguisements les plus créatifs sont choisis)
 - [Billetterie](${SITE}/billetterie/) : pass 1, 2 ou 3 jours, camping possible avec tous les pass, gratuités
 - [Venir au festival](${SITE}/venir/) : itinéraires depuis Paris, Orléans, Montargis, Gien, Auxerre…
@@ -86,6 +87,8 @@ ${distances}
 - [Les newsletters](${SITE}/lettres/)
 
 Version complète du site en texte (toutes les pages) : ${SITE}/llms-full.txt
+Actualités (newsletters et artistes annoncés, flux RSS) : ${SITE}/rss.xml
+Mis à jour le ${new Date().toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Paris" })}.
 `;
   return new Response(texte, { headers: { "Content-Type": "text/plain; charset=utf-8" } });
 };

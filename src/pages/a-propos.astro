@@ -1,0 +1,278 @@
+---
+// À propos : qui organise le festival, son histoire, ses engagements.
+// Page « entité » : elle répond aux questions « qui est derrière ? » de Google
+// et des assistants IA. Uniquement des faits confirmés par l'équipe (CLAUDE.md).
+import Base from "../layouts/Base.astro";
+import EnTetePage from "../components/EnTetePage.astro";
+import Faq from "../components/Faq.astro";
+import { contact, faqSchema, festival, liensExternes, mesureAudience, organisationSchema, pseudoInstagram } from "../data/site";
+import partenaires from "../data/partenaires.json";
+
+const questions = [
+  {
+    q: "Qui organise le festival Les Ragondins Farfelus ?",
+    r: `L'association ${festival.editeur}, association déclarée (loi 1901) dont le siège est à la mairie de Sainte-Geneviève-des-Bois (Loiret). Elle organise le festival et édite ce site, avec une équipe de bénévoles.`,
+  },
+  {
+    q: "Où et quand a lieu le festival ?",
+    r: `Au ${festival.lieu.nom}, ${festival.lieu.rue}, ${festival.lieu.codePostal} ${festival.lieu.commune} (Loiret), les ${festival.dates.affichage}. La première édition a eu lieu les 30 et 31 mai 2026.`,
+  },
+  {
+    q: "Le festival est-il organisé par le Domaine de Briquemault ?",
+    r: `Le festival est organisé par l'association ${festival.editeur} et se déroule au ${festival.lieu.nom}, partenaire du festival depuis la première édition. Le domaine a son propre site : ${festival.lieu.site.replace("https://", "")}.`,
+  },
+  {
+    q: "Comment être sûr d'être sur le site officiel ?",
+    r: `Le seul site officiel du festival de musique et de magie du Domaine de Briquemault est lesragondinsfarfelus.com, et son compte Instagram officiel est ${pseudoInstagram || "@lesragondinsfarfelus"}. D'autres événements portent un nom proche : vérifiez toujours le lieu (Loiret) et les dates (${festival.dates.affichage}).`,
+  },
+  {
+    q: "Comment soutenir le festival ?",
+    r: "En devenant bénévole, en devenant partenaire ou mécène (l'association est éligible au mécénat : réduction d'impôt de 60 % du don pour les entreprises, 66 % pour les particuliers), ou tout simplement en venant et en parlant du festival autour de vous.",
+  },
+];
+
+const histoire = [
+  {
+    quand: "Mai 2026",
+    titre: "Le miroir s'ouvre pour la première fois",
+    texte:
+      "Première édition, les 30 et 31 mai 2026 : deux jours de concerts et de DJ sets, avec le pianiste Francis Lockwood en parrain, de la magie de tout près pendant les deux jours, un spectacle de magie sur scène et des projections lumineuses sur le manoir.",
+    lien: { href: "/edition-2026/", texte: "Revivre l'édition 2026" },
+  },
+  {
+    quand: "Décembre 2026",
+    titre: "Le cabinet de curiosités",
+    texte: "Six expériences à vivre en ligne pour patienter : jeu des gobelets, horoscope de la boule de cristal, platine, légende, boutique et quiz.",
+    lien: { href: "/cabinet/", texte: "Entrer dans le cabinet" },
+  },
+  {
+    quand: "Mai 2027",
+    titre: "Trois jours, et le château fort illuminé",
+    texte:
+      "Deuxième édition, les 28, 29 et 30 mai 2027 : 24 groupes, artistes et DJ, 13 à 15 magiciens, et une nouveauté : le château fort illuminé, avec une scène sur pilotis.",
+    lien: { href: "/programmation/", texte: "Voir la programmation" },
+  },
+];
+
+const nbPartenaires = partenaires.liste.length;
+---
+
+<Base
+  titre="À propos du festival et de l'association"
+  nomCourt="À propos"
+  typePage="AboutPage"
+  donneesStructurees={[organisationSchema(), faqSchema(questions)]}
+  description="Qui organise Les Ragondins Farfelus ? L'association 7 DE COEUR, son festival de musique et de magie au Domaine de Briquemault (Loiret), son histoire."
+>
+  <EnTetePage
+    surtitre="À propos du festival"
+    titre="Qui se cache derrière le miroir ?"
+    intro="Un festival de musique et de magie né en 2026 au cœur du Loiret, porté par une association et une équipe de bénévoles."
+  />
+
+  <section class="section fond-nuit" aria-labelledby="titre-bref">
+    <div class="contenu a-propos__deux">
+      <div class="texte-long">
+        <h2 id="titre-bref">En quelques mots</h2>
+        <p>
+          <strong>{festival.nom}</strong> est un festival de musique et de magie organisé au printemps au {festival.lieu.nom}, à {
+            festival.lieu.commune
+          } (Loiret), entre Montargis et Gien, à environ 1 h 30 de Paris. Notre ambition&nbsp;: vous faire vivre une expérience immersive
+          où la musique rencontre l'illusion.
+        </p>
+        <p>
+          Il est organisé par l'association <strong>{festival.editeur}</strong>, association déclarée (loi 1901) dont le siège est à la mairie
+          de Sainte-Geneviève-des-Bois. Elle édite aussi ce site. L'association est éligible au mécénat&nbsp;: les dons des entreprises et des
+          particuliers ouvrent droit à une réduction d'impôt (<a href="/partenaires/">devenir partenaire</a>).
+        </p>
+      </div>
+      <dl class="a-propos__fiche">
+        <div><dt>Organisateur</dt><dd>Association {festival.editeur}</dd></div>
+        <div><dt>1<sup>re</sup> édition</dt><dd>30 et 31 mai 2026</dd></div>
+        <div><dt>2<sup>e</sup> édition</dt><dd>{festival.dates.affichage}</dd></div>
+        <div><dt>Lieu</dt><dd>{festival.lieu.nom}, {festival.lieu.codePostal} {festival.lieu.commune}</dd></div>
+        <div><dt>Musique</dt><dd>DJ sets, pop, rock et électro</dd></div>
+        <div><dt>Magie</dt><dd>Sur scène et en close-up</dd></div>
+        <div><dt>Identité visuelle</dt><dd>{festival.graphiste}</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="section fond-vert" aria-labelledby="titre-histoire">
+    <div class="contenu">
+      <div class="titre-section">
+        <span class="surtitre">Notre histoire</span>
+        <h2 id="titre-histoire">Une fois par an, le miroir se rouvre</h2>
+      </div>
+      <ol class="a-propos__frise">
+        {
+          histoire.map((h) => (
+            <li>
+              <p class="a-propos__quand">{h.quand}</p>
+              <h3>{h.titre}</h3>
+              <p>{h.texte}</p>
+              <a href={h.lien.href}>{h.lien.texte}</a>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <section class="section fond-nuit" aria-labelledby="titre-anime">
+    <div class="contenu">
+      <div class="titre-section">
+        <span class="surtitre">Ce qui nous anime</span>
+        <h2 id="titre-anime">La musique rencontre l'illusion</h2>
+      </div>
+      <div class="grille">
+        <div class="carte">
+          <h3>Deux plateaux</h3>
+          <p>
+            La musique (DJ sets, pop, rock et électro) et la magie&nbsp;: une magie fun, impressionnante et pleine de surprises, sur scène et en
+            close-up, de tout près, au milieu du public.
+          </p>
+        </div>
+        <div class="carte">
+          <h3>Un lieu hors du temps</h3>
+          <p>
+            Dix hectares au bord du Loing, les ruines d'un château fort entouré de douves, une orangerie de verre, un théâtre de verdure.{" "}
+            <a href="/domaine/">Découvrir le domaine</a>
+          </p>
+        </div>
+        <div class="carte">
+          <h3>Un monde à part</h3>
+          <p>
+            Un univers mystérieux et onirique qui s'éveille une fois par an, dessiné par la graphiste {festival.graphiste}&nbsp;: le miroir doré,
+            le sol en damier, les étoiles.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section fond-vert" aria-labelledby="titre-engagements">
+    <div class="contenu texte-long">
+      <h2 id="titre-engagements">Nos engagements</h2>
+      <ul>
+        <li>
+          <strong>Ouvert à tous</strong>&nbsp;: en 2026, l'entrée était gratuite pour les moins de 11 ans et les personnes en situation de
+          handicap ; les conditions 2027 sont précisées sur la <a href="/billetterie/">billetterie</a>. Le site est pensé pour être lisible par
+          tous (contrastes, clavier, lecteurs d'écran, animations réduites).
+        </li>
+        <li>
+          <strong>Ancré dans le Loiret</strong>&nbsp;: {nbPartenaires} partenaires en 2026, dont les communes de Sainte-Geneviève-des-Bois et de
+          Châtillon-Coligny et des entreprises de la région (<a href="/partenaires/">nos partenaires</a>).
+        </li>
+        <li>
+          <strong>Porté par des bénévoles</strong>&nbsp;: accueil, bar, scènes, décors, montage… le festival vit grâce à eux (<a href="/benevoles/"
+            >rejoindre la troupe</a
+          >).
+        </li>
+        <li>
+          <strong>Respect de votre vie privée</strong>&nbsp;: aucun cookie publicitaire sur ce site{
+            mesureAudience ? ", une mesure d'audience anonyme et sans cookie" : " ni outil de suivi"
+          }, et les photos sont retirées ou floutées sur simple demande (<a href="/confidentialite/">confidentialité</a>).
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section fond-nuit" aria-labelledby="titre-contact-apropos">
+    <div class="contenu">
+      <div class="titre-section">
+        <span class="surtitre">Nous écrire</span>
+        <h2 id="titre-contact-apropos">Une question, une idée, une envie de nous rejoindre&nbsp;?</h2>
+      </div>
+      <div class="boutons">
+        <a class="bouton bouton--rose" href={`mailto:${contact}`}>Nous écrire</a>
+        {
+          liensExternes.instagram && (
+            <a class="bouton bouton--contour" href={liensExternes.instagram} rel="noopener" data-goatcounter-click="clic-instagram-a-propos">
+              Instagram {pseudoInstagram}
+            </a>
+          )
+        }
+        <a class="bouton bouton--contour" href="/presse/">Espace presse</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section fond-vert" aria-labelledby="titre-faq-apropos">
+    <div class="contenu">
+      <div class="titre-section">
+        <span class="surtitre">Questions fréquentes</span>
+        <h2 id="titre-faq-apropos">Tout savoir sur le festival</h2>
+      </div>
+      <Faq questions={questions} />
+    </div>
+  </section>
+</Base>
+
+<style>
+  .a-propos__deux {
+    display: grid;
+    gap: 2.5rem;
+    align-items: start;
+  }
+
+  @media (min-width: 900px) {
+    .a-propos__deux {
+      grid-template-columns: 1.4fr 1fr;
+    }
+  }
+
+  .a-propos__fiche {
+    margin: 0;
+    padding: 1.5rem 1.75rem;
+    border: 1.5px solid rgba(243, 226, 176, 0.45);
+    border-radius: var(--rayon);
+    display: grid;
+    gap: 0.9rem;
+  }
+
+  .a-propos__fiche div {
+    display: grid;
+    gap: 0.1rem;
+  }
+
+  .a-propos__fiche dt {
+    font-size: 0.8rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--or, #f3e2b0);
+  }
+
+  .a-propos__fiche dd {
+    margin: 0;
+  }
+
+  .a-propos__frise {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 1.5rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  }
+
+  .a-propos__frise li {
+    position: relative;
+    padding: 1.5rem 1.5rem 1.5rem 1.75rem;
+    border-left: 3px solid var(--rose);
+    background: rgba(8, 61, 61, 0.45);
+    border-radius: 0 var(--rayon) var(--rayon) 0;
+  }
+
+  .a-propos__quand {
+    margin: 0;
+    font-size: 0.85rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--rose);
+  }
+
+  .a-propos__frise h3 {
+    margin: 0.35rem 0 0.5rem;
+  }
+</style>
