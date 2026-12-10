@@ -23,28 +23,6 @@ export interface Curiosite {
 
 export const curiosites: Curiosite[] = [
   {
-    slug: "gobelets",
-    nom: "Le jeu des gobelets",
-    etiquette: "Suivez la balle",
-    accroche: "Trois gobelets, une balle, un bonimenteur qui triche. Suivez bien.",
-    surtitre: "Jeu de magie en ligne",
-    titreSeo: "Jeu des gobelets : suivez la balle",
-    description:
-      "Le jeu des gobelets du festival Les Ragondins Farfelus : suivez la balle sous les gobelets… si vous pouvez. Un jeu de magie gratuit, sur téléphone.",
-    numero: "I",
-  },
-  {
-    slug: "boule-de-cristal",
-    nom: "La boule de cristal",
-    etiquette: "Votre horoscope du jour",
-    accroche: "Donnez votre signe : la boule lit votre avenir. Il change chaque jour, jusqu'au festival.",
-    surtitre: "L'horoscope de la voyante",
-    titreSeo: "Horoscope du jour : la boule de cristal",
-    description:
-      "Choisissez votre signe : la boule de cristal des Ragondins Farfelus lit votre horoscope du jour (amour, énergie, chance) et votre avenir au festival.",
-    numero: "II",
-  },
-  {
     slug: "platine",
     nom: "La platine enchantée",
     etiquette: "Composez votre morceau",
@@ -53,29 +31,18 @@ export const curiosites: Curiosite[] = [
     titreSeo: "Platine en ligne : rock, pop ou électro",
     description:
       "Guitares, basse, piano, batterie : composez votre boucle rock, pop ou électro et partagez-la. Le cabinet de curiosités des Ragondins Farfelus.",
-    numero: "III",
+    numero: "I",
   },
   {
-    slug: "legende",
-    nom: "Le grimoire",
-    etiquette: "La légende des Ragondins",
-    accroche: "Pourquoi un monde s'éveille-t-il une fois par an au bord du Loing ?",
-    surtitre: "La légende du festival",
-    titreSeo: "La légende du festival : le grimoire",
+    slug: "gobelets",
+    nom: "Le jeu des gobelets",
+    etiquette: "Suivez la balle",
+    accroche: "Trois gobelets, une balle, un bonimenteur qui triche. Suivez bien.",
+    surtitre: "Jeu de magie en ligne",
+    titreSeo: "Jeu des gobelets : suivez la balle",
     description:
-      "Le monde qui s'éveille une fois par an au Domaine de Briquemault : la légende du festival de musique et de magie, à lire dans le grimoire.",
-    numero: "IV",
-  },
-  {
-    slug: "boutique",
-    nom: "La boutique enchantée",
-    etiquette: "Les trésors sous le voile",
-    accroche: "Les trésors du festival dorment sous un voile. Pas touche… enfin, juste un peu.",
-    surtitre: "La boutique du festival",
-    titreSeo: "Boutique : t-shirts du festival",
-    description:
-      "La boutique enchantée des Ragondins Farfelus : t-shirts et trésors du festival encore sous le voile. Soyez prévenu de leur dévoilement et de l'ouverture.",
-    numero: "V",
+      "Le jeu des gobelets du festival Les Ragondins Farfelus : suivez la balle sous les gobelets… si vous pouvez. Un jeu de magie gratuit, sur téléphone.",
+    numero: "II",
   },
   {
     slug: "quel-festivalier-es-tu",
@@ -86,6 +53,39 @@ export const curiosites: Curiosite[] = [
     titreSeo: "Quiz : quel festivalier farfelu es-tu ?",
     description:
       "Le quiz du festival Les Ragondins Farfelus : sept questions pour savoir quel festivalier vous êtes, seul ou entre amis, et une image à partager.",
+    numero: "III",
+  },
+  {
+    slug: "boule-de-cristal",
+    nom: "La boule de cristal",
+    etiquette: "Votre horoscope du jour",
+    accroche: "Donnez votre signe : la boule lit votre avenir. Il change chaque jour, jusqu'au festival.",
+    surtitre: "L'horoscope de la voyante",
+    titreSeo: "Horoscope du jour : la boule de cristal",
+    description:
+      "Choisissez votre signe : la boule de cristal des Ragondins Farfelus lit votre horoscope du jour (amour, énergie, chance) et votre avenir au festival.",
+    numero: "IV",
+  },
+  {
+    slug: "legende",
+    nom: "Le grimoire",
+    etiquette: "La légende des Ragondins",
+    accroche: "Pourquoi un monde s'éveille-t-il une fois par an au bord du Loing ?",
+    surtitre: "La légende du festival",
+    titreSeo: "La légende du festival : le grimoire",
+    description:
+      "Le monde qui s'éveille une fois par an au Domaine de Briquemault : la légende du festival de musique et de magie, à lire dans le grimoire.",
+    numero: "V",
+  },
+  {
+    slug: "boutique",
+    nom: "La boutique enchantée",
+    etiquette: "Les trésors sous le voile",
+    accroche: "Les trésors du festival dorment sous un voile. Pas touche… enfin, juste un peu.",
+    surtitre: "La boutique du festival",
+    titreSeo: "Boutique : t-shirts du festival",
+    description:
+      "La boutique enchantée des Ragondins Farfelus : t-shirts et trésors du festival encore sous le voile. Soyez prévenu de leur dévoilement et de l'ouverture.",
     numero: "VI",
   },
 ];
