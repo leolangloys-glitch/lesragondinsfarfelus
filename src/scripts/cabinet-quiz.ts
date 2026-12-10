@@ -170,6 +170,8 @@ export function demarrerQuiz() {
 
   // ---------- Les questions ----------
   const blocsQuestions = $$<HTMLElement>("[data-question]");
+  // Les énoncés apparaissent dans le miroir, les réponses dessous
+  const enonces = $$<HTMLElement>("[data-enonce]");
   const gemmes = $$<HTMLElement>(".progres__gemmes li");
   const precedente = $<HTMLButtonElement>("[data-precedente]");
 
@@ -181,14 +183,14 @@ export function demarrerQuiz() {
       $("[data-passage-nom]").textContent = joueurs[i].nom;
       afficher("passage");
     } else {
-      montrerQuestion(0);
       afficher("question");
+      montrerQuestion(0);
     }
   };
 
   $("[data-passage-ok]").addEventListener("click", () => {
-    montrerQuestion(0);
     afficher("question");
+    montrerQuestion(0);
   });
 
   const montrerQuestion = (q: number) => {
@@ -197,6 +199,7 @@ export function demarrerQuiz() {
       b.hidden = i !== q;
       b.querySelectorAll(".reponse").forEach((r) => r.classList.remove("choisie"));
     });
+    enonces.forEach((e, i) => (e.hidden = i !== q));
     $("[data-num]").textContent = String(q + 1);
     $("[data-qui]").textContent = mode === "groupe" ? joueurs[joueur].nom : "";
     gemmes.forEach((g, i) => {
@@ -204,7 +207,12 @@ export function demarrerQuiz() {
       g.classList.toggle("en-cours", i === q);
     });
     precedente.hidden = q === 0;
-    blocsQuestions[q].querySelector<HTMLElement>(".question__titre")?.focus({ preventScroll: true });
+    const titre = enonces[q]?.querySelector<HTMLElement>(".question__titre");
+    // Sur téléphone, après un choix en bas de l'écran : remonter jusqu'au miroir
+    if (titre && titre.getBoundingClientRect().top < 72) {
+      (racine.closest("section") ?? racine).scrollIntoView({ behavior: moinsDAnimations() ? "auto" : "smooth", block: "start" });
+    }
+    titre?.focus({ preventScroll: true });
   };
 
   blocsQuestions.forEach((bloc, q) =>

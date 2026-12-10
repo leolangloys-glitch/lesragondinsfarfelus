@@ -1,182 +1,284 @@
 ---
-// Le grand miroir de poche du quiz : cadre doré ouvragé, ciel étoilé et brume
-// qui tourne dans la glace (elle s'agite pendant la révélation).
+// Le miroir de la graphiste (Cécilie Larroya), tel quel : son cadre doré
+// (cadre-or.webp, proportions gardées) et, dans l'ouverture, le fond de son
+// affiche (dégradé vert avec grain) et ses étoiles, à la même échelle et à la
+// même place que sur l'écran d'accueil. On ne fait que le poser, le mettre à
+// l'échelle et écrire dans l'ouverture (contenu passé en enfant).
+//
+// États (classe) : « miroir--trouble » (la brume monte et tourne),
+// « miroir--revele » (la brume se dissipe, le contenu apparaît, un reflet passe).
+import { CADRE, masqueOuverture } from "./ouverture";
+
 interface Props {
-  id: string;
+  /** « span » quand le miroir est dans un lien (vitrines) */
+  as?: "div" | "span";
+  class?: string;
+  /** Largeur affichée du miroir, pour choisir la bonne taille d'image */
+  sizes?: string;
+  loading?: "lazy" | "eager";
+  /** Grain de l'affiche dans la glace (inutile en tout petit) */
+  grain?: boolean;
 }
-const p = Astro.props.id;
-const etoiles = [
-  [92, 92, 1.6], [140, 84, 1.2], [118, 120, 2], [150, 134, 1.4], [86, 150, 1.2], [128, 176, 1.8], [100, 112, 1], [146, 104, 1.1],
-  [104, 200, 1.3], [138, 210, 1], [90, 182, 0.9], [120, 70, 1.2],
-];
+
+const { as: Tag = "div", class: classe, sizes = "(min-width: 56rem) 24rem, 76vw", loading = "lazy", grain = true } = Astro.props;
+const ciel = { src: "/brouillon/ciel-etoiles.webp", width: 1916, height: 836 };
 ---
 
-<svg class="miroir-magique" viewBox="0 0 240 320" aria-hidden="true" focusable="false">
-  <defs>
-    <linearGradient id={`${p}-or`} x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#fff4d2" />
-      <stop offset=".45" stop-color="#d8b36a" />
-      <stop offset="1" stop-color="#6e4f26" />
-    </linearGradient>
-    <radialGradient id={`${p}-glace`} cx=".45" cy=".38" r=".75">
-      <stop offset="0" stop-color="#1f7468" />
-      <stop offset=".55" stop-color="#083d3d" />
-      <stop offset="1" stop-color="#021614" />
-    </radialGradient>
-    <clipPath id={`${p}-verre`}><ellipse cx="120" cy="140" rx="64" ry="86" /></clipPath>
-    <filter id={`${p}-flou`} x="-50%" y="-50%" width="200%" height="200%">
-      <feGaussianBlur stdDeviation="9" />
-    </filter>
-    <linearGradient id={`${p}-reflet`} x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#fff" stop-opacity="0" />
-      <stop offset=".5" stop-color="#fff" stop-opacity=".4" />
-      <stop offset="1" stop-color="#fff" stop-opacity="0" />
-    </linearGradient>
-    <radialGradient id={`${p}-ombre`}>
-      <stop offset="0" stop-color="#000" stop-opacity=".55" />
-      <stop offset="1" stop-color="#000" stop-opacity="0" />
-    </radialGradient>
-  </defs>
-  <ellipse cx="120" cy="308" rx="60" ry="8" fill={`url(#${p}-ombre)`} />
-  <!-- Manche -->
-  <path d="M110 226h20l-4 18 6 6-6 6 4 40c0 7-20 7-20 0l4-40-6-6 6-6z" fill={`url(#${p}-or)`} stroke="#6e4f26" stroke-width="1" />
-  <circle cx="120" cy="298" r="8" fill={`url(#${p}-or)`} />
-  <!-- Cadre ouvragé -->
-  <ellipse cx="120" cy="140" rx="84" ry="106" fill={`url(#${p}-or)`} />
-  <ellipse cx="120" cy="140" rx="76" ry="98" fill="none" stroke="#6e4f26" stroke-width="1.6" />
-  <ellipse cx="120" cy="140" rx="80" ry="102" fill="none" stroke="#fff4d2" stroke-opacity=".45" stroke-width="1" />
-  <g fill={`url(#${p}-or)`} stroke="#6e4f26" stroke-width="1">
-    <path d="M120 18c-14 0-22 14-10 22h20c12-8 4-22-10-22z" />
-    <path d="M36 140c0-14-14-20-20-10v20c6 10 20 4 20-10zM204 140c0-14 14-20 20-10v20c-6 10-20 4-20-10z" />
-    <path d="M60 60c-10-8-22 0-16 10l10 8zM180 60c10-8 22 0 16 10l-10 8z" />
-  </g>
-  <circle cx="120" cy="27" r="7" fill="#ffa0cb" stroke="#fff" stroke-opacity=".6" />
-  <circle cx="26" cy="140" r="4" fill="#ffa0cb" />
-  <circle cx="214" cy="140" r="4" fill="#ffa0cb" />
-  <!-- La glace -->
-  <ellipse cx="120" cy="140" rx="67" ry="89" fill="#3a2810" />
-  <ellipse cx="120" cy="140" rx="64" ry="86" fill={`url(#${p}-glace)`} />
-  <g clip-path={`url(#${p}-verre)`}>
-    <g class="miroir-magique__etoiles" fill="#fff6d8">
-      {etoiles.map(([x, y, r]) => <circle cx={x} cy={y} r={r} />)}
-    </g>
-    <g class="miroir-magique__brume" filter={`url(#${p}-flou)`}>
-      <ellipse cx="96" cy="150" rx="46" ry="18" fill="#ffd6e8" opacity=".22" />
-      <ellipse cx="146" cy="124" rx="40" ry="16" fill="#bff0e4" opacity=".2" />
-      <ellipse cx="124" cy="186" rx="44" ry="14" fill="#fff1c9" opacity=".18" />
-    </g>
-    <g class="miroir-magique__brume miroir-magique__brume--2" filter={`url(#${p}-flou)`}>
-      <ellipse cx="120" cy="100" rx="38" ry="14" fill="#ffa0cb" opacity=".16" />
-      <ellipse cx="110" cy="200" rx="36" ry="12" fill="#bff0e4" opacity=".16" />
-    </g>
-    <text
-      class="miroir-magique__question"
-      x="120"
-      y="166"
-      text-anchor="middle"
-      font-family="Fraunces Variable, Georgia, serif"
-      font-weight="600"
-      font-size="84"
-      fill="#ffa0cb">?</text
-    >
-    <g transform="rotate(20 120 140)">
-      <rect class="miroir-magique__reflet" x="40" y="20" width="34" height="260" fill={`url(#${p}-reflet)`} />
-    </g>
-  </g>
-</svg>
+<Tag class:list={["miroir", classe, { "miroir--grain": grain }]} style={`--ouverture:${masqueOuverture}`}>
+  <Tag class="miroir__glace">
+    <img class="miroir__ciel" alt="" {...ciel} loading={loading} decoding="async" />
+    <img class="miroir__ciel miroir__ciel--bas" alt="" {...ciel} loading={loading} decoding="async" />
+    <Tag class="miroir__brume" aria-hidden="true"><Tag /><Tag /><Tag /></Tag>
+    <Tag class="miroir__reflet" aria-hidden="true" />
+    {
+      Astro.slots.has("default") && (
+        <Tag class="miroir__contenu">
+          <slot />
+        </Tag>
+      )
+    }
+  </Tag>
+  <img
+    class="miroir__cadre"
+    src="/brouillon/cadre-or-840.webp"
+    srcset="/brouillon/cadre-or-500.webp 500w, /brouillon/cadre-or-840.webp 840w, /brouillon/cadre-or.webp 1007w"
+    sizes={sizes}
+    width={CADRE.largeur}
+    height={CADRE.hauteur}
+    alt=""
+    loading={loading}
+    decoding="async"
+  />
+</Tag>
 
 <style>
-  .miroir-magique {
+  .miroir {
+    position: relative;
+    isolation: isolate;
     display: block;
+    aspect-ratio: 1007 / 1292;
+    container-type: inline-size;
+  }
+
+  /* Ombre douce sous le miroir, pour le détacher du velours */
+  .miroir::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 8% 2% -3%;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0));
+  }
+
+  /* La glace : l'ouverture exacte du cadre, avec le fond de l'affiche (même
+     dégradé, même centre et même rayon, rapportés à la largeur du cadre). */
+  .miroir__glace {
+    position: absolute;
+    inset: 0;
+    display: block;
+    overflow: hidden;
+    -webkit-mask: var(--ouverture) 0 0 / 100% 100% no-repeat;
+    mask: var(--ouverture) 0 0 / 100% 100% no-repeat;
+    background: radial-gradient(
+      ellipse 81.351% 63.406% at 50.02% 47.58%,
+      #2e776f 0%,
+      #24665f 23%,
+      #19524e 44%,
+      #113d3a 65%,
+      #0b2b2b 83%,
+      #072223 100%
+    );
+  }
+
+  .miroir--grain .miroir__glace {
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.07 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)'/%3E%3C/svg%3E"),
+      radial-gradient(
+        ellipse 81.351% 63.406% at 50.02% 47.58%,
+        #2e776f 0%,
+        #24665f 23%,
+        #19524e 44%,
+        #113d3a 65%,
+        #0b2b2b 83%,
+        #072223 100%
+      );
+  }
+
+  /* Ses étoiles : une tuile de 2,99 largeurs de cadre, placée comme sur
+     l'accueil (et une seconde dessous pour le bas de l'ouverture). */
+  .miroir__ciel {
+    position: absolute;
+    left: -96.514%;
+    top: -6.0826%;
+    width: 299.076%;
+    max-width: none;
+    height: 101.708%;
+    pointer-events: none;
+  }
+
+  .miroir__ciel--bas {
+    top: 95.625%;
+  }
+
+  .miroir__cadre {
+    position: absolute;
+    inset: 0;
     width: 100%;
-    height: auto;
-    overflow: visible;
-    filter: drop-shadow(0 18px 30px rgba(0, 0, 0, 0.5)) drop-shadow(0 0 40px rgba(255, 214, 150, 0.18));
+    height: 100%;
+    pointer-events: none;
+    filter: drop-shadow(0 0 6cqw rgba(243, 226, 176, 0.14));
   }
 
-  .miroir-magique__brume {
-    transform-box: fill-box;
-    transform-origin: center;
-    animation: brume-tourne 14s linear infinite;
+  /* Ce qui apparaît dans le miroir */
+  .miroir__contenu {
+    position: absolute;
+    inset: var(--miroir-contenu, 22% 12% 17%);
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    text-align: center;
   }
 
-  .miroir-magique__brume--2 {
-    animation-duration: 20s;
-    animation-direction: reverse;
+  /* ---------- Brume et reflet ---------- */
+  .miroir__brume {
+    position: absolute;
+    inset: 0;
+    display: block;
+    opacity: 0;
+    pointer-events: none;
   }
 
-  .miroir-magique__question {
-    opacity: 0.2;
-    animation: question-respire 4s ease-in-out infinite;
+  .miroir__brume > * {
+    position: absolute;
+    display: block;
+    width: 95%;
+    height: 48%;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(255, 214, 232, 0.55), rgba(255, 214, 232, 0));
+    animation: miroir-brume 9s ease-in-out infinite alternate;
   }
 
-  .miroir-magique__etoiles {
-    animation: etoiles-scintillent 3s ease-in-out infinite alternate;
+  .miroir__brume > :nth-child(1) {
+    left: -18%;
+    top: 14%;
   }
 
-  .miroir-magique__reflet {
-    animation: reflet-passe 6s var(--ease-magie, ease) infinite;
+  .miroir__brume > :nth-child(2) {
+    right: -22%;
+    top: 38%;
+    background: radial-gradient(closest-side, rgba(191, 240, 228, 0.45), rgba(191, 240, 228, 0));
+    animation-duration: 11s;
+    animation-direction: alternate-reverse;
   }
 
-  @keyframes brume-tourne {
+  .miroir__brume > :nth-child(3) {
+    left: 4%;
+    top: 58%;
+    background: radial-gradient(closest-side, rgba(255, 246, 216, 0.5), rgba(255, 246, 216, 0));
+    animation-duration: 13s;
+  }
+
+  @keyframes miroir-brume {
+    from {
+      transform: translate(-10%, 5%) scale(1);
+    }
     to {
-      transform: rotate(360deg);
+      transform: translate(12%, -7%) scale(1.3);
     }
   }
 
-  @keyframes question-respire {
-    50% {
-      opacity: 0.34;
-    }
+  .miroir__reflet {
+    position: absolute;
+    inset: -10% -70%;
+    display: block;
+    opacity: 0;
+    pointer-events: none;
+    background: linear-gradient(
+      105deg,
+      rgba(255, 255, 255, 0) 42%,
+      rgba(255, 255, 255, 0.16) 48%,
+      rgba(255, 255, 255, 0.05) 51%,
+      rgba(255, 255, 255, 0) 56%
+    );
   }
 
-  @keyframes etoiles-scintillent {
+  @keyframes miroir-reflet {
+    from {
+      opacity: 1;
+      transform: translateX(-38%);
+    }
     to {
-      opacity: 0.55;
+      opacity: 1;
+      transform: translateX(38%);
     }
   }
 
-  @keyframes reflet-passe {
-    0%,
-    60% {
-      transform: translateX(-90px);
-    }
-    100% {
-      transform: translateX(200px);
+  /* Le miroir se trouble : la brume monte et tourne vite */
+  .miroir--trouble .miroir__brume {
+    animation: miroir-brume-monte 1.4s ease-out both;
+  }
+
+  .miroir--trouble .miroir__brume > * {
+    animation-duration: 1.6s;
+  }
+
+  .miroir--trouble .miroir__brume > :nth-child(2) {
+    animation-duration: 2.1s;
+  }
+
+  .miroir--trouble .miroir__brume > :nth-child(3) {
+    animation-duration: 2.6s;
+  }
+
+  @keyframes miroir-brume-monte {
+    to {
+      opacity: 1;
     }
   }
 
-  /* Pendant la révélation : la brume s'agite, la glace s'illumine */
-  :global(.revelation) .miroir-magique__brume {
-    animation-duration: 2.2s;
+  /* Le miroir révèle : la brume se dissipe, le contenu sort de la glace */
+  .miroir--revele .miroir__brume {
+    animation: miroir-brume-dissipe 1.9s ease-out both;
   }
 
-  :global(.revelation) .miroir-magique__brume--2 {
-    animation-duration: 3s;
+  .miroir--revele .miroir__contenu {
+    animation: miroir-apparait 1.5s 0.3s cubic-bezier(0.2, 0.7, 0.2, 1) both;
   }
 
-  :global(.revelation) .miroir-magique__question {
-    animation: question-trouble 1.8s ease-in-out forwards;
+  .miroir--revele .miroir__reflet {
+    animation: miroir-reflet 1.3s 1.5s ease-in-out;
   }
 
-  @keyframes question-trouble {
-    0% {
-      opacity: 0.3;
+  @keyframes miroir-brume-dissipe {
+    from {
+      opacity: 1;
+      transform: scale(1);
     }
-    60% {
-      opacity: 0.6;
-    }
-    100% {
+    to {
       opacity: 0;
+      transform: scale(1.4);
+    }
+  }
+
+  @keyframes miroir-apparait {
+    from {
+      opacity: 0;
+      filter: blur(14px);
+      transform: scale(0.82);
+    }
+    60% {
+      opacity: 1;
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .miroir-magique__brume,
-    .miroir-magique__question,
-    .miroir-magique__etoiles,
-    .miroir-magique__reflet {
+    .miroir *,
+    .miroir {
       animation: none !important;
+    }
+
+    .miroir--trouble .miroir__brume {
+      opacity: 0.85;
     }
   }
 </style>
