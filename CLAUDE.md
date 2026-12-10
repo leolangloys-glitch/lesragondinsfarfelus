@@ -219,6 +219,18 @@ depuis les gares : à l'étude »), jamais « à compléter ».
     Données structurées `CreativeWork` (pas `WebApplication`, qui exige des
     notes d'utilisateurs). Poussière d'or limitée à la boule et aux grands
     écrans (vitesse). `ragondins.ts` et `EmblemeRagondin.astro` supprimés ;
+  - **platine (10/12/2026, Léo : « vraie musique »)** : vrais instruments
+    enregistrés, sous licences libres : batterie Virtuosity Drums, basse
+    Growlybass et guitare Emilyguitar (Karoryfer), boîte à rythmes FreePats
+    (CC0), piano Salamander Grand Piano V3 d'Alexander Holm (**CC BY 3.0 :
+    crédit obligatoire**, sous la platine et dans les mentions légales). Six
+    « planches » MP3 (1,3 Mo) dans `public/sons/platine/` avec
+    `LICENCES.txt`, chargées **seulement au premier lancement de la musique**
+    (« Accordage des instruments… »), synthèse en secours (échec ou plus de
+    7 s). Pas de banque GPL, NC ou BY-SA. Planches fabriquées par `prepare.py`
+    (notes de session, pas dans le dépôt) : en les refaisant, garder la marque
+    de synchronisation et les positions de `PLANCHES` dans
+    `cabinet-platine.ts` ;
   - **platine** : 6 pistes × 16 pas, motif partagé dans l'adresse `#m=…` ;
     rock (guitares saturées, basse, batterie, écho de salle) et pop (guitare
     claire, piano, basse, batterie douce, claps) en vrais instruments
