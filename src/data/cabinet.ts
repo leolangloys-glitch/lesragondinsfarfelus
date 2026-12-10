@@ -36,12 +36,12 @@ export const curiosites: Curiosite[] = [
   {
     slug: "boule-de-cristal",
     nom: "La boule de cristal",
-    etiquette: "Quel Ragondin es-tu ?",
-    accroche: "Trois questions, et la boule voit quel Ragondin sommeille en vous.",
-    surtitre: "Le test de la voyante",
-    titreSeo: "Boule de cristal : quel Ragondin es-tu ?",
+    etiquette: "Votre horoscope du jour",
+    accroche: "Donnez votre signe : la boule lit votre avenir. Il change chaque jour, jusqu'au festival.",
+    surtitre: "L'horoscope de la voyante",
+    titreSeo: "Horoscope du jour : la boule de cristal",
     description:
-      "Trois questions à la boule de cristal, et elle vous dit quel Ragondin Farfelu vous êtes, avec la prophécie de votre week-end au festival.",
+      "Choisissez votre signe : la boule de cristal des Ragondins Farfelus lit votre horoscope du jour (amour, énergie, chance) et votre avenir au festival.",
     numero: "II",
   },
   {
