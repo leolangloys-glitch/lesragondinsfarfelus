@@ -1,0 +1,88 @@
+---
+// La boutique : un t-shirt rose suspendu sous une cloche de verre, étiquette dorée.
+interface Props { id?: string }
+const p = Astro.props.id ?? "boutique";
+---
+
+<svg class="objet objet--boutique" viewBox="0 0 200 200" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id={`${p}-tshirt`} x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffd6e8" />
+      <stop offset=".55" stop-color="#ffa0cb" />
+      <stop offset="1" stop-color="#c76496" />
+    </linearGradient>
+    <linearGradient id={`${p}-or`} x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fbeec4" />
+      <stop offset=".5" stop-color="#d8b36a" />
+      <stop offset="1" stop-color="#6e4f26" />
+    </linearGradient>
+    <linearGradient id={`${p}-verre`} x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#d9fff5" stop-opacity=".22" />
+      <stop offset=".25" stop-color="#d9fff5" stop-opacity=".04" />
+      <stop offset=".8" stop-color="#d9fff5" stop-opacity=".02" />
+      <stop offset="1" stop-color="#d9fff5" stop-opacity=".18" />
+    </linearGradient>
+    <linearGradient id={`${p}-bois`} x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#14524a" />
+      <stop offset="1" stop-color="#042521" />
+    </linearGradient>
+    <radialGradient id={`${p}-ombre`}>
+      <stop offset="0" stop-color="#000" stop-opacity=".55" />
+      <stop offset="1" stop-color="#000" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+  <ellipse cx="100" cy="184" rx="62" ry="8" fill={`url(#${p}-ombre)`} />
+  <!-- Socle -->
+  <path d="M44 166h112l6 12H38z" fill={`url(#${p}-bois)`} stroke={`url(#${p}-or)`} stroke-width="1.4" />
+  <rect x="48" y="160" width="104" height="8" rx="2" fill={`url(#${p}-or)`} />
+  <!-- T-shirt suspendu -->
+  <g class="boutique__tshirt">
+    <path d="M100 44v8" stroke={`url(#${p}-or)`} stroke-width="2" />
+    <path d="M100 52c-3 0-4 3-2 5l2 2 2-2c2-2 1-5-2-5z" fill="none" stroke={`url(#${p}-or)`} stroke-width="1.6" />
+    <path d="M70 70l30-11 30 11" stroke={`url(#${p}-or)`} stroke-width="3" fill="none" stroke-linecap="round" />
+    <path d="M70 72l17-8c3 6 7 9 13 9s10-3 13-9l17 8 12 22-15 7-4-6v53H77v-53l-4 6-15-7z" fill={`url(#${p}-tshirt)`} stroke="#b9578a" stroke-width="1" stroke-linejoin="round" />
+    <path d="M87 64c3 6 7 9 13 9s10-3 13-9" stroke="#b9578a" stroke-width="2.2" fill="none" />
+    <!-- Emblème : arche et étoile -->
+    <path d="M91 118v-10a9 9 0 0 1 18 0v10z" fill="#083d3d" stroke={`url(#${p}-or)`} stroke-width="1.4" />
+    <path d="M100 103l1.6 3.8 3.8 1.6-3.8 1.6-1.6 3.8-1.6-3.8-3.8-1.6 3.8-1.6z" fill="#fbeec4" />
+    <path d="M80 100c4 20 2 40-3 54" stroke="#fff" stroke-opacity=".25" stroke-width="3" fill="none" />
+  </g>
+  <!-- Étiquette dorée -->
+  <g class="boutique__etiquette">
+    <path d="M128 96l18 10" stroke="#d8b36a" stroke-width="1" />
+    <path d="M144 102l20 4 2 14-20-4z" fill={`url(#${p}-or)`} stroke="#6e4f26" stroke-width=".6" />
+    <circle cx="148" cy="106" r="1.6" fill="#3a2810" />
+    <path d="M155 111l1 2.4 2.4 1-2.4 1-1 2.4-1-2.4-2.4-1 2.4-1z" fill="#3a2810" />
+  </g>
+  <!-- Cloche de verre -->
+  <path d="M50 162V96c0-38 22-58 50-58s50 20 50 58v66z" fill={`url(#${p}-verre)`} stroke="#d9fff5" stroke-opacity=".4" stroke-width="1.4" />
+  <path d="M60 150V98c0-26 12-44 30-50" stroke="#fff" stroke-opacity=".5" stroke-width="4" fill="none" stroke-linecap="round" />
+  <ellipse cx="100" cy="36" rx="9" ry="6" fill={`url(#${p}-or)`} />
+  <circle cx="100" cy="29" r="5" fill={`url(#${p}-or)`} />
+  <g class="objet__eclats" fill="#fbeec4">
+    <path d="M160 52l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" />
+    <path d="M36 110l1.4 3.6 3.6 1.4-3.6 1.4-1.4 3.6-1.4-3.6-3.6-1.4 3.6-1.4z" />
+  </g>
+</svg>
+
+<style>
+  .boutique__tshirt {
+    transform-origin: 100px 44px;
+    animation: boutique-balance 5s ease-in-out infinite;
+  }
+
+  .boutique__etiquette {
+    transform-origin: 128px 96px;
+    animation: boutique-balance 3.8s ease-in-out infinite reverse;
+  }
+
+  @keyframes boutique-balance {
+    0%,
+    100% {
+      transform: rotate(-2.5deg);
+    }
+    50% {
+      transform: rotate(2.5deg);
+    }
+  }
+</style>

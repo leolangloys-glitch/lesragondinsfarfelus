@@ -1,0 +1,132 @@
+---
+// Le grimoire ouvert : pages crème, lettrine, ruban rose, étincelles qui montent.
+interface Props { id?: string }
+const p = Astro.props.id ?? "grimoire";
+---
+
+<svg class="objet objet--grimoire" viewBox="0 0 200 200" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id={`${p}-page-g`} x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#e9d9b2" />
+      <stop offset=".85" stop-color="#fff8e6" />
+      <stop offset="1" stop-color="#d8c393" />
+    </linearGradient>
+    <linearGradient id={`${p}-page-d`} x1="1" y1="0" x2="0" y2="0">
+      <stop offset="0" stop-color="#e9d9b2" />
+      <stop offset=".85" stop-color="#fff8e6" />
+      <stop offset="1" stop-color="#d8c393" />
+    </linearGradient>
+    <linearGradient id={`${p}-cuir`} x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#14594f" />
+      <stop offset="1" stop-color="#03241f" />
+    </linearGradient>
+    <linearGradient id={`${p}-or`} x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fbeec4" />
+      <stop offset=".5" stop-color="#d8b36a" />
+      <stop offset="1" stop-color="#7c5a2b" />
+    </linearGradient>
+    <radialGradient id={`${p}-lueur`}>
+      <stop offset="0" stop-color="#fff1c9" stop-opacity=".8" />
+      <stop offset="1" stop-color="#fff1c9" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id={`${p}-ombre`}>
+      <stop offset="0" stop-color="#000" stop-opacity=".55" />
+      <stop offset="1" stop-color="#000" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+  <ellipse cx="100" cy="176" rx="80" ry="9" fill={`url(#${p}-ombre)`} />
+  <ellipse class="grimoire__lueur" cx="100" cy="98" rx="70" ry="44" fill={`url(#${p}-lueur)`} />
+  <!-- Couverture de cuir sous les pages -->
+  <path d="M14 152c30-10 60-10 86 2 26-12 56-12 86-2l-4 14c-28-8-56-8-82 4-26-12-54-12-82-4z" fill={`url(#${p}-cuir)`} stroke={`url(#${p}-or)`} stroke-width="1.4" />
+  <path d="M18 160l8 6M182 160l-8 6" stroke={`url(#${p}-or)`} stroke-width="4" stroke-linecap="round" />
+  <!-- Tranche des pages -->
+  <path d="M20 146c28-9 56-9 80 2 24-11 52-11 80-2v6c-28-9-56-9-80 2-24-11-52-11-80-2z" fill="#cdb789" />
+  <!-- Pages -->
+  <path d="M100 148c-22-12-50-12-80-2V64c30-10 58-10 80 2z" fill={`url(#${p}-page-g)`} />
+  <path d="M100 148c22-12 50-12 80-2V64c-30-10-58-10-80 2z" fill={`url(#${p}-page-d)`} />
+  <path d="M100 66v82" stroke="#b49a63" stroke-width="1.2" />
+  <!-- Lettrine et lignes -->
+  <rect x="32" y="76" width="22" height="24" rx="2" fill="#083d3d" stroke={`url(#${p}-or)`} stroke-width="1.2" />
+  <text x="36.5" y="95" font-family="Fraunces Variable, Georgia, serif" font-weight="700" font-size="19" fill="#fbeec4">R</text>
+  <g stroke="#7d6a45" stroke-opacity=".55" stroke-width="1.6" stroke-linecap="round">
+    <path d="M60 82h30M60 90h30M60 98h28M32 108h58M32 116h56M32 124h58M32 132h44" />
+    <path d="M112 76h56M112 84h54M112 92h56" />
+    <path d="M112 128h56M112 136h40" />
+  </g>
+  <!-- Petite enluminure : lune et étoile -->
+  <path d="M146 104a10 10 0 1 1-8-14 8 8 0 0 0 8 14z" fill={`url(#${p}-or)`} />
+  <path d="M126 100l1.6 4 4 1.6-4 1.6-1.6 4-1.6-4-4-1.6 4-1.6z" fill="#d9356c" />
+  <!-- Ruban marque-page -->
+  <path d="M104 148l0 30 5-6 5 6 0-32" fill="#ffa0cb" stroke="#c46a96" stroke-width=".8" />
+  <!-- Page qui se soulève -->
+  <path class="grimoire__page" d="M100 66c22-12 50-12 80-2v82c-30-10-58-10-80 2z" fill="#fffaf0" opacity=".9" />
+  <g class="objet__eclats" fill="#fbeec4">
+    <path class="grimoire__etincelle" d="M80 50l1.6 4 4 1.6-4 1.6-1.6 4-1.6-4-4-1.6 4-1.6z" />
+    <path class="grimoire__etincelle grimoire__etincelle--2" d="M118 40l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" />
+    <path class="grimoire__etincelle grimoire__etincelle--3" d="M100 30l1.2 3 3 1.2-3 1.2-1.2 3-1.2-3-3-1.2 3-1.2z" />
+  </g>
+</svg>
+
+<style>
+  .grimoire__page {
+    transform-origin: 100px 100px;
+    animation: grimoire-page 7s ease-in-out infinite;
+  }
+
+  .grimoire__etincelle {
+    animation: grimoire-monte 3.6s ease-in-out infinite;
+  }
+
+  .grimoire__etincelle--2 {
+    animation-delay: -1.2s;
+  }
+
+  .grimoire__etincelle--3 {
+    animation-delay: -2.4s;
+  }
+
+  .grimoire__lueur {
+    animation: grimoire-lueur 5s ease-in-out infinite;
+  }
+
+  @keyframes grimoire-page {
+    0%,
+    60%,
+    100% {
+      transform: scaleX(1);
+      opacity: 0;
+    }
+    70% {
+      opacity: 0.9;
+      transform: scaleX(0.55) skewY(-4deg);
+    }
+    85% {
+      opacity: 0.6;
+      transform: scaleX(-0.6) skewY(4deg);
+    }
+    95% {
+      opacity: 0;
+      transform: scaleX(-1);
+    }
+  }
+
+  @keyframes grimoire-monte {
+    0%,
+    100% {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+    50% {
+      opacity: 1;
+    }
+    90% {
+      transform: translateY(-8px);
+    }
+  }
+
+  @keyframes grimoire-lueur {
+    50% {
+      opacity: 0.55;
+    }
+  }
+</style>

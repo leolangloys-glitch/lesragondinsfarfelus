@@ -1,0 +1,232 @@
+/* ==========================================================================
+   Le cabinet de curiosités : matières communes (bois laqué, laiton, velours,
+   verre) partagées par la pièce et les six curiosités.
+   ========================================================================== */
+
+:root {
+  --bois: #062b28;
+  --bois-clair: #0d3f3a;
+  --bois-ombre: #021614;
+  --laiton-clair: #fbeec4;
+  --laiton: #d8b36a;
+  --laiton-fonce: #8a6431;
+  --velours: #4a1233;
+  --velours-clair: #7d2557;
+  --velours-vert: #0b3b33;
+  --lumiere: rgba(255, 228, 170, 0.55);
+  --ease-magie: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Fondu enchaîné entre la pièce et chaque curiosité (navigateurs récents) */
+@view-transition {
+  navigation: auto;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.45s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
+  }
+}
+
+/* ---------- Mur tendu de papier peint damassé ---------- */
+.mur-damasse {
+  background-color: #04201e;
+  background-image:
+    radial-gradient(ellipse 70% 55% at 50% 30%, rgba(255, 214, 150, 0.13), transparent 70%),
+    radial-gradient(ellipse 120% 80% at 50% 120%, rgba(0, 0, 0, 0.75), transparent 60%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='160' viewBox='0 0 120 160'%3E%3Cg fill='none' stroke='%23d8b36a' stroke-opacity='.11' stroke-width='1.4'%3E%3Cpath d='M60 8c10 14 26 18 26 36S70 66 60 80C50 66 34 62 34 44S50 22 60 8z'/%3E%3Cpath d='M60 26c5 7 12 10 12 18s-7 12-12 18c-5-6-12-10-12-18s7-11 12-18z'/%3E%3Cpath d='M0 88c10 14 26 18 26 36S10 146 0 160M120 88c-10 14-26 18-26 36s16 22 26 36'/%3E%3Ccircle cx='60' cy='120' r='3'/%3E%3Ccircle cx='0' cy='40' r='3'/%3E%3Ccircle cx='120' cy='40' r='3'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: auto, auto, 120px 160px;
+}
+
+/* ---------- Plaque de laiton gravée ---------- */
+.plaque {
+  position: relative;
+  display: inline-grid;
+  justify-items: center;
+  gap: 0.1rem;
+  padding: 0.45rem 1.1rem 0.5rem;
+  border-radius: 0.45rem;
+  color: #2a1b08;
+  text-align: center;
+  background:
+    linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.55) 45%, transparent 60%) -150% 0 / 250% 100% no-repeat,
+    linear-gradient(180deg, var(--laiton-clair), var(--laiton) 45%, var(--laiton-fonce));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.7),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.35),
+    0 2px 0 #3c2a10,
+    0 8px 18px rgba(0, 0, 0, 0.45);
+}
+
+/* Petites vis aux coins de la plaque */
+.plaque::before,
+.plaque::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 0.38rem;
+  height: 0.38rem;
+  margin-top: -0.19rem;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fff5d6, #8a6431 70%);
+  box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.4);
+}
+
+.plaque::before {
+  left: 0.4rem;
+}
+
+.plaque::after {
+  right: 0.4rem;
+}
+
+.plaque__numero {
+  font-family: var(--font-titre);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  opacity: 0.75;
+}
+
+.plaque__nom {
+  font-family: var(--font-titre);
+  font-weight: 650;
+  line-height: 1.15;
+  font-variation-settings: "SOFT" 100, "WONK" 1;
+}
+
+/* ---------- Bouton de laiton (actions des curiosités) ---------- */
+.bouton-laiton {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  min-height: 3.1rem;
+  padding: 0.75rem 1.7rem;
+  border: 0;
+  border-radius: 999px;
+  font: 650 1.02rem/1.1 var(--font-texte);
+  letter-spacing: 0.02em;
+  color: #241604;
+  text-decoration: none;
+  cursor: pointer;
+  background:
+    linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.6) 45%, transparent 60%) -150% 0 / 250% 100% no-repeat,
+    linear-gradient(180deg, var(--laiton-clair), var(--laiton) 50%, #a97b3d);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.75),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.25),
+    0 3px 0 #4a3412,
+    0 10px 24px rgba(0, 0, 0, 0.45);
+  transition: transform 0.25s var(--ease-magie), box-shadow 0.25s, background-position 0.9s var(--ease-magie);
+}
+
+.bouton-laiton:hover {
+  color: #241604;
+  background-position: 150% 0, 0 0;
+  transform: translateY(-2px);
+}
+
+.bouton-laiton:active {
+  transform: translateY(2px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.75),
+    0 1px 0 #4a3412,
+    0 4px 10px rgba(0, 0, 0, 0.45);
+}
+
+.bouton-laiton[disabled] {
+  cursor: default;
+  filter: grayscale(0.6) brightness(0.8);
+  transform: none;
+}
+
+.bouton-laiton--rose {
+  color: #3a0b22;
+  background:
+    linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.6) 45%, transparent 60%) -150% 0 / 250% 100% no-repeat,
+    linear-gradient(180deg, #ffe1ee, var(--rose) 50%, #d76d9d);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.75),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.2),
+    0 3px 0 #6b2147,
+    0 10px 24px rgba(0, 0, 0, 0.45);
+}
+
+.bouton-laiton--rose:hover {
+  color: #3a0b22;
+}
+
+.bouton-laiton--discret {
+  color: var(--laiton-clair);
+  background: rgba(8, 40, 36, 0.6);
+  box-shadow:
+    inset 0 0 0 1.5px rgba(216, 179, 106, 0.7),
+    0 8px 20px rgba(0, 0, 0, 0.35);
+}
+
+.bouton-laiton--discret:hover {
+  color: #fff;
+  background: rgba(216, 179, 106, 0.18);
+}
+
+/* ---------- Scène d'une curiosité : velours, projecteur, poussière d'or ---------- */
+.scene-velours {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 60% 45% at 50% 0%, rgba(255, 226, 170, 0.28), transparent 70%),
+    radial-gradient(ellipse 90% 70% at 50% 110%, rgba(0, 0, 0, 0.7), transparent 65%),
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.18) 0 2px, transparent 2px 22px, rgba(255, 255, 255, 0.025) 22px 24px, transparent 24px 46px),
+    linear-gradient(180deg, #0b3a35, #052523 60%, #031917);
+}
+
+/* Le faisceau du projecteur qui tombe du plafond */
+.scene-velours::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -10% 15% 20%;
+  background: conic-gradient(from 180deg at 50% 0%, transparent 160deg, rgba(255, 232, 186, 0.16) 172deg, rgba(255, 232, 186, 0.22) 180deg, rgba(255, 232, 186, 0.16) 188deg, transparent 200deg);
+  filter: blur(6px);
+  pointer-events: none;
+}
+
+/* ---------- Encadrement doré (bord fin + coins) ---------- */
+.cadre-dore {
+  position: relative;
+  border-radius: 1.2rem;
+  padding: clamp(1.25rem, 4vw, 2rem);
+  background: linear-gradient(180deg, rgba(10, 52, 47, 0.92), rgba(4, 30, 28, 0.94));
+  box-shadow:
+    inset 0 0 0 1px rgba(251, 238, 196, 0.5),
+    inset 0 0 0 5px rgba(6, 43, 40, 1),
+    inset 0 0 0 6px rgba(216, 179, 106, 0.45),
+    0 24px 60px rgba(0, 0, 0, 0.45);
+}
+
+/* ---------- Texte calligraphié (titres des curiosités) ---------- */
+.titre-grave {
+  font-family: var(--font-titre);
+  font-variation-settings: "SOFT" 100, "WONK" 1;
+  background: linear-gradient(180deg, #fff8df 0%, var(--laiton-clair) 35%, var(--laiton) 70%, #b98c4a 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-shadow: none;
+  filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.45));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bouton-laiton,
+  .plaque {
+    transition: none;
+  }
+}

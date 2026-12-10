@@ -1,0 +1,105 @@
+---
+// La platine enchantée : un disque qui tourne et un pavillon de gramophone doré.
+interface Props { id?: string }
+const p = Astro.props.id ?? "platine";
+---
+
+<svg class="objet objet--platine" viewBox="0 0 200 200" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id={`${p}-or`} x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fbeec4" />
+      <stop offset=".45" stop-color="#d8b36a" />
+      <stop offset="1" stop-color="#6e4f26" />
+    </linearGradient>
+    <radialGradient id={`${p}-pavillon`} cx=".35" cy=".4" r=".8">
+      <stop offset="0" stop-color="#ffd6e8" />
+      <stop offset=".55" stop-color="#ffa0cb" />
+      <stop offset="1" stop-color="#9c3e6c" />
+    </radialGradient>
+    <linearGradient id={`${p}-bois`} x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#14524a" />
+      <stop offset="1" stop-color="#042521" />
+    </linearGradient>
+    <radialGradient id={`${p}-disque`}>
+      <stop offset="0" stop-color="#2a2a2a" />
+      <stop offset="1" stop-color="#050505" />
+    </radialGradient>
+    <linearGradient id={`${p}-lumiere`} x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity="0" />
+      <stop offset=".5" stop-color="#fff" stop-opacity=".22" />
+      <stop offset="1" stop-color="#fff" stop-opacity="0" />
+    </linearGradient>
+    <radialGradient id={`${p}-ombre`}>
+      <stop offset="0" stop-color="#000" stop-opacity=".55" />
+      <stop offset="1" stop-color="#000" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+  <ellipse cx="100" cy="182" rx="70" ry="8" fill={`url(#${p}-ombre)`} />
+  <!-- Pavillon de gramophone, derrière le disque -->
+  <path d="M112 112c10-14 20-36 30-62 4-10 26-14 36-4 8 8 4 26-6 32-22 14-40 26-50 40z" fill={`url(#${p}-or)`} />
+  <path d="M146 52c6-6 22-8 28-2 6 6 2 20-6 25-10 6-26-4-26-12 0-4 1-8 4-11z" fill={`url(#${p}-pavillon)`} />
+  <path d="M150 58c4-3 12-4 16 0" stroke="#fff" stroke-opacity=".6" stroke-width="2" fill="none" stroke-linecap="round" />
+  <!-- Socle en bois laqué -->
+  <rect x="30" y="150" width="140" height="24" rx="6" fill={`url(#${p}-bois)`} stroke={`url(#${p}-or)`} stroke-width="1.6" />
+  <path d="M38 162h124" stroke="#d8b36a" stroke-opacity=".5" stroke-width=".8" />
+  <circle cx="150" cy="162" r="4" fill={`url(#${p}-or)`} />
+  <circle cx="138" cy="162" r="3" fill={`url(#${p}-or)`} />
+  <!-- Le disque (le centre tourne, les reflets restent) -->
+  <circle cx="84" cy="106" r="50" fill={`url(#${p}-disque)`} stroke="#d8b36a" stroke-opacity=".35" />
+  <g class="platine__tourne">
+    <circle cx="84" cy="106" r="44" fill="none" stroke="#333" stroke-width=".8" />
+    <circle cx="84" cy="106" r="38" fill="none" stroke="#2a2a2a" stroke-width=".8" />
+    <circle cx="84" cy="106" r="32" fill="none" stroke="#333" stroke-width=".8" />
+    <circle cx="84" cy="106" r="26" fill="none" stroke="#2a2a2a" stroke-width=".8" />
+    <circle cx="84" cy="106" r="16" fill="#ffa0cb" />
+    <circle cx="84" cy="106" r="16" fill="none" stroke="#d8b36a" stroke-width="1.2" />
+    <path d="M84 94l2.2 5.2 5.2 2.2-5.2 2.2-2.2 5.2-2.2-5.2-5.2-2.2 5.2-2.2z" fill="#083d3d" />
+    <circle cx="84" cy="106" r="2" fill="#fbeec4" />
+  </g>
+  <path d="M48 78a50 50 0 0 1 36-22" stroke={`url(#${p}-lumiere)`} stroke-width="18" fill="none" opacity=".7" />
+  <path d="M120 134a50 50 0 0 1-30 21" stroke={`url(#${p}-lumiere)`} stroke-width="14" fill="none" opacity=".5" />
+  <!-- Bras de lecture -->
+  <circle cx="142" cy="126" r="6" fill={`url(#${p}-or)`} />
+  <path d="M142 126l-14-34-14 6" stroke={`url(#${p}-or)`} stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  <!-- Notes qui s'envolent -->
+  <g class="platine__notes" fill="#fbeec4">
+    <path class="platine__note" d="M40 50v14a4 4 0 1 1-2-3.4V48l12-3v13a4 4 0 1 1-2-3.4V49z" />
+    <path class="platine__note platine__note--2" d="M126 30v12a3.6 3.6 0 1 1-2-3.1V28z" />
+  </g>
+</svg>
+
+<style>
+  .platine__tourne {
+    transform-origin: 84px 106px;
+    animation: platine-tourne 4s linear infinite;
+  }
+
+  .platine__note {
+    animation: platine-note 4.5s ease-in-out infinite;
+  }
+
+  .platine__note--2 {
+    animation-delay: -2.2s;
+  }
+
+  @keyframes platine-tourne {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  @keyframes platine-note {
+    0%,
+    100% {
+      opacity: 0;
+      transform: translate(0, 10px);
+    }
+    30%,
+    70% {
+      opacity: 1;
+    }
+    90% {
+      transform: translate(6px, -12px);
+    }
+  }
+</style>
