@@ -8,7 +8,7 @@
 import base64, re, sys, pathlib, shutil
 dist = pathlib.Path(sys.argv[1]); sortie = pathlib.Path(sys.argv[2])
 if sortie.exists(): shutil.rmtree(sortie)
-for dossier in ("brouillon", "medias", "monde", "photos"):
+for dossier in ("brouillon", "medias", "monde", "photos", "sons", "grimoire", "cabinet/rideaux"):
     if (dist / dossier).exists():
         shutil.copytree(dist / dossier, sortie / dossier)
 # Polices : les CSS sont écrites dans les pages (url(/_astro/…woff2)) -> copiées à côté
@@ -83,6 +83,8 @@ def reecrire(html, principale):
     html = re.sub(r'<link rel="stylesheet" href="([^"]+)">', lambda m: f"<style>{css_integre(m.group(1))}</style>", html)
     html = re.sub(r'<script type="module" src="([^"]+)"></script>', lambda m: js_integre(m.group(1)), html)
     html = html.replace("/brouillon/", "brouillon/").replace("/photos/", "photos/").replace('"/medias/', '"medias/').replace('href="/favicon.svg"', 'href="data:,"')
+    # Fichiers du site en chemins relatifs, partout (attributs, srcset, url(), scripts)
+    html = re.sub(r"(?<=[\s\"'`(,])/(medias|sons|grimoire|cabinet/rideaux)/", r"\1/", html)
     # Le service d'aperçu ne sert pas les .glb : on les publie en .glb.wasm (données binaires brutes)
     html = html.replace(".glb`", ".glb.wasm`")
     html = html.replace('"/monde"', '"monde"').replace('`/monde`', '`monde`').replace("/monde/", "monde/")
