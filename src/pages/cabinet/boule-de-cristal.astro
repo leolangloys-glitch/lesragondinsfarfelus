@@ -1,158 +1,237 @@
 ---
-// Vitrine II : la boule de cristal, « Quel Ragondin es-tu ? ». Trois
-// questions, la boule se trouble et révèle le Ragondin dans son verre, avec
-// sa prophécie pour le week-end et une image à partager.
+// Vitrine II : la boule de cristal, l'horoscope du jour de la voyante. On
+// choisit son signe (ou on donne son jour de naissance), la boule se trouble
+// et lit l'horoscope du jour : amour, énergie, chance, conseil, porte-bonheur,
+// nombre fétiche et avenir au festival. Il change chaque jour (heure de
+// Paris), le même pour tous les visiteurs d'un même signe. Données et calcul :
+// src/data/horoscope.ts ; scène : src/scripts/cabinet-boule.ts.
 import Curiosite from "../../layouts/Curiosite.astro";
 import Boule from "../../components/cabinet/boule-de-cristal/Boule.astro";
-import EmblemeRagondin from "../../components/cabinet/boule-de-cristal/EmblemeRagondin.astro";
+import SymboleSigne from "../../components/cabinet/boule-de-cristal/SymboleSigne.astro";
 import Decouverte from "../../components/cabinet/Decouverte.astro";
 import type { Question } from "../../components/Faq.astro";
 import { SITE, festival } from "../../data/site";
-import { nomRagondin, ordreRagondins, questionsBoule, ragondins } from "../../data/ragondins";
+import { MOIS, signes } from "../../data/horoscope";
 
 const slug = "boule-de-cristal";
-const chiffres = ["I", "II", "III"];
-const noms = ordreRagondins.map((id) => nomRagondin(ragondins[id]));
-const liste = `${noms.slice(0, -1).join(", ")} et ${noms.at(-1)}`;
+const ABREGES = ["janv.", "févr.", "mars", "avril", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
+const court = ([m, j]: [number, number]) => `${j === 1 ? "1er" : j} ${ABREGES[m - 1]}`;
+const rubriques = [
+  { id: "amour", nom: "Amour" },
+  { id: "energie", nom: "Énergie" },
+  { id: "chance", nom: "Chance" },
+];
+const ETOILE = "M10 1.6l2.5 5.4 5.9.7-4.4 4 1.2 5.8L10 14.6l-5.2 2.9L6 11.7l-4.4-4 5.9-.7z";
 
 const questions: Question[] = [
   {
-    q: "Comment la boule de cristal sait-elle quel Ragondin je suis ?",
-    r: "Trois questions, six Ragondins et une boule qui a fait de très longues études. Chaque réponse compte&nbsp;: changez-en une seule, et elle peut voir tout autre chose. Rejouez autant que vous voulez, elle ne se vexe jamais.",
+    q: "Comment la boule de cristal choisit-elle mon horoscope du jour ?",
+    r: "Chaque jour à minuit (heure de Paris), la boule compose un nouvel horoscope pour chacun des douze signes&nbsp;: amour, énergie et chance notés sur cinq étoiles, le conseil de la voyante, un porte-bonheur, un nombre fétiche et ce que le festival vous réserve. Tous les visiteurs d'un même signe lisent le même horoscope le même jour&nbsp;: comparez avec vos amis, puis revenez demain.",
   },
   {
-    q: "Quels sont les six Ragondins de la boule de cristal ?",
-    r: `${liste.charAt(0).toUpperCase()}${liste.slice(1)}. Chacun reçoit sa prophécie pour le week-end et le jour du festival qui lui va le mieux.`,
+    q: "Faut-il croire à l'horoscope de la boule ?",
+    r: "Pas une seconde, et c'est tout le plaisir&nbsp;! Il est écrit par l'équipe du festival pour vous faire sourire, comme un clin d'œil aux horoscopes des magazines. Ne prenez aucune décision importante sur ses conseils. Sa seule prédiction sûre&nbsp;: le festival a lieu du 28 au 30 mai 2027.",
   },
   {
-    q: "Mes réponses sont-elles enregistrées ?",
-    r: "Non. Tout reste dans la page, sur votre téléphone ou votre ordinateur&nbsp;: rien n'est envoyé. Seule la vitrine «&nbsp;découverte&nbsp;» est retenue par votre navigateur, pour le compteur du cabinet.",
+    q: "Je ne connais pas mon signe : comment le trouver ?",
+    r: "Touchez «&nbsp;Je ne connais pas mon signe&nbsp;» et indiquez votre jour et votre mois de naissance, sans l'année. Le signe est calculé dans la page&nbsp;: rien n'est envoyé. Seul le signe est retenu par votre navigateur, pour vous accueillir à votre prochaine visite. Anniversaire un 29 février&nbsp;? Vous êtes Poissons.",
   },
   {
-    q: "Quand et où a lieu le festival Les Ragondins Farfelus ?",
+    q: "Quand et où a lieu le festival Les Ragondins Farfelus ?",
     r: `Les ${festival.dates.affichage.toLowerCase()} au ${festival.lieu.nom}, à ${festival.lieu.commune} (Loiret), à 1&nbsp;h&nbsp;30 de Paris&nbsp;: <a href="/billetterie/">voir les pass</a>.`,
   },
 ];
 
-const quiz = {
+const horoscope = {
   "@context": "https://schema.org",
-  "@type": "Quiz",
-  "@id": `${SITE}/cabinet/${slug}/#quiz`,
-  name: "Quel Ragondin es-tu ? La boule de cristal des Ragondins Farfelus",
+  "@type": "CreativeWork",
+  "@id": `${SITE}/cabinet/${slug}/#horoscope`,
+  name: "L'horoscope du jour de la boule de cristal des Ragondins Farfelus",
   description:
-    "Trois questions à la boule de cristal pour savoir quel Ragondin Farfelu vous êtes parmi six, avec une prophécie pour le week-end du festival et une image à partager.",
+    "Un horoscope du jour gratuit et humoristique pour les douze signes du zodiaque : amour, énergie et chance, conseil de la voyante, porte-bonheur, nombre fétiche et prédiction pour le festival de musique et de magie. Il change chaque jour.",
   url: `${SITE}/cabinet/${slug}/`,
+  genre: "Horoscope humoristique",
   inLanguage: "fr-FR",
   isAccessibleForFree: true,
-  timeRequired: "PT1M",
-  educationalUse: "Divertissement",
+  interactivityType: "active",
   about: { "@id": `${SITE}/#festival` },
   isPartOf: { "@id": `${SITE}/cabinet/#cabinet` },
   publisher: { "@type": "Organization", "@id": `${SITE}/#organisation`, name: festival.nom },
 };
 ---
 
-<Curiosite slug={slug} questions={questions} donnees={[quiz]} image={`/partage/cabinet-${slug}.jpg`}>
-  <div slot="scene" class="voyance" data-voyance>
-    <canvas class="voyance__poussiere" aria-hidden="true"></canvas>
-
+<Curiosite slug={slug} questions={questions} donnees={[horoscope]} image={`/partage/cabinet-${slug}.jpg`}>
+  <div slot="scene" class="voyance" data-voyance data-debut={festival.dates.debut} data-fin={festival.dates.fin}>
+    <svg class="voyance__defs" width="0" height="0" aria-hidden="true" focusable="false">
+      <defs>
+        <linearGradient id="hz-or" x1="0" y1="4" x2="0" y2="44" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stop-color="#fff6d8"></stop>
+          <stop offset=".45" stop-color="#ecc77c"></stop>
+          <stop offset="1" stop-color="#b3843d"></stop>
+        </linearGradient>
+      </defs>
+    </svg>
     <div class="voyance__colonne-boule">
-      <button class="boule" type="button" data-boule disabled aria-label="Consulter la boule de cristal">
+      <!-- (poussière d'or autour de la boule seulement : une toile de la taille de toute la scène,
+           redessinée à chaque image, alourdissait trop la page sur téléphone) -->
+      <canvas class="voyance__poussiere" aria-hidden="true"></canvas>
+      <button class="boule" type="button" data-boule disabled aria-label="Lire mon horoscope du jour">
         <span class="boule__anneau" aria-hidden="true"></span>
         <Boule />
-        <span class="boule__ragondin" data-vision aria-hidden="true"></span>
+        <span class="boule__vision" data-vision aria-hidden="true"></span>
       </button>
       <p class="voyance__touchez" aria-hidden="true">Touchez la boule</p>
     </div>
 
     <div class="voyance__panneau">
       <div class="ami" data-ami hidden>
-        <span class="ami__embleme" data-ami-embleme></span>
-        <p class="ami__texte">Ton ami est <strong data-ami-nom></strong>. Et toi&nbsp;?</p>
+        <span class="ami__symbole" data-ami-symbole></span>
+        <p class="ami__texte">On vous envoie l'horoscope <strong data-ami-nom></strong>. Et vous, quel est votre signe&nbsp;?</p>
       </div>
-
-      <ol class="voyance__etapes" data-etapes aria-label="Les trois questions de la boule" hidden>
-        {
-          chiffres.map((c, i) => (
-            <li data-etape={i + 1}>
-              <span aria-hidden="true">{c}</span>
-              <span class="sr-only">Question {i + 1}</span>
-            </li>
-          ))
-        }
-      </ol>
 
       <div class="voyance__texte" data-texte aria-live="polite">
-        <p class="voyance__titre" data-titre tabindex="-1">La boule sait quel Ragondin tu&nbsp;es.</p>
-        <p class="voyance__aide" data-aide>Trois questions, et elle te dit tout.</p>
-      </div>
-
-      <div class="voyance__questions" data-questions hidden>
-        {
-          questionsBoule.map((qb, i) => (
-            <div class="question-boule" data-question={i} role="group" aria-labelledby={`qb-${i}`} hidden>
-              <p class="question-boule__titre" id={`qb-${i}`} tabindex="-1">
-                {qb.question}
-              </p>
-              <div class="lueurs">
-                {qb.reponses.map((r, j) => (
-                  <button class="lueur" type="button" data-reponse={j} style={`--i: ${j}`}>
-                    <svg class="lueur__etoile" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
-                      <path d="M10 1l2.6 6.4L19 10l-6.4 2.6L10 19l-2.6-6.4L1 10l6.4-2.6z" />
-                    </svg>
-                    <span>{r.texte}</span>
-                  </button>
-                ))}
-              </div>
-            </div>
-          ))
-        }
-      </div>
-
-      <div class="voyance__actions">
-        <button class="bouton-laiton" type="button" data-commencer>Consulter la boule</button>
-      </div>
-
-      <div class="verdict" data-verdict hidden>
-        <p class="sr-only" data-embleme-texte></p>
-        <div class="verdict__prophetie">
-          <p class="verdict__sur">Ta prophécie du week-end</p>
-          <p data-prophetie></p>
-        </div>
-        <p class="plaque verdict__plaque">
-          <span class="plaque__numero">Ton jour</span>
-          <span class="plaque__nom" data-jour></span>
+        <p class="voyance__titre" data-titre tabindex="-1">Quel est votre signe&nbsp;?</p>
+        <p class="voyance__aide" data-aide>
+          Touchez-le&nbsp;: la boule lit votre horoscope du jour. Il change chaque jour, jusqu'au festival.
         </p>
-        <p class="verdict__pourquoi" data-pourquoi></p>
-        <div class="voyance__fin">
-          <button class="bouton-laiton bouton-laiton--rose" type="button" data-partager-image>Partager mon Ragondin</button>
-          <button class="bouton-laiton bouton-laiton--discret" type="button" data-partager-lien>Défier un ami</button>
-          <a class="bouton-laiton" href="/billetterie/" data-goatcounter-click="clic-billetterie-boule">Voir les pass</a>
-          <button class="lien-rejouer" type="button" data-rejouer><span aria-hidden="true">↺</span> Rejouer</button>
-        </div>
-        <p class="voyance__statut" role="status" data-statut></p>
       </div>
+
+      <div class="choix" data-choix>
+        <ul class="signes" aria-label="Les douze signes du zodiaque">
+          {
+            signes.map((s) => (
+              <li>
+                <button class="signe" type="button" data-signe={s.id}>
+                  <span class="signe__medaille">
+                    <SymboleSigne trace={s.trace} />
+                  </span>
+                  <span class="signe__nom">{s.nom}</span>
+                  <span class="signe__dates">
+                    {court(s.du)} – {court(s.au)}
+                  </span>
+                  <span class="sr-only" data-le-mien></span>
+                </button>
+              </li>
+            ))
+          }
+        </ul>
+
+        <details class="anniversaire">
+          <summary>Je ne connais pas mon signe</summary>
+          <form class="anniversaire__formulaire" data-anniversaire novalidate>
+            <p class="anniversaire__aide">
+              Votre jour de naissance suffit, sans l'année&nbsp;: la boule trouve votre signe sur place. Rien n'est envoyé.
+            </p>
+            <div class="anniversaire__champs">
+              <label class="anniversaire__champ">
+                <span>Jour</span>
+                <select name="jour" required>
+                  <option value="">—</option>
+                  {Array.from({ length: 31 }, (_, i) => <option value={i + 1}>{i === 0 ? "1er" : i + 1}</option>)}
+                </select>
+              </label>
+              <label class="anniversaire__champ">
+                <span>Mois</span>
+                <select name="mois" required>
+                  <option value="">—</option>
+                  {MOIS.map((m, i) => <option value={i + 1}>{m}</option>)}
+                </select>
+              </label>
+              <button class="bouton-laiton bouton-laiton--discret" type="submit">Trouver mon signe</button>
+            </div>
+            <p class="anniversaire__erreur" data-erreur role="alert"></p>
+          </form>
+        </details>
+      </div>
+
+      <!-- ===== Carte du résultat : bloc autonome (balisage ici, styles « carte du résultat »
+           plus bas, remplie par remplir() dans cabinet-boule.ts), facile à remplacer ===== -->
+      <article class="horoscope" data-horoscope aria-labelledby="horoscope-titre" hidden>
+        <header class="horoscope__tete">
+          <span class="horoscope__medaille" data-h-symbole></span>
+          <div>
+            <h2 class="horoscope__titre" id="horoscope-titre" tabindex="-1">
+              <span class="horoscope__sur">Horoscope du jour</span>
+              <span class="horoscope__signe" data-h-nom></span>
+            </h2>
+            <p class="horoscope__date">
+              <span data-h-date></span>
+              <span class="horoscope__periode" data-h-periode></span>
+            </p>
+          </div>
+        </header>
+
+        <ul class="jauges">
+          {
+            rubriques.map((r) => (
+              <li class="jauge" data-rubrique={r.id}>
+                <p class="jauge__tete">
+                  <span class="jauge__nom">{r.nom}</span>
+                  <span class="etoiles" aria-hidden="true">
+                    {[0, 1, 2, 3, 4].map(() => (
+                      <svg viewBox="0 0 20 20" focusable="false">
+                        <path d={ETOILE} />
+                      </svg>
+                    ))}
+                  </span>
+                  <span class="sr-only" data-note></span>
+                </p>
+                <p class="jauge__texte" data-texte-rubrique></p>
+              </li>
+            ))
+          }
+        </ul>
+
+        <div class="conseil">
+          <p class="horoscope__etiquette">Le conseil de la voyante</p>
+          <p class="conseil__texte" data-h-conseil></p>
+        </div>
+
+        <dl class="talismans">
+          <div class="talisman">
+            <dt class="horoscope__etiquette">Porte-bonheur du jour</dt>
+            <dd data-h-porte></dd>
+          </div>
+          <div class="talisman talisman--nombre">
+            <dt class="horoscope__etiquette">Nombre fétiche</dt>
+            <dd data-h-nombre></dd>
+          </div>
+        </dl>
+
+        <div class="avenir">
+          <p class="horoscope__etiquette" data-h-avenir-titre>Votre avenir au festival</p>
+          <p class="avenir__texte" data-h-avenir></p>
+        </div>
+
+        <p class="compte" data-h-compte></p>
+
+        <div class="voyance__fin">
+          <button class="bouton-laiton bouton-laiton--rose" type="button" data-partager-image>Partager mon horoscope</button>
+          <button class="bouton-laiton bouton-laiton--discret" type="button" data-partager-lien>Envoyer à un ami</button>
+          <a class="bouton-laiton" href="/billetterie/" data-goatcounter-click="clic-billetterie-boule">Voir les pass</a>
+          <button class="lien-rejouer" type="button" data-changer>Changer de signe</button>
+        </div>
+        <p class="horoscope__demain">Revenez demain&nbsp;: votre horoscope change chaque jour.</p>
+        <p class="voyance__statut" role="status" data-statut></p>
+      </article>
+      <!-- ===== Fin de la carte du résultat ===== -->
 
       <Decouverte />
     </div>
 
-    <template id="ragondins-emblemes">
-      {ordreRagondins.map((id) => <EmblemeRagondin ragondin={id} />)}
-    </template>
-
     <noscript>
       <p class="voyance__sans-js">
-        La boule de cristal a besoin de JavaScript pour voir quel Ragondin vous êtes&nbsp;: activez-le, puis rechargez la
+        La boule de cristal a besoin de JavaScript pour lire votre horoscope du jour&nbsp;: activez-le, puis rechargez la
         page.
       </p>
     </noscript>
   </div>
 
-  <h2>Quel Ragondin es-tu&nbsp;? La boule de cristal du festival</h2>
+  <h2>L'horoscope du jour gratuit de la boule de cristal</h2>
   <p>
-    La boule de cristal du cabinet de curiosités pose trois questions et révèle quel Ragondin Farfelu vous êtes&nbsp;:{" "}
-    {liste}. Chaque Ragondin reçoit sa prophécie pour le week-end et le jour du festival qui lui va le mieux, avec une
-    image à partager en story. Un jeu gratuit d'une minute, avant le vrai festival de musique et de magie, les{" "}
+    Chaque jour, la boule de cristal du cabinet de curiosités lit un horoscope du jour gratuit pour les douze signes du
+    zodiaque&nbsp;: amour, énergie et chance, le conseil de la voyante, un porte-bonheur et ce que le festival vous
+    réserve. Un jeu pour sourire en attendant le vrai festival de musique et de magie, les{" "}
     {festival.dates.affichage.toLowerCase()} au {festival.lieu.nom} (Loiret)&nbsp;:{" "}
     <a href="/programmation/">voir la programmation</a>.
   </p>
@@ -176,20 +255,50 @@ const quiz = {
     .voyance {
       grid-template-columns: minmax(15rem, 0.8fr) 1.2fr;
     }
+
+    .voyance--horoscope {
+      align-items: start;
+    }
+
+    .voyance--horoscope .voyance__colonne-boule {
+      position: sticky;
+      top: calc(var(--hauteur-entete, 4.5rem) + 1.5rem);
+    }
+  }
+
+  .voyance__defs {
+    position: absolute;
+    width: 0;
+    height: 0;
+    overflow: hidden;
   }
 
   .voyance__poussiere {
     position: absolute;
-    inset: -2rem;
+    inset: -1.5rem -2rem;
     width: calc(100% + 4rem);
-    height: calc(100% + 4rem);
+    height: calc(100% + 3rem);
     pointer-events: none;
-    z-index: 0;
   }
 
-  .voyance > :not(canvas, svg) {
+  .voyance > :not(svg),
+  .voyance__colonne-boule > :not(canvas) {
     position: relative;
-    z-index: 1;
+  }
+
+  .voyance [hidden] {
+    display: none !important;
+  }
+
+  /* ---------- Les symboles dorés des signes ---------- */
+  .symbole-signe {
+    display: block;
+    overflow: visible;
+    fill: none;
+    stroke: url(#hz-or);
+    stroke-width: 3.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
   }
 
   /* ---------- La boule ---------- */
@@ -210,6 +319,7 @@ const quiz = {
     background: none;
     color: inherit;
     cursor: default;
+    scroll-margin-top: calc(var(--hauteur-entete, 4.5rem) + 1rem);
     -webkit-tap-highlight-color: transparent;
     filter: drop-shadow(0 18px 30px rgba(0, 0, 0, 0.5));
   }
@@ -297,68 +407,56 @@ const quiz = {
     animation-duration: 0.8s;
   }
 
-
   .voyance.voyance--vision .boule__brume {
     opacity: 0.55;
   }
 
-  /* ---------- Le panneau des consignes ---------- */
+  /* Le signe qui apparaît dans le verre */
+  .boule__vision {
+    position: absolute;
+    left: 50%;
+    top: 42.75%;
+    width: 38%;
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    opacity: 0;
+    scale: 0.3;
+    rotate: -30deg;
+    pointer-events: none;
+    transition:
+      opacity 1.2s var(--ease-magie),
+      scale 1.6s var(--ease-magie),
+      rotate 1.6s var(--ease-magie);
+  }
+
+  .boule__vision .symbole-signe {
+    width: 100%;
+    height: 100%;
+    stroke-width: 2.8;
+    filter: drop-shadow(0 0 5px rgba(255, 236, 200, 0.95)) drop-shadow(0 0 16px rgba(255, 160, 203, 0.7));
+  }
+
+  .voyance--vision .boule__vision {
+    opacity: 1;
+    scale: 1;
+    rotate: 0deg;
+    animation: vision-flotte 4s ease-in-out 1.6s infinite;
+  }
+
+  @keyframes vision-flotte {
+    50% {
+      translate: -50% -54%;
+    }
+  }
+
+  /* ---------- Les textes de la voyante ---------- */
   .voyance__panneau {
     display: grid;
     gap: 1rem;
     min-width: 0;
   }
 
-  .voyance__etapes {
-    display: flex;
-    justify-content: center;
-    gap: 0.45rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  @media (min-width: 56rem) {
-    .voyance__etapes {
-      justify-content: flex-start;
-    }
-  }
-
-  .voyance__etapes li {
-    display: grid;
-    place-items: center;
-    min-width: 2.3rem;
-    height: 2.3rem;
-    padding: 0 0.35rem;
-    border-radius: 999px;
-    font-family: var(--font-titre);
-    font-weight: 700;
-    font-size: 0.85rem;
-    color: var(--laiton);
-    background: rgba(2, 22, 20, 0.55);
-    box-shadow: inset 0 0 0 1px rgba(216, 179, 106, 0.45);
-    transition:
-      background 0.4s,
-      color 0.4s,
-      transform 0.4s var(--ease-magie);
-  }
-
-  .voyance__etapes .voyance__pastille--faite {
-    color: #2a1b08;
-    background: linear-gradient(180deg, var(--laiton-clair), var(--laiton));
-  }
-
-  .voyance__etapes .voyance__pastille--active {
-    color: #fff;
-    background: linear-gradient(180deg, #a2427a, #4a1233);
-    box-shadow:
-      inset 0 0 0 1.5px var(--laiton-clair),
-      0 0 18px rgba(255, 160, 203, 0.4);
-    transform: scale(1.12);
-  }
-
   .voyance__texte {
-    min-height: 7.2rem;
     text-align: center;
     transition:
       opacity 0.2s,
@@ -380,78 +478,23 @@ const quiz = {
     margin: 0 0 0.4rem;
     font-family: var(--font-titre);
     font-size: clamp(1.4rem, 4.4vw, 1.95rem);
-    font-variation-settings: "SOFT" 100, "WONK" 1;
+    font-variation-settings:
+      "SOFT" 100,
+      "WONK" 1;
     line-height: 1.18;
     color: var(--laiton-clair);
+    text-wrap: balance;
+  }
+
+  .voyance__titre:focus {
+    outline: none;
   }
 
   .voyance__aide {
     margin: 0;
     color: var(--creme-doux);
     font-size: clamp(1rem, 2.4vw, 1.1rem);
-  }
-
-  .voyance__revele {
-    display: block;
-    margin-top: 0.2rem;
-    font-size: clamp(2.2rem, 8vw, 3.2rem);
-    line-height: 1.05;
-    background: linear-gradient(100deg, #fff8df 0%, var(--laiton-clair) 30%, var(--rose) 50%, var(--laiton-clair) 70%, #fff8df 100%)
-      0 0 / 250% 100%;
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-    filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.45));
-    animation: voyance-brille 3.2s linear infinite;
-  }
-
-  @keyframes voyance-brille {
-    to {
-      background-position: -250% 0;
-    }
-  }
-
-
-  .voyance [hidden] {
-    display: none !important;
-  }
-
-  /* ---------- Le Ragondin qui apparaît dans la boule ---------- */
-  .boule__ragondin {
-    position: absolute;
-    left: 50%;
-    top: 42.75%;
-    width: 46%;
-    aspect-ratio: 1;
-    translate: -50% -50%;
-    opacity: 0;
-    scale: 0.3;
-    rotate: -30deg;
-    pointer-events: none;
-    filter: drop-shadow(0 0 10px rgba(255, 214, 232, 0.85)) drop-shadow(0 0 24px rgba(255, 160, 203, 0.5));
-    transition:
-      opacity 1.2s var(--ease-magie),
-      scale 1.6s var(--ease-magie),
-      rotate 1.6s var(--ease-magie);
-  }
-
-  .boule__ragondin svg {
-    display: block;
-    width: 100%;
-    height: 100%;
-  }
-
-  .voyance--vision .boule__ragondin {
-    opacity: 0.95;
-    scale: 1;
-    rotate: 0deg;
-    animation: ragondin-flotte 4s ease-in-out 1.6s infinite;
-  }
-
-  @keyframes ragondin-flotte {
-    50% {
-      translate: -50% -54%;
-    }
+    text-wrap: balance;
   }
 
   /* ---------- L'ami qui a envoyé le lien ---------- */
@@ -473,19 +516,20 @@ const quiz = {
     }
   }
 
-  .ami__embleme {
+  .ami__symbole {
     flex: none;
-    width: 3rem;
-    height: 3rem;
+    display: grid;
+    place-items: center;
+    width: 2.8rem;
+    height: 2.8rem;
     border-radius: 50%;
-    background: radial-gradient(circle, #0d4a45, #042220);
+    background: radial-gradient(circle at 50% 35%, #0f4c47, #032320 70%);
     box-shadow: inset 0 0 0 1.5px var(--laiton);
   }
 
-  .ami__embleme svg {
-    display: block;
-    width: 100%;
-    height: 100%;
+  .ami__symbole .symbole-signe {
+    width: 60%;
+    height: 60%;
   }
 
   .ami__texte {
@@ -497,183 +541,469 @@ const quiz = {
     color: var(--rose);
   }
 
-  /* ---------- Les questions, en lueurs ---------- */
-  .voyance__questions {
+  /* ---------- Les douze signes ---------- */
+  .choix {
     display: grid;
+    gap: 1rem;
   }
 
-  .question-boule {
+  .signes {
     display: grid;
-    gap: 0.9rem;
-    animation: question-entre 0.5s var(--ease-magie) both;
-  }
-
-  @keyframes question-entre {
-    from {
-      opacity: 0;
-      transform: translateY(10px);
-    }
-  }
-
-  .question-boule__titre {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.55rem;
     margin: 0;
-    font-family: var(--font-titre);
-    font-size: clamp(1.35rem, 4.2vw, 1.8rem);
-    font-variation-settings: "SOFT" 100, "WONK" 1;
-    line-height: 1.2;
-    text-align: center;
-    color: var(--laiton-clair);
+    padding: 0;
+    list-style: none;
   }
 
-  .question-boule__titre:focus {
-    outline: none;
-  }
-
-  @media (min-width: 56rem) {
-    .question-boule__titre {
-      text-align: left;
+  @media (min-width: 34rem) {
+    .signes {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.7rem;
     }
   }
 
-  .lueurs {
+  .signes li {
     display: grid;
-    gap: 0.6rem;
   }
 
-  .lueur {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
+  .signe {
+    display: grid;
+    justify-items: center;
+    align-content: start;
+    gap: 0.25rem;
     width: 100%;
-    min-height: 3.2rem;
-    padding: 0.7rem 1.2rem 0.7rem 0.9rem;
+    padding: 0.75rem 0.25rem 0.65rem;
     border: 0;
-    border-radius: 1.6rem;
-    font: 500 clamp(0.98rem, 2.4vw, 1.05rem) / 1.35 var(--font-texte);
+    border-radius: 1rem;
+    font: inherit;
     color: var(--creme);
-    text-align: left;
+    text-align: center;
     cursor: pointer;
     background:
-      radial-gradient(120% 160% at 0% 50%, rgba(255, 160, 203, 0.2), transparent 55%),
+      radial-gradient(120% 80% at 50% 0%, rgba(255, 160, 203, 0.13), transparent 60%),
       rgba(3, 28, 26, 0.72);
-    box-shadow:
-      inset 0 0 0 1px rgba(216, 179, 106, 0.45),
-      0 0 18px rgba(127, 224, 204, 0.1);
-    animation: lueur-apparait 0.7s var(--ease-magie) both;
-    animation-delay: calc(var(--i) * 140ms);
+    box-shadow: inset 0 0 0 1px rgba(216, 179, 106, 0.42);
     transition:
-      background-color 0.3s,
-      box-shadow 0.3s,
-      transform 0.3s var(--ease-magie);
+      transform 0.3s var(--ease-magie),
+      box-shadow 0.3s;
   }
 
-  .lueur:hover,
-  .lueur:focus-visible {
-    transform: translateX(4px);
+  .signe:hover,
+  .signe:focus-visible {
+    transform: translateY(-3px);
     box-shadow:
       inset 0 0 0 1.5px var(--laiton-clair),
-      0 0 26px rgba(255, 160, 203, 0.45);
+      0 0 24px rgba(255, 160, 203, 0.4);
   }
 
-  .lueur:focus-visible {
+  .signe:focus-visible {
     outline: 3px solid var(--rose);
     outline-offset: 3px;
   }
 
-  .lueur--choisie {
-    background: linear-gradient(180deg, #a2427a, #4a1233);
+  .signe--le-mien {
+    background:
+      radial-gradient(120% 80% at 50% 0%, rgba(255, 160, 203, 0.3), transparent 65%),
+      rgba(3, 28, 26, 0.78);
     box-shadow:
-      inset 0 0 0 1.5px var(--laiton-clair),
-      0 0 30px rgba(255, 160, 203, 0.6);
+      inset 0 0 0 2px var(--rose),
+      0 0 22px rgba(255, 160, 203, 0.35);
   }
 
-  .lueur__etoile {
-    flex: none;
-    width: 1.1rem;
-    height: 1.1rem;
-    fill: var(--laiton-clair);
-    filter: drop-shadow(0 0 6px rgba(255, 214, 150, 0.9));
-    animation: lueur-scintille 2.4s ease-in-out infinite;
-    animation-delay: calc(var(--i) * -0.6s);
-  }
-
-  .lueur--choisie .lueur__etoile {
-    fill: #fff;
-  }
-
-  @keyframes lueur-apparait {
-    from {
-      opacity: 0;
-      transform: translateY(10px) scale(0.97);
-      filter: blur(4px);
-    }
-  }
-
-  @keyframes lueur-scintille {
-    50% {
-      opacity: 0.45;
-      transform: scale(0.8) rotate(20deg);
-    }
-  }
-
-  /* ---------- Le verdict ---------- */
-  .verdict {
+  .signe__medaille,
+  .horoscope__medaille {
     display: grid;
-    gap: 1rem;
-    justify-items: center;
+    place-items: center;
+    flex: none;
+    width: 3.2rem;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(circle at 50% 32%, #11554f, #032320 72%);
+    box-shadow:
+      inset 0 0 0 1.5px #d8b36a,
+      inset 0 0 0 4px rgba(3, 28, 26, 0.9),
+      inset 0 0 0 5px rgba(216, 179, 106, 0.45),
+      0 6px 14px rgba(0, 0, 0, 0.45);
+  }
+
+  .signe__medaille .symbole-signe {
+    width: 60%;
+    height: 60%;
+  }
+
+  .signe__nom {
+    font-family: var(--font-titre);
+    font-weight: 600;
+    font-size: clamp(0.95rem, 3.4vw, 1.05rem);
+    line-height: 1.15;
+    color: var(--laiton-clair);
+  }
+
+  .signe__dates {
+    font-size: 0.74rem;
+    line-height: 1.25;
+    color: var(--creme-doux);
+  }
+
+  /* ---------- « Je ne connais pas mon signe » ---------- */
+  .anniversaire {
+    justify-self: center;
+    width: 100%;
     text-align: center;
-    animation: verdict-entre 0.8s var(--ease-magie) both;
   }
 
   @media (min-width: 56rem) {
-    .verdict {
-      justify-items: start;
+    .anniversaire {
+      justify-self: start;
       text-align: left;
     }
   }
 
-  @keyframes verdict-entre {
+  .anniversaire summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-height: 2.75rem;
+    padding: 0 0.5rem;
+    font-weight: 600;
+    color: var(--laiton-clair);
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .anniversaire summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .anniversaire summary::before {
+    content: "✦";
+    font-size: 0.8em;
+    color: var(--rose);
+    transition: transform 0.3s var(--ease-magie);
+  }
+
+  .anniversaire[open] summary::before {
+    transform: rotate(45deg);
+  }
+
+  .anniversaire summary:hover {
+    color: var(--creme);
+  }
+
+  .anniversaire summary:focus-visible {
+    outline: 3px solid var(--rose);
+    outline-offset: 3px;
+    border-radius: 0.3rem;
+  }
+
+  .anniversaire__formulaire {
+    display: grid;
+    gap: 0.75rem;
+    margin-top: 0.5rem;
+    padding: 1rem;
+    border-radius: 1rem;
+    background: rgba(2, 22, 20, 0.6);
+    box-shadow: inset 0 0 0 1px rgba(216, 179, 106, 0.35);
+    text-align: left;
+  }
+
+  .anniversaire__aide {
+    margin: 0;
+    font-size: 0.95rem;
+    color: var(--creme-doux);
+  }
+
+  .anniversaire__champs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 0.75rem;
+  }
+
+  .anniversaire__champ {
+    display: grid;
+    gap: 0.3rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--laiton-clair);
+  }
+
+  .anniversaire__champ select {
+    min-width: 5.5rem;
+    min-height: 2.75rem;
+    padding: 0 0.7rem;
+    border: 0;
+    border-radius: 0.7rem;
+    font: 500 1rem var(--font-texte);
+    color: var(--creme);
+    background: #042a27;
+    box-shadow: inset 0 0 0 1.5px rgba(216, 179, 106, 0.6);
+    color-scheme: dark;
+  }
+
+  .anniversaire__champ select:focus-visible {
+    outline: 3px solid var(--rose);
+    outline-offset: 2px;
+  }
+
+  .anniversaire__erreur {
+    margin: 0;
+    color: var(--rose-pale);
+  }
+
+  .anniversaire__erreur:empty {
+    display: none;
+  }
+
+  /* ---------- L'horoscope : la carte du résultat (bloc remplaçable) ---------- */
+  .horoscope {
+    display: grid;
+    gap: 1rem;
+    padding: clamp(1rem, 3.5vw, 1.6rem);
+    border-radius: 1.4rem;
+    background:
+      radial-gradient(90% 50% at 50% 0%, rgba(255, 220, 160, 0.1), transparent 70%),
+      linear-gradient(180deg, rgba(5, 40, 37, 0.94), rgba(2, 22, 20, 0.94));
+    box-shadow:
+      inset 0 0 0 1px rgba(216, 179, 106, 0.6),
+      inset 0 0 0 5px rgba(2, 22, 20, 0.9),
+      inset 0 0 0 6px rgba(216, 179, 106, 0.22),
+      0 24px 50px rgba(0, 0, 0, 0.45);
+    animation: horoscope-entre 0.8s var(--ease-magie) both;
+  }
+
+  @keyframes horoscope-entre {
     from {
       opacity: 0;
-      transform: translateY(12px);
+      transform: translateY(14px);
     }
   }
 
-  .verdict__prophetie {
-    padding: 1rem 1.2rem;
-    border-radius: 1rem;
-    background: rgba(2, 22, 20, 0.55);
-    box-shadow: inset 0 0 0 1px rgba(216, 179, 106, 0.4);
+  .horoscope__tete {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
   }
 
-  .verdict__prophetie p {
+  .horoscope__medaille {
+    width: clamp(3.8rem, 14vw, 4.6rem);
+  }
+
+  .horoscope__medaille .symbole-signe {
+    width: 62%;
+    height: 62%;
+    filter: drop-shadow(0 0 4px rgba(255, 214, 150, 0.55));
+  }
+
+  .horoscope__titre {
+    display: grid;
+    gap: 0.15rem;
     margin: 0;
+    font: inherit;
   }
 
-  .verdict__prophetie .verdict__sur {
-    margin-bottom: 0.4rem;
-    font: 700 0.78rem/1.2 var(--font-texte);
-    letter-spacing: 0.16em;
+  .horoscope__titre:focus {
+    outline: none;
+  }
+
+  .horoscope__titre:focus-visible {
+    outline: 3px solid var(--rose);
+    outline-offset: 4px;
+    border-radius: 0.3rem;
+  }
+
+  .horoscope__sur,
+  .horoscope__etiquette {
+    margin: 0;
+    font: 700 0.76rem/1.25 var(--font-texte);
+    letter-spacing: 0.15em;
     text-transform: uppercase;
     color: var(--rose);
   }
 
-  [data-prophetie] {
+  .horoscope__signe {
     font-family: var(--font-titre);
-    font-style: italic;
-    font-size: clamp(1.05rem, 2.6vw, 1.2rem);
+    font-weight: 600;
+    font-size: clamp(1.9rem, 6.5vw, 2.5rem);
+    font-variation-settings:
+      "SOFT" 100,
+      "WONK" 1;
+    line-height: 1.02;
+    color: var(--laiton-clair);
+  }
+
+  .horoscope__date {
+    display: grid;
+    margin: 0.3rem 0 0;
+    font-size: 0.93rem;
+    line-height: 1.35;
+    color: var(--creme-doux);
+  }
+
+  .horoscope__periode {
+    font-size: 0.82rem;
+    opacity: 0.85;
+  }
+
+  .jauges {
+    display: grid;
+    gap: 0.7rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .jauge {
+    padding: 0.8rem 1rem 0.85rem;
+    border-radius: 1rem;
+    background: rgba(255, 255, 255, 0.035);
+    box-shadow: inset 0 0 0 1px rgba(216, 179, 106, 0.26);
+  }
+
+  .jauge__tete {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+    margin: 0 0 0.35rem;
+  }
+
+  .jauge__nom {
+    font: 700 0.8rem/1.2 var(--font-texte);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--laiton-clair);
+  }
+
+  .etoiles {
+    display: inline-flex;
+    gap: 0.18rem;
+  }
+
+  .etoiles svg {
+    display: block;
+    width: 1.1rem;
+    height: 1.1rem;
+    fill: rgba(216, 179, 106, 0.12);
+    stroke: rgba(216, 179, 106, 0.6);
+    stroke-width: 1.1;
+    stroke-linejoin: round;
+  }
+
+  .etoiles .etoile--pleine {
+    fill: #ecc77c;
+    stroke: #fbeec4;
+    filter: drop-shadow(0 0 4px rgba(255, 214, 150, 0.6));
+  }
+
+  .jauge__texte {
+    margin: 0;
     line-height: 1.45;
     color: var(--creme);
   }
 
-  .verdict__plaque .plaque__nom {
-    font-size: 1.15rem;
+  .conseil,
+  .avenir {
+    display: grid;
+    gap: 0.4rem;
+    padding: 0.95rem 1.1rem;
+    border-radius: 1rem;
   }
 
-  .verdict__pourquoi {
+  .conseil {
+    background:
+      radial-gradient(120% 140% at 0% 0%, rgba(255, 160, 203, 0.16), transparent 60%),
+      rgba(2, 22, 20, 0.55);
+    box-shadow: inset 0 0 0 1px rgba(255, 160, 203, 0.42);
+  }
+
+  .conseil__texte,
+  .avenir__texte {
     margin: 0;
-    font-size: 0.98rem;
+    font-family: var(--font-titre);
+    font-style: italic;
+    font-size: clamp(1.04rem, 2.6vw, 1.16rem);
+    line-height: 1.45;
+    color: var(--creme);
+  }
+
+  .talismans {
+    display: grid;
+    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+    gap: 0.7rem;
+    margin: 0;
+  }
+
+  .talisman {
+    display: grid;
+    align-content: start;
+    gap: 0.35rem;
+    padding: 0.8rem 1rem;
+    border-radius: 1rem;
+    box-shadow: inset 0 0 0 1px rgba(216, 179, 106, 0.32);
+  }
+
+  .talisman dd {
+    margin: 0;
+    font-family: var(--font-titre);
+    font-size: 1.08rem;
+    line-height: 1.3;
+    color: var(--creme);
+  }
+
+  .talisman--nombre {
+    justify-items: center;
+    text-align: center;
+  }
+
+  .talisman--nombre dd {
+    font-size: 2.2rem;
+    font-weight: 600;
+    line-height: 1;
+    color: var(--laiton-clair);
+  }
+
+  .avenir {
+    background:
+      radial-gradient(120% 140% at 100% 0%, rgba(255, 220, 160, 0.14), transparent 60%),
+      rgba(2, 22, 20, 0.55);
+    box-shadow: inset 0 0 0 1px rgba(216, 179, 106, 0.5);
+  }
+
+  .avenir .horoscope__etiquette {
+    color: var(--laiton-clair);
+  }
+
+  .compte {
+    justify-self: center;
+    margin: 0;
+    padding: 0.55rem 1.3rem;
+    border-radius: 999px;
+    font: 700 1rem/1.2 var(--font-texte);
+    letter-spacing: 0.02em;
+    text-align: center;
+    color: #3a0b22;
+    background: linear-gradient(180deg, #ffe1ee, #ffa0cb 55%, #e283ae);
+    box-shadow: 0 6px 18px rgba(255, 160, 203, 0.3);
+  }
+
+  .horoscope__demain {
+    margin: 0;
+    text-align: center;
+    font-family: var(--font-titre);
+    font-style: italic;
     color: var(--creme-doux);
+  }
+
+  /* ---------- Les boutons ---------- */
+  .voyance__fin {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem;
   }
 
   .lien-rejouer {
@@ -701,49 +1031,9 @@ const quiz = {
     border-radius: 0.3rem;
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    .boule__ragondin,
-    .lueur {
-      transition: none;
-    }
-
-    .voyance--vision .boule__ragondin,
-    .lueur,
-    .lueur__etoile,
-    .question-boule,
-    .verdict {
-      animation: none;
-    }
-
-    .lueur:hover,
-    .lueur:focus-visible {
-      transform: none;
-    }
-  }
-
-  /* ---------- Les boutons ---------- */
-  .voyance__actions,
-  .voyance__fin {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 0.75rem;
-  }
-
-  @media (min-width: 56rem) {
-    .voyance__actions,
-    .voyance__fin {
-      justify-content: flex-start;
-    }
-  }
-
-  .voyance__actions [hidden],
-  .voyance__fin[hidden] {
-    display: none;
-  }
-
   .voyance__statut {
     margin: 0;
+    text-align: center;
     font-size: 0.95rem;
     color: var(--laiton-clair);
   }
@@ -762,24 +1052,29 @@ const quiz = {
     color: var(--laiton-clair);
   }
 
-  .voyance:not(.voyance--pret) .voyance__actions {
-    display: none;
-  }
-
   @media (prefers-reduced-motion: reduce) {
     .voyance__texte,
     .boule-svg,
-    .voyance__touchez {
+    .voyance__touchez,
+    .boule__vision,
+    .signe,
+    .anniversaire summary::before {
       transition: none;
     }
 
     .voyance--a-toucher .boule__anneau,
-    .voyance__revele {
+    .voyance--vision .boule__vision,
+    .horoscope {
       animation: none;
     }
 
     .voyance--a-toucher .boule__anneau {
       box-shadow: 0 0 0 4px rgba(255, 160, 203, 0.6);
+    }
+
+    .signe:hover,
+    .signe:focus-visible {
+      transform: none;
     }
   }
 </style>

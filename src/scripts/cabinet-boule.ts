@@ -1,207 +1,301 @@
-// La boule de cristal : « Quel Ragondin es-tu ? ». Trois questions, la boule
-// se trouble, puis révèle le Ragondin dans son verre, avec sa prophécie pour
-// le week-end. Une image story se prépare pendant la transe. Rien n'est
-// envoyé : les réponses restent dans la page.
+// La boule de cristal : l'horoscope du jour de la voyante. On choisit son
+// signe (ou on donne son jour de naissance), la boule se trouble, puis le
+// signe apparaît dans le verre et l'horoscope du jour s'affiche. Il change
+// chaque jour à minuit, heure de Paris (src/data/horoscope.ts). Seul le signe
+// est retenu par le navigateur, pour accueillir le visiteur la fois suivante ;
+// le jour de naissance n'est ni envoyé ni gardé.
 
 import { attendre, compter, marquerDecouverte, moinsDAnimations, poussiereDOr } from "./cabinet";
-import { copierSvg, enJpeg, espacement, fond, imageSvg, L, lignesEquilibrees, logo, pied, TEXTE, texteOr, TITRE, toileStory } from "./cabinet-story";
-import { nomRagondin, questionsBoule, ragondinGagnant, ragondins, type IdRagondin, type Ragondin } from "../data/ragondins";
+import { enJpeg, espacement, fond, L, lignesEquilibrees, logo, pied, TEXTE, texteOr, TITRE, toileStory } from "./cabinet-story";
+import {
+  fine,
+  horoscopeDuJour,
+  jourDeParis,
+  MOIS,
+  signeDeNaissance,
+  trouverSigne,
+  type Horoscope,
+  type Signe,
+} from "../data/horoscope";
 
 const SLUG = "boule-de-cristal";
+const CLE_SIGNE = "ragondins-signe";
+const NS = "http://www.w3.org/2000/svg";
 
 const ACCUEIL = {
-  titre: "La boule sait quel Ragondin tu&nbsp;es.",
-  aide: "Trois questions, aucune mauvaise réponse (enfin, presque). Touche la boule, elle t'attend depuis 1427.",
+  titre: "Quel est votre signe&nbsp;?",
+  aide: "Touchez-le&nbsp;: la boule lit votre horoscope du jour. Il change chaque jour, jusqu'au festival.",
 };
+
+const lireSigne = () => {
+  try {
+    return trouverSigne(localStorage.getItem(CLE_SIGNE));
+  } catch {
+    return undefined;
+  }
+};
+
+const retenirSigne = (s: Signe) => {
+  try {
+    localStorage.setItem(CLE_SIGNE, s.id);
+  } catch {
+    /* navigation privée : la boule ne s'en souviendra pas */
+  }
+};
+
+/** Le symbole doré d'un signe (même dessin que les boutons). */
+function symbole(s: Signe) {
+  const svg = document.createElementNS(NS, "svg");
+  svg.setAttribute("viewBox", "0 0 48 48");
+  svg.setAttribute("class", "symbole-signe");
+  svg.setAttribute("aria-hidden", "true");
+  svg.setAttribute("focusable", "false");
+  const p = document.createElementNS(NS, "path");
+  p.setAttribute("d", s.trace);
+  svg.append(p);
+  return svg;
+}
 
 export function bouleDeCristal(racine: HTMLElement) {
   const q = <T extends Element = HTMLElement>(s: string) => racine.querySelector<T>(s)!;
   const qq = <T extends Element = HTMLElement>(s: string) => [...racine.querySelectorAll<T>(s)];
+  const debut = racine.dataset.debut ?? "2027-05-28";
+  const fin = racine.dataset.fin ?? "2027-05-30";
   const boule = q<HTMLButtonElement>("[data-boule]");
   const vision = q("[data-vision]");
   const eclair = q("circle.boule__eclair");
   const texte = q("[data-texte]");
   const titre = q("[data-titre]");
   const aide = q("[data-aide]");
-  const commencer = q<HTMLButtonElement>("[data-commencer]");
-  const zoneQuestions = q("[data-questions]");
-  const blocs = qq<HTMLElement>("[data-question]");
-  const pastilles = qq<HTMLElement>("[data-etape]");
-  const etapes = q("[data-etapes]");
-  const verdict = q("[data-verdict]");
+  const choix = q("[data-choix]");
+  const carte = q("[data-horoscope]");
+  const titreCarte = q("#horoscope-titre");
   const statut = q("[data-statut]");
-  const gabarit = document.querySelector<HTMLTemplateElement>("#ragondins-emblemes");
-  const canvas = racine.querySelector<HTMLCanvasElement>("canvas");
-  if (canvas) poussiereDOr(canvas, 0.00006);
+  const changer = q<HTMLButtonElement>("[data-changer]");
+  const ami = q("[data-ami]");
+  const formulaire = q<HTMLFormElement>("[data-anniversaire]");
+  const erreur = q("[data-erreur]");
+  const boutons = qq<HTMLButtonElement>("[data-signe]");
+  // Poussière d'or autour de la boule, sur grand écran seulement (sur téléphone,
+  // quelques grains à peine visibles ne valent pas une animation de plus)
+  const canvas = racine.querySelector<HTMLCanvasElement>("canvas.voyance__poussiere");
+  if (canvas && window.matchMedia("(min-width: 56rem)").matches) poussiereDOr(canvas, 0.00006);
 
-  const embleme = (id: IdRagondin) => copierSvg(gabarit?.content.querySelector(`[data-embleme="${id}"]`));
-
-  let reponses: number[] = [];
   let occupe = false;
-  let resultat: IdRagondin | null = null;
+  let actuel: Horoscope | null = null;
   let image: { blob: Blob; nom: string } | null = null;
   let preparation: Promise<void> | null = null;
+  let retenu = lireSigne();
 
   racine.classList.add("voyance--pret");
+  const telephone = () => window.matchMedia("(max-width: 55.99rem)").matches;
+  const defiler = (el: Element, block: ScrollLogicalPosition = "start") =>
+    el.scrollIntoView({ behavior: moinsDAnimations() ? "auto" : "smooth", block });
 
-  // ---------- Lien d'un ami (?ragondin=…) ----------
-  const ami = new URLSearchParams(location.search).get("ragondin") as IdRagondin | null;
-  if (ami && ami in ragondins) {
-    q("[data-ami-nom]").textContent = nomRagondin(ragondins[ami]);
-    q("[data-ami-embleme]").append(embleme(ami));
-    q("[data-ami]").hidden = false;
-    commencer.textContent = "À mon tour !";
-  }
-
-  async function dire(t: string, a: string, revelation = false) {
+  async function dire(t: string, a: string) {
     texte.classList.add("voyance__texte--change");
     await attendre(200);
-    titre.innerHTML = t;
-    titre.classList.toggle("voyance__titre--revelation", revelation);
-    aide.innerHTML = a;
+    titre.innerHTML = fine(t);
+    aide.innerHTML = fine(a);
     texte.classList.remove("voyance__texte--change");
   }
 
-  function marquer(n: number) {
-    pastilles.forEach((p) => {
-      const k = Number(p.dataset.etape);
-      p.classList.toggle("voyance__pastille--faite", k < n);
-      p.classList.toggle("voyance__pastille--active", k === n);
-      if (k === n) p.setAttribute("aria-current", "step");
-      else p.removeAttribute("aria-current");
+  /** La boule attend qu'on la touche (seulement si l'on connaît déjà le signe). */
+  function attendreLaBoule(s?: Signe) {
+    boule.disabled = !s;
+    boule.setAttribute("aria-label", s ? fine(`Lire l'horoscope du jour ${s.de}`) : "Lire mon horoscope du jour");
+    racine.classList.toggle("voyance--a-toucher", !!s);
+  }
+
+  function marquerLeMien() {
+    boutons.forEach((b) => {
+      const oui = b.dataset.signe === retenu?.id;
+      b.classList.toggle("signe--le-mien", oui);
+      const sr = b.querySelector("[data-le-mien]");
+      if (sr) sr.textContent = oui ? " (votre signe)" : "";
     });
   }
 
-  function attendreLaBoule(oui: boolean) {
-    boule.disabled = !oui;
-    racine.classList.toggle("voyance--a-toucher", oui);
+  /** Remplit la carte du résultat (bloc « horoscope » de la page, remplaçable d'un tenant). */
+  function remplir(h: Horoscope) {
+    q("[data-h-symbole]").replaceChildren(symbole(h.signe));
+    q("[data-h-nom]").textContent = h.signe.nom;
+    q("[data-h-date]").textContent = h.date;
+    q("[data-h-periode]").textContent = h.signe.periode;
+    for (const r of h.rubriques) {
+      const li = q(`[data-rubrique="${r.id}"]`);
+      li.querySelectorAll(".etoiles svg").forEach((e, i) => e.classList.toggle("etoile--pleine", i < r.note));
+      li.querySelector("[data-note]")!.textContent = fine(` : ${r.note} sur 5`);
+      li.querySelector("[data-texte-rubrique]")!.textContent = r.texte;
+    }
+    q("[data-h-conseil]").textContent = h.conseil;
+    q("[data-h-porte]").textContent = h.porteBonheur.charAt(0).toUpperCase() + h.porteBonheur.slice(1);
+    q("[data-h-nombre]").textContent = String(h.nombre);
+    q("[data-h-avenir-titre]").textContent = h.avenir.titre;
+    q("[data-h-avenir]").textContent = h.avenir.texte;
+    q("[data-h-compte]").textContent = h.compte;
   }
 
-  function montrerQuestion(n: number) {
-    blocs.forEach((b, i) => {
-      b.hidden = i !== n;
-      b.querySelectorAll(".lueur").forEach((l) => l.classList.remove("lueur--choisie"));
-    });
-    marquer(n + 1);
-    const t = blocs[n].querySelector<HTMLElement>(".question-boule__titre");
-    t?.focus({ preventScroll: true });
+  function montrerVision(s?: Signe) {
+    vision.replaceChildren(...(s ? [symbole(s)] : []));
+    racine.classList.toggle("voyance--vision", !!s);
   }
 
-  async function demarrer() {
+  /**
+   * Lit l'horoscope du jour d'un signe.
+   * rituel : la boule se trouble d'abord (sinon, affichage direct : lien d'un ami)
+   * sien : c'est le signe du visiteur (retenu pour sa prochaine visite)
+   */
+  async function consulter(s: Signe, { rituel = true, sien = true } = {}) {
     if (occupe) return;
     occupe = true;
-    compter("cabinet-boule-debut");
-    reponses = [];
-    resultat = null;
+    if (sien) {
+      retenu = s;
+      retenirSigne(s);
+      marquerLeMien();
+      ami.hidden = true;
+      changer.textContent = "Changer de signe";
+    }
+    const h = horoscopeDuJour(s, jourDeParis(), debut, fin);
+    actuel = h;
     image = null;
-    attendreLaBoule(false);
-    commencer.hidden = true;
-    racine.classList.remove("voyance--vision");
-    racine.classList.add("voyance--questions");
-    verdict.hidden = true;
+    // L'image à partager se prépare pendant la transe
+    preparation = preparerImage(h);
     statut.textContent = "";
-    texte.hidden = true;
-    etapes.hidden = false;
-    zoneQuestions.hidden = false;
-    montrerQuestion(0);
-    if (window.matchMedia("(max-width: 55.99rem)").matches) {
-      zoneQuestions.scrollIntoView({ behavior: moinsDAnimations() ? "auto" : "smooth", block: "center" });
+    attendreLaBoule();
+    carte.hidden = true;
+    choix.hidden = true;
+    montrerVision();
+    racine.classList.remove("voyance--horoscope");
+
+    if (rituel) {
+      compter("cabinet-boule-debut");
+      racine.classList.add("voyance--transe");
+      if (telephone()) defiler(boule);
+      await dire("La boule se trouble…", `Ne bougez plus. Pensez très fort à votre signe : ${s.nom}.`);
+      titre.focus({ preventScroll: true });
+      await attendre(1300);
+      await dire("Je vois… je vois…", "…des étoiles, de la musique, et une journée qui vous ressemble.");
+      await attendre(1200);
+      eclair.animate([{ opacity: 0 }, { opacity: 0.95, offset: 0.35 }, { opacity: 0 }], {
+        duration: moinsDAnimations() ? 1 : 1100,
+        easing: "ease-out",
+      });
+      await attendre(320);
+      racine.classList.remove("voyance--transe");
+    }
+
+    montrerVision(s);
+    remplir(h);
+    if (rituel) await dire("Les astres ont parlé.", `Voici l'horoscope du jour ${s.de}.`);
+    else {
+      titre.innerHTML = fine(`L'horoscope du jour ${s.de}`);
+      aide.innerHTML = fine("Lu par la boule de cristal, rien que pour aujourd'hui.");
+    }
+    carte.hidden = false;
+    racine.classList.add("voyance--horoscope");
+    marquerDecouverte(SLUG);
+    compter(`cabinet-boule-${s.id}`);
+    if (rituel) {
+      titreCarte.focus({ preventScroll: true });
+      if (telephone()) defiler(boule);
     }
     occupe = false;
   }
 
-  blocs.forEach((bloc, n) =>
-    bloc.querySelectorAll<HTMLButtonElement>("[data-reponse]").forEach((bouton) =>
-      bouton.addEventListener("click", async () => {
-        if (occupe) return;
-        occupe = true;
-        bouton.classList.add("lueur--choisie");
-        reponses[n] = Number(bouton.dataset.reponse);
-        // La boule frémit à chaque réponse
-        eclair.animate([{ opacity: 0 }, { opacity: 0.35, offset: 0.3 }, { opacity: 0 }], {
-          duration: moinsDAnimations() ? 1 : 700,
-          easing: "ease-out",
-        });
-        await attendre(450);
-        occupe = false;
-        if (n < questionsBoule.length - 1) montrerQuestion(n + 1);
-        else reveler();
-      }),
-    ),
+  function retourAuChoix() {
+    if (occupe) return;
+    carte.hidden = true;
+    choix.hidden = false;
+    ami.hidden = true;
+    changer.textContent = "Changer de signe";
+    statut.textContent = "";
+    montrerVision();
+    racine.classList.remove("voyance--horoscope");
+    accueillir();
+    titre.focus({ preventScroll: true });
+    if (telephone()) defiler(texte, "center");
+  }
+
+  /** L'accueil : nouveau visiteur, ou visiteur dont la boule se souvient. */
+  function accueillir() {
+    marquerLeMien();
+    if (retenu) {
+      titre.innerHTML = fine(`Bon retour, ${retenu.nom}.`);
+      aide.innerHTML = fine("Touchez la boule : votre horoscope du jour est prêt. Ou choisissez un autre signe.");
+    } else {
+      titre.innerHTML = ACCUEIL.titre;
+      aide.innerHTML = ACCUEIL.aide;
+    }
+    attendreLaBoule(retenu);
+  }
+
+  // ---------- Les boutons ----------
+  boutons.forEach((b) =>
+    b.addEventListener("click", () => {
+      const s = trouverSigne(b.dataset.signe);
+      if (s) consulter(s);
+    }),
   );
 
-  async function reveler() {
-    occupe = true;
-    resultat = ragondinGagnant(reponses);
-    const r = ragondins[resultat];
-    marquer(questionsBoule.length + 1);
-    zoneQuestions.hidden = true;
-    texte.hidden = false;
-    racine.classList.remove("voyance--questions");
-    vision.replaceChildren(embleme(resultat));
-    // L'image à partager se prépare pendant la transe
-    preparation = preparerImage(r);
-    racine.classList.add("voyance--transe");
-    boule.scrollIntoView({ behavior: moinsDAnimations() ? "auto" : "smooth", block: "center" });
-    await dire("La boule se trouble…", "Ne bouge plus. Ne pense à rien. Surtout pas à une crêpe.");
-    titre.focus({ preventScroll: true });
-    await attendre(1300);
-    await dire("Je vois… je vois…", "…des lumières, de la musique, et quelqu'un qui te ressemble énormément.");
-    await attendre(1300);
-    eclair.animate([{ opacity: 0 }, { opacity: 0.95, offset: 0.35 }, { opacity: 0 }], {
-      duration: moinsDAnimations() ? 1 : 1100,
-      easing: "ease-out",
-    });
-    await attendre(320);
-    racine.classList.add("voyance--vision");
-    racine.classList.remove("voyance--transe");
-    await dire(`La boule a parlé&nbsp;: tu es <span class="voyance__revele">${nomRagondin(r)}</span>`, `«&nbsp;${r.devise}&nbsp;»`, true);
-    remplirVerdict(r);
-    verdict.hidden = false;
-    marquerDecouverte(SLUG);
-    compter(`cabinet-boule-${r.id}`);
-    q<HTMLElement>("[data-partager-image]").focus({ preventScroll: true });
-    occupe = false;
-  }
+  boule.addEventListener("click", () => {
+    if (!boule.disabled && retenu) consulter(retenu);
+  });
 
-  function remplirVerdict(r: Ragondin) {
-    q("[data-prophetie]").textContent = r.prophetie;
-    q("[data-jour]").textContent = r.jour;
-    q("[data-pourquoi]").textContent = r.pourquoi;
-    q("[data-embleme-texte]").textContent = `Dans la boule apparaît ${r.embleme}.`;
-  }
+  changer.addEventListener("click", retourAuChoix);
 
-  async function preparerImage(r: Ragondin) {
+  formulaire.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const donnees = new FormData(formulaire);
+    const jour = Number(donnees.get("jour"));
+    const mois = Number(donnees.get("mois"));
+    if (!jour || !mois) {
+      erreur.textContent = "Choisissez un jour et un mois.";
+      return;
+    }
+    const s = signeDeNaissance(jour, mois);
+    if (!s) {
+      erreur.textContent = fine(`Le ${jour} ${MOIS[mois - 1]} n'existe pas, même dans la boule. Vérifiez la date ?`);
+      return;
+    }
+    erreur.textContent = "";
+    formulaire.reset();
+    formulaire.closest("details")?.removeAttribute("open");
+    consulter(s);
+  });
+
+  // ---------- Partager ----------
+  async function preparerImage(h: Horoscope) {
     try {
-      const blob = await dessinerBoule(r, embleme(r.id));
-      image = { blob, nom: `ragondins-farfelus-${r.id}.jpg` };
+      const blob = await dessinerHoroscope(h);
+      image = { blob, nom: `horoscope-ragondins-farfelus-${h.signe.id}.jpg` };
     } catch {
       image = null;
     }
   }
 
-  const lien = () => `${location.origin}${location.pathname}${resultat ? `?ragondin=${resultat}` : ""}`;
+  const lien = () => `${location.origin}${location.pathname}${actuel ? `?signe=${actuel.signe.id}` : ""}`;
   const phrase = () =>
-    resultat
-      ? `La boule de cristal a parlé : je suis ${nomRagondin(ragondins[resultat])}. Et toi, quel Ragondin es-tu ?`
-      : "Quel Ragondin es-tu ? La boule de cristal des Ragondins Farfelus le sait.";
+    actuel
+      ? `L'horoscope du jour ${actuel.signe.de}, lu par la boule de cristal des Ragondins Farfelus. Et vous, quel est votre signe ?`
+      : "L'horoscope du jour de la boule de cristal des Ragondins Farfelus.";
 
   const informer = (t: string) => {
     statut.textContent = "";
-    requestAnimationFrame(() => (statut.textContent = t));
+    requestAnimationFrame(() => (statut.textContent = fine(t)));
   };
 
   q("[data-partager-image]").addEventListener("click", async () => {
     if (!image && preparation) await preparation;
     if (!image) {
-      informer("L'image n'a pas pu se préparer : partagez plutôt le lien.");
+      informer("L'image n'a pas pu se préparer : envoyez plutôt le lien.");
       return;
     }
     compter("cabinet-boule-partage-image");
     const fichier = new File([image.blob], image.nom, { type: image.blob.type });
     if (navigator.canShare?.({ files: [fichier] })) {
       try {
-        await navigator.share({ files: [fichier], title: "Quel Ragondin es-tu ?", text: `${phrase()} ${lien()}` });
+        await navigator.share({ files: [fichier], title: "Mon horoscope du jour", text: `${phrase()} ${lien()}` });
         return;
       } catch (e) {
         if ((e as DOMException).name === "AbortError") return;
@@ -214,14 +308,14 @@ export function bouleDeCristal(racine: HTMLElement) {
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-    informer("Image téléchargée : à publier en story !");
+    informer("Image téléchargée : à publier en story !");
   });
 
   q("[data-partager-lien]").addEventListener("click", async () => {
     compter("cabinet-boule-partage-lien");
     if (navigator.share) {
       try {
-        await navigator.share({ title: "Quel Ragondin es-tu ?", text: phrase(), url: lien() });
+        await navigator.share({ title: "Mon horoscope du jour", text: phrase(), url: lien() });
         return;
       } catch (e) {
         if ((e as DOMException).name === "AbortError") return;
@@ -229,169 +323,204 @@ export function bouleDeCristal(racine: HTMLElement) {
     }
     try {
       await navigator.clipboard.writeText(`${phrase()} ${lien()}`);
-      informer("Lien copié : la boule attend tes amis de pied ferme.");
+      informer(`Lien copié : il ouvre l'horoscope du jour ${actuel?.signe.de ?? ""}.`);
     } catch {
       informer(lien());
     }
   });
 
-  q("[data-rejouer]").addEventListener("click", async () => {
-    if (occupe) return;
-    racine.classList.remove("voyance--vision");
-    await attendre(300);
-    demarrer();
-  });
-
-  commencer.addEventListener("click", demarrer);
-  boule.addEventListener("click", () => {
-    if (!boule.disabled) demarrer();
-  });
-
-  titre.innerHTML = ACCUEIL.titre;
-  aide.innerHTML = ACCUEIL.aide;
-  attendreLaBoule(true);
+  // ---------- Arrivée sur la page ----------
+  // Lien d'un ami (?signe=lion) : son horoscope du jour s'affiche tout de suite.
+  // (un ancien lien ?ragondin=… montre simplement l'accueil)
+  const signeAmi = trouverSigne(new URLSearchParams(location.search).get("signe"));
+  accueillir();
+  if (signeAmi) {
+    q("[data-ami-symbole]").replaceChildren(symbole(signeAmi));
+    q("[data-ami-nom]").textContent = signeAmi.de;
+    ami.hidden = false;
+    changer.textContent = "Et mon signe à moi ?";
+    consulter(signeAmi, { rituel: false, sien: false });
+  }
 }
 
 // ======================================================================
-// L'image à partager (1080 × 1920, format story)
+// L'image à partager (1080 × 1920, format story) : dessin simple et
+// fonctionnel, tout entier dans dessinerHoroscope() et ses deux aides
+// (etoile, medaille), pour être remplacé d'un bloc par la future « carte à
+// collectionner » commune aux curiosités.
 // ======================================================================
 
-async function dessinerBoule(r: Ragondin, svg: SVGSVGElement): Promise<Blob> {
-  const { toile, ctx } = toileStory();
-  await fond(ctx);
-  await logo(ctx, 96, 520);
+function etoile(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, pleine: boolean) {
+  ctx.beginPath();
+  for (let i = 0; i < 10; i++) {
+    const a = -Math.PI / 2 + (i * Math.PI) / 5;
+    const rr = i % 2 ? r * 0.45 : r;
+    ctx.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr);
+  }
+  ctx.closePath();
+  if (pleine) {
+    const g = ctx.createLinearGradient(0, y - r, 0, y + r);
+    g.addColorStop(0, "#fff6d8");
+    g.addColorStop(0.5, "#ecc77c");
+    g.addColorStop(1, "#b3843d");
+    ctx.save();
+    ctx.shadowColor = "rgba(255, 214, 150, 0.7)";
+    ctx.shadowBlur = 14;
+    ctx.fillStyle = g;
+    ctx.fill();
+    ctx.restore();
+  } else {
+    ctx.fillStyle = "rgba(216, 179, 106, 0.12)";
+    ctx.fill();
+    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = "rgba(216, 179, 106, 0.55)";
+    ctx.stroke();
+  }
+}
 
-  ctx.textAlign = "center";
-  espacement(ctx, 8);
-  ctx.font = `700 30px ${TEXTE}`;
-  ctx.fillStyle = "#ffa0cb";
-  ctx.fillText("LA BOULE DE CRISTAL A PARLÉ", L / 2, 498);
-  espacement(ctx, 0);
-
-  // Le pied doré
-  const cx = L / 2;
-  const cy = 830;
-  const rb = 255;
-  const or = ctx.createLinearGradient(cx - 230, 0, cx + 230, 0);
-  or.addColorStop(0, "#5a3f1c");
-  or.addColorStop(0.3, "#fbeec4");
-  or.addColorStop(0.55, "#d8b36a");
-  or.addColorStop(1, "#4a3416");
+function medaille(ctx: CanvasRenderingContext2D, s: Signe, cx: number, cy: number, r: number) {
   ctx.save();
   ctx.shadowColor = "rgba(0, 0, 0, 0.55)";
   ctx.shadowBlur = 40;
-  ctx.shadowOffsetY = 20;
-  ctx.fillStyle = or;
+  ctx.shadowOffsetY = 16;
+  const anneau = ctx.createLinearGradient(cx - r, cy - r, cx + r, cy + r);
+  anneau.addColorStop(0, "#fbeec4");
+  anneau.addColorStop(0.45, "#d8b36a");
+  anneau.addColorStop(1, "#6e4c22");
+  ctx.fillStyle = anneau;
   ctx.beginPath();
-  ctx.moveTo(cx - 150, cy + rb - 30);
-  ctx.quadraticCurveTo(cx, cy + rb + 40, cx + 150, cy + rb - 30);
-  ctx.lineTo(cx + 210, cy + rb + 95);
-  ctx.quadraticCurveTo(cx, cy + rb + 150, cx - 210, cy + rb + 95);
-  ctx.closePath();
+  ctx.arc(cx, cy, r, 0, Math.PI * 2);
   ctx.fill();
   ctx.restore();
-
-  // Le verre
-  ctx.save();
+  const dedans = ctx.createRadialGradient(cx, cy - r * 0.35, 10, cx, cy, r);
+  dedans.addColorStop(0, "#14615a");
+  dedans.addColorStop(0.75, "#032320");
+  ctx.fillStyle = dedans;
   ctx.beginPath();
-  ctx.arc(cx, cy, rb, 0, Math.PI * 2);
-  ctx.fillStyle = "#031d1a";
+  ctx.arc(cx, cy, r - 12, 0, Math.PI * 2);
   ctx.fill();
-  ctx.clip();
-  const brumes: [number, number, number, string][] = [
-    [cx - 70, cy + 40, 190, "rgba(255, 160, 203, 0.55)"],
-    [cx + 90, cy - 50, 170, "rgba(127, 224, 204, 0.4)"],
-    [cx + 20, cy + 130, 130, "rgba(255, 246, 216, 0.35)"],
-    [cx - 40, cy - 120, 140, "rgba(197, 140, 255, 0.35)"],
-  ];
-  for (const [x, y, rayon, couleur] of brumes) {
-    const g = ctx.createRadialGradient(x, y, 0, x, y, rayon);
-    g.addColorStop(0, couleur);
-    g.addColorStop(1, "rgba(0, 0, 0, 0)");
-    ctx.fillStyle = g;
-    ctx.fillRect(cx - rb, cy - rb, rb * 2, rb * 2);
-  }
-  try {
-    const img = await imageSvg(svg);
-    ctx.drawImage(img, cx - 175, cy - 175, 350, 350);
-  } catch {
-    /* sans emblème */
-  }
-  const verre = ctx.createRadialGradient(cx - 70, cy - 90, 10, cx, cy, rb);
-  verre.addColorStop(0, "rgba(233, 255, 248, 0.32)");
-  verre.addColorStop(0.45, "rgba(95, 179, 164, 0.1)");
-  verre.addColorStop(0.85, "rgba(11, 74, 67, 0.45)");
-  verre.addColorStop(1, "rgba(2, 28, 25, 0.85)");
-  ctx.fillStyle = verre;
-  ctx.fillRect(cx - rb, cy - rb, rb * 2, rb * 2);
-  ctx.restore();
-  ctx.lineWidth = 4;
-  ctx.strokeStyle = "rgba(217, 255, 245, 0.45)";
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = "rgba(216, 179, 106, 0.55)";
   ctx.beginPath();
-  ctx.arc(cx, cy, rb, 0, Math.PI * 2);
+  ctx.arc(cx, cy, r - 22, 0, Math.PI * 2);
   ctx.stroke();
+  // Le symbole, tracé doré
+  const taille = r * 1.15;
+  const k = taille / 48;
   ctx.save();
-  ctx.translate(cx - 110, cy - 140);
-  ctx.rotate(-0.63);
-  ctx.fillStyle = "rgba(255, 255, 255, 0.4)";
-  ctx.beginPath();
-  ctx.ellipse(0, 0, 80, 34, 0, 0, Math.PI * 2);
-  ctx.fill();
+  ctx.translate(cx - taille / 2, cy - taille / 2);
+  ctx.scale(k, k);
+  const or = ctx.createLinearGradient(0, 4, 0, 44);
+  or.addColorStop(0, "#fff6d8");
+  or.addColorStop(0.45, "#ecc77c");
+  or.addColorStop(1, "#b3843d");
+  ctx.strokeStyle = or;
+  ctx.lineWidth = 3.2;
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  ctx.shadowColor = "rgba(255, 214, 150, 0.8)";
+  ctx.shadowBlur = 18;
+  ctx.stroke(new Path2D(s.trace));
   ctx.restore();
+}
 
-  // Le jour, en pastille dorée sur le pied
-  const yPlaque = cy + rb + 92;
-  ctx.font = `600 34px ${TITRE}`;
-  const wPlaque = Math.max(380, ctx.measureText(r.jour).width + 110);
-  ctx.beginPath();
-  ctx.roundRect(cx - wPlaque / 2, yPlaque - 50, wPlaque, 100, 14);
-  const laiton = ctx.createLinearGradient(0, yPlaque - 50, 0, yPlaque + 50);
-  laiton.addColorStop(0, "#fbeec4");
-  laiton.addColorStop(0.45, "#d8b36a");
-  laiton.addColorStop(1, "#8a6431");
-  ctx.fillStyle = laiton;
-  ctx.shadowColor = "rgba(0, 0, 0, 0.5)";
-  ctx.shadowBlur = 20;
-  ctx.shadowOffsetY = 8;
-  ctx.fill();
-  ctx.shadowColor = "transparent";
-  ctx.fillStyle = "#2a1b08";
+async function dessinerHoroscope(h: Horoscope): Promise<Blob> {
+  const { toile, ctx } = toileStory();
+  await fond(ctx);
+  await Promise.all([document.fonts.load(`700 30px ${TEXTE}`), document.fonts.load(`italic 400 40px ${TITRE}`)]).catch(() => {});
+  const cx = L / 2;
+  let y = await logo(ctx, 92, 380);
+
   ctx.textAlign = "center";
-  espacement(ctx, 5);
-  ctx.font = `700 20px ${TEXTE}`;
-  ctx.globalAlpha = 0.75;
-  ctx.fillText("MON JOUR", cx, yPlaque - 12);
-  ctx.globalAlpha = 1;
+  espacement(ctx, 8);
+  ctx.font = `700 28px ${TEXTE}`;
+  ctx.fillStyle = "#ffa0cb";
+  ctx.fillText("MON HOROSCOPE DU JOUR", cx, y + 66);
   espacement(ctx, 0);
-  ctx.font = `600 34px ${TITRE}`;
-  ctx.fillText(r.jour, cx, yPlaque + 30);
 
-  // Le nom et la devise
-  let y = 1340;
-  ctx.font = `400 40px ${TEXTE}`;
+  // Le signe
+  const r = 112;
+  const cy = y + 100 + r;
+  medaille(ctx, h.signe, cx, cy, r);
+  y = cy + r + 104;
+  ctx.font = `600 96px ${TITRE}`;
+  texteOr(ctx, h.signe.nom, cx, y, 96);
+  y += 58;
+  ctx.font = `italic 400 36px ${TITRE}`;
   ctx.fillStyle = "#e6dfc6";
-  ctx.fillText("Je suis", cx, y);
-  y += 96;
-  const nom = `Le ${r.nom}`;
-  let taille = 92;
-  ctx.font = `600 ${taille}px ${TITRE}`;
-  let l = lignesEquilibrees(ctx, nom, 940);
-  if (l.length > 2) {
-    taille = 76;
-    ctx.font = `600 ${taille}px ${TITRE}`;
-    l = lignesEquilibrees(ctx, nom, 940);
+  ctx.fillText(h.date, cx, y);
+
+  // Les trois jauges
+  y += 46;
+  const x0 = 170;
+  const largeur = L - 2 * x0;
+  const hauteurLigne = 78;
+  ctx.beginPath();
+  ctx.roundRect(x0, y, largeur, hauteurLigne * 3 + 24, 26);
+  ctx.fillStyle = "rgba(2, 22, 20, 0.6)";
+  ctx.fill();
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = "rgba(216, 179, 106, 0.55)";
+  ctx.stroke();
+  let ly = y + 12 + hauteurLigne / 2;
+  for (const rub of h.rubriques) {
+    ctx.textAlign = "left";
+    espacement(ctx, 5);
+    ctx.font = `700 30px ${TEXTE}`;
+    ctx.fillStyle = "#fbeec4";
+    ctx.fillText(rub.nom.toUpperCase(), x0 + 44, ly + 11);
+    espacement(ctx, 0);
+    for (let i = 0; i < 5; i++) etoile(ctx, x0 + largeur - 64 - (4 - i) * 58, ly, 23, i < rub.note);
+    ly += hauteurLigne;
   }
-  for (const ligne of l) {
-    texteOr(ctx, ligne, cx, y, taille);
-    y += taille * 1.05;
+  y += hauteurLigne * 3 + 24;
+
+  // Le conseil de la voyante
+  y += 80;
+  ctx.textAlign = "center";
+  espacement(ctx, 6);
+  ctx.font = `700 24px ${TEXTE}`;
+  ctx.fillStyle = "#ffa0cb";
+  ctx.fillText("LE CONSEIL DE LA VOYANTE", cx, y);
+  espacement(ctx, 0);
+  y += 62;
+  let taille = 42;
+  ctx.font = `italic 400 ${taille}px ${TITRE}`;
+  let l = lignesEquilibrees(ctx, `« ${h.conseil} »`, 880);
+  if (l.length > 4) {
+    taille = 36;
+    ctx.font = `italic 400 ${taille}px ${TITRE}`;
+    l = lignesEquilibrees(ctx, `« ${h.conseil} »`, 900);
   }
-  y += 20;
-  ctx.font = `italic 400 42px ${TITRE}`;
   ctx.fillStyle = "#ffd6e8";
-  for (const ligne of lignesEquilibrees(ctx, `« ${r.devise} »`, 900)) {
+  for (const ligne of l) {
     ctx.fillText(ligne, cx, y);
-    y += 54;
+    y += taille * 1.3;
   }
+
+  // Le porte-bonheur, le nombre fétiche et le compte à rebours
+  y += 34;
+  ctx.font = `500 32px ${TEXTE}`;
+  ctx.fillStyle = "#e6dfc6";
+  for (const ligne of lignesEquilibrees(ctx, fine(`Porte-bonheur du jour : ${h.porteBonheur}`), 900)) {
+    ctx.fillText(ligne, cx, y);
+    y += 44;
+  }
+  ctx.fillText(fine(`Nombre fétiche : ${h.nombre}`), cx, y);
+
+  const yCompte = Math.round((y + 1740) / 2);
+  ctx.font = `700 32px ${TEXTE}`;
+  const w = ctx.measureText(h.compte).width + 84;
+  ctx.beginPath();
+  ctx.roundRect(cx - w / 2, yCompte - 34, w, 68, 34);
+  const rose = ctx.createLinearGradient(0, yCompte - 34, 0, yCompte + 34);
+  rose.addColorStop(0, "#ffe1ee");
+  rose.addColorStop(0.55, "#ffa0cb");
+  rose.addColorStop(1, "#e283ae");
+  ctx.fillStyle = rose;
+  ctx.fill();
+  ctx.fillStyle = "#3a0b22";
+  ctx.fillText(h.compte, cx, yCompte + 11);
 
   pied(ctx);
   return enJpeg(toile);
