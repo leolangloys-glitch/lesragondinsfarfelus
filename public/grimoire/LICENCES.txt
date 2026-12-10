@@ -1,0 +1,19 @@
+Textures du grimoire (cabinet de curiosités, /cabinet/legende/)
+==============================================================
+
+cuir.webp (512 x 512, raccordable)
+  Source : « Leather 014 » d'ambientCG, https://ambientcg.com/a/Leather014
+  Licence : Creative Commons CC0 1.0 Universal (domaine public),
+  https://docs.ambientcg.com/license/ (vérifiée le 10/12/2026).
+  Retouche : couleur réduite à 512 px, relief de la carte de normales
+  « cuit » dans l'image (lumière en haut à gauche), taches et teinte plus
+  chaude ajoutées par code.
+
+parchemin.webp (512 x 512, raccordable)
+  Fabriqué par code (bruit fractal périodique, fibres, couleur de vélin),
+  avec le grain du papier « Paper 001 » d'ambientCG,
+  https://ambientcg.com/a/Paper001
+  Licence : Creative Commons CC0 1.0 Universal (domaine public).
+
+Aucune autre image : le laiton, la dorure des tranches, les nerfs du dos,
+le signet et la lumière de la bougie sont dessinés en CSS.
