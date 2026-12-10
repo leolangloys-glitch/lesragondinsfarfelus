@@ -1,0 +1,14 @@
+---
+// Symbole d'un signe du zodiaque, tracé doré (dégradé « #hz-or » posé une
+// fois dans la page par la boule de cristal). Purement décoratif : le nom du
+// signe est toujours écrit à côté.
+interface Props {
+  trace: string;
+  class?: string;
+}
+const { trace, class: classe } = Astro.props;
+---
+
+<svg class:list={["symbole-signe", classe]} viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+  <path d={trace}></path>
+</svg>
