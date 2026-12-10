@@ -1,6 +1,8 @@
 // La boutique enchantée du cabinet : des PROTOTYPES (rien n'est en vente,
-// pas de prix). Textes provisoires : à relire par l'équipe, qui décidera des
-// objets, des couleurs et de la date d'ouverture.
+// pas de prix), encore « sous le voile » : les dessins sont floutés tant que
+// la boutique n'est pas ouverte (demande de l'équipe, décembre 2026). Textes
+// provisoires : à relire par l'équipe, qui décidera des objets, des couleurs
+// et de la date d'ouverture.
 
 export interface Tresor {
   id: "tshirt" | "tote" | "briquet" | "affiche" | "badge";
@@ -18,7 +20,7 @@ export const tresors: Tresor[] = [
     nom: "Le t-shirt du portail",
     etiquette: "T-shirt",
     description:
-      "L'arche du miroir sur le cœur, le logo du festival dans le dos. Quatre couleurs à essayer : laquelle vous ressemble ?",
+      "Vert ou rose, comme le festival. Le motif, lui, reste sous le voile jusqu'à l'ouverture : les ragondins y tiennent beaucoup.",
   },
   {
     id: "tote",
@@ -50,12 +52,20 @@ export const tresors: Tresor[] = [
   },
 ];
 
-/** Couleurs d'essai du t-shirt (pistes, pas des couleurs définitives) */
+/** Couleurs d'essai du t-shirt : le vert et le rose du festival */
 export const couleursTshirt = [
   { id: "rose", nom: "Rose", valeur: "#ffa0cb" },
-  { id: "vert", nom: "Vert forêt", valeur: "#0e4d47" },
-  { id: "creme", nom: "Crème", valeur: "#fbefd2" },
-  { id: "noir", nom: "Noir nuit", valeur: "#1a1a1c" },
+  { id: "vert", nom: "Vert", valeur: "#0e4d47" },
+];
+
+/** Ce que disent les ragondins quand on essaie de soulever le voile */
+export const repliquesVoile = [
+  "Pas si vite !",
+  "Hé ! Pas avant l'ouverture.",
+  "Les ragondins ont remis le voile.",
+  "Vous avez vu quelque chose ? Non. Rien du tout.",
+  "Patience, curieux : c'est pour bientôt.",
+  "Puisque vous insistez : « Être prévenu de l'ouverture », juste en dessous.",
 ];
 
 /** Clé du navigateur où l'on retient la liste d'envies (rien n'est envoyé) */

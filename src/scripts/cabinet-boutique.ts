@@ -1,10 +1,15 @@
 // La boutique enchantée (curiosité V) : choisir un trésor sur l'étagère (il
 // s'envole jusqu'au présentoir), essayer les couleurs du t-shirt, le
 // retourner, mettre de côté (liste d'envies gardée dans le navigateur
-// seulement), sonner la clochette. Rien n'est vendu, rien n'est envoyé.
+// seulement), sonner la clochette, essayer de soulever le voile (les trésors
+// ne sont pas encore sortis : ils restent flous). Rien n'est vendu, rien
+// n'est envoyé.
 
-import { compter, decouvertes, marquerDecouverte, moinsDAnimations, poussiereDOr } from "./cabinet";
-import { CLE_ENVIES, tresors } from "../data/boutique";
+import { compter, marquerDecouverte, moinsDAnimations, poussiereDOr } from "./cabinet";
+import { CLE_ENVIES, repliquesVoile, tresors } from "../data/boutique";
+
+/** Espaces insécables de la typographie française */
+const insecables = (t: string) => t.replace(/ ([:;?!»])/g, "\u00a0$1").replace(/« /g, "«\u00a0");
 
 const SLUG = "boutique";
 const echoppe = document.querySelector<HTMLElement>("[data-echoppe]");
@@ -33,6 +38,9 @@ function initialiser(e: HTMLElement) {
   const bulle = $<HTMLElement>("[data-bulle]");
   const annonce = $<HTMLElement>("[data-annonce]");
   const poussiere = e.querySelector<HTMLCanvasElement>("[data-poussiere]");
+  const sceau = $<HTMLButtonElement>("[data-sceau]");
+  const vitrine = $<HTMLElement>("[data-vitrine]");
+  const bulleVoile = $<HTMLElement>("[data-voile-bulle]");
 
   const romains = ["I", "II", "III", "IV", "V"];
   let courant = tresors[0].id as string;
@@ -115,7 +123,7 @@ function initialiser(e: HTMLElement) {
     courant = id;
 
     boutons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.tresor === id)));
-    numero.textContent = `Trésor ${romains[index]} sur V · prototype`;
+    numero.textContent = `Trésor ${romains[index]} sur V · bientôt dévoilé`;
     nom.textContent = t.nom;
     texte.textContent = t.description;
     essayage.hidden = id !== "tshirt";
@@ -175,9 +183,45 @@ function initialiser(e: HTMLElement) {
   tourner.addEventListener("click", () => {
     const dos = tshirt.classList.toggle("tshirt3d--dos");
     tournerTexte.textContent = dos ? "Voir le devant" : "Voir le dos";
-    annonce.textContent = dos ? "Le dos du t-shirt : le logo du festival." : "Le devant du t-shirt : l'arche du miroir.";
+    annonce.textContent = dos ? "Le dos du t-shirt, encore sous le voile." : "Le devant du t-shirt, encore sous le voile.";
     voir("tshirt");
   });
+
+  // ----- Soulever le voile… un instant seulement -----
+  let essais = 0;
+  let minuterieVoile = 0;
+  let minuterieReplique = 0;
+  const soulever = () => {
+    if (e.classList.contains("echoppe--souleve")) return;
+    e.classList.add("echoppe--souleve");
+    bulleVoile.hidden = true;
+    window.clearTimeout(minuterieVoile);
+    window.clearTimeout(minuterieReplique);
+    minuterieVoile = window.setTimeout(() => {
+      e.classList.remove("echoppe--souleve");
+      const replique = insecables(repliquesVoile[Math.min(essais, repliquesVoile.length - 1)]);
+      essais++;
+      bulleVoile.textContent = replique;
+      bulleVoile.hidden = false;
+      annonce.textContent = `${replique} Le voile est retombé.`;
+      if (!moinsDAnimations()) {
+        sceau.animate(
+          [
+            { transform: "rotate(-12deg) scale(1)" },
+            { transform: "rotate(-20deg) scale(1.15)", offset: 0.3 },
+            { transform: "rotate(-6deg) scale(0.95)", offset: 0.6 },
+            { transform: "rotate(-12deg) scale(1)" },
+          ],
+          { duration: 500, easing: "ease-out" },
+        );
+      }
+      minuterieReplique = window.setTimeout(() => (bulleVoile.hidden = true), 3200);
+    }, moinsDAnimations() ? 700 : 1150);
+    voir(courant);
+    compter("cabinet-boutique-voile");
+  };
+  sceau.addEventListener("click", soulever);
+  vitrine.addEventListener("click", soulever);
 
   // ----- La clochette du comptoir -----
   let minuterieBulle = 0;
