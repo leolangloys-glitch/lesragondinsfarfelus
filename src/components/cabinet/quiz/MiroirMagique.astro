@@ -1,0 +1,182 @@
+---
+// Le grand miroir de poche du quiz : cadre doré ouvragé, ciel étoilé et brume
+// qui tourne dans la glace (elle s'agite pendant la révélation).
+interface Props {
+  id: string;
+}
+const p = Astro.props.id;
+const etoiles = [
+  [92, 92, 1.6], [140, 84, 1.2], [118, 120, 2], [150, 134, 1.4], [86, 150, 1.2], [128, 176, 1.8], [100, 112, 1], [146, 104, 1.1],
+  [104, 200, 1.3], [138, 210, 1], [90, 182, 0.9], [120, 70, 1.2],
+];
+---
+
+<svg class="miroir-magique" viewBox="0 0 240 320" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id={`${p}-or`} x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff4d2" />
+      <stop offset=".45" stop-color="#d8b36a" />
+      <stop offset="1" stop-color="#6e4f26" />
+    </linearGradient>
+    <radialGradient id={`${p}-glace`} cx=".45" cy=".38" r=".75">
+      <stop offset="0" stop-color="#1f7468" />
+      <stop offset=".55" stop-color="#083d3d" />
+      <stop offset="1" stop-color="#021614" />
+    </radialGradient>
+    <clipPath id={`${p}-verre`}><ellipse cx="120" cy="140" rx="64" ry="86" /></clipPath>
+    <filter id={`${p}-flou`} x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="9" />
+    </filter>
+    <linearGradient id={`${p}-reflet`} x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#fff" stop-opacity="0" />
+      <stop offset=".5" stop-color="#fff" stop-opacity=".4" />
+      <stop offset="1" stop-color="#fff" stop-opacity="0" />
+    </linearGradient>
+    <radialGradient id={`${p}-ombre`}>
+      <stop offset="0" stop-color="#000" stop-opacity=".55" />
+      <stop offset="1" stop-color="#000" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+  <ellipse cx="120" cy="308" rx="60" ry="8" fill={`url(#${p}-ombre)`} />
+  <!-- Manche -->
+  <path d="M110 226h20l-4 18 6 6-6 6 4 40c0 7-20 7-20 0l4-40-6-6 6-6z" fill={`url(#${p}-or)`} stroke="#6e4f26" stroke-width="1" />
+  <circle cx="120" cy="298" r="8" fill={`url(#${p}-or)`} />
+  <!-- Cadre ouvragé -->
+  <ellipse cx="120" cy="140" rx="84" ry="106" fill={`url(#${p}-or)`} />
+  <ellipse cx="120" cy="140" rx="76" ry="98" fill="none" stroke="#6e4f26" stroke-width="1.6" />
+  <ellipse cx="120" cy="140" rx="80" ry="102" fill="none" stroke="#fff4d2" stroke-opacity=".45" stroke-width="1" />
+  <g fill={`url(#${p}-or)`} stroke="#6e4f26" stroke-width="1">
+    <path d="M120 18c-14 0-22 14-10 22h20c12-8 4-22-10-22z" />
+    <path d="M36 140c0-14-14-20-20-10v20c6 10 20 4 20-10zM204 140c0-14 14-20 20-10v20c-6 10-20 4-20-10z" />
+    <path d="M60 60c-10-8-22 0-16 10l10 8zM180 60c10-8 22 0 16 10l-10 8z" />
+  </g>
+  <circle cx="120" cy="27" r="7" fill="#ffa0cb" stroke="#fff" stroke-opacity=".6" />
+  <circle cx="26" cy="140" r="4" fill="#ffa0cb" />
+  <circle cx="214" cy="140" r="4" fill="#ffa0cb" />
+  <!-- La glace -->
+  <ellipse cx="120" cy="140" rx="67" ry="89" fill="#3a2810" />
+  <ellipse cx="120" cy="140" rx="64" ry="86" fill={`url(#${p}-glace)`} />
+  <g clip-path={`url(#${p}-verre)`}>
+    <g class="miroir-magique__etoiles" fill="#fff6d8">
+      {etoiles.map(([x, y, r]) => <circle cx={x} cy={y} r={r} />)}
+    </g>
+    <g class="miroir-magique__brume" filter={`url(#${p}-flou)`}>
+      <ellipse cx="96" cy="150" rx="46" ry="18" fill="#ffd6e8" opacity=".22" />
+      <ellipse cx="146" cy="124" rx="40" ry="16" fill="#bff0e4" opacity=".2" />
+      <ellipse cx="124" cy="186" rx="44" ry="14" fill="#fff1c9" opacity=".18" />
+    </g>
+    <g class="miroir-magique__brume miroir-magique__brume--2" filter={`url(#${p}-flou)`}>
+      <ellipse cx="120" cy="100" rx="38" ry="14" fill="#ffa0cb" opacity=".16" />
+      <ellipse cx="110" cy="200" rx="36" ry="12" fill="#bff0e4" opacity=".16" />
+    </g>
+    <text
+      class="miroir-magique__question"
+      x="120"
+      y="166"
+      text-anchor="middle"
+      font-family="Fraunces Variable, Georgia, serif"
+      font-weight="600"
+      font-size="84"
+      fill="#ffa0cb">?</text
+    >
+    <g transform="rotate(20 120 140)">
+      <rect class="miroir-magique__reflet" x="40" y="20" width="34" height="260" fill={`url(#${p}-reflet)`} />
+    </g>
+  </g>
+</svg>
+
+<style>
+  .miroir-magique {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+    filter: drop-shadow(0 18px 30px rgba(0, 0, 0, 0.5)) drop-shadow(0 0 40px rgba(255, 214, 150, 0.18));
+  }
+
+  .miroir-magique__brume {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: brume-tourne 14s linear infinite;
+  }
+
+  .miroir-magique__brume--2 {
+    animation-duration: 20s;
+    animation-direction: reverse;
+  }
+
+  .miroir-magique__question {
+    opacity: 0.2;
+    animation: question-respire 4s ease-in-out infinite;
+  }
+
+  .miroir-magique__etoiles {
+    animation: etoiles-scintillent 3s ease-in-out infinite alternate;
+  }
+
+  .miroir-magique__reflet {
+    animation: reflet-passe 6s var(--ease-magie, ease) infinite;
+  }
+
+  @keyframes brume-tourne {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  @keyframes question-respire {
+    50% {
+      opacity: 0.34;
+    }
+  }
+
+  @keyframes etoiles-scintillent {
+    to {
+      opacity: 0.55;
+    }
+  }
+
+  @keyframes reflet-passe {
+    0%,
+    60% {
+      transform: translateX(-90px);
+    }
+    100% {
+      transform: translateX(200px);
+    }
+  }
+
+  /* Pendant la révélation : la brume s'agite, la glace s'illumine */
+  :global(.revelation) .miroir-magique__brume {
+    animation-duration: 2.2s;
+  }
+
+  :global(.revelation) .miroir-magique__brume--2 {
+    animation-duration: 3s;
+  }
+
+  :global(.revelation) .miroir-magique__question {
+    animation: question-trouble 1.8s ease-in-out forwards;
+  }
+
+  @keyframes question-trouble {
+    0% {
+      opacity: 0.3;
+    }
+    60% {
+      opacity: 0.6;
+    }
+    100% {
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .miroir-magique__brume,
+    .miroir-magique__question,
+    .miroir-magique__etoiles,
+    .miroir-magique__reflet {
+      animation: none !important;
+    }
+  }
+</style>

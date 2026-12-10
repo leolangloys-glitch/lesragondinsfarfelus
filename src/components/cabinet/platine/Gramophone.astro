@@ -1,0 +1,197 @@
+---
+// La platine enchantée en grand : socle en bois laqué vert et laiton, disque
+// qui tourne pendant la lecture, bras qui se pose, pavillon de gramophone rose
+// et or d'où s'envolent les notes.
+const p = "gramo";
+const sillons = [98, 92, 86, 80, 74, 68, 62, 56, 50, 44];
+---
+
+<svg class="gramophone" viewBox="0 0 400 300" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id={`${p}-or`} x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff4d2" />
+      <stop offset=".45" stop-color="#d8b36a" />
+      <stop offset="1" stop-color="#6e4f26" />
+    </linearGradient>
+    <linearGradient id={`${p}-or-v`} x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff4d2" />
+      <stop offset=".5" stop-color="#d8b36a" />
+      <stop offset="1" stop-color="#7a5628" />
+    </linearGradient>
+    <radialGradient id={`${p}-pavillon`} cx=".42" cy=".42" r=".7">
+      <stop offset="0" stop-color="#5a1838" />
+      <stop offset=".35" stop-color="#b44b84" />
+      <stop offset=".8" stop-color="#ffa0cb" />
+      <stop offset="1" stop-color="#ffd6e8" />
+    </radialGradient>
+    <linearGradient id={`${p}-bois`} x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#17594f" />
+      <stop offset=".55" stop-color="#0a3833" />
+      <stop offset="1" stop-color="#03201d" />
+    </linearGradient>
+    <radialGradient id={`${p}-disque`} cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#2b2b2b" />
+      <stop offset=".7" stop-color="#121212" />
+      <stop offset="1" stop-color="#050505" />
+    </radialGradient>
+    <radialGradient id={`${p}-etiquette`} cx=".4" cy=".35" r=".7">
+      <stop offset="0" stop-color="#ffe3ef" />
+      <stop offset=".55" stop-color="#ffa0cb" />
+      <stop offset="1" stop-color="#c25d92" />
+    </radialGradient>
+    <linearGradient id={`${p}-lumiere`} x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity="0" />
+      <stop offset=".5" stop-color="#fff" stop-opacity=".24" />
+      <stop offset="1" stop-color="#fff" stop-opacity="0" />
+    </linearGradient>
+    <radialGradient id={`${p}-halo`}>
+      <stop offset="0" stop-color="#ffd6a0" stop-opacity=".5" />
+      <stop offset=".6" stop-color="#ffa0cb" stop-opacity=".12" />
+      <stop offset="1" stop-color="#ffa0cb" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id={`${p}-ombre`}>
+      <stop offset="0" stop-color="#000" stop-opacity=".6" />
+      <stop offset="1" stop-color="#000" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+
+  <ellipse cx="200" cy="286" rx="184" ry="11" fill={`url(#${p}-ombre)`} />
+  <circle class="gramophone__halo" cx="150" cy="140" r="140" fill={`url(#${p}-halo)`} />
+
+  <!-- Pavillon de gramophone, derrière -->
+  <path d="M296 196c14-22 18-48 0-76" stroke={`url(#${p}-or)`} stroke-width="9" fill="none" stroke-linecap="round" />
+  <g class="gramophone__pavillon">
+    <path
+      d="M269.3 80.5C276 98 283 110 288 124l10-2c12-22 40-52 72.7-78.5A54 40-20 0 0 269.3 80.5z"
+      fill={`url(#${p}-or)`}
+      stroke="#6e4f26"
+      stroke-width="1"
+    />
+    <path d="M281 102c3 6 6 12 8 18" stroke="#fff4d2" stroke-opacity=".7" stroke-width="2.4" fill="none" stroke-linecap="round" />
+    <ellipse cx="320" cy="62" rx="54" ry="40" transform="rotate(-20 320 62)" fill={`url(#${p}-pavillon)`} />
+    <ellipse cx="308" cy="70" rx="22" ry="15" transform="rotate(-20 308 70)" fill="#3a0c26" opacity=".55" />
+    <ellipse cx="320" cy="62" rx="54" ry="40" transform="rotate(-20 320 62)" fill="none" stroke={`url(#${p}-or)`} stroke-width="4" />
+    <path d="M284 52c10-14 28-22 48-22" stroke="#fff" stroke-opacity=".55" stroke-width="3" fill="none" stroke-linecap="round" />
+  </g>
+
+  <!-- Socle en bois laqué -->
+  <rect x="30" y="176" width="340" height="96" rx="16" fill={`url(#${p}-bois)`} stroke={`url(#${p}-or)`} stroke-width="3" />
+  <rect x="42" y="188" width="316" height="72" rx="10" fill="none" stroke="#d8b36a" stroke-opacity=".45" stroke-width="1.2" />
+  <path d="M46 182h308" stroke="#fff4d2" stroke-opacity=".25" stroke-width="2" stroke-linecap="round" />
+  <rect x="44" y="270" width="26" height="12" rx="3" fill={`url(#${p}-or-v)`} />
+  <rect x="330" y="270" width="26" height="12" rx="3" fill={`url(#${p}-or-v)`} />
+  <!-- Plaque gravée -->
+  <rect x="264" y="230" width="90" height="22" rx="4" fill={`url(#${p}-or-v)`} stroke="#6e4f26" stroke-width=".8" />
+  <text
+    x="309"
+    y="245"
+    text-anchor="middle"
+    font-family="Fraunces Variable, Georgia, serif"
+    font-size="9.5"
+    font-weight="700"
+    letter-spacing="1.4"
+    fill="#2a1b08">ENCHANTÉE</text
+  >
+  <!-- Boutons et voyant -->
+  <circle class="gramophone__voyant" cx="62" cy="240" r="6" fill="#5a1838" stroke={`url(#${p}-or)`} stroke-width="2" />
+  <circle cx="290" cy="207" r="9" fill={`url(#${p}-or)`} stroke="#6e4f26" stroke-width="1" />
+  <path d="M290 200v7" stroke="#3c2a10" stroke-width="2" stroke-linecap="round" />
+  <circle cx="314" cy="207" r="6" fill={`url(#${p}-or)`} stroke="#6e4f26" stroke-width="1" />
+
+  <!-- Plateau et disque -->
+  <circle cx="150" cy="140" r="112" fill="#0b1f1d" stroke={`url(#${p}-or)`} stroke-width="3" />
+  <g class="gramophone__disque">
+    <circle cx="150" cy="140" r="104" fill={`url(#${p}-disque)`} />
+    {sillons.map((r, i) => <circle cx="150" cy="140" r={r} fill="none" stroke={i % 2 ? "#2a2a2a" : "#333"} stroke-width=".9" />)}
+    <circle cx="150" cy="140" r="36" fill={`url(#${p}-etiquette)`} />
+    <circle cx="150" cy="140" r="36" fill="none" stroke="#d8b36a" stroke-width="1.6" />
+    <circle cx="150" cy="140" r="29" fill="none" stroke="#5a1838" stroke-opacity=".5" stroke-width=".8" stroke-dasharray="2 3" />
+    <path d="M150 118l3.6 8.6 8.6 3.6-8.6 3.6-3.6 8.6-3.6-8.6-8.6-3.6 8.6-3.6z" fill="#083d3d" />
+    <circle cx="150" cy="158" r="2.2" fill="#083d3d" />
+    <circle cx="150" cy="140" r="3" fill="#fff4d2" />
+    <path d="M84 86a86 86 0 0 1 22-20" stroke="#fff" stroke-opacity=".18" stroke-width="5" fill="none" stroke-linecap="round" />
+  </g>
+  <!-- Reflets fixes -->
+  <path d="M66 88a100 100 0 0 1 60-50" stroke={`url(#${p}-lumiere)`} stroke-width="26" fill="none" opacity=".75" />
+  <path d="M234 190a100 100 0 0 1-56 50" stroke={`url(#${p}-lumiere)`} stroke-width="20" fill="none" opacity=".5" />
+
+  <!-- Bras de lecture -->
+  <g class="gramophone__bras">
+    <path d="M346 166c-30-6-66 8-102 24" stroke={`url(#${p}-or)`} stroke-width="5" fill="none" stroke-linecap="round" />
+    <rect x="226" y="184" width="22" height="13" rx="3" transform="rotate(-18 237 190)" fill={`url(#${p}-or-v)`} stroke="#6e4f26" stroke-width=".8" />
+  </g>
+  <circle cx="346" cy="166" r="15" fill="#0a3833" stroke={`url(#${p}-or)`} stroke-width="6" />
+  <circle cx="346" cy="166" r="5" fill={`url(#${p}-or)`} />
+</svg>
+
+<style>
+  .gramophone {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+    filter: drop-shadow(0 18px 30px rgba(0, 0, 0, 0.45));
+  }
+
+  .gramophone__disque {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: disque-tourne 1.8s linear infinite;
+    animation-play-state: paused;
+  }
+
+  .gramophone__bras {
+    transform-box: view-box;
+    transform-origin: 346px 166px;
+    transform: rotate(-24deg);
+    transition: transform 0.9s var(--ease-magie, ease);
+  }
+
+  .gramophone__halo {
+    transform-box: fill-box;
+    transform-origin: center;
+    opacity: 0.35;
+    transition: opacity 0.6s;
+  }
+
+  .gramophone__voyant {
+    transition: fill 0.3s;
+  }
+
+  .gramophone__pavillon {
+    transform-box: fill-box;
+    transform-origin: 20% 90%;
+  }
+
+  :global(.platine--joue) .gramophone__disque {
+    animation-play-state: running;
+  }
+
+  :global(.platine--joue) .gramophone__bras {
+    transform: rotate(0deg);
+  }
+
+  :global(.platine--joue) .gramophone__halo {
+    opacity: 0.8;
+  }
+
+  :global(.platine--joue) .gramophone__voyant {
+    fill: #ffa0cb;
+  }
+
+  @keyframes disque-tourne {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .gramophone__disque {
+      animation: none;
+    }
+
+    .gramophone__bras {
+      transition: none;
+    }
+  }
+</style>
