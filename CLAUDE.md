@@ -224,6 +224,14 @@ depuis les gares : à l'étude »), jamais « à compléter ».
   - Bandeau commun « Curiosité découverte : X sur 6 » :
     `src/components/cabinet/Decouverte.astro`. Événements comptés :
     `cabinet-gobelets-partie`, `-fini`, `-partage`, etc.
+- **Finitions du cabinet (10/12/2026)** : Lighthouse téléphone 97-98 sur les
+  7 pages (mesuré avec un serveur qui compresse, comme GitHub Pages ; sans
+  compression les notes sont trop basses), accessibilité, bonnes pratiques et
+  SEO 100, axe sans erreur. Boutique allégée (`logo-mini.webp`,
+  `brouillon/partage-480.webp` sous le flou). Titres équilibrés
+  (`text-wrap: balance`), bouton de départ en laiton, partage en rose.
+  `titreSeo` : 40 caractères au plus (suffixe ajouté). `about` des données
+  structurées = `{ "@id": SITE + "/#festival" }`.
 - **Retours de Léo sur l'aperçu (10/12/2026)**, appliqués :
   - le tour de cartes (« nul ») est remplacé par **le jeu des gobelets**
     (vitrine I, `/cabinet/gobelets/`) ;
