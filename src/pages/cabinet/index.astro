@@ -11,23 +11,23 @@ import { SITE, faqSchema, festival } from "../../data/site";
 
 const questions: Question[] = [
   {
-    q: "Qu'est-ce que le cabinet de curiosités des Ragondins Farfelus ?",
+    q: "Qu'est-ce que le cabinet de curiosités des Ragondins Farfelus ?",
     r: "Une pièce cachée du site du festival&nbsp;: six vitrines, six expériences à vivre sur téléphone ou sur ordinateur. Le jeu des gobelets, une boule de cristal qui dit quel Ragondin vous êtes, une platine pour composer son morceau, la légende du festival, la boutique enchantée et le quiz «&nbsp;Quel festivalier es-tu&nbsp;?&nbsp;» à partager.",
   },
   {
-    q: "Faut-il installer une application ou créer un compte ?",
+    q: "Faut-il installer une application ou créer un compte ?",
     r: "Non. Tout se passe dans le navigateur, gratuitement et sans inscription. Le cabinet n'utilise ni la caméra ni le micro.",
   },
   {
-    q: "Mes choix et mes réponses sont-ils enregistrés ?",
+    q: "Mes choix et mes réponses sont-ils enregistrés ?",
     r: "Non&nbsp;: vos choix restent sur votre téléphone ou votre ordinateur et ne nous sont jamais envoyés. Seule la liste des vitrines déjà ouvertes est gardée dans votre navigateur, pour le compteur et le tiroir secret.",
   },
   {
-    q: "Peut-on vraiment gagner au jeu des gobelets ?",
+    q: "Peut-on vraiment gagner au jeu des gobelets ?",
     r: "Oui, avec de bons yeux… et un peu de chance, car le bonimenteur triche. Au festival, les magiciens font le vrai tour des gobelets en close-up, à quelques centimètres de vous.",
   },
   {
-    q: "Quand et où a lieu le festival Les Ragondins Farfelus ?",
+    q: "Quand et où a lieu le festival Les Ragondins Farfelus ?",
     r: `Les ${festival.dates.affichage.toLowerCase()} au ${festival.lieu.nom}, à ${festival.lieu.commune} (Loiret), à 1&nbsp;h&nbsp;30 de Paris&nbsp;: <a href="/programmation/">voir la programmation</a> et <a href="/billetterie/">les pass</a>.`,
   },
 ];
@@ -39,10 +39,10 @@ const collection = {
   url: `${SITE}/cabinet/`,
   name: "Le cabinet de curiosités des Ragondins Farfelus",
   description:
-    "Six expériences interactives du festival Les Ragondins Farfelus : jeu des gobelets, boule de cristal, platine, légende, boutique et quiz.",
+    "Six expériences interactives du festival Les Ragondins Farfelus : jeu des gobelets, boule de cristal, platine, légende, boutique et quiz.",
   inLanguage: "fr-FR",
   isPartOf: { "@type": "WebSite", "@id": `${SITE}/#site`, url: `${SITE}/`, name: festival.nom },
-  about: { "@type": "Festival", name: `${festival.nom} 2027`, url: `${SITE}/` },
+  about: { "@id": `${SITE}/#festival` },
   mainEntity: {
     "@type": "ItemList",
     numberOfItems: curiosites.length,
@@ -58,7 +58,7 @@ const collection = {
 ---
 
 <Base
-  titre="Cabinet de curiosités : jeux de magie, quiz et légende"
+  titre="Cabinet de curiosités : jeux et quiz"
   nomCourt="Le cabinet de curiosités"
   description="Six vitrines à ouvrir : le jeu des gobelets, une boule de cristal qui dit quel Ragondin vous êtes, une platine, la légende, la boutique et un quiz."
   image="/partage/cabinet.jpg"
@@ -298,7 +298,7 @@ const collection = {
   const ouvert = vues.length >= curiosites.length;
   if (ouvert) {
     tiroir?.classList.add("tiroir--deverrouille");
-    if (etat) etat.textContent = "La serrure a cédé. Ouvrez-le !";
+    if (etat) etat.textContent = "La serrure a cédé. Ouvrez-le !";
   } else if (etat) {
     const reste = curiosites.length - vues.length;
     etat.textContent = `Fermé à clé. Encore ${reste} curiosité${reste > 1 ? "s" : ""} à découvrir pour l'ouvrir.`;
@@ -749,10 +749,20 @@ const collection = {
     box-shadow: 0 6px 10px rgba(0, 0, 0, 0.5);
   }
 
+  /* Toutes les plaques ont la même taille, sur une ou deux lignes */
   .vitrine__plaque {
+    box-sizing: border-box;
+    width: min(100%, 15rem);
+    min-height: 4.6rem;
+    align-content: center;
     margin-top: 0.75rem;
-    max-width: 100%;
     padding-inline: 1.2rem;
+  }
+
+  @media (min-width: 60rem) {
+    .vitrine__plaque {
+      min-height: 0;
+    }
   }
 
   .vitrine__plaque .plaque__nom {

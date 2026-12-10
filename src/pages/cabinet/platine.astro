@@ -12,19 +12,19 @@ const slug = "platine";
 
 const questions: Question[] = [
   {
-    q: "D'où viennent les sons de la platine ?",
+    q: "D'où viennent les sons de la platine ?",
     r: "Ils sont fabriqués en direct par votre navigateur&nbsp;: les cordes de guitare et de basse sont pincées par le calcul, le piano et la batterie sont recréés note par note. Aucun enregistrement, aucun extrait de morceau existant&nbsp;: votre composition vous appartient.",
   },
   {
-    q: "Comment partager mon morceau ?",
+    q: "Comment partager mon morceau ?",
     r: "Le bouton «&nbsp;Partager mon morceau&nbsp;» crée un lien qui contient votre motif, le style et le tempo. La personne qui l'ouvre retrouve votre composition, prête à jouer. Rien n'est envoyé ni enregistré chez nous&nbsp;: tout tient dans l'adresse.",
   },
   {
-    q: "Je n'entends rien, que faire ?",
+    q: "Je n'entends rien, que faire ?",
     r: "Appuyez sur «&nbsp;Lecture&nbsp;» (le son ne démarre jamais tout seul), montez le volume et, sur iPhone, vérifiez que le téléphone n'est pas en mode silencieux. La musique s'arrête quand vous changez d'onglet.",
   },
   {
-    q: "Quelle musique entendra-t-on au festival Les Ragondins Farfelus ?",
+    q: "Quelle musique entendra-t-on au festival Les Ragondins Farfelus ?",
     r: `Des DJ sets, de la pop, du rock et de l'électro&nbsp;: 24 groupes, artistes et DJ sur trois jours (6 le vendredi, 13 le samedi, 5 le dimanche), révélés au fil des semaines sur <a href="/programmation/">la programmation</a>.`,
   },
 ];
@@ -35,13 +35,13 @@ const oeuvre = {
   "@id": `${SITE}/cabinet/${slug}/#platine`,
   name: "La platine enchantée",
   description:
-    "Une boîte à rythmes en ligne avec de vrais instruments recréés par le navigateur (batterie, basse, guitare, piano, synthé) : seize pas, trois styles (rock, pop, électro) et un morceau à partager par un lien.",
+    "Une boîte à rythmes en ligne avec de vrais instruments recréés par le navigateur (batterie, basse, guitare, piano, synthé) : seize pas, trois styles (rock, pop, électro) et un morceau à partager par un lien.",
   url: `${SITE}/cabinet/${slug}/`,
   inLanguage: "fr-FR",
   isAccessibleForFree: true,
   interactivityType: "active",
   genre: ["Électro", "Rock", "Pop"],
-  about: { "@type": "Festival", name: `${festival.nom} 2027`, url: `${SITE}/` },
+  about: { "@id": `${SITE}/#festival` },
   publisher: { "@type": "Organization", "@id": `${SITE}/#organisation`, name: festival.nom },
 };
 import Decouverte from "../../components/cabinet/Decouverte.astro";
@@ -50,7 +50,7 @@ import Decouverte from "../../components/cabinet/Decouverte.astro";
 <Curiosite slug={slug} questions={questions} donnees={[oeuvre]} image={`/partage/cabinet-${slug}.jpg`}>
   <div slot="scene" class="platine" data-platine data-kit={KIT_DEPART}>
     <noscript>
-      <p class="platine__sans-js">La platine a besoin de JavaScript pour jouer : activez-le pour composer votre morceau.</p>
+      <p class="platine__sans-js">La platine a besoin de JavaScript pour jouer&nbsp;: activez-le pour composer votre morceau.</p>
     </noscript>
 
     <p class="platine__ami" data-ami hidden>
@@ -105,7 +105,7 @@ import Decouverte from "../../components/cabinet/Decouverte.astro";
 
     <div class="sequenceur" role="group" aria-label="Séquenceur : 6 instruments, 16 pas" aria-describedby="aide-sequenceur">
       <p class="sequenceur__aide" id="aide-sequenceur">
-        Touchez les cases pour allumer les sons. <span class="sequenceur__clavier">Au clavier : flèches pour se
+        Touchez les cases pour allumer les sons. <span class="sequenceur__clavier">Au clavier&nbsp;: flèches pour se
         déplacer, Espace pour allumer ou éteindre.</span>
       </p>
       {
@@ -140,7 +140,7 @@ import Decouverte from "../../components/cabinet/Decouverte.astro";
     une boîte à rythmes gratuite, sans application, avec de vrais instruments recréés par le navigateur
     (batterie, basse, guitare, piano, synthé). Choisissez votre soir, rock, pop ou électro, allumez les cases&nbsp;:
     les accords suivent une jolie grille, impossible de jouer faux. Puis partagez votre morceau par un lien, et
-    venez écouter les vrais&nbsp;: 24 groupes, artistes et DJ, les {festival.dates.affichage}
+    venez écouter les vrais&nbsp;: 24 groupes, artistes et DJ, les {festival.dates.affichage}{" "}
     au {festival.lieu.nom}.{" "}
     <a href="/programmation/">Découvrir la programmation</a>
   </p>

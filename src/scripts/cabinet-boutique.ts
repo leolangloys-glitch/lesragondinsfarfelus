@@ -129,7 +129,7 @@ function initialiser(e: HTMLElement) {
     essayage.hidden = id !== "tshirt";
     afficherEnvies();
     compter(`cabinet-boutique-${id}`);
-    if (changement) annonce.textContent = `Sur le présentoir : ${t.nom}.`;
+    if (changement) annonce.textContent = `Sur le présentoir : ${t.nom}.`;
 
     if (changement) {
       ancien?.classList.remove("presentoir__objet--actif");

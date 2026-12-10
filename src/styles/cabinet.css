@@ -232,3 +232,23 @@
     transition: none;
   }
 }
+
+/* ---------- Mise en page du texte (pièce et vitrines) ---------- */
+/* Titres équilibrés : jamais un mot seul sur la dernière ligne */
+.piece h1,
+.piece h2,
+.piece .surtitre,
+.curiosite h1,
+.curiosite h2,
+.curiosite h3,
+.curiosite__texte h2,
+.autres h2,
+.appel h2 {
+  text-wrap: balance;
+}
+
+.piece p,
+.curiosite p,
+.curiosite__texte p {
+  text-wrap: pretty;
+}

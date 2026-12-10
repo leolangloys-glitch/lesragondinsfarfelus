@@ -20,7 +20,7 @@ export const chapitres: Chapitre[] = [
     titre: "Le domaine qui ronfle",
     vignette: 1,
     texte: [
-      "Au bord du Loing dort un très vieux domaine : deux tours rondes sans toit, un mur à arcades, des douves. Il dort 364 jours par an. Et il ronfle. Le 365ᵉ, il se passe quelque chose. Les grenouilles sont au courant, mais elles ne disent rien.",
+      "Au bord du Loing dort un très vieux domaine : deux tours rondes sans toit, un mur à arcades, des douves. Il dort 364 jours par an. Et il ronfle. Le 365ᵉ, il se passe quelque chose. Les grenouilles sont au courant, mais elles ne disent rien.",
     ],
   },
   {
@@ -28,7 +28,7 @@ export const chapitres: Chapitre[] = [
     titre: "Les gardiens moustachus",
     vignette: 2,
     texte: [
-      "Dans les douves vivent les ragondins. Officiellement, ils ne font rien. Officieusement, ils gardent le domaine, rangent les reflets de la lune et comptent les étoiles tombées dans l'eau. On ne les voit jamais en entier : une moustache par-ci, deux yeux par-là. Timides ? Non. Farfelus.",
+      "Dans les douves vivent les ragondins. Officiellement, ils ne font rien. Officieusement, ils gardent le domaine, rangent les reflets de la lune et comptent les étoiles tombées dans l'eau. On ne les voit jamais en entier : une moustache par-ci, deux yeux par-là. Timides ? Non. Farfelus.",
     ],
   },
   {
@@ -36,7 +36,7 @@ export const chapitres: Chapitre[] = [
     titre: "Le miroir chatouilleux",
     vignette: 3,
     texte: [
-      "Leur trésor ? Un miroir doré, caché entre deux mondes. Fin mai, les ragondins le lustrent avec leurs moustaches (efficace, mais très chatouilleux). Alors le miroir ondule comme l'eau, et qui le touche passe de l'autre côté. Vous l'avez fait en entrant sur ce site. Regardez vos doigts : un peu d'or ?",
+      "Leur trésor ? Un miroir doré, caché entre deux mondes. Fin mai, les ragondins le lustrent avec leurs moustaches (efficace, mais très chatouilleux). Alors le miroir ondule comme l'eau, et qui le touche passe de l'autre côté. Vous l'avez fait en entrant sur ce site. Regardez vos doigts : un peu d'or ?",
     ],
   },
   {
@@ -44,7 +44,7 @@ export const chapitres: Chapitre[] = [
     titre: "Le grand réveil",
     vignette: 5,
     texte: [
-      "De l'autre côté, la musique rencontre l'illusion : les guitares font danser les arbres, les magiciens font disparaître les montres. En 2027, le château fort s'illumine et une scène sur pilotis surgit des douves. Rendez-vous les 28, 29 et 30 mai. Les ragondins ont déjà réservé : premier rang, dans l'eau.",
+      "De l'autre côté, la musique rencontre l'illusion : les guitares font danser les arbres, les magiciens font disparaître les montres. En 2027, le château fort s'illumine et une scène sur pilotis surgit des douves. Rendez-vous les 28, 29 et 30 mai. Les ragondins ont déjà réservé : premier rang, dans l'eau.",
     ],
   },
 ];

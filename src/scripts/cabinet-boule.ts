@@ -50,7 +50,7 @@ export function bouleDeCristal(racine: HTMLElement) {
     q("[data-ami-nom]").textContent = nomRagondin(ragondins[ami]);
     q("[data-ami-embleme]").append(embleme(ami));
     q("[data-ami]").hidden = false;
-    commencer.textContent = "À mon tour !";
+    commencer.textContent = "À mon tour !";
   }
 
   async function dire(t: string, a: string, revelation = false) {
@@ -183,8 +183,8 @@ export function bouleDeCristal(racine: HTMLElement) {
   const lien = () => `${location.origin}${location.pathname}${resultat ? `?ragondin=${resultat}` : ""}`;
   const phrase = () =>
     resultat
-      ? `La boule de cristal a parlé : je suis ${nomRagondin(ragondins[resultat])}. Et toi, quel Ragondin es-tu ?`
-      : "Quel Ragondin es-tu ? La boule de cristal des Ragondins Farfelus le sait.";
+      ? `La boule de cristal a parlé : je suis ${nomRagondin(ragondins[resultat])}. Et toi, quel Ragondin es-tu ?`
+      : "Quel Ragondin es-tu ? La boule de cristal des Ragondins Farfelus le sait.";
 
   const informer = (t: string) => {
     statut.textContent = "";
@@ -194,14 +194,14 @@ export function bouleDeCristal(racine: HTMLElement) {
   q("[data-partager-image]").addEventListener("click", async () => {
     if (!image && preparation) await preparation;
     if (!image) {
-      informer("L'image n'a pas pu se préparer : partagez plutôt le lien.");
+      informer("L'image n'a pas pu se préparer : partagez plutôt le lien.");
       return;
     }
     compter("cabinet-boule-partage-image");
     const fichier = new File([image.blob], image.nom, { type: image.blob.type });
     if (navigator.canShare?.({ files: [fichier] })) {
       try {
-        await navigator.share({ files: [fichier], title: "Quel Ragondin es-tu ?", text: `${phrase()} ${lien()}` });
+        await navigator.share({ files: [fichier], title: "Quel Ragondin es-tu ?", text: `${phrase()} ${lien()}` });
         return;
       } catch (e) {
         if ((e as DOMException).name === "AbortError") return;
@@ -214,14 +214,14 @@ export function bouleDeCristal(racine: HTMLElement) {
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-    informer("Image téléchargée : à publier en story !");
+    informer("Image téléchargée : à publier en story !");
   });
 
   q("[data-partager-lien]").addEventListener("click", async () => {
     compter("cabinet-boule-partage-lien");
     if (navigator.share) {
       try {
-        await navigator.share({ title: "Quel Ragondin es-tu ?", text: phrase(), url: lien() });
+        await navigator.share({ title: "Quel Ragondin es-tu ?", text: phrase(), url: lien() });
         return;
       } catch (e) {
         if ((e as DOMException).name === "AbortError") return;
@@ -229,7 +229,7 @@ export function bouleDeCristal(racine: HTMLElement) {
     }
     try {
       await navigator.clipboard.writeText(`${phrase()} ${lien()}`);
-      informer("Lien copié : la boule attend tes amis de pied ferme.");
+      informer("Lien copié : la boule attend tes amis de pied ferme.");
     } catch {
       informer(lien());
     }
@@ -388,7 +388,7 @@ async function dessinerBoule(r: Ragondin, svg: SVGSVGElement): Promise<Blob> {
   y += 20;
   ctx.font = `italic 400 42px ${TITRE}`;
   ctx.fillStyle = "#ffd6e8";
-  for (const ligne of lignesEquilibrees(ctx, `« ${r.devise} »`, 900)) {
+  for (const ligne of lignesEquilibrees(ctx, `« ${r.devise} »`, 900)) {
     ctx.fillText(ligne, cx, y);
     y += 54;
   }

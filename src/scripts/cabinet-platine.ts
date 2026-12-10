@@ -1100,19 +1100,19 @@ export function demarrerPlatine() {
   $("[data-surprise]").addEventListener("click", () => {
     grille = surprise(kit);
     majGrille();
-    dire("Surprise ! Un nouveau motif est apparu.");
+    dire("Surprise ! Un nouveau motif est apparu.");
     if (!joue) demarrer();
   });
 
   $("[data-effacer]").addEventListener("click", () => {
     grille = PISTES.map(() => Array(NB_PAS).fill(false));
     majGrille();
-    dire("La platine est vide : à vous de jouer.");
+    dire("La platine est vide : à vous de jouer.");
   });
 
   $("[data-partager]").addEventListener("click", async () => {
     const url = `${location.origin}${location.pathname}#${encoder(grille, kit, tempo)}`;
-    const texte = "Écoute le morceau que j'ai composé sur la platine enchantée des Ragondins Farfelus !";
+    const texte = "Écoute le morceau que j'ai composé sur la platine enchantée des Ragondins Farfelus !";
     compter("platine-partage");
     if (navigator.share) {
       try {
@@ -1124,10 +1124,10 @@ export function demarrerPlatine() {
     }
     try {
       await navigator.clipboard.writeText(url);
-      dire("Lien copié : il contient votre morceau. Envoyez-le à qui vous voulez !");
+      dire("Lien copié : il contient votre morceau. Envoyez-le à qui vous voulez !");
     } catch {
       history.replaceState(null, "", url);
-      dire("Copiez l'adresse de la page : elle contient votre morceau.");
+      dire("Copiez l'adresse de la page : elle contient votre morceau.");
     }
   });
 

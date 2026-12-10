@@ -25,21 +25,21 @@ export const ragondins: Record<IdRagondin, Ragondin> = {
   fetard: {
     id: "fetard",
     nom: "Ragondin fêtard",
-    devise: "Je ne suis pas fatigué : je danse au ralenti.",
+    devise: "Je ne suis pas fatigué : je danse au ralenti.",
     prophetie:
       "Je vois une piste, des bras en l'air… et toi, en train d'inventer un pas de danse que trois inconnus copieront jusqu'au bout de la nuit. Lundi, tes mollets demanderont des vacances. Ils ne les auront pas.",
     jour: "Vendredi · L'éveil",
-    pourquoi: "La soirée d'ouverture : premiers concerts, puis DJ sets jusque tard dans la nuit.",
+    pourquoi: "La soirée d'ouverture : premiers concerts, puis DJ sets jusque tard dans la nuit.",
     embleme: "une boule à facettes",
   },
   paillettes: {
     id: "paillettes",
     nom: "Ragondin à paillettes",
-    devise: "Discret ? Je ne connais pas ce mot.",
+    devise: "Discret ? Je ne connais pas ce mot.",
     prophetie:
       "Je vois une paillette. Puis mille. On en retrouvera dans ta tente, dans tes chaussures et, mystère absolu, dans tes affaires de 2028. Le concours du meilleur costume a déjà entendu parler de toi.",
     jour: "Samedi · La grande nuit",
-    pourquoi: "La nuit des têtes d'affiche : il faut bien briller plus fort que les projecteurs.",
+    pourquoi: "La nuit des têtes d'affiche : il faut bien briller plus fort que les projecteurs.",
     embleme: "une étoile pailletée",
   },
   marmotte: {
@@ -55,9 +55,9 @@ export const ragondins: Record<IdRagondin, Ragondin> = {
   gourmand: {
     id: "gourmand",
     nom: "Ragondin gourmand",
-    devise: "Je ne grignote pas : je fais des dégustations.",
+    devise: "Je ne grignote pas : je fais des dégustations.",
     prophetie:
-      "Je vois quelque chose de sucré… Ah non, c'est fini : tu l'as mangé pendant que je regardais. Je vois aussi un plaid dans l'herbe, des amis, et toi qui partages ton goûter. Enfin, la moitié. Enfin, un bout.",
+      "Je vois quelque chose de sucré… Ah non, c'est fini : tu l'as mangé pendant que je regardais. Je vois aussi un plaid dans l'herbe, des amis, et toi qui partages ton goûter. Enfin, la moitié. Enfin, un bout.",
     jour: "Dimanche · Le grand final",
     pourquoi: "La journée à vivre entre amis ou en famille, avec des spectacles de magie pour les enfants (et les grands).",
     embleme: "une barbe à papa",
@@ -67,7 +67,7 @@ export const ragondins: Record<IdRagondin, Ragondin> = {
     nom: "Ragondin mystique",
     devise: "Je l'avais prédit. Enfin, je crois. Peut-être.",
     prophetie:
-      "Je vois un magicien, une carte… et toi, à dix centimètres, qui murmures « je le savais ». Tu ne le savais pas. Mais je ne dirai rien : entre voyants, on se serre les coudes.",
+      "Je vois un magicien, une carte… et toi, à dix centimètres, qui murmures « je le savais ». Tu ne le savais pas. Mais je ne dirai rien : entre voyants, on se serre les coudes.",
     jour: "Samedi · La grande nuit",
     pourquoi: "Les magiciens jouent sur scène et en close-up, au milieu du public, avant la soirée des têtes d'affiche.",
     embleme: "un œil étoilé",
@@ -75,7 +75,7 @@ export const ragondins: Record<IdRagondin, Ragondin> = {
   egare: {
     id: "egare",
     nom: "Ragondin égaré",
-    devise: "Je ne suis pas perdu : je fais un détour. Depuis trois heures.",
+    devise: "Je ne suis pas perdu : je fais un détour. Depuis trois heures.",
     prophetie:
       "Je vois un plan du domaine… à l'envers. Tu partiras chercher ta tente et tu trouveras le château fort illuminé, une scène sur pilotis et trois nouveaux amis. Personne ne saura jamais comment. Toi non plus.",
     jour: "Vendredi · L'éveil",
@@ -100,7 +100,7 @@ export interface QuestionBoule {
 // sur les 64 combinaisons, chaque Ragondin sort de 8 à 13 fois.
 export const questionsBoule: QuestionBoule[] = [
   {
-    question: "Il est trois heures du matin au festival. Où es-tu ?",
+    question: "Il est trois heures du matin au festival. Où es-tu ?",
     reponses: [
       { texte: "Au milieu de la piste, à inventer une danse que personne n'a demandée", points: { fetard: 2, paillettes: 1 } },
       { texte: "Dans mon duvet depuis 22 h 30, avec une bouillotte et zéro regret", points: { marmotte: 2 } },
@@ -109,7 +109,7 @@ export const questionsBoule: QuestionBoule[] = [
     ],
   },
   {
-    question: "Qu'est-ce que tu mets en premier dans ton sac ?",
+    question: "Qu'est-ce que tu mets en premier dans ton sac ?",
     reponses: [
       { texte: "Des paillettes. Et des paillettes de secours pour les paillettes", points: { paillettes: 2 } },
       { texte: "Mon oreiller. Le vrai. Et un petit-déjeuner, au cas où", points: { marmotte: 2, gourmand: 1 } },
@@ -118,7 +118,7 @@ export const questionsBoule: QuestionBoule[] = [
     ],
   },
   {
-    question: "Un magicien te tend un jeu : « Choisis une carte. » Tu…",
+    question: "Un magicien te tend un jeu : « Choisis une carte. » Tu…",
     reponses: [
       { texte: "…la choisis en dansant, les yeux fermés (je dors un peu, en fait)", points: { fetard: 2, marmotte: 1 } },
       { texte: "…lui annonces sa carte avant lui, puis t'éloignes, l'air mystérieux, dans la mauvaise direction", points: { mystique: 2, egare: 1 } },

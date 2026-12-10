@@ -45,9 +45,9 @@ const recit = {
   "@type": "ShortStory",
   "@id": `${url}#legende`,
   name: "La légende des Ragondins Farfelus",
-  headline: "La légende des Ragondins Farfelus : le monde qui s'éveille une fois par an au bord du Loing",
+  headline: "La légende des Ragondins Farfelus : le monde qui s'éveille une fois par an au bord du Loing",
   description:
-    "Un conte en quatre courtes pages : le domaine qui dort au bord du Loing, les ragondins gardiens des douves, le miroir qui sert de portail, et le grand réveil où la musique rencontre l'illusion, les 28, 29 et 30 mai 2027.",
+    "Un conte en quatre courtes pages : le domaine qui dort au bord du Loing, les ragondins gardiens des douves, le miroir qui sert de portail, et le grand réveil où la musique rencontre l'illusion, les 28, 29 et 30 mai 2027.",
   url,
   inLanguage: "fr-FR",
   genre: ["Conte", "Merveilleux"],
@@ -70,7 +70,7 @@ const recit = {
     },
   },
   about: [
-    { "@type": "Festival", name: `${festival.nom} 2027`, url: `${SITE}/`, startDate: festival.dates.debut, endDate: festival.dates.fin },
+    { "@id": `${SITE}/#festival` },
     { "@type": "Thing", name: "Musique et magie" },
   ],
   hasPart: chapitres.map((c, i) => ({

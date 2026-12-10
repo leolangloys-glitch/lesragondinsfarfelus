@@ -15,33 +15,33 @@ const MANCHES = [
 ];
 
 const ANNONCES = [
-  ["« Manche 1 : l'échauffement »", "Je vais doucement, promis. Je suis un bonimenteur très gentil."],
-  ["« Manche 2 : on accélère »", "Vous avez de bons yeux. Voyons s'ils sont rapides."],
-  ["« Manche 3 : la grande finale »", "Plus vite que la musique. Clignez des yeux, et c'est fini."],
+  ["« Manche 1 : l'échauffement »", "Je vais doucement, promis. Je suis un bonimenteur très gentil."],
+  ["« Manche 2 : on accélère »", "Vous avez de bons yeux. Voyons s'ils sont rapides."],
+  ["« Manche 3 : la grande finale »", "Plus vite que la musique. Clignez des yeux, et c'est fini."],
 ];
 
 const PENDANT = [
-  "« Et hop, et hop… »",
-  "« Les mains toujours visibles, je le jure sur mon chapeau. »",
-  "« Ça tourne, ça tourne… »",
-  "« Je ne triche jamais. Presque jamais. »",
-  "« Suivez la rose, pas le bonimenteur. »",
+  "« Et hop, et hop… »",
+  "« Les mains toujours visibles, je le jure sur mon chapeau. »",
+  "« Ça tourne, ça tourne… »",
+  "« Je ne triche jamais. Presque jamais. »",
+  "« Suivez la rose, pas le bonimenteur. »",
 ];
 
 const BRAVO: [string, string][] = [
-  ["« Bien vu ! »", "Le bonimenteur fait semblant d'être ravi pour vous."],
-  ["« Ah. Vous avez de très bons yeux. »", "Le bonimenteur se demande s'il n'a pas oublié de tricher."],
-  ["« Un vrai œil de lynx ! »", "Le bonimenteur note votre visage. Pour la prochaine fois."],
+  ["« Bien vu ! »", "Le bonimenteur fait semblant d'être ravi pour vous."],
+  ["« Ah. Vous avez de très bons yeux. »", "Le bonimenteur se demande s'il n'a pas oublié de tricher."],
+  ["« Un vrai œil de lynx ! »", "Le bonimenteur note votre visage. Pour la prochaine fois."],
 ];
 
 const RATE: [string, string][] = [
-  ["« Raté ! »", "La balle était sous le gobelet {ou}. Elle vous fait coucou."],
-  ["« Oh, quel dommage (pas du tout). »", "Elle se cachait sous le gobelet {ou}, la coquine."],
-  ["« Presque ! »", "Sous le gobelet {ou}. Le bonimenteur se frotte les mains."],
+  ["« Raté ! »", "La balle était sous le gobelet {ou}. Elle vous fait coucou."],
+  ["« Oh, quel dommage (pas du tout). »", "Elle se cachait sous le gobelet {ou}, la coquine."],
+  ["« Presque ! »", "Sous le gobelet {ou}. Le bonimenteur se frotte les mains."],
 ];
 
 const MENTIONS = [
-  { mention: "Victime idéale du bonimenteur", texte: "Un point, offert par la boule à facettes. Le bonimenteur vous adore : revenez quand vous voulez." },
+  { mention: "Victime idéale du bonimenteur", texte: "Un point, offert par la boule à facettes. Le bonimenteur vous adore : revenez quand vous voulez." },
   { mention: "Presque magicien", texte: "À une balle près, c'est vous qui teniez les gobelets. La revanche vous attend." },
   { mention: "Œil de lynx", texte: "Trois sur trois. Le bonimenteur range ses gobelets et songe sérieusement à changer de métier." },
 ];
@@ -285,14 +285,14 @@ export function jeuDesGobelets(racine: HTMLElement) {
     await dire(ANNONCES[n][0], ANNONCES[n][1]);
     lever(avecBalle, true);
     await pause(1500);
-    await dire("« La balle est ici. »", "Regardez-la bien : elle est timide, et le bonimenteur est rapide.");
+    await dire("« La balle est ici. »", "Regardez-la bien : elle est timide, et le bonimenteur est rapide.");
     await pause(900);
     lever(avecBalle, false);
     await pause(650);
     racine.focus({ preventScroll: true });
     await melanger(echanges, duree);
 
-    await dire("« Alors, où se cache la balle ? »", "Choisissez un gobelet.");
+    await dire("« Alors, où se cache la balle ? »", "Choisissez un gobelet.");
     const slot = await ouvrirChoix();
     const choisi = gobeletEn(slot);
 
@@ -304,7 +304,7 @@ export function jeuDesGobelets(racine: HTMLElement) {
       disco(choisi);
       points++;
       marquerManche(n, "gagnee");
-      await dire("La balle est partie danser !", "Sous votre gobelet : une boule à facettes. La balle ? Sur la piste. Point accordé !", true);
+      await dire("La balle est partie danser !", "Sous votre gobelet : une boule à facettes. La balle ? Sur la piste. Point accordé !", true);
       await pause(moinsDAnimations() ? 1200 : 2600);
       return;
     }
@@ -330,7 +330,7 @@ export function jeuDesGobelets(racine: HTMLElement) {
   // ----- Le bilan -----
   const finir = () => {
     const m = MENTIONS[Math.max(0, Math.min(points - 1, 2))];
-    score.textContent = `Score : ${points} sur 3`;
+    score.textContent = `Score : ${points} sur 3`;
     mention.textContent = m.mention;
     commentaire.textContent = typo(m.texte);
     bilan.hidden = false;
@@ -357,7 +357,7 @@ export function jeuDesGobelets(racine: HTMLElement) {
     for (let n = 0; n < MANCHES.length; n++) {
       await jouerManche(n);
       if (n < MANCHES.length - 1) {
-        action.textContent = n === 0 ? "Manche 2 : plus vite" : "Manche 3 : la finale";
+        action.textContent = n === 0 ? "Manche 2 : plus vite" : "Manche 3 : la finale";
         action.hidden = false;
         action.focus({ preventScroll: true });
         await new Promise<void>((ok) => action.addEventListener("click", () => ok(), { once: true }));
@@ -381,7 +381,7 @@ export function jeuDesGobelets(racine: HTMLElement) {
   // ----- Défier un ami -----
   q("[data-partager]").addEventListener("click", async () => {
     const url = location.origin + location.pathname;
-    const message = `J'ai trouvé la balle ${points} fois sur 3 au jeu des gobelets des Ragondins Farfelus. Le bonimenteur triche… Tu feras mieux ?`;
+    const message = `J'ai trouvé la balle ${points} fois sur 3 au jeu des gobelets des Ragondins Farfelus. Le bonimenteur triche… Tu feras mieux ?`;
     try {
       if (navigator.share) {
         await navigator.share({ title: "Le jeu des gobelets", text: message, url });
@@ -393,9 +393,9 @@ export function jeuDesGobelets(racine: HTMLElement) {
     }
     try {
       await navigator.clipboard.writeText(`${message} ${url}`);
-      statut.textContent = "Défi copié : collez-le à qui vous voulez.";
+      statut.textContent = "Défi copié : collez-le à qui vous voulez.";
     } catch {
-      statut.textContent = `Votre défi : ${message} ${url}`;
+      statut.textContent = `Votre défi : ${message} ${url}`;
     }
     compter(`cabinet-${SLUG}-partage`);
   });

@@ -17,19 +17,19 @@ const liste = `${noms.slice(0, -1).join(", ")} et ${noms.at(-1)}`;
 
 const questions: Question[] = [
   {
-    q: "Comment la boule de cristal sait-elle quel Ragondin je suis ?",
+    q: "Comment la boule de cristal sait-elle quel Ragondin je suis ?",
     r: "Trois questions, six Ragondins et une boule qui a fait de très longues études. Chaque réponse compte&nbsp;: changez-en une seule, et elle peut voir tout autre chose. Rejouez autant que vous voulez, elle ne se vexe jamais.",
   },
   {
-    q: "Quels sont les six Ragondins de la boule de cristal ?",
+    q: "Quels sont les six Ragondins de la boule de cristal ?",
     r: `${liste.charAt(0).toUpperCase()}${liste.slice(1)}. Chacun reçoit sa prophécie pour le week-end et le jour du festival qui lui va le mieux.`,
   },
   {
-    q: "Mes réponses sont-elles enregistrées ?",
+    q: "Mes réponses sont-elles enregistrées ?",
     r: "Non. Tout reste dans la page, sur votre téléphone ou votre ordinateur&nbsp;: rien n'est envoyé. Seule la vitrine «&nbsp;découverte&nbsp;» est retenue par votre navigateur, pour le compteur du cabinet.",
   },
   {
-    q: "Quand et où a lieu le festival Les Ragondins Farfelus ?",
+    q: "Quand et où a lieu le festival Les Ragondins Farfelus ?",
     r: `Les ${festival.dates.affichage.toLowerCase()} au ${festival.lieu.nom}, à ${festival.lieu.commune} (Loiret), à 1&nbsp;h&nbsp;30 de Paris&nbsp;: <a href="/billetterie/">voir les pass</a>.`,
   },
 ];
@@ -38,7 +38,7 @@ const quiz = {
   "@context": "https://schema.org",
   "@type": "Quiz",
   "@id": `${SITE}/cabinet/${slug}/#quiz`,
-  name: "Quel Ragondin es-tu ? La boule de cristal des Ragondins Farfelus",
+  name: "Quel Ragondin es-tu ? La boule de cristal des Ragondins Farfelus",
   description:
     "Trois questions à la boule de cristal pour savoir quel Ragondin Farfelu vous êtes parmi six, avec une prophécie pour le week-end du festival et une image à partager.",
   url: `${SITE}/cabinet/${slug}/`,
@@ -46,7 +46,7 @@ const quiz = {
   isAccessibleForFree: true,
   timeRequired: "PT1M",
   educationalUse: "Divertissement",
-  about: { "@type": "Festival", name: `${festival.nom} 2027`, url: `${SITE}/` },
+  about: { "@id": `${SITE}/#festival` },
   isPartOf: { "@id": `${SITE}/cabinet/#cabinet` },
   publisher: { "@type": "Organization", "@id": `${SITE}/#organisation`, name: festival.nom },
 };
@@ -110,7 +110,7 @@ const quiz = {
       </div>
 
       <div class="voyance__actions">
-        <button class="bouton-laiton bouton-laiton--rose" type="button" data-commencer>Consulter la boule</button>
+        <button class="bouton-laiton" type="button" data-commencer>Consulter la boule</button>
       </div>
 
       <div class="verdict" data-verdict hidden>
@@ -150,7 +150,7 @@ const quiz = {
 
   <h2>Quel Ragondin es-tu&nbsp;? La boule de cristal du festival</h2>
   <p>
-    La boule de cristal du cabinet de curiosités pose trois questions et révèle quel Ragondin Farfelu vous êtes&nbsp;:
+    La boule de cristal du cabinet de curiosités pose trois questions et révèle quel Ragondin Farfelu vous êtes&nbsp;:{" "}
     {liste}. Chaque Ragondin reçoit sa prophécie pour le week-end et le jour du festival qui lui va le mieux, avec une
     image à partager en story. Un jeu gratuit d'une minute, avant le vrai festival de musique et de magie, les{" "}
     {festival.dates.affichage.toLowerCase()} au {festival.lieu.nom} (Loiret)&nbsp;:{" "}

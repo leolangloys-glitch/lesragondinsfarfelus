@@ -60,12 +60,12 @@ export const couleursTshirt = [
 
 /** Ce que disent les ragondins quand on essaie de soulever le voile */
 export const repliquesVoile = [
-  "Pas si vite !",
-  "Hé ! Pas avant l'ouverture.",
+  "Pas si vite !",
+  "Hé ! Pas avant l'ouverture.",
   "Les ragondins ont remis le voile.",
-  "Vous avez vu quelque chose ? Non. Rien du tout.",
-  "Patience, curieux : c'est pour bientôt.",
-  "Puisque vous insistez : « Être prévenu de l'ouverture », juste en dessous.",
+  "Vous avez vu quelque chose ? Non. Rien du tout.",
+  "Patience, curieux : c'est pour bientôt.",
+  "Puisque vous insistez : « Être prévenu de l'ouverture », juste en dessous.",
 ];
 
 /** Clé du navigateur où l'on retient la liste d'envies (rien n'est envoyé) */
