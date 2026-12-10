@@ -1,6 +1,7 @@
 ---
 // La grande boule de cristal de la scène : brume qui tourne, tourbillon de
-// transe, et la « vision » (le symbole) qui apparaît dans le verre.
+// transe et éclair. Le Ragondin qui apparaît dans le verre est posé par-dessus
+// (emblème copié par le script de la page).
 ---
 
 <svg class="boule-svg" viewBox="0 0 240 262" aria-hidden="true" focusable="false">
@@ -22,17 +23,8 @@
       <stop offset=".55" stop-color="#d8b36a" />
       <stop offset="1" stop-color="#4a3416" />
     </linearGradient>
-    <linearGradient id="bc-vision" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#fffaf0" />
-      <stop offset=".45" stop-color="#fbeec4" />
-      <stop offset="1" stop-color="#ffa0cb" />
-    </linearGradient>
     <clipPath id="bc-dedans"><circle cx="120" cy="112" r="92" /></clipPath>
     <filter id="bc-flou" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="11" /></filter>
-    <filter id="bc-lueur" x="-60%" y="-60%" width="220%" height="220%">
-      <feGaussianBlur in="SourceGraphic" stdDeviation="3.5" result="flou" />
-      <feMerge><feMergeNode in="flou" /><feMergeNode in="flou" /><feMergeNode in="SourceGraphic" /></feMerge>
-    </filter>
     <radialGradient id="bc-halo">
       <stop offset="0" stop-color="#ffa0cb" stop-opacity=".55" />
       <stop offset=".55" stop-color="#7fe0cc" stop-opacity=".12" />
@@ -91,10 +83,6 @@
       <circle cx="88" cy="150" r="1" />
       <circle cx="124" cy="48" r="1.1" />
     </g>
-    <g class="boule__vision">
-      <use data-vision href="#sym-etoile" x="70" y="62" width="100" height="100" fill="url(#bc-vision)" filter="url(#bc-lueur)"
-      ></use>
-    </g>
     <circle class="boule__eclair" cx="120" cy="112" r="92" fill="url(#bc-eclair)" opacity="0" />
   </g>
   <circle cx="120" cy="112" r="92" fill="url(#bc-verre)" stroke="#d9fff5" stroke-opacity=".38" stroke-width="1.6" />
@@ -146,15 +134,6 @@
     animation-delay: -2s;
   }
 
-  .boule__vision {
-    opacity: 0;
-    transform-origin: 120px 112px;
-    transform: scale(0.25) rotate(-40deg);
-    transition:
-      opacity 1.2s var(--ease-magie),
-      transform 1.6s var(--ease-magie);
-  }
-
   @keyframes bc-tourne {
     to {
       transform: rotate(360deg);
@@ -180,11 +159,6 @@
     .boule__tourbillon,
     .boule__etoiles circle {
       animation: none;
-    }
-
-    .boule__vision {
-      transition: opacity 0.3s;
-      transform: none;
     }
   }
 </style>

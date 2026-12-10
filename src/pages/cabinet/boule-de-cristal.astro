@@ -1,135 +1,160 @@
 ---
-// Vitrine II : la boule de cristal qui lit dans les pensées (mentalisme).
+// Vitrine II : la boule de cristal, « Quel Ragondin es-tu ? ». Trois
+// questions, la boule se trouble et révèle le Ragondin dans son verre, avec
+// sa prophécie pour le week-end et une image à partager.
 import Curiosite from "../../layouts/Curiosite.astro";
-import Symboles from "../../components/cabinet/boule-de-cristal/Symboles.astro";
 import Boule from "../../components/cabinet/boule-de-cristal/Boule.astro";
+import EmblemeRagondin from "../../components/cabinet/boule-de-cristal/EmblemeRagondin.astro";
 import Decouverte from "../../components/cabinet/Decouverte.astro";
 import type { Question } from "../../components/Faq.astro";
 import { SITE, festival } from "../../data/site";
-import { trouverCuriosite } from "../../data/cabinet";
+import { nomRagondin, ordreRagondins, questionsBoule, ragondins } from "../../data/ragondins";
 
 const slug = "boule-de-cristal";
-const c = trouverCuriosite(slug);
-
-const etapes = ["Un nombre", "L'addition", "La soustraction", "Le grimoire", "La boule"];
-const chiffres = ["I", "II", "III", "IV", "V"];
+const chiffres = ["I", "II", "III"];
+const noms = ordreRagondins.map((id) => nomRagondin(ragondins[id]));
+const liste = `${noms.slice(0, -1).join(", ")} et ${noms.at(-1)}`;
 
 const questions: Question[] = [
   {
-    q: "Comment la boule de cristal devine-t-elle mon symbole ?",
-    r: "Un magicien ne révèle jamais ses secrets, et une boule de cristal encore moins. Rejouez&nbsp;: les symboles changent de place à chaque partie, et elle trouve toujours.",
+    q: "Comment la boule de cristal sait-elle quel Ragondin je suis ?",
+    r: "Trois questions, six Ragondins et une boule qui a fait de très longues études. Chaque réponse compte&nbsp;: changez-en une seule, et elle peut voir tout autre chose. Rejouez autant que vous voulez, elle ne se vexe jamais.",
   },
   {
-    q: "La boule s'est trompée : que faire ?",
-    r: "Vérifiez les calculs&nbsp;: un nombre de 10 à 99, on additionne ses deux chiffres, puis on retire ce total au nombre de départ. Un petit glissement suffit à brouiller sa vision. Rejouez, elle est bonne joueuse.",
+    q: "Quels sont les six Ragondins de la boule de cristal ?",
+    r: `${liste.charAt(0).toUpperCase()}${liste.slice(1)}. Chacun reçoit sa prophécie pour le week-end et le jour du festival qui lui va le mieux.`,
   },
   {
-    q: "Le site enregistre-t-il mon nombre ?",
-    r: "Non. Vous ne tapez rien et ne cliquez sur aucun nombre&nbsp;: tout reste dans votre tête. Rien n'est envoyé, et l'expérience n'utilise ni la caméra ni le micro.",
-  },
-  {
-    q: "Qu'est-ce que le mentalisme ?",
-    r: 'Une branche de la magie qui donne l\'illusion de lire dans les pensées, de deviner un choix ou de prédire l\'avenir. Au festival, la magie se vit aussi de tout près, en close-up, au milieu du public&nbsp;: <a href="/programmation/">voir la programmation</a>.',
+    q: "Mes réponses sont-elles enregistrées ?",
+    r: "Non. Tout reste dans la page, sur votre téléphone ou votre ordinateur&nbsp;: rien n'est envoyé. Seule la vitrine «&nbsp;découverte&nbsp;» est retenue par votre navigateur, pour le compteur du cabinet.",
   },
   {
     q: "Quand et où a lieu le festival Les Ragondins Farfelus ?",
-    r: `Les ${festival.dates.affichage} au ${festival.lieu.nom}, à ${festival.lieu.commune} (Loiret), à 1&nbsp;h&nbsp;30 de Paris. <a href="/billetterie/">Voir les pass</a>.`,
+    r: `Les ${festival.dates.affichage.toLowerCase()} au ${festival.lieu.nom}, à ${festival.lieu.commune} (Loiret), à 1&nbsp;h&nbsp;30 de Paris&nbsp;: <a href="/billetterie/">voir les pass</a>.`,
   },
 ];
 
-const jeu = {
+const quiz = {
   "@context": "https://schema.org",
-  "@type": "Game",
-  "@id": `${SITE}/cabinet/${slug}/#jeu`,
-  name: c.nom,
-  alternateName: "Boule de cristal : elle lit dans vos pensées",
+  "@type": "Quiz",
+  "@id": `${SITE}/cabinet/${slug}/#quiz`,
+  name: "Quel Ragondin es-tu ? La boule de cristal des Ragondins Farfelus",
   description:
-    "Une expérience de mentalisme en ligne : pensez à un nombre, suivez les consignes, et la boule de cristal fait apparaître votre symbole. Gratuit, sans inscription, sans caméra.",
+    "Trois questions à la boule de cristal pour savoir quel Ragondin Farfelu vous êtes parmi six, avec une prophécie pour le week-end du festival et une image à partager.",
   url: `${SITE}/cabinet/${slug}/`,
   inLanguage: "fr-FR",
-  genre: ["Magie", "Mentalisme"],
   isAccessibleForFree: true,
-  numberOfPlayers: { "@type": "QuantitativeValue", minValue: 1 },
+  timeRequired: "PT1M",
+  educationalUse: "Divertissement",
+  about: { "@type": "Festival", name: `${festival.nom} 2027`, url: `${SITE}/` },
   isPartOf: { "@id": `${SITE}/cabinet/#cabinet` },
-  publisher: { "@id": `${SITE}/#organisation` },
+  publisher: { "@type": "Organization", "@id": `${SITE}/#organisation`, name: festival.nom },
 };
 ---
 
-<Curiosite slug={slug} questions={questions} donnees={[jeu]} image={`/partage/cabinet-${slug}.jpg`}>
+<Curiosite slug={slug} questions={questions} donnees={[quiz]} image={`/partage/cabinet-${slug}.jpg`}>
   <div slot="scene" class="voyance" data-voyance>
-    <Symboles />
     <canvas class="voyance__poussiere" aria-hidden="true"></canvas>
 
     <div class="voyance__colonne-boule">
-      <button class="boule" type="button" data-boule disabled aria-label="Toucher la boule de cristal">
+      <button class="boule" type="button" data-boule disabled aria-label="Consulter la boule de cristal">
         <span class="boule__anneau" aria-hidden="true"></span>
         <Boule />
+        <span class="boule__ragondin" data-vision aria-hidden="true"></span>
       </button>
       <p class="voyance__touchez" aria-hidden="true">Touchez la boule</p>
     </div>
 
     <div class="voyance__panneau">
-      <ol class="voyance__etapes" aria-label="Les étapes de l'expérience">
+      <div class="ami" data-ami hidden>
+        <span class="ami__embleme" data-ami-embleme></span>
+        <p class="ami__texte">Ton ami est <strong data-ami-nom></strong>. Et toi&nbsp;?</p>
+      </div>
+
+      <ol class="voyance__etapes" data-etapes aria-label="Les trois questions de la boule" hidden>
         {
-          etapes.map((nom, i) => (
-            <li data-etape={i + 1} class={i === 0 ? "voyance__pastille--active" : undefined}>
-              <span aria-hidden="true">{chiffres[i]}</span>
-              <span class="sr-only">{nom}</span>
+          chiffres.map((c, i) => (
+            <li data-etape={i + 1}>
+              <span aria-hidden="true">{c}</span>
+              <span class="sr-only">Question {i + 1}</span>
             </li>
           ))
         }
       </ol>
 
       <div class="voyance__texte" data-texte aria-live="polite">
-        <p class="voyance__titre" data-titre>Pensez à un nombre entre 10 et 99.</p>
-        <p class="voyance__aide" data-aide>Gardez-le bien pour vous&nbsp;: la boule n'aime pas les tricheurs.</p>
+        <p class="voyance__titre" data-titre tabindex="-1">La boule sait quel Ragondin tu&nbsp;es.</p>
+        <p class="voyance__aide" data-aide>Trois questions, et elle te dit tout.</p>
       </div>
 
-      <div class="voyance__grimoire" data-grimoire-zone hidden>
-        <p class="voyance__grimoire-titre" aria-hidden="true">Le grimoire des symboles</p>
-        <ol class="grimoire" data-grimoire aria-label="Le grimoire des symboles, des nombres 0 à 99" start="0"></ol>
+      <div class="voyance__questions" data-questions hidden>
+        {
+          questionsBoule.map((qb, i) => (
+            <div class="question-boule" data-question={i} role="group" aria-labelledby={`qb-${i}`} hidden>
+              <p class="question-boule__titre" id={`qb-${i}`} tabindex="-1">
+                {qb.question}
+              </p>
+              <div class="lueurs">
+                {qb.reponses.map((r, j) => (
+                  <button class="lueur" type="button" data-reponse={j} style={`--i: ${j}`}>
+                    <svg class="lueur__etoile" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+                      <path d="M10 1l2.6 6.4L19 10l-6.4 2.6L10 19l-2.6-6.4L1 10l6.4-2.6z" />
+                    </svg>
+                    <span>{r.texte}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          ))
+        }
       </div>
 
       <div class="voyance__actions">
-        <button class="bouton-laiton bouton-laiton--discret" type="button" data-precedent hidden>
-          <span aria-hidden="true">←</span> Étape précédente
-        </button>
-        <button class="bouton-laiton" type="button" data-suivant>C'est fait</button>
+        <button class="bouton-laiton bouton-laiton--rose" type="button" data-commencer>Consulter la boule</button>
       </div>
 
-      <div class="voyance__fin" data-fin hidden>
-        <button class="bouton-laiton" type="button" data-rejouer>Rejouer</button>
-        <button class="bouton-laiton bouton-laiton--discret" type="button" data-partager>Partager à un ami</button>
+      <div class="verdict" data-verdict hidden>
+        <p class="sr-only" data-embleme-texte></p>
+        <div class="verdict__prophetie">
+          <p class="verdict__sur">Ta prophécie du week-end</p>
+          <p data-prophetie></p>
+        </div>
+        <p class="plaque verdict__plaque">
+          <span class="plaque__numero">Ton jour</span>
+          <span class="plaque__nom" data-jour></span>
+        </p>
+        <p class="verdict__pourquoi" data-pourquoi></p>
+        <div class="voyance__fin">
+          <button class="bouton-laiton bouton-laiton--rose" type="button" data-partager-image>Partager mon Ragondin</button>
+          <button class="bouton-laiton bouton-laiton--discret" type="button" data-partager-lien>Défier un ami</button>
+          <a class="bouton-laiton" href="/billetterie/" data-goatcounter-click="clic-billetterie-boule">Voir les pass</a>
+          <button class="lien-rejouer" type="button" data-rejouer><span aria-hidden="true">↺</span> Rejouer</button>
+        </div>
+        <p class="voyance__statut" role="status" data-statut></p>
       </div>
-      <p class="voyance__statut" role="status" data-statut></p>
 
       <Decouverte />
     </div>
 
+    <template id="ragondins-emblemes">
+      {ordreRagondins.map((id) => <EmblemeRagondin ragondin={id} />)}
+    </template>
+
     <noscript>
       <p class="voyance__sans-js">
-        La boule de cristal a besoin de JavaScript pour lire dans les pensées&nbsp;: activez-le, puis rechargez la page.
+        La boule de cristal a besoin de JavaScript pour voir quel Ragondin vous êtes&nbsp;: activez-le, puis rechargez la
+        page.
       </p>
     </noscript>
   </div>
 
-  <h2>Une expérience de mentalisme à vivre en ligne</h2>
+  <h2>Quel Ragondin es-tu&nbsp;? La boule de cristal du festival</h2>
   <p>
-    La boule de cristal des Ragondins Farfelus lit dans les pensées&nbsp;: vous choisissez un nombre en secret, vous
-    faites deux petits calculs, vous retenez un symbole… et la boule le fait apparaître dans son verre. Une expérience
-    de magie et de mentalisme à vivre seul ou entre amis, sur téléphone ou sur ordinateur, sans inscription et sans rien
-    installer.
-  </p>
-  <p>
-    Le mentalisme, c'est l'art de donner l'illusion de lire dans les pensées, de deviner un choix ou de prédire
-    l'avenir. Au festival de musique et de magie Les Ragondins Farfelus, les {festival.dates.affichage} au {
-      festival.lieu.nom
-    } (Loiret), les magiciens jouent sur scène et en close-up, au milieu du public&nbsp;: une magie fun,
-    impressionnante et pleine de surprises, à quelques centimètres de vos yeux.
-  </p>
-  <p>
-    <a href="/programmation/">La programmation</a> se dévoile au fil des semaines&nbsp;: des groupes, des artistes et des
-    DJ côté musique, des magiciens côté magie, trois jours au bord du Loing, à 1&nbsp;h&nbsp;30 de Paris.
+    La boule de cristal du cabinet de curiosités pose trois questions et révèle quel Ragondin Farfelu vous êtes&nbsp;:
+    {liste}. Chaque Ragondin reçoit sa prophécie pour le week-end et le jour du festival qui lui va le mieux, avec une
+    image à partager en story. Un jeu gratuit d'une minute, avant le vrai festival de musique et de magie, les{" "}
+    {festival.dates.affichage.toLowerCase()} au {festival.lieu.nom} (Loiret)&nbsp;:{" "}
+    <a href="/programmation/">voir la programmation</a>.
   </p>
 </Curiosite>
 
@@ -272,10 +297,6 @@ const jeu = {
     animation-duration: 0.8s;
   }
 
-  .voyance.voyance--vision .boule__vision {
-    opacity: 1;
-    transform: none;
-  }
 
   .voyance.voyance--vision .boule__brume {
     opacity: 0.55;
@@ -390,94 +411,314 @@ const jeu = {
     }
   }
 
-  /* ---------- Le grimoire ---------- */
-  .voyance__grimoire[hidden] {
-    display: none;
+
+  .voyance [hidden] {
+    display: none !important;
   }
 
-  .voyance__grimoire {
-    animation: grimoire-ouvre 0.7s var(--ease-magie) both;
+  /* ---------- Le Ragondin qui apparaît dans la boule ---------- */
+  .boule__ragondin {
+    position: absolute;
+    left: 50%;
+    top: 42.75%;
+    width: 46%;
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    opacity: 0;
+    scale: 0.3;
+    rotate: -30deg;
+    pointer-events: none;
+    filter: drop-shadow(0 0 10px rgba(255, 214, 232, 0.85)) drop-shadow(0 0 24px rgba(255, 160, 203, 0.5));
+    transition:
+      opacity 1.2s var(--ease-magie),
+      scale 1.6s var(--ease-magie),
+      rotate 1.6s var(--ease-magie);
   }
 
-  @keyframes grimoire-ouvre {
-    from {
-      opacity: 0;
-      transform: translateY(12px) scale(0.98);
+  .boule__ragondin svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .voyance--vision .boule__ragondin {
+    opacity: 0.95;
+    scale: 1;
+    rotate: 0deg;
+    animation: ragondin-flotte 4s ease-in-out 1.6s infinite;
+  }
+
+  @keyframes ragondin-flotte {
+    50% {
+      translate: -50% -54%;
     }
   }
 
-  .voyance__grimoire-titre {
-    margin: 0 0 0.5rem;
+  /* ---------- L'ami qui a envoyé le lien ---------- */
+  .ami {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    justify-self: center;
+    padding: 0.55rem 1.2rem 0.55rem 0.55rem;
+    border-radius: 999px;
+    background: rgba(255, 160, 203, 0.12);
+    box-shadow: inset 0 0 0 1px rgba(255, 160, 203, 0.45);
+    text-align: left;
+  }
+
+  @media (min-width: 56rem) {
+    .ami {
+      justify-self: start;
+    }
+  }
+
+  .ami__embleme {
+    flex: none;
+    width: 3rem;
+    height: 3rem;
+    border-radius: 50%;
+    background: radial-gradient(circle, #0d4a45, #042220);
+    box-shadow: inset 0 0 0 1.5px var(--laiton);
+  }
+
+  .ami__embleme svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .ami__texte {
+    margin: 0;
+    line-height: 1.35;
+  }
+
+  .ami__texte strong {
+    color: var(--rose);
+  }
+
+  /* ---------- Les questions, en lueurs ---------- */
+  .voyance__questions {
+    display: grid;
+  }
+
+  .question-boule {
+    display: grid;
+    gap: 0.9rem;
+    animation: question-entre 0.5s var(--ease-magie) both;
+  }
+
+  @keyframes question-entre {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+  }
+
+  .question-boule__titre {
+    margin: 0;
     font-family: var(--font-titre);
-    font-style: italic;
+    font-size: clamp(1.35rem, 4.2vw, 1.8rem);
+    font-variation-settings: "SOFT" 100, "WONK" 1;
+    line-height: 1.2;
     text-align: center;
     color: var(--laiton-clair);
   }
 
-  .grimoire {
-    display: grid;
-    grid-template-columns: repeat(7, 1fr);
-    gap: 0.28rem;
-    margin: 0;
-    padding: 0.55rem;
-    list-style: none;
-    border-radius: 0.9rem;
-    background:
-      radial-gradient(ellipse at 50% 0%, rgba(255, 255, 255, 0.55), transparent 60%),
-      radial-gradient(ellipse at 50% 120%, rgba(138, 100, 49, 0.28), transparent 60%),
-      linear-gradient(180deg, #f8edd2, #efdcb2);
-    box-shadow:
-      inset 0 0 0 1px rgba(138, 100, 49, 0.45),
-      inset 0 0 0 5px #f6e9c9,
-      inset 0 0 0 6px rgba(138, 100, 49, 0.35),
-      0 16px 36px rgba(0, 0, 0, 0.45);
+  .question-boule__titre:focus {
+    outline: none;
   }
 
-  @media (min-width: 36rem) {
-    .grimoire {
-      grid-template-columns: repeat(13, 1fr);
-      padding: 0.75rem;
+  @media (min-width: 56rem) {
+    .question-boule__titre {
+      text-align: left;
     }
   }
 
-  .grimoire__case {
+  .lueurs {
     display: grid;
+    gap: 0.6rem;
+  }
+
+  .lueur {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    width: 100%;
+    min-height: 3.2rem;
+    padding: 0.7rem 1.2rem 0.7rem 0.9rem;
+    border: 0;
+    border-radius: 1.6rem;
+    font: 500 clamp(0.98rem, 2.4vw, 1.05rem) / 1.35 var(--font-texte);
+    color: var(--creme);
+    text-align: left;
+    cursor: pointer;
+    background:
+      radial-gradient(120% 160% at 0% 50%, rgba(255, 160, 203, 0.2), transparent 55%),
+      rgba(3, 28, 26, 0.72);
+    box-shadow:
+      inset 0 0 0 1px rgba(216, 179, 106, 0.45),
+      0 0 18px rgba(127, 224, 204, 0.1);
+    animation: lueur-apparait 0.7s var(--ease-magie) both;
+    animation-delay: calc(var(--i) * 140ms);
+    transition:
+      background-color 0.3s,
+      box-shadow 0.3s,
+      transform 0.3s var(--ease-magie);
+  }
+
+  .lueur:hover,
+  .lueur:focus-visible {
+    transform: translateX(4px);
+    box-shadow:
+      inset 0 0 0 1.5px var(--laiton-clair),
+      0 0 26px rgba(255, 160, 203, 0.45);
+  }
+
+  .lueur:focus-visible {
+    outline: 3px solid var(--rose);
+    outline-offset: 3px;
+  }
+
+  .lueur--choisie {
+    background: linear-gradient(180deg, #a2427a, #4a1233);
+    box-shadow:
+      inset 0 0 0 1.5px var(--laiton-clair),
+      0 0 30px rgba(255, 160, 203, 0.6);
+  }
+
+  .lueur__etoile {
+    flex: none;
+    width: 1.1rem;
+    height: 1.1rem;
+    fill: var(--laiton-clair);
+    filter: drop-shadow(0 0 6px rgba(255, 214, 150, 0.9));
+    animation: lueur-scintille 2.4s ease-in-out infinite;
+    animation-delay: calc(var(--i) * -0.6s);
+  }
+
+  .lueur--choisie .lueur__etoile {
+    fill: #fff;
+  }
+
+  @keyframes lueur-apparait {
+    from {
+      opacity: 0;
+      transform: translateY(10px) scale(0.97);
+      filter: blur(4px);
+    }
+  }
+
+  @keyframes lueur-scintille {
+    50% {
+      opacity: 0.45;
+      transform: scale(0.8) rotate(20deg);
+    }
+  }
+
+  /* ---------- Le verdict ---------- */
+  .verdict {
+    display: grid;
+    gap: 1rem;
     justify-items: center;
-    align-content: center;
-    gap: 0.12rem;
-    min-width: 0;
-    padding: 0.32rem 0 0.38rem;
-    border-radius: 0.4rem;
-    background: rgba(255, 252, 240, 0.55);
-    box-shadow: inset 0 0 0 1px rgba(138, 100, 49, 0.2);
+    text-align: center;
+    animation: verdict-entre 0.8s var(--ease-magie) both;
   }
 
-  .grimoire__nombre {
-    font: 700 0.8rem/1 var(--font-texte);
-    font-variant-numeric: tabular-nums;
-    color: #3a2a12;
+  @media (min-width: 56rem) {
+    .verdict {
+      justify-items: start;
+      text-align: left;
+    }
   }
 
-  .grimoire__symbole {
-    width: 1.3rem;
-    height: 1.3rem;
-    fill: currentColor;
+  @keyframes verdict-entre {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
   }
 
-  .encre-vert {
-    color: #0f5a50;
+  .verdict__prophetie {
+    padding: 1rem 1.2rem;
+    border-radius: 1rem;
+    background: rgba(2, 22, 20, 0.55);
+    box-shadow: inset 0 0 0 1px rgba(216, 179, 106, 0.4);
   }
 
-  .encre-rose {
-    color: #c8285f;
+  .verdict__prophetie p {
+    margin: 0;
   }
 
-  .encre-or {
-    color: #87602c;
+  .verdict__prophetie .verdict__sur {
+    margin-bottom: 0.4rem;
+    font: 700 0.78rem/1.2 var(--font-texte);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--rose);
   }
 
-  .encre-prune {
-    color: #7a2e5e;
+  [data-prophetie] {
+    font-family: var(--font-titre);
+    font-style: italic;
+    font-size: clamp(1.05rem, 2.6vw, 1.2rem);
+    line-height: 1.45;
+    color: var(--creme);
+  }
+
+  .verdict__plaque .plaque__nom {
+    font-size: 1.15rem;
+  }
+
+  .verdict__pourquoi {
+    margin: 0;
+    font-size: 0.98rem;
+    color: var(--creme-doux);
+  }
+
+  .lien-rejouer {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 2.75rem;
+    padding: 0 0.6rem;
+    border: 0;
+    background: none;
+    font: 600 1rem var(--font-texte);
+    color: var(--laiton-clair);
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+    cursor: pointer;
+  }
+
+  .lien-rejouer:hover {
+    color: var(--creme);
+  }
+
+  .lien-rejouer:focus-visible {
+    outline: 3px solid var(--rose);
+    outline-offset: 3px;
+    border-radius: 0.3rem;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .boule__ragondin,
+    .lueur {
+      transition: none;
+    }
+
+    .voyance--vision .boule__ragondin,
+    .lueur,
+    .lueur__etoile,
+    .question-boule,
+    .verdict {
+      animation: none;
+    }
+
+    .lueur:hover,
+    .lueur:focus-visible {
+      transform: none;
+    }
   }
 
   /* ---------- Les boutons ---------- */
@@ -533,7 +774,6 @@ const jeu = {
     }
 
     .voyance--a-toucher .boule__anneau,
-    .voyance__grimoire,
     .voyance__revele {
       animation: none;
     }
