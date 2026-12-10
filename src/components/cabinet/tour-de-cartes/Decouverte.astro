@@ -1,0 +1,106 @@
+---
+// Petit bandeau « Curiosité découverte : X sur 6 », qui apparaît quand la
+// curiosité appelle marquerDecouverte() (événement « cabinet:decouverte »).
+// La zone role="status" reste dans la page pour que l'annonce soit lue.
+---
+
+<div class="decouverte" role="status" data-decouverte>
+  <div class="decouverte__carte" data-decouverte-carte hidden>
+    <span class="decouverte__gemme" aria-hidden="true"></span>
+    <p class="decouverte__texte">
+      <strong>Curiosité découverte&nbsp;: <span data-decouverte-nombre>1</span> sur 6</strong>
+      <span data-decouverte-suite></span>
+    </p>
+    <a class="bouton-laiton bouton-laiton--discret decouverte__lien" href="/cabinet/">
+      <span aria-hidden="true">←</span> Retour au cabinet
+    </a>
+  </div>
+</div>
+
+<script>
+  window.addEventListener("cabinet:decouverte", (e) => {
+    const total = (e as CustomEvent<{ total: number }>).detail?.total ?? 1;
+    document.querySelectorAll<HTMLElement>("[data-decouverte]").forEach((zone) => {
+      const carte = zone.querySelector<HTMLElement>("[data-decouverte-carte]");
+      const nombre = zone.querySelector("[data-decouverte-nombre]");
+      const suite = zone.querySelector("[data-decouverte-suite]");
+      if (!carte || !nombre || !suite) return;
+      nombre.textContent = String(total);
+      const reste = 6 - total;
+      suite.textContent =
+        reste <= 0
+          ? "Les six vitrines sont ouvertes : le tiroir secret vous attend."
+          : `Encore ${reste} vitrine${reste > 1 ? "s" : ""} à ouvrir.`;
+      carte.hidden = false;
+    });
+  });
+</script>
+
+<style>
+  .decouverte__carte {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem 1rem;
+    margin: 1.25rem auto 0;
+    max-width: 40rem;
+    padding: 0.85rem 1.1rem;
+    border-radius: 1rem;
+    text-align: center;
+    background: linear-gradient(180deg, rgba(74, 18, 51, 0.85), rgba(40, 8, 28, 0.9));
+    box-shadow:
+      inset 0 0 0 1px rgba(251, 238, 196, 0.55),
+      0 12px 30px rgba(0, 0, 0, 0.35);
+    animation: decouverte-arrive 0.7s var(--ease-magie) both;
+  }
+
+  .decouverte__carte[hidden] {
+    display: none;
+  }
+
+  .decouverte__gemme {
+    flex: none;
+    width: 1.1rem;
+    height: 1.1rem;
+    transform: rotate(45deg);
+    border-radius: 0.2rem;
+    background: radial-gradient(circle at 35% 30%, #fff, var(--rose) 45%, #b4386f);
+    box-shadow:
+      0 0 0 2px var(--laiton),
+      0 0 16px rgba(255, 160, 203, 0.8);
+  }
+
+  .decouverte__texte {
+    margin: 0;
+    display: grid;
+    gap: 0.1rem;
+    color: var(--creme-doux);
+    font-size: 0.98rem;
+  }
+
+  .decouverte__texte strong {
+    font-family: var(--font-titre);
+    font-size: 1.15rem;
+    color: var(--laiton-clair);
+  }
+
+  .decouverte__lien {
+    min-height: 2.75rem;
+    padding: 0.5rem 1.2rem;
+    font-size: 0.95rem;
+  }
+
+  @keyframes decouverte-arrive {
+    from {
+      opacity: 0;
+      transform: translateY(12px) scale(0.97);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .decouverte__carte {
+      animation: none;
+    }
+  }
+</style>
