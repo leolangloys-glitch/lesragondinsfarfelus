@@ -72,20 +72,35 @@ const estActif = (href: string) => cheminActuel === normaliser(href);
   const entete = document.querySelector(".entete");
 
   if (bouton && nav && entete) {
+    const estOuvert = () => bouton.getAttribute("aria-expanded") === "true";
     const fermer = () => {
       bouton.setAttribute("aria-expanded", "false");
       entete.classList.remove("entete--ouvert");
     };
 
     bouton.addEventListener("click", () => {
-      const ouvert = bouton.getAttribute("aria-expanded") === "true";
+      const ouvert = estOuvert();
       bouton.setAttribute("aria-expanded", String(!ouvert));
       entete.classList.toggle("entete--ouvert", !ouvert);
     });
 
     nav.querySelectorAll("a").forEach((lien) => lien.addEventListener("click", fermer));
+    // Échap : le menu se ferme et le clavier revient sur le bouton (sinon il
+    // resterait sur un lien devenu invisible)
     document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") fermer();
+      if (e.key !== "Escape" || !estOuvert()) return;
+      const dansLeMenu = nav.contains(document.activeElement);
+      fermer();
+      if (dansLeMenu) bouton.focus();
+    });
+    // En quittant le menu au clavier (Tab après le dernier lien) ou en touchant
+    // la page à côté, il se referme : rien ne reste caché sous le menu
+    entete.addEventListener("focusout", (e) => {
+      const suivant = (e as FocusEvent).relatedTarget as Node | null;
+      if (estOuvert() && suivant && !entete.contains(suivant)) fermer();
+    });
+    document.addEventListener("click", (e) => {
+      if (estOuvert() && !entete.contains(e.target as Node)) fermer();
     });
   }
 </script>

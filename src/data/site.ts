@@ -315,18 +315,36 @@ export function faqSchema(questions: { q: string; r: string }[]) {
   };
 }
 
+/** Un artiste publié (fiche « Publié » cochée dans l'administration = confirmé) */
+export interface ArtistePublie {
+  nom: string;
+  jour: "vendredi" | "samedi" | "dimanche";
+  plateau: "musique" | "magie";
+  slug: string;
+}
+
 // Données structurées « Festival » (dates, lieu, programme, billetterie).
-export function evenementSchema(siteUrl = SITE) {
+// Les artistes (performer) ne sont ajoutés que pour les fiches publiées :
+// jamais de nom non confirmé. Pas de prix tant que les tarifs ne sont pas fixés.
+export function evenementSchema(siteUrl = SITE, artistes: ArtistePublie[] = []) {
   const organisateur = { "@type": "Organization", "@id": `${siteUrl}/#organisation`, name: festival.nom, url: `${siteUrl}/` };
   const billets = {
     "@type": "Offer",
     url: `${siteUrl}/billetterie/`,
     priceCurrency: "EUR",
-    availability: "https://schema.org/PreOrder",
+    // en vente dès que le lien de la billetterie est réglé dans l'administration
+    availability: liensExternes.billetterie ? "https://schema.org/InStock" : "https://schema.org/PreOrder",
   };
+  const artiste = (a: ArtistePublie) => ({
+    "@type": a.plateau === "musique" ? "MusicGroup" : "Person",
+    name: a.nom,
+    url: `${siteUrl}/artistes/${a.slug}/`,
+    ...(a.plateau === "magie" ? { jobTitle: "Magicien" } : {}),
+  });
+  const artistesDu = (j: ArtistePublie["jour"]) => artistes.filter((a) => a.jour === j).map(artiste);
   // Chaque jour est décrit en entier (lieu avec adresse, image, organisateur,
   // billets) : Google lit chaque sous-événement comme un événement à part.
-  const jour = (date: string, nom: string, description: string) => ({
+  const jour = (date: string, nom: string, description: string, j: ArtistePublie["jour"]) => ({
     "@type": "Event",
     name: `${festival.nom} 2027 · ${nom}`,
     description,
@@ -338,6 +356,7 @@ export function evenementSchema(siteUrl = SITE) {
     image: [`${siteUrl}/partage/festival-16x9.jpg`, `${siteUrl}/partage/festival-4x3.jpg`, `${siteUrl}/partage/festival-1x1.jpg`],
     organizer: organisateur,
     offers: billets,
+    ...(artistesDu(j).length ? { performer: artistesDu(j) } : {}),
   });
   return {
     "@context": "https://schema.org",
@@ -365,10 +384,11 @@ export function evenementSchema(siteUrl = SITE) {
     location: lieuSchema(),
     offers: billets,
     organizer: organisateur,
+    ...(artistes.length ? { performer: artistes.map(artiste) } : {}),
     subEvent: [
-      jour("2027-05-28", "Vendredi : l'éveil, la soirée d'ouverture", "Ouverture du camping, 6 groupes, artistes et DJ (concerts puis DJ sets tard dans la nuit) et 3 à 4 magiciens sur scène et en close-up."),
-      jour("2027-05-29", "Samedi : la grande nuit", "13 groupes, artistes et DJ, 5 à 6 magiciens sur scène et en close-up, soirée têtes d'affiche."),
-      jour("2027-05-30", "Dimanche : le grand final, entre amis ou en famille", "5 groupes, artistes et DJ et 5 magiciens, avec des spectacles de magie sur scène pour les enfants."),
+      jour("2027-05-28", "Vendredi : l'éveil, la soirée d'ouverture", "Ouverture du camping, 6 groupes, artistes et DJ (concerts puis DJ sets tard dans la nuit) et 3 à 4 magiciens sur scène et en close-up.", "vendredi"),
+      jour("2027-05-29", "Samedi : la grande nuit", "13 groupes, artistes et DJ, 5 à 6 magiciens sur scène et en close-up, soirée têtes d'affiche.", "samedi"),
+      jour("2027-05-30", "Dimanche : le grand final, entre amis ou en famille", "5 groupes, artistes et DJ et 5 magiciens, avec des spectacles de magie sur scène pour les enfants.", "dimanche"),
     ],
   };
 }
@@ -409,6 +429,5 @@ export function edition2026Schema(
       ].map((m) => ({ "@type": "Person", name: m.nom, jobTitle: m.metier, ...(m.lien ? { sameAs: [m.lien] } : {}) })),
     ],
     sponsor: sponsors.map((s) => ({ "@type": "Organization", name: s.nom, ...(s.lien ? { url: s.lien } : {}) })),
-    superEvent: { "@type": "EventSeries", name: festival.nom, url: `${SITE}/` },
   };
 }

@@ -17,18 +17,11 @@ import souvenirs from "../data/souvenirs.json";
 const artistes = (await getCollection("artistes", (a) => a.data.publie)).sort(
   (a, b) => a.data.ordre - b.data.ordre || a.data.nom.localeCompare(b.data.nom, "fr"),
 );
-const evenement = {
-  ...evenementSchema(),
-  ...(artistes.length
-    ? {
-        performer: artistes.map((a) => ({
-          "@type": a.data.plateau === "musique" ? "MusicGroup" : "Person",
-          name: a.data.nom,
-          url: `${SITE}/artistes/${a.id}/`,
-        })),
-      }
-    : {}),
-};
+// (les artistes publiés deviennent les « performer » du festival et de leur jour)
+const evenement = evenementSchema(
+  SITE,
+  artistes.map((a) => ({ nom: a.data.nom, jour: a.data.jour, plateau: a.data.plateau, slug: a.id })),
+);
 // Nombre d'artistes prévus par jour (donné par l'équipe, novembre 2026).
 // magie = [minimum, maximum] (« 3 à 4 » : à ajuster quand le nombre est fixé).
 const jours = [
@@ -79,7 +72,7 @@ import NomMagicien from "../components/NomMagicien.astro";
 ---
 
 <Base
-  titre="Programmation 2027 : concerts, DJ sets, magie"
+  titre="Programmation 2027 : concerts, DJ, magie"
   nomCourt="Programmation 2027"
   image="/partage/programmation.jpg"
   description="Programme des Ragondins Farfelus, 28-30 mai 2027 : DJ sets, pop, rock, électro et magie au Domaine de Briquemault (Loiret), à 1 h 30 de Paris."

@@ -57,6 +57,7 @@ const groupe = (c: Champ) => c.type === "cases" || c.type === "choix";
               <legend>
                 {c.libelle}
                 {c.requis && <span aria-hidden="true"> *</span>}
+                {c.requis && <span class="sr-only"> (obligatoire)</span>}
               </legend>
               {c.aide && (
                 <p class="formulaire__aide" id={`${id}-${c.nom}-aide`}>
@@ -123,6 +124,7 @@ const groupe = (c: Champ) => c.type === "cases" || c.type === "choix";
         le message prêt&nbsp;: il ne reste qu'à l'envoyer. Vous pouvez aussi nous écrire directement à&#32;
         <a href={`mailto:${destinataire}`}>{destinataire}</a>.
       </p>
+      <div class="formulaire__alerte" role="alert" hidden></div>
       <button class="bouton bouton--rose formulaire__envoyer" type="submit" disabled>
         {bouton}
       </button>
@@ -175,8 +177,90 @@ const groupe = (c: Champ) => c.type === "cases" || c.type === "choix";
     verifierGroupes();
     form.addEventListener("change", verifierGroupes);
 
+    // Erreurs lisibles par tous : avec JavaScript, on remplace les bulles du
+    // navigateur (fugaces, mal lues par les lecteurs d'écran) par un message
+    // sous chaque question à corriger, relié au champ, et un résumé annoncé.
+    form.noValidate = true;
+    const alerte = form.querySelector<HTMLElement>(".formulaire__alerte");
+    type Controle = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
+    let compteur = 0;
+    const message = (c: Controle) => {
+      const v = c.validity;
+      if (c instanceof HTMLInputElement && c.type === "checkbox") return "Cochez au moins une réponse.";
+      if (c instanceof HTMLInputElement && c.type === "radio") return "Choisissez une réponse.";
+      if (v.valueMissing) return c instanceof HTMLSelectElement ? "Choisissez une réponse dans la liste." : "Ce champ est obligatoire.";
+      if (v.typeMismatch && c.type === "email") return "Adresse e-mail incomplète\u00a0: elle doit ressembler à nom@exemple.fr.";
+      if (v.typeMismatch && c.type === "url") return "Adresse web incomplète\u00a0: elle doit commencer par https://.";
+      return c.validationMessage;
+    };
+    // Le bloc d'une question : le champ, ou tout le groupe de cases
+    const bloc = (c: Element) => (c.closest("fieldset") ?? c.closest(".formulaire__champ")) as HTMLElement | null;
+    const champsDuBloc = (b: HTMLElement) => [...b.querySelectorAll<Controle>("input, select, textarea")];
+    const afficher = (c: Controle) => {
+      const b = bloc(c);
+      if (!b) return;
+      let erreur = b.querySelector<HTMLElement>(".formulaire__erreur");
+      if (!erreur) {
+        erreur = document.createElement("p");
+        erreur.className = "formulaire__erreur";
+        erreur.id = `${form.id}-erreur-${++compteur}`;
+        b.append(erreur);
+      }
+      erreur.textContent = message(c);
+      const id = erreur.id;
+      champsDuBloc(b).forEach((x) => {
+        x.setAttribute("aria-invalid", "true");
+        const liens = (x.getAttribute("aria-describedby") ?? "").split(" ").filter(Boolean);
+        if (!liens.includes(id)) x.setAttribute("aria-describedby", [...liens, id].join(" "));
+      });
+    };
+    const effacer = (b: HTMLElement) => {
+      const erreur = b.querySelector<HTMLElement>(".formulaire__erreur");
+      champsDuBloc(b).forEach((x) => {
+        x.removeAttribute("aria-invalid");
+        const liens = (x.getAttribute("aria-describedby") ?? "").split(" ").filter((i) => i && i !== erreur?.id);
+        if (liens.length) x.setAttribute("aria-describedby", liens.join(" "));
+        else x.removeAttribute("aria-describedby");
+      });
+      erreur?.remove();
+    };
+    // Dès que la réponse est corrigée, le message disparaît
+    const revoir = (e: Event) => {
+      const b = bloc(e.target as Element);
+      if (!b?.querySelector(".formulaire__erreur")) return;
+      verifierGroupes();
+      const fautif = champsDuBloc(b).find((x) => !x.checkValidity());
+      if (fautif) afficher(fautif);
+      else effacer(b);
+      if (alerte && !form.querySelector(".formulaire__erreur")) alerte.hidden = true;
+    };
+    form.addEventListener("input", revoir);
+    form.addEventListener("change", revoir);
+
     form.addEventListener("submit", (e) => {
       e.preventDefault();
+      verifierGroupes();
+      const fautifs = [...form.querySelectorAll<Controle>("input, select, textarea")].filter((c) => !c.checkValidity());
+      if (fautifs.length) {
+        const blocs = new Set<HTMLElement>();
+        fautifs.forEach((c) => {
+          const b = bloc(c);
+          if (b && !blocs.has(b)) {
+            blocs.add(b);
+            afficher(c);
+          }
+        });
+        if (alerte) {
+          alerte.hidden = false;
+          alerte.textContent =
+            blocs.size === 1
+              ? "Une réponse manque ou est à corriger\u00a0: elle est signalée dans le formulaire."
+              : `${blocs.size} réponses manquent ou sont à corriger\u00a0: elles sont signalées dans le formulaire.`;
+        }
+        fautifs[0].focus();
+        return;
+      }
+      if (alerte) alerte.hidden = true;
       const corps = composer(form);
       form.dataset.corps = corps;
       window.location.href = `mailto:${form.dataset.destinataire}?subject=${encodeURIComponent(form.dataset.sujet ?? "")}&body=${encodeURIComponent(corps)}`;
@@ -313,6 +397,34 @@ const groupe = (c: Champ) => c.type === "cases" || c.type === "choix";
 
   .formulaire > .bouton {
     justify-self: start;
+  }
+
+  /* Erreurs : message en toutes lettres sous la question (pas seulement la couleur) */
+  .formulaire [aria-invalid="true"]:not([type="checkbox"], [type="radio"]) {
+    border-color: var(--rose);
+  }
+
+  .formulaire__groupe:has([aria-invalid="true"]) .formulaire__option {
+    border-color: rgba(255, 160, 203, 0.7);
+  }
+
+  .formulaire :global(.formulaire__erreur) {
+    margin: 0.45rem 0 0;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--rose);
+  }
+
+  .formulaire :global(.formulaire__erreur)::before {
+    content: "⚠\FE0E\00a0";
+  }
+
+  .formulaire__alerte {
+    padding: 0.85rem 1.1rem;
+    border-radius: 0.75rem;
+    border: 1.5px solid var(--rose);
+    background: rgba(255, 160, 203, 0.1);
+    font-weight: 600;
   }
 
   .formulaire__merci {

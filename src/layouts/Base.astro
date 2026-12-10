@@ -21,6 +21,8 @@ interface Props {
   description: string;
   /** Image de partage (réseaux sociaux), chemin depuis public/ */
   image?: string;
+  /** Description de l'image de partage (par défaut : le nom du festival et de la page) */
+  imageAlt?: string;
   /** Données structurées schema.org pour Google */
   donneesStructurees?: object | object[];
   /** Page d'accueil : le titre n'est pas suffixé du nom du festival */
@@ -37,6 +39,7 @@ const {
   titre,
   description,
   image = "/brouillon/partage.jpg",
+  imageAlt,
   donneesStructurees,
   accueil = false,
   nomCourt,
@@ -57,6 +60,12 @@ const communes = !indexer
 const tout = [...communes, ...propres];
 const jsonLd = tout.length ? JSON.stringify(tout) : null;
 const { latitude, longitude } = festival.lieu;
+// L'affiche (accueil) ou l'image de la page (photo + titre de la page)
+const altImage =
+  imageAlt ??
+  (accueil || image === "/brouillon/partage.jpg"
+    ? `${festival.nom}, ${festival.accroche.toLowerCase()} · ${festival.dates.affichage}`
+    : `${festival.nom} : ${nomCourt ?? titre}`);
 ---
 
 <!doctype html>
@@ -75,9 +84,10 @@ const { latitude, longitude } = festival.lieu;
       name="robots"
       content={indexer ? "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" : "noindex, follow"}
     />
-    {canonique && <link rel="canonical" href={canonique} />}
-    {canonique && <link rel="alternate" hreflang="fr-FR" href={canonique} />}
-    {canonique && <link rel="alternate" hreflang="x-default" href={canonique} />}
+    {/* Pas d'adresse canonique sur une page non référencée (404) */}
+    {indexer && canonique && <link rel="canonical" href={canonique} />}
+    {indexer && canonique && <link rel="alternate" hreflang="fr-FR" href={canonique} />}
+    {indexer && canonique && <link rel="alternate" hreflang="x-default" href={canonique} />}
     <meta name="geo.region" content="FR-45" />
     <meta name="geo.placename" content={`${festival.lieu.commune}, ${festival.lieu.departement}`} />
     <meta name="geo.position" content={`${latitude};${longitude}`} />
@@ -105,12 +115,13 @@ const { latitude, longitude } = festival.lieu;
     <meta property="og:image" content={imageAbsolue} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content={`${festival.nom}, ${festival.accroche.toLowerCase()} · ${festival.dates.affichage}`} />
-    {canonique && <meta property="og:url" content={canonique} />}
+    <meta property="og:image:alt" content={altImage} />
+    {indexer && canonique && <meta property="og:url" content={canonique} />}
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={titreComplet} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={imageAbsolue} />
+    <meta name="twitter:image:alt" content={altImage} />
 
     {jsonLd && <script type="application/ld+json" set:html={jsonLd} />}
     <slot name="tete" />
