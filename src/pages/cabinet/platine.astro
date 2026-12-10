@@ -1,7 +1,8 @@
 ---
-// Vitrine III : la platine enchantée. Une boîte à rythmes en WebAudio (sons
-// fabriqués par le navigateur, sans enregistrement ni droits), trois motifs
-// pour les trois soirs, et un morceau qui se partage par un lien.
+// Vitrine III : la platine enchantée. Une boîte à rythmes en WebAudio avec de
+// vrais instruments enregistrés (licences libres, voir public/sons/platine/
+// LICENCES.txt), trois motifs pour les trois soirs, et un morceau qui se
+// partage par un lien.
 import Curiosite from "../../layouts/Curiosite.astro";
 import Gramophone from "../../components/cabinet/platine/Gramophone.astro";
 import type { Question } from "../../components/Faq.astro";
@@ -13,7 +14,7 @@ const slug = "platine";
 const questions: Question[] = [
   {
     q: "D'où viennent les sons de la platine ?",
-    r: "Ils sont fabriqués en direct par votre navigateur&nbsp;: les cordes de guitare et de basse sont pincées par le calcul, le piano et la batterie sont recréés note par note. Aucun enregistrement, aucun extrait de morceau existant&nbsp;: votre composition vous appartient.",
+    r: "Ce sont de vrais instruments, enregistrés par des musiciens et partagés sous licence libre&nbsp;: la batterie Virtuosity Drums, la basse et la guitare de Karoryfer Samples, la boîte à rythmes de FreePats (dans le domaine public) et le piano Salamander d'Alexander Holm (licence CC&nbsp;BY&nbsp;3.0). Pour le rock, la guitare passe dans un ampli recréé par le navigateur. Aucun extrait de morceau existant&nbsp;: votre composition vous appartient.",
   },
   {
     q: "Comment partager mon morceau ?",
@@ -21,7 +22,7 @@ const questions: Question[] = [
   },
   {
     q: "Je n'entends rien, que faire ?",
-    r: "Appuyez sur «&nbsp;Lecture&nbsp;» (le son ne démarre jamais tout seul), montez le volume et, sur iPhone, vérifiez que le téléphone n'est pas en mode silencieux. La musique s'arrête quand vous changez d'onglet.",
+    r: "Appuyez sur «&nbsp;Lecture&nbsp;» (le son ne démarre jamais tout seul), montez le volume et, sur iPhone, vérifiez que le téléphone n'est pas en mode silencieux. La première fois, il faut une ou deux secondes pour accorder les instruments (1,3&nbsp;Mo de sons, chargés une seule fois). La musique s'arrête quand vous changez d'onglet.",
   },
   {
     q: "Quelle musique entendra-t-on au festival Les Ragondins Farfelus ?",
@@ -35,7 +36,7 @@ const oeuvre = {
   "@id": `${SITE}/cabinet/${slug}/#platine`,
   name: "La platine enchantée",
   description:
-    "Une boîte à rythmes en ligne avec de vrais instruments recréés par le navigateur (batterie, basse, guitare, piano, synthé) : seize pas, trois styles (rock, pop, électro) et un morceau à partager par un lien.",
+    "Une boîte à rythmes en ligne avec de vrais instruments enregistrés (batterie, basse, guitares, piano) et une boîte à rythmes électro : seize pas, trois styles (rock, pop, électro) et un morceau à partager par un lien.",
   url: `${SITE}/cabinet/${slug}/`,
   inLanguage: "fr-FR",
   isAccessibleForFree: true,
@@ -131,14 +132,22 @@ import Decouverte from "../../components/cabinet/Decouverte.astro";
       }
     </div>
 
+    <p class="platine__credits">
+      Sons sous licence libre&nbsp;: piano Salamander Grand Piano d'Alexander Holm (<a
+        href="https://creativecommons.org/licenses/by/3.0/deed.fr"
+        rel="license">CC&nbsp;BY&nbsp;3.0</a>, notes extraites et compressées)&nbsp;; batterie Virtuosity Drums,
+      basse et guitare Karoryfer Samples, boîte à rythmes FreePats (domaine public).{" "}
+      <a href="/sons/platine/LICENCES.txt">Détail des licences</a>
+    </p>
+
     <Decouverte />
   </div>
 
   <h2>Composez votre morceau rock, pop ou électro, en ligne</h2>
   <p>
     La platine enchantée est la troisième vitrine du cabinet de curiosités du festival Les Ragondins Farfelus&nbsp;:
-    une boîte à rythmes gratuite, sans application, avec de vrais instruments recréés par le navigateur
-    (batterie, basse, guitare, piano, synthé). Choisissez votre soir, rock, pop ou électro, allumez les cases&nbsp;:
+    une boîte à rythmes gratuite, sans application, avec de vrais instruments enregistrés (batterie, basse,
+    guitares, piano) et une boîte à rythmes pour l'électro. Choisissez votre soir, rock, pop ou électro, allumez les cases&nbsp;:
     les accords suivent une jolie grille, impossible de jouer faux. Puis partagez votre morceau par un lien, et
     venez écouter les vrais&nbsp;: 24 groupes, artistes et DJ, les {festival.dates.affichage}{" "}
     au {festival.lieu.nom}.{" "}
@@ -613,6 +622,26 @@ import Decouverte from "../../components/cabinet/Decouverte.astro";
     outline-offset: 2px;
   }
 
+  .platine__credits {
+    margin: 0;
+    font-size: 0.78rem;
+    line-height: 1.5;
+    color: var(--creme-doux);
+    text-align: center;
+  }
+
+  .platine__credits a {
+    color: inherit;
+  }
+
+  .lecture[aria-busy="true"] {
+    cursor: progress;
+  }
+
+  .lecture[aria-busy="true"] .lecture__icone {
+    animation: pulsation 0.9s ease-in-out infinite;
+  }
+
   .decouverte {
     margin: 0;
     text-align: center;
@@ -626,7 +655,8 @@ import Decouverte from "../../components/cabinet/Decouverte.astro";
 
   @media (prefers-reduced-motion: reduce) {
     .platine__notes :global(.note-volante),
-    .lecture[aria-pressed="true"] .lecture__icone {
+    .lecture[aria-pressed="true"] .lecture__icone,
+    .lecture[aria-busy="true"] .lecture__icone {
       animation: none;
     }
 

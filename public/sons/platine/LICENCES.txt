@@ -1,0 +1,93 @@
+Sons de la platine enchantée (cabinet de curiosités du festival Les Ragondins Farfelus)
+=====================================================================================
+
+Tous les sons de ce dossier viennent de banques d'échantillons libres, enregistrées
+par des musiciens. Aucune boucle ni aucun extrait de morceau existant.
+
+Modifications communes à tous les fichiers : sons choisis et extraits des banques
+d'origine, passés en mono, rééchantillonnés à 44,1 kHz, silences retirés, fondus de
+début et de fin, niveaux égalisés, rangés à la suite dans une seule « planche » par
+fichier (précédée d'une marque de synchronisation de 5 ms), puis compressés en MP3
+96 kbit/s.
+
+
+batterie.mp3
+------------
+Virtuosity Drums (version 0.925), Versilian Studios LLC, en collaboration avec
+Karoryfer Samples ; batteur : Austin McMahon ; enregistré chez Virtuosity Musical
+Instruments (Boston).
+Licence : CC0 1.0 (domaine public), https://creativecommons.org/publicdomain/zero/1.0/
+Source : https://versilian-studios.com/virtuosity-drums/
+         https://github.com/sfzinstruments/virtuosity_drums (fichier LICENSE : CC0 1.0)
+Sons utilisés : grosse caisse (timbre relâché), caisse claire (centre, à plusieurs
+vélocités ; rimshot), charleston fermé et ouvert, crash, ride, tom aigu, tom basse.
+Modifications : pour chaque coup, mélange des micros enregistrés en même temps
+(grosse caisse, caisse claire, overheads, micro central, salle), puis traitements
+communs.
+
+Clap : FreePats « Synthesizer Percussion » (version 2022-07-18), Roberto (projet
+FreePats), créé avec les synthétiseurs libres Yoshimi et Geonkick.
+Licence : CC0 1.0 (domaine public)
+Source : https://freepats.zenvoid.org/Percussion/electric-percussion.html
+
+
+electro.mp3
+-----------
+FreePats « Synthesizer Percussion » (version 2022-07-18), Roberto (projet FreePats).
+Licence : CC0 1.0 (domaine public)
+Source : https://freepats.zenvoid.org/Percussion/electric-percussion.html
+Sons utilisés : Kick06, Kick04, Snare14, Snare09, Clap01, ClosedHiHat01-01,
+ClosedHiHat02-01, OpenHiHat02-01.
+Modifications : traitements communs.
+
+
+basse.mp3
+---------
+Growlybass (version 1.002), Karoryfer Samples (Karoryfer Lecolds, 2014) : basse
+Squier Jazz Bass enregistrée en direct.
+Licence : CC0 1.0 (domaine public)
+Source : https://shop.karoryfer.com/pages/free-growlybass
+         https://github.com/sfzinstruments/karoryfer.growlybass (fichier LICENSE : CC0 1.0)
+Sons utilisés : notes tenues, nuance « f », deux prises : mi 1, fa dièse 1, la 1,
+do 2, ré dièse 2, fa dièse 2 (les autres notes sont transposées d'un demi-ton au plus).
+Modifications : filtre passe-haut à 32 Hz, coupées à 1,4 s avec fondu, puis
+traitements communs.
+
+
+guitare-rock.mp3
+----------------
+Emilyguitar (version 1.001), Karoryfer Samples (Karoryfer Lecolds, 2014 ; jouée et
+enregistrée par D. Smolken) : guitare électrique Epiphone enregistrée en direct.
+Licence : CC0 1.0 (domaine public)
+Source : https://shop.karoryfer.com/pages/free-emilyguitar
+         https://github.com/sfzinstruments/karoryfer.emilyguitar (fichier LICENSE : CC0 1.0)
+Modifications : notes isolées assemblées en accords de puissance (mi, do, sol, ré),
+grattés vers le bas (deux prises, pour la guitare de gauche et celle de droite) et
+étouffés de la paume ; passés dans un ampli simulé (saturation à lampes et baffle
+4 × 12 recréés par le calcul), dont la couleur a été ajustée sur le spectre moyen
+de la banque FSBS Electric Guitar Distorted #2 (FreePats, CC0 1.0 ; utilisée
+seulement comme référence, aucun de ses sons n'est inclus) ; puis traitements communs.
+
+
+guitare-pop.mp3
+---------------
+Emilyguitar (version 1.001), Karoryfer Samples, comme ci-dessus.
+Licence : CC0 1.0 (domaine public)
+Modifications : notes isolées assemblées en accords grattés (do, sol, la mineur,
+fa), vers le bas (deux prises) et vers le haut ; ampli clair simulé et légère
+compression ; puis traitements communs.
+
+
+piano.mp3
+---------
+Salamander Grand Piano V3, Alexander Holm : piano à queue Yamaha C5.
+Licence : Creative Commons Attribution 3.0 (CC BY 3.0),
+https://creativecommons.org/licenses/by/3.0/deed.fr
+Source : https://archive.org/details/SalamanderGrandPianoV3
+         https://github.com/sfzinstruments/SalamanderGrandPiano (fichiers FLAC)
+Sons utilisés : fa dièse 3, la 3, do 4, ré dièse 4, fa dièse 4, la 4, do 5,
+ré dièse 5, fa dièse 5, la 5, do 6, vélocité 10 sur 16 (les autres notes sont
+transposées d'un demi-ton au plus).
+Modifications : filtre passe-haut à 45 Hz, coupées à 2,2 s avec fondu, niveaux
+rapprochés d'une note à l'autre, puis traitements communs.
+Crédit affiché sur la page de la platine et dans les mentions légales du site.
