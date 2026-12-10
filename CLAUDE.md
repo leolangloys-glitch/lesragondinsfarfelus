@@ -194,6 +194,17 @@ depuis les gares : à l'étude »), jamais « à compléter ».
   programmation). Fondu enchaîné entre la pièce et les pages (View
   Transitions). **Pas de dessin de ragondin** tant que la mascotte est en
   refonte. Ne jamais révéler le secret des tours.
+- Détails : Dame de cœur (12 figures originales, 5 cartes toutes différentes
+  des 6 montrées), boule de cristal (multiples de 9, symboles retirés à chaque
+  partie, grille de 7 ou 13 colonnes pour ne pas trahir le truc), platine
+  (6 pistes × 16 pas, motif partagé dans l'adresse `#m=…`), grimoire
+  (6 chapitres, tout le texte dans le HTML, données `ShortStory`), boutique
+  (t-shirt en 4 couleurs devant/dos, tote bag, briquet « souvenir », affiche,
+  badge ; « Mes envies » gardées sur l'appareil ; blague du tote bag à valider),
+  quiz (7 questions, 6 profils au masculin générique à valider, mode « Entre
+  amis » de 2 à 6 prénoms jamais envoyés, image story 1080×1920, lien
+  `?profil=…` « Votre ami est… et vous ? »). Bandeau commun « Curiosité
+  découverte : X sur 6 » : `src/components/cabinet/Decouverte.astro`.
 - Partout : menu « Curiosités », pied de page, section de l'accueil
   (`src/components/cabinet/Teaser.astro`, avant « Retour sur 2026 »),
   `llms.txt`, plan du site, image de partage `public/partage/cabinet.jpg`
@@ -685,6 +696,10 @@ depuis les gares : à l'étude »), jamais « à compléter ».
 - **Attention au nom** : un autre événement « Ragondin » existe (billetterie
   HelloAsso d'une autre association, août 2026). Toujours écrire le nom
   complet « Les Ragondins Farfelus » + « Loiret » / « Briquemault ».
+- **Piège Astro** : un retour à la ligne entre un mot et un lien (ou un
+  composant) en début de ligne suivante fait disparaître l'espace (« et<a »).
+  Écrire `{" "}` en fin de ligne. Vérification : chercher dans `dist/` un
+  caractère collé à `<a ` ou à `</a>`.
 - Contenus éditables : collections Astro dans `src/content.config.ts`
   (artistes, lettres, presse) ; vidéos YouTube et lecteur Spotify chargés
   seulement au clic (RGPD) : `src/components/Video.astro`, `src/lib/medias.ts`.
