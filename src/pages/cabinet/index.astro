@@ -64,33 +64,101 @@ const collection = {
   image="/partage/cabinet.jpg"
   donneesStructurees={[collection, faqSchema(questions)]}
 >
-  <script is:inline slot="tete" define:vars={{ cle: "ragondins-cabinet-rideaux" }}>
+  <script
+    is:inline
+    slot="tete"
+    define:vars={{
+      cle: "ragondins-cabinet-rideaux",
+      velours: ["/cabinet/rideaux/velours-portrait.webp", "/cabinet/rideaux/velours-paysage.webp"],
+    }}
+  >
     // Les rideaux ne se ferment qu'à la première visite de la session (et pas
     // avec « réduire les animations »), avant l'affichage : pas de clignotement.
+    // Le velours (une image) est alors demandé en premier.
     try {
-      if (!sessionStorage.getItem(cle) && !matchMedia("(prefers-reduced-motion: reduce)").matches)
+      if (!sessionStorage.getItem(cle) && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
         document.documentElement.classList.add("rideaux-fermes");
+        var l = document.createElement("link");
+        l.rel = "preload";
+        l.as = "image";
+        l.setAttribute("fetchpriority", "high");
+        l.href = velours[matchMedia("(min-aspect-ratio: 1/1)").matches ? 1 : 0];
+        document.head.appendChild(l);
+      }
     } catch (e) {}
   </script>
 
-  <section class="piece mur-damasse" aria-labelledby="titre-cabinet">
-    <div class="rideaux" data-rideaux>
-      <div class="rideaux__pan rideaux__pan--gauche" aria-hidden="true"></div>
-      <div class="rideaux__pan rideaux__pan--droite" aria-hidden="true"></div>
-      <div class="rideaux__lambrequin" aria-hidden="true"></div>
-      <span class="rideaux__embrasse rideaux__embrasse--gauche" aria-hidden="true"></span>
-      <span class="rideaux__embrasse rideaux__embrasse--droite" aria-hidden="true"></span>
-      <div class="rideaux__centre">
-        <p class="plaque rideaux__plaque">
-          <span class="plaque__numero">Entrée réservée aux curieux</span>
-          <span class="plaque__nom">Le cabinet de curiosités</span>
-        </p>
-        <button class="bouton-laiton rideaux__bouton" type="button" data-ouvrir-rideaux>
-          Tirer les rideaux
-        </button>
-      </div>
+  <!-- Les rideaux de velours : une image au repos, WebGL pour l'ouverture
+       (src/scripts/cabinet-rideaux.ts), du CSS sans WebGL -->
+  <div class="rideaux" data-rideaux>
+    <div class="rideaux__pan rideaux__pan--gauche" aria-hidden="true"></div>
+    <div class="rideaux__pan rideaux__pan--droite" aria-hidden="true"></div>
+    <canvas class="rideaux__toile" aria-hidden="true"></canvas>
+    <div class="rideaux__lambrequin" aria-hidden="true"></div>
+    <svg class="rideaux__defs" aria-hidden="true" focusable="false">
+      <defs>
+        <linearGradient id="rid-or" x1="0" x2="1" y1="0" y2="0">
+          <stop offset="0" stop-color="#4a3010" />
+          <stop offset=".3" stop-color="#c99b4c" />
+          <stop offset=".45" stop-color="#fbeec4" />
+          <stop offset=".62" stop-color="#d8b36a" />
+          <stop offset="1" stop-color="#3d2609" />
+        </linearGradient>
+        <radialGradient id="rid-rosace" cx=".4" cy=".35" r=".7">
+          <stop offset="0" stop-color="#fff4d2" />
+          <stop offset=".45" stop-color="#d8b36a" />
+          <stop offset="1" stop-color="#5a3c12" />
+        </radialGradient>
+        <linearGradient id="rid-ombre" x1="0" x2="1" y1="0" y2="0">
+          <stop offset="0" stop-color="#1c0f02" stop-opacity=".75" />
+          <stop offset=".3" stop-color="#1c0f02" stop-opacity="0" />
+          <stop offset=".6" stop-color="#1c0f02" stop-opacity="0" />
+          <stop offset="1" stop-color="#1c0f02" stop-opacity=".8" />
+        </linearGradient>
+        <pattern id="rid-fils" width="1.6" height="8" patternUnits="userSpaceOnUse">
+          <rect width="1.6" height="8" fill="#5e4014" />
+          <rect x=".2" width=".9" height="8" fill="#e9c97f" />
+        </pattern>
+        <symbol id="rid-gland" viewBox="0 0 40 160">
+          <circle cx="20" cy="12" r="10.5" fill="url(#rid-rosace)" />
+          <circle cx="20" cy="12" r="6.5" fill="none" stroke="#7a5420" stroke-width="1.2" />
+          <circle cx="20" cy="12" r="3" fill="#fff1c8" opacity=".85" />
+          <path d="M20 21c-2 7 2 13 0 20s-2 12 0 19" fill="none" stroke="url(#rid-or)" stroke-width="5" />
+          <path
+            d="M20 21c-2 7 2 13 0 20s-2 12 0 19"
+            fill="none"
+            stroke="#5a3a10"
+            stroke-width="5"
+            stroke-dasharray="1.2 2.6"
+            opacity=".55"
+          />
+          <path d="M20 58c-6 0-9.5 5-9.5 12 0 9 2 15 3 19h13c1-4 3-10 3-19 0-7-3.5-12-9.5-12z" fill="url(#rid-or)" />
+          <path d="M11.2 67h17.6M10.6 74h18.8M11.4 81h17.2" stroke="#6b4716" stroke-width="1.1" opacity=".7" />
+          <path d="M12 89h16l1.5 6h-19z" fill="url(#rid-or)" />
+          <path d="M10.5 95h19l3.5 57-3 4-3-3-3 4-3.5-4-3 4-3-4-3 3-3-4z" fill="url(#rid-fils)" />
+          <path d="M10.5 95h19l3.5 57-3 4-3-3-3 4-3.5-4-3 4-3-4-3 3-3-4z" fill="url(#rid-ombre)" />
+          <path d="M10.5 95h19" stroke="#3d2609" stroke-width="1.4" opacity=".6" />
+        </symbol>
+      </defs>
+    </svg>
+    <svg class="rideaux__embrasse rideaux__embrasse--gauche" viewBox="0 0 40 160" aria-hidden="true" focusable="false">
+      <use href="#rid-gland" />
+    </svg>
+    <svg class="rideaux__embrasse rideaux__embrasse--droite" viewBox="0 0 40 160" aria-hidden="true" focusable="false">
+      <use href="#rid-gland" />
+    </svg>
+    <div class="rideaux__centre">
+      <p class="plaque rideaux__plaque">
+        <span class="plaque__numero">Entrée réservée aux curieux</span>
+        <span class="plaque__nom">Le cabinet de curiosités</span>
+      </p>
+      <button class="bouton-laiton rideaux__bouton" type="button" data-ouvrir-rideaux>
+        Tirer les rideaux
+      </button>
     </div>
+  </div>
 
+  <section class="piece mur-damasse" aria-labelledby="titre-cabinet">
     <canvas class="piece__poussiere" aria-hidden="true"></canvas>
     <div class="applique applique--gauche" aria-hidden="true"><span class="applique__flamme"></span></div>
     <div class="applique applique--droite" aria-hidden="true"><span class="applique__flamme"></span></div>
@@ -251,28 +319,41 @@ const collection = {
 
 <script>
   import { decouvertes, moinsDAnimations, poussiereDOr } from "../../scripts/cabinet";
+  import { creerRideaux } from "../../scripts/cabinet-rideaux";
   import { curiosites } from "../../data/cabinet";
 
   const racine = document.documentElement;
-  const piece = document.querySelector<HTMLElement>("[data-piece]");
   const rideaux = document.querySelector<HTMLElement>("[data-rideaux]");
 
   // ----- Rideaux -----
-  const ouvrirRideaux = () => {
-    if (!racine.classList.contains("rideaux-fermes")) return;
-    try {
-      sessionStorage.setItem("ragondins-cabinet-rideaux", "1");
-    } catch {}
-    racine.classList.add("rideaux-ouverts");
-    piece?.removeAttribute("inert");
-    setTimeout(() => {
+  // Tant qu'ils sont fermés, tout le reste de la page est inaccessible (inert) :
+  // seuls l'en-tête et le bouton « Tirer les rideaux » restent atteignables.
+  if (rideaux && racine.classList.contains("rideaux-fermes")) {
+    const main = rideaux.parentElement;
+    const caches = [
+      ...Array.from(main?.children ?? []).filter((e) => e !== rideaux),
+      ...Array.from(document.body.children).filter((e) => e !== main && !e.matches("header, script, .lien-evitement")),
+    ];
+    caches.forEach((e) => e.setAttribute("inert", ""));
+    const spectacle = creerRideaux(rideaux);
+    // WebGL se prépare au premier geste du visiteur (jamais pendant le chargement)
+    for (const geste of ["pointermove", "pointerdown", "touchstart", "keydown", "wheel"])
+      addEventListener(geste, spectacle.preparer, { once: true, passive: true });
+    let ouverts = false;
+    const ouvrirRideaux = async () => {
+      if (ouverts) return;
+      ouverts = true;
+      try {
+        sessionStorage.setItem("ragondins-cabinet-rideaux", "1");
+      } catch {}
+      racine.classList.add("rideaux-ouverts");
+      caches.forEach((e) => e.removeAttribute("inert"));
+      if (!moinsDAnimations()) await spectacle.ouvrir();
       racine.classList.remove("rideaux-fermes", "rideaux-ouverts");
+      rideaux.remove();
       document.getElementById("titre-cabinet")?.focus({ preventScroll: true });
-    }, moinsDAnimations() ? 0 : 1500);
-  };
-  if (racine.classList.contains("rideaux-fermes")) {
-    piece?.setAttribute("inert", "");
-    rideaux?.addEventListener("click", ouvrirRideaux);
+    };
+    rideaux.addEventListener("click", ouvrirRideaux);
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") ouvrirRideaux();
     });
@@ -987,151 +1068,202 @@ const collection = {
   }
 
   /* ---------- Rideaux de velours ---------- */
+  /* Fermés à la première visite de la session : ils couvrent tout l'écran
+     (sous l'en-tête) ; la page ne défile pas tant qu'ils sont fermés. */
+  :global(html.rideaux-fermes:not(.rideaux-ouverts)) {
+    overflow: hidden;
+  }
+
   .rideaux {
     display: none;
   }
 
   :global(.rideaux-fermes) .rideaux {
-    position: absolute;
+    position: fixed;
     inset: 0;
-    z-index: 10;
+    z-index: 45;
     display: grid;
-    justify-items: center;
-    align-items: start;
+    place-items: center;
     cursor: pointer;
     overflow: hidden;
+    /* Pas de voile bleuté de Chrome sur tout l'écran au toucher */
+    -webkit-tap-highlight-color: transparent;
+    transition: opacity 0.6s ease;
   }
 
+  /* L'ombre du velours sur le plancher, sous les franges ; elle s'efface
+     quand les rideaux s'ouvrent */
+  .rideaux::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 7%;
+    background: linear-gradient(rgba(14, 3, 6, 0), rgba(14, 3, 6, 0.82) 55%, rgba(8, 2, 3, 0.92));
+    transition: opacity 0.9s 0.25s ease;
+  }
+
+  :global(.rideaux-ouverts) .rideaux::before {
+    opacity: 0;
+  }
+
+  /* Au repos : l'image du velours (rendue d'avance par le moteur WebGL) */
   .rideaux__pan {
     position: absolute;
     top: 0;
     bottom: 0;
-    width: 51%;
-    background:
-      /* lumière de la poursuite sur le haut, ombre en bas */
-      radial-gradient(ellipse 90% 34% at 50% 12%, rgba(255, 214, 160, 0.2), transparent 70%),
-      linear-gradient(180deg, transparent 55%, rgba(20, 2, 12, 0.55)),
-      /* plis du velours */
-      repeating-linear-gradient(
-        90deg,
-        #3a0c26 0,
-        #6e1f4c 1.1rem,
-        #a2427a 2.1rem,
-        #c0628f 2.5rem,
-        #8a2f61 3.1rem,
-        #571637 4.3rem,
-        #3a0c26 5.4rem
-      );
-    box-shadow: inset 0 -60px 80px rgba(0, 0, 0, 0.5);
-    transition: transform 1.4s var(--ease-magie);
-  }
-
-  .rideaux__pan::before {
-    /* galon doré le long du bord intérieur */
-    content: "";
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    width: 0.55rem;
-    background: linear-gradient(90deg, var(--laiton-fonce), var(--laiton-clair) 45%, var(--laiton) 60%, var(--laiton-fonce));
-    box-shadow: 0 0 14px rgba(0, 0, 0, 0.55);
-  }
-
-  .rideaux__pan--gauche::before {
-    right: 0;
-  }
-
-  .rideaux__pan--droite::before {
-    left: 0;
-  }
-
-  .rideaux__pan::after {
-    /* frange dorée */
-    content: "";
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    height: 1.6rem;
-    background: repeating-linear-gradient(90deg, var(--laiton-clair) 0 2px, var(--laiton-fonce) 2px 3px, transparent 3px 6px);
-    -webkit-mask-image: linear-gradient(180deg, #000 30%, transparent);
-    mask-image: linear-gradient(180deg, #000 30%, transparent);
+    width: 50%;
+    /* Sous l'image, une couleur d'attente qui s'arrête au-dessus des franges :
+       entre les fils, on voit la pièce, comme pendant l'ouverture */
+    background-image: url("/cabinet/rideaux/velours-portrait.webp"), linear-gradient(#5e1a21, #5e1a21);
+    background-repeat: no-repeat;
+    background-size:
+      200% 100%,
+      100% 95.5%;
+    transition: transform 1.25s cubic-bezier(0.5, 0, 0.2, 1.08);
   }
 
   .rideaux__pan--gauche {
     left: 0;
-    transform-origin: 0 0;
+    background-position:
+      0 0,
+      0 0;
+    transform-origin: 0 50%;
   }
 
   .rideaux__pan--droite {
     right: 0;
-    transform-origin: 100% 0;
+    background-position:
+      100% 0,
+      0 0;
+    transform-origin: 100% 50%;
   }
 
-  .rideaux__lambrequin {
-    /* lambrequin festonné, bordé d'or, avec sa frange */
+  @media (min-aspect-ratio: 1/1) {
+    .rideaux__pan {
+      background-image: url("/cabinet/rideaux/velours-paysage.webp"), linear-gradient(#5e1a21, #5e1a21);
+      background-size:
+        200% 100%,
+        100% 94.6%;
+    }
+  }
+
+  /* L'ouverture : WebGL prend la place de l'image à la première image */
+  .rideaux__toile {
     position: absolute;
-    top: var(--hauteur-entete);
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    visibility: hidden;
+  }
+
+  .rideaux:global(.rideaux--toile) .rideaux__toile {
+    visibility: visible;
+  }
+
+  .rideaux:global(.rideaux--toile) .rideaux__pan {
+    visibility: hidden;
+  }
+
+  /* Sans WebGL : les pans glissent et se plissent en CSS */
+  .rideaux:global(.rideaux--css) .rideaux__pan {
+    transform: scaleX(0.24);
+  }
+
+  .rideaux:global(.rideaux--fondu) {
+    opacity: 0;
+  }
+
+  /* Le lambrequin festonné, juste sous l'en-tête */
+  .rideaux__lambrequin {
+    position: absolute;
+    top: calc(var(--hauteur-entete) - 1.6rem);
     left: 0;
     right: 0;
     z-index: 2;
-    height: 5.2rem;
-    background:
-      linear-gradient(180deg, transparent 72%, var(--laiton) 72% 76%, transparent 76%),
-      repeating-linear-gradient(90deg, #4a1030 0, #7d2557 1.6rem, #4a1030 3.2rem),
-      #4a1030;
-    -webkit-mask:
-      linear-gradient(#000, #000) top / 100% 3.6rem no-repeat,
-      radial-gradient(circle at 50% 0, #000 2.2rem, transparent 2.25rem) 0 3.5rem / 4.4rem 1.7rem repeat-x;
-    mask:
-      linear-gradient(#000, #000) top / 100% 3.6rem no-repeat,
-      radial-gradient(circle at 50% 0, #000 2.2rem, transparent 2.25rem) 0 3.5rem / 4.4rem 1.7rem repeat-x;
-    filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.55));
-    transition: transform 1.2s var(--ease-magie), opacity 0.8s;
+    height: clamp(6.4rem, 9vw, 8.4rem);
+    background: url("/cabinet/rideaux/lambrequin.webp") repeat-x 50% 100% / auto 100%;
+    filter: drop-shadow(0 10px 12px rgba(10, 0, 3, 0.6));
+    pointer-events: none;
   }
 
-  .rideaux__lambrequin::after {
-    content: "";
+  .rideaux__defs {
     position: absolute;
-    inset: auto 0 0;
-    height: 1.6rem;
-    background: radial-gradient(circle at 50% 0, var(--laiton-clair) 0.18rem, transparent 0.22rem) 0 0 / 1.1rem 1rem repeat-x;
+    width: 0;
+    height: 0;
   }
 
+  /* Les embrasses : glands dorés accrochés au mur, qui retiennent le velours */
   .rideaux__embrasse {
-    /* pompons dorés qui retiennent les rideaux */
     position: absolute;
-    top: calc(var(--hauteur-entete) + 62svh);
+    top: 60%;
     z-index: 2;
-    width: 1.6rem;
-    height: 3.6rem;
-    border-radius: 0.8rem 0.8rem 0.4rem 0.4rem;
-    background:
-      radial-gradient(circle at 50% 0.8rem, var(--laiton-clair) 0.45rem, var(--laiton-fonce) 0.7rem, transparent 0.75rem),
-      repeating-linear-gradient(90deg, var(--laiton-clair) 0 2px, var(--laiton-fonce) 2px 4px) 0 1.4rem / 100% 100% no-repeat;
-    filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.6));
-    transition: opacity 0.4s;
+    width: clamp(1.7rem, 2.6vw, 2.4rem);
+    height: auto;
+    aspect-ratio: 40 / 160;
+    transform: translateY(-14%);
+    transform-origin: 50% 7%;
+    filter: drop-shadow(0 6px 6px rgba(15, 0, 4, 0.6));
+    pointer-events: none;
   }
 
   .rideaux__embrasse--gauche {
-    left: 0.6rem;
+    left: clamp(0.25rem, 1.2vw, 1.2rem);
   }
 
   .rideaux__embrasse--droite {
-    right: 0.6rem;
+    right: clamp(0.25rem, 1.2vw, 1.2rem);
+  }
+
+  .rideaux:global(.rideaux--retenus) .rideaux__embrasse {
+    animation: balancier 1.6s ease-out;
+  }
+
+  @keyframes balancier {
+    0% {
+      transform: translateY(-14%) rotate(0);
+    }
+    18% {
+      transform: translateY(-14%) rotate(7deg);
+    }
+    42% {
+      transform: translateY(-14%) rotate(-4deg);
+    }
+    66% {
+      transform: translateY(-14%) rotate(2deg);
+    }
+    84% {
+      transform: translateY(-14%) rotate(-0.8deg);
+    }
+    100% {
+      transform: translateY(-14%) rotate(0);
+    }
+  }
+
+  .rideaux__embrasse--droite {
+    animation-delay: 0.08s;
   }
 
   .rideaux__centre {
-    position: sticky;
-    top: calc(50svh - 6rem);
+    position: relative;
     z-index: 3;
-    margin-top: calc(50svh - 10rem);
     display: grid;
     justify-items: center;
     gap: 1.25rem;
+    margin-top: 2rem;
     padding: 1rem;
     text-align: center;
-    transition: opacity 0.4s, transform 0.6s var(--ease-magie);
+    transition: opacity 0.35s, transform 0.5s var(--ease-magie);
+  }
+
+  .rideaux__centre::before {
+    /* une flaque de pénombre derrière la plaque, pour bien la lire */
+    content: "";
+    position: absolute;
+    inset: -2.5rem -3rem;
+    z-index: -1;
+    background: radial-gradient(closest-side, rgba(20, 0, 6, 0.5), transparent);
   }
 
   .rideaux__plaque .plaque__nom {
@@ -1152,28 +1284,13 @@ const collection = {
     }
   }
 
-  :global(.rideaux-ouverts) .rideaux__pan--gauche {
-    transform: translateX(-100%) scaleX(0.6);
-  }
-
-  :global(.rideaux-ouverts) .rideaux__pan--droite {
-    transform: translateX(100%) scaleX(0.6);
-  }
-
-  :global(.rideaux-ouverts) .rideaux__lambrequin {
-    transform: translateY(-100%);
-    opacity: 0;
-  }
-
-  :global(.rideaux-ouverts) .rideaux__centre,
-  :global(.rideaux-ouverts) .rideaux__embrasse {
-    opacity: 0;
-    transform: scale(0.96);
-    transition: opacity 0.4s, transform 0.4s;
-  }
-
   :global(.rideaux-ouverts) .rideaux {
     pointer-events: none;
+  }
+
+  :global(.rideaux-ouverts) .rideaux__centre {
+    opacity: 0;
+    transform: scale(0.96);
   }
 
   /* ---------- Texte (référencement) ---------- */
@@ -1223,6 +1340,7 @@ const collection = {
     .applique__flamme,
     .rideaux__pan,
     .rideaux__bouton,
+    .rideaux__embrasse,
     .tiroir__contenu {
       animation: none;
       transition: none;

@@ -1,0 +1,27 @@
+Rideaux du cabinet de curiosités : images et licences
+=====================================================
+
+Aucune texture ni photo extérieure n'est utilisée.
+
+Toutes les images de ce dossier ont été calculées par le site lui-même,
+puis enregistrées en WebP :
+
+- velours-portrait.webp (780 × 1688) et velours-paysage.webp (2000 × 1250) :
+  les rideaux fermés, rendus d'avance par le moteur des rideaux
+  (src/scripts/cabinet-rideaux.ts, fonction rendreRepos) avec les mêmes
+  réglages que l'animation. Ils s'affichent tant que l'animation n'a pas
+  démarré, et quand WebGL n'est pas disponible.
+- lambrequin.webp (600 × 240) : un motif du lambrequin (drapé, galon doré,
+  franges, rosaces et glands), calculé par un petit programme WebGL de la même
+  famille (gardé dans les notes de session, pas dans le dépôt), répété sur
+  toute la largeur.
+
+Ces images appartiennent au site du Festival des Ragondins Farfelus, comme le
+reste de son code. Aucun droit à payer, aucune attribution à donner.
+
+Poids total : environ 124 Ko (un visiteur n'en charge que deux : environ
+57 Ko sur téléphone, 89 Ko sur ordinateur).
+
+Pour les refaire (si l'on change la couleur ou le nombre de plis) : appeler
+rendreRepos(format, largeur, hauteur) dans un navigateur avec WebGL, puis
+convertir l'image PNG obtenue en WebP (qualité 70).
