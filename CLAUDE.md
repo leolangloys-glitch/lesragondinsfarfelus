@@ -244,6 +244,16 @@ depuis les gares : à l'étude »), jamais « à compléter ».
     puis « Pas si vite ! » (`repliquesVoile`) ; pour les dévoiler, retirer le
     flou ; « Mes envies » gardées sur l'appareil ; blague du tote bag à
     valider ; **visuels des t-shirts 2026 non utilisés** (décision de Léo) ;
+  - **miroir de poche = le vrai miroir de la graphiste** (10/12/2026, Léo :
+    « reprends le design du miroir de ma graphiste ») :
+    `src/components/cabinet/quiz/MiroirMagique.astro`, son cadre `cadre-or`
+    tel quel (ne pas le redessiner, recolorer ni déformer) ; dans
+    l'ouverture (`ouverture.ts`, calculée depuis `cadre-or.json`) le
+    dégradé, le grain et les étoiles de l'affiche, à la même échelle que sur
+    l'accueil. Le titre, le prénom (« Entre amis ») et les questions
+    s'écrivent dans le miroir ; la brume monte puis se dissipe sur le
+    portrait. Vitrine VI : le même miroir en petit (`MiroirPoche.astro`).
+    Carte de résultat isolée dans `CartePortrait.astro` ;
   - **quiz** : 7 questions, 6 profils au masculin générique à valider, textes
     farfelus, mode « Entre amis » de 2 à 6 prénoms jamais envoyés, image story
     1080×1920 (outils communs `src/scripts/cabinet-story.ts`), lien
