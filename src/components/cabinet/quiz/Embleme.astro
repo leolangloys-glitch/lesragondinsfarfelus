@@ -1,0 +1,199 @@
+---
+// Emblème d'un profil du quiz (pas de ragondin : la mascotte est en refonte).
+// SVG autonome (dégradés inclus) : il peut être copié dans la page ou dessiné
+// dans l'image à partager.
+import type { IdProfil } from "../../../data/quiz";
+
+interface Props {
+  profil: IdProfil;
+  /** Préfixe des identifiants (unique dans la page) */
+  id?: string;
+}
+
+const { profil } = Astro.props;
+const p = Astro.props.id ?? `emb-${profil}`;
+const eclat = (x: number, y: number, r: number) =>
+  `M${x} ${y - r}l${r * 0.28} ${r * 0.72} ${r * 0.72} ${r * 0.28}-${r * 0.72} ${r * 0.28}-${r * 0.28} ${r * 0.72}-${r * 0.28}-${r * 0.72}-${r * 0.72}-${r * 0.28} ${r * 0.72}-${r * 0.28}z`;
+---
+
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  class={`embleme embleme--${profil}`}
+  data-embleme={profil}
+  viewBox="0 0 120 120"
+  width="240"
+  height="240"
+  aria-hidden="true"
+  focusable="false"
+>
+  <defs>
+    <linearGradient id={`${p}-or`} x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff4d2" />
+      <stop offset=".45" stop-color="#e0bd74" />
+      <stop offset="1" stop-color="#7a5628" />
+    </linearGradient>
+    <radialGradient id={`${p}-rose`} cx=".35" cy=".35" r=".85">
+      <stop offset="0" stop-color="#ffe3ef" />
+      <stop offset=".5" stop-color="#ffa0cb" />
+      <stop offset="1" stop-color="#a8467a" />
+    </radialGradient>
+    <radialGradient id={`${p}-halo`}>
+      <stop offset="0" stop-color="#fff1c9" stop-opacity=".55" />
+      <stop offset=".55" stop-color="#ffd6a0" stop-opacity=".14" />
+      <stop offset="1" stop-color="#ffd6a0" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id={`${p}-nuit`} x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#145a52" />
+      <stop offset="1" stop-color="#03201d" />
+    </linearGradient>
+    {
+      profil === "noctambule" && (
+        <mask id={`${p}-croissant`}>
+          <rect width="120" height="120" fill="#fff" />
+          <circle cx="76" cy="46" r="30" fill="#000" />
+        </mask>
+      )
+    }
+  </defs>
+  <circle cx="60" cy="60" r="58" fill={`url(#${p}-halo)`} />
+
+  {
+    profil === "noctambule" && (
+      <g>
+        <circle cx="56" cy="62" r="38" fill={`url(#${p}-or)`} mask={`url(#${p}-croissant)`} />
+        <path d="M30 80c6 10 18 16 30 15" stroke="#fff6d8" stroke-opacity=".55" stroke-width="2.4" fill="none" stroke-linecap="round" />
+        <g fill="none" stroke={`url(#${p}-rose)`} stroke-width="4" stroke-linecap="round">
+          <path d="M82 58a10 10 0 0 1 0 16" />
+          <path d="M90 52a18 18 0 0 1 0 28" />
+          <path d="M98 46a26 26 0 0 1 0 40" />
+        </g>
+        <g fill="#fff6d8">
+          <path d={eclat(86, 22, 7)} />
+          <path d={eclat(100, 32, 4)} />
+          <path d={eclat(24, 30, 4.5)} />
+        </g>
+      </g>
+    )
+  }
+
+  {
+    profil === "illusionniste" && (
+      <g>
+        <path d="M40 34h40l-3 46H43z" fill={`url(#${p}-nuit)`} stroke={`url(#${p}-or)`} stroke-width="3" stroke-linejoin="round" />
+        <path d="M42 68h36l-.6 9H42.6z" fill={`url(#${p}-rose)`} />
+        <ellipse cx="60" cy="84" rx="40" ry="9" fill={`url(#${p}-or)`} />
+        <ellipse cx="60" cy="82" rx="30" ry="4.5" fill="#052828" opacity=".55" />
+        <path d="M46 40v24" stroke="#fff6d8" stroke-opacity=".25" stroke-width="3" stroke-linecap="round" />
+        <g transform="rotate(-38 78 62)">
+          <rect x="74" y="44" width="7" height="58" rx="3.5" fill="#082624" stroke={`url(#${p}-or)`} stroke-width="1.6" />
+          <rect x="74" y="44" width="7" height="12" rx="3.5" fill="#fff6d8" />
+        </g>
+        <g fill="#fff6d8">
+          <path d={eclat(98, 24, 8)} />
+          <path d={eclat(108, 44, 4)} />
+          <path d={eclat(84, 14, 4)} />
+          <path d={eclat(22, 52, 4)} />
+        </g>
+      </g>
+    )
+  }
+
+  {
+    profil === "rockeur" && (
+      <g>
+        <path d="M30 34h8v6h8v-6h8v6h8v-6h8v6h8v-6h8v14H30z" fill="#0d3f3a" stroke={`url(#${p}-or)`} stroke-width="1.6" opacity=".9" />
+        <path
+          d="M60 22c28 0 40 14 36 34-4 22-24 42-36 48-12-6-32-26-36-48-4-20 8-34 36-34z"
+          fill={`url(#${p}-or)`}
+          stroke="#6e4f26"
+          stroke-width="1"
+        />
+        <path d="M60 28c22 0 32 11 29 27" stroke="#fff6d8" stroke-opacity=".6" stroke-width="2.4" fill="none" stroke-linecap="round" />
+        <path d="M66 34 46 66h13l-7 26 24-36H62l8-22z" fill={`url(#${p}-rose)`} stroke="#5a1838" stroke-width="1.4" stroke-linejoin="round" />
+        <g fill="#fff6d8">
+          <path d={eclat(102, 24, 6)} />
+          <path d={eclat(18, 70, 4.5)} />
+        </g>
+      </g>
+    )
+  }
+
+  {
+    profil === "costume" && (
+      <g>
+        <path d="M88 56c6-16 8-30 18-44 3 16-2 32-12 46z" fill={`url(#${p}-or)`} />
+        <path d="M92 54c4-12 7-24 13-36" stroke={`url(#${p}-rose)`} stroke-width="2.2" fill="none" stroke-linecap="round" />
+        <path
+          d="M18 60c0-15 20-20 42-11 22-9 42-4 42 11 0 15-15 24-28 19-6-2-11-8-14-13-3 5-8 11-14 13-13 5-28-4-28-19z"
+          fill={`url(#${p}-rose)`}
+          stroke={`url(#${p}-or)`}
+          stroke-width="3"
+          stroke-linejoin="round"
+        />
+        <ellipse cx="41" cy="61" rx="10" ry="6.5" fill="#052828" />
+        <ellipse cx="79" cy="61" rx="10" ry="6.5" fill="#052828" />
+        <path d="M33 58c4-3 11-3 15 0M71 58c4-3 11-3 15 0" stroke={`url(#${p}-or)`} stroke-width="1.8" fill="none" stroke-linecap="round" />
+        <g fill="#fff6d8">
+          <circle cx="30" cy="50" r="1.8" />
+          <circle cx="40" cy="47" r="1.6" />
+          <circle cx="50" cy="48" r="1.6" />
+          <circle cx="70" cy="48" r="1.6" />
+          <circle cx="80" cy="47" r="1.6" />
+          <circle cx="90" cy="50" r="1.8" />
+          <circle cx="60" cy="72" r="2" />
+        </g>
+        <g fill="#fff6d8">
+          <path d={eclat(22, 28, 6)} />
+          <path d={eclat(36, 96, 4.5)} />
+          <path d={eclat(96, 92, 5)} />
+        </g>
+      </g>
+    )
+  }
+
+  {
+    profil === "explorateur" && (
+      <g>
+        <circle cx="60" cy="58" r="26" fill={`url(#${p}-halo)`} />
+        <circle cx="60" cy="16" r="6" fill="none" stroke={`url(#${p}-or)`} stroke-width="3" />
+        <path d="M46 31h28l-6-9H52z" fill={`url(#${p}-or)`} />
+        <rect x="42" y="31" width="36" height="52" rx="6" fill="#0a3330" stroke={`url(#${p}-or)`} stroke-width="3.4" />
+        <rect x="48" y="37" width="24" height="40" rx="3" fill="#ffe7b0" opacity=".28" />
+        <path d="M60 46c8 9 8 18 0 25-8-7-8-16 0-25z" fill="#fff6d8" />
+        <path d="M60 54c4 5 4 10 0 13-4-3-4-8 0-13z" fill={`url(#${p}-rose)`} />
+        <path d="M54 37v40M66 37v40" stroke={`url(#${p}-or)`} stroke-width="1.6" opacity=".9" />
+        <path d="M38 83h44l-5 10H43z" fill={`url(#${p}-or)`} />
+        <path d="M22 104h76" stroke={`url(#${p}-or)`} stroke-width="1.4" stroke-opacity=".6" stroke-linecap="round" />
+        <path d="M26 104v-10h4v-4h4v4h4v-4h4v14" fill="none" stroke={`url(#${p}-or)`} stroke-width="1.4" stroke-opacity=".7" />
+        <g fill="#fff6d8">
+          <path d={eclat(96, 30, 6)} />
+          <path d={eclat(24, 50, 4.5)} />
+          <path d={eclat(100, 70, 3.5)} />
+        </g>
+      </g>
+    )
+  }
+
+  {
+    profil === "gardien" && (
+      <g>
+        <path
+          d="M60 54C38 40 36 16 52 15c4 0 7 3 8 6 1-3 4-6 8-6 16 1 14 25-8 39z"
+          fill={`url(#${p}-rose)`}
+          stroke={`url(#${p}-or)`}
+          stroke-width="4"
+          stroke-linejoin="round"
+        />
+        <path d="M50 22c-4 2-5 8-3 12" stroke="#fff" stroke-opacity=".6" stroke-width="2.2" fill="none" stroke-linecap="round" />
+        <rect x="56" y="52" width="8" height="52" rx="3" fill={`url(#${p}-or)`} />
+        <path d="M64 84h15v6H64zM64 94h11v6H64z" fill={`url(#${p}-or)`} />
+        <circle cx="60" cy="60" r="5.5" fill="none" stroke={`url(#${p}-or)`} stroke-width="2.4" />
+        <g fill="#fff6d8">
+          <path d={eclat(92, 24, 7)} />
+          <path d={eclat(26, 72, 5)} />
+          <path d={eclat(90, 98, 4)} />
+        </g>
+      </g>
+    )
+  }
+</svg>
