@@ -14,6 +14,8 @@ export type Eau = {
   goutte: (x: number, y: number, force?: number) => void;
   /** Goutte au centre du miroir. */
   goutteAuCentre: (force?: number) => void;
+  /** L'eau est dessinée (sinon, elle se prépare encore ou ne peut pas s'afficher). */
+  estPrete: () => boolean;
   detruire: () => void;
 };
 
@@ -25,6 +27,8 @@ type Options = {
   etoiles: string;
   surPret: () => void; // l'eau est dessinée : on peut l'afficher
   surEchec: () => void; // l'eau ne peut pas (ou plus) s'afficher : on garde le titre normal
+  /** Délai (ms) avant la première goutte qui tombe toute seule (sinon, le délai habituel). */
+  premiereGoutte?: number;
 };
 
 const NB_GOUTTES = 8;
@@ -116,7 +120,6 @@ function compiler(gl: WebGLRenderingContext, type: number, source: string) {
   const s = gl.createShader(type)!;
   gl.shaderSource(s, source);
   gl.compileShader(s);
-  if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s) ?? "shader");
   return s;
 }
 
@@ -130,6 +133,9 @@ export function creerEau(o: Options): Eau | null {
     preserveDrawingBuffer: true,
   });
   if (!gl) return null;
+  // Compilation des shaders en tâche de fond quand le navigateur le permet :
+  // la page ne se fige pas pendant ce temps (on vérifie le résultat ensuite)
+  const parallele = gl.getExtension("KHR_parallel_shader_compile") as { COMPLETION_STATUS_KHR: number } | null;
 
   type Ressources = {
     uTaille: WebGLUniformLocation | null;
@@ -142,13 +148,36 @@ export function creerEau(o: Options): Eau | null {
     textureEtoiles: WebGLTexture | null;
   };
 
-  // Programme, géométrie et texture (refait si le téléphone perd le contexte WebGL)
-  function initialiser(): Ressources | null {
+  // Programme, géométrie et texture (refait si le téléphone perd le contexte WebGL),
+  // en deux temps : on lance la compilation, puis on termine quand elle est finie
+  function compilerProgramme() {
     const prog = gl!.createProgram()!;
-    gl!.attachShader(prog, compiler(gl!, gl!.VERTEX_SHADER, SOMMETS));
-    gl!.attachShader(prog, compiler(gl!, gl!.FRAGMENT_SHADER, FRAGMENTS));
+    const sommets = compiler(gl!, gl!.VERTEX_SHADER, SOMMETS);
+    const fragments = compiler(gl!, gl!.FRAGMENT_SHADER, FRAGMENTS);
+    gl!.attachShader(prog, sommets);
+    gl!.attachShader(prog, fragments);
     gl!.linkProgram(prog);
-    if (!gl!.getProgramParameter(prog, gl!.LINK_STATUS)) return null;
+    return { prog, sommets, fragments };
+  }
+
+  function quandCompile(c: ReturnType<typeof compilerProgramme>, suite: () => void) {
+    if (fini || perdu) return;
+    if (parallele && !gl!.getProgramParameter(c.prog, parallele.COMPLETION_STATUS_KHR)) {
+      setTimeout(() => quandCompile(c, suite), 20);
+      return;
+    }
+    suite();
+  }
+
+  function initialiser(c: ReturnType<typeof compilerProgramme>): Ressources | null {
+    const { prog } = c;
+    if (!gl!.getProgramParameter(prog, gl!.LINK_STATUS)) {
+      console.error(
+        "L'eau du miroir ne peut pas s'afficher :",
+        gl!.getShaderInfoLog(c.fragments) || gl!.getShaderInfoLog(c.sommets) || gl!.getProgramInfoLog(prog),
+      );
+      return null;
+    }
     gl!.useProgram(prog);
     const tampon = gl!.createBuffer();
     gl!.bindBuffer(gl!.ARRAY_BUFFER, tampon);
@@ -183,8 +212,7 @@ export function creerEau(o: Options): Eau | null {
     };
   }
 
-  let r = initialiser();
-  if (!r) return null;
+  let r: Ressources | null = null;
 
   // Le motif d'étoiles (déjà demandé par le CSS : il vient du cache)
   const etoiles = new Image();
@@ -199,6 +227,7 @@ export function creerEau(o: Options): Eau | null {
   let pret = false;
   let perdu = false;
   let fini = false;
+  let premiere = true;
 
   function echec(erreur?: unknown) {
     if (erreur) console.error("L'eau du miroir ne peut pas s'afficher :", erreur);
@@ -297,13 +326,24 @@ export function creerEau(o: Options): Eau | null {
     relancer();
   }
 
+  // Gouttes demandées pendant que l'eau se prépare : elles tombent dès qu'elle est prête
+  const enAttente: (() => void)[] = [];
+
   function goutte(x: number, y: number, force = 1) {
+    if (!demarre) {
+      enAttente.push(() => goutte(x, y, force));
+      return;
+    }
     const rc = o.canvas.getBoundingClientRect();
     // coordonnées dans le canvas, même pendant le zoom de la traversée
     ajouter(((x - rc.left) / rc.width) * o.canvas.width, ((y - rc.top) / rc.height) * o.canvas.height, force);
   }
 
   function goutteAuCentre(force = 1) {
+    if (!demarre) {
+      enAttente.push(() => goutteAuCentre(force));
+      return;
+    }
     ajouter(o.canvas.width * 0.5, o.canvas.height * 0.5, force);
   }
 
@@ -312,7 +352,9 @@ export function creerEau(o: Options): Eau | null {
   const tactile = window.matchMedia("(hover: none)").matches;
   let minuteur = 0;
   function gouttePlusTard() {
-    const delai = tactile ? 1800 + Math.random() * 1800 : 3500 + Math.random() * 3000;
+    let delai = tactile ? 1800 + Math.random() * 1800 : 3500 + Math.random() * 3000;
+    if (premiere && o.premiereGoutte !== undefined) delai = o.premiereGoutte;
+    premiere = false;
     minuteur = window.setTimeout(() => {
       if (!document.hidden && pret) {
         const a = Math.random() * Math.PI * 2;
@@ -344,8 +386,11 @@ export function creerEau(o: Options): Eau | null {
   }
   function surRetour() {
     perdu = false;
-    r = initialiser();
-    if (r) dessinerDeNouveau();
+    const c = compilerProgramme();
+    quandCompile(c, () => {
+      r = initialiser(c);
+      if (r) dessinerDeNouveau();
+    });
   }
   function surVisibilite() {
     if (!document.hidden) relancer();
@@ -369,15 +414,25 @@ export function creerEau(o: Options): Eau | null {
     }
     demarre = true;
     observateur.observe(o.canvas);
+    enAttente.splice(0).forEach((f) => f());
     relancer();
     gouttePlusTard();
   }
-  if (o.logo.complete && o.logo.naturalWidth > 0) demarrer();
-  else o.logo.addEventListener("load", demarrer, { once: true });
+  const compilation = compilerProgramme();
+  quandCompile(compilation, () => {
+    r = initialiser(compilation);
+    if (!r) {
+      echec();
+      return;
+    }
+    if (o.logo.complete && o.logo.naturalWidth > 0) demarrer();
+    else o.logo.addEventListener("load", demarrer, { once: true });
+  });
 
   return {
     goutte,
     goutteAuCentre,
+    estPrete: () => pret,
     detruire() {
       fini = true;
       cancelAnimationFrame(boucle);

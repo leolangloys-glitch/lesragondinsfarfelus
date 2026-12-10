@@ -52,10 +52,26 @@ const { surtitre, titre, intro } = Astro.props;
     margin: 0 auto;
   }
 
+  /* Largeur du titre : 14ch de Fraunces. Sur téléphone et sur grand écran,
+     où la taille du titre est fixe, on l'écrit en em (même valeur au pixel
+     près) : la police de secours, affichée le temps que Fraunces arrive, coupe
+     alors les lignes au même endroit et la page ne saute pas. */
   h1 {
     font-size: clamp(2.6rem, 8vw, 5rem);
-    max-width: 14ch;
+    max-width: 9.3225em;
     text-wrap: balance;
+  }
+
+  @media (min-width: 32.5em) {
+    h1 {
+      max-width: 14ch;
+    }
+  }
+
+  @media (min-width: 62.5em) {
+    h1 {
+      max-width: 8.8479em;
+    }
   }
 
   /* Le surtitre est dans le h1 (bon pour Google), mais garde son style */

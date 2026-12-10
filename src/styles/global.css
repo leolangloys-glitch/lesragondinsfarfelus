@@ -4,6 +4,122 @@
    Pour changer une couleur sur tout le site, modifier uniquement ces variables.
    ========================================================================== */
 
+/*
+  Polices de secours aux mesures de Fraunces et d'Outfit : le temps que la vraie
+  police arrive, le texte prend déjà la même place, et rien ne saute quand elle
+  la remplace. Ce sont des polices de l'appareil (Georgia, Noto Serif, Times ou
+  Liberation Serif ; Arial ou Liberation Sans, Roboto), agrandies ou réduites :
+  size-adjust = largeur de la vraie police ÷ celle du secours (mesurée sur les
+  textes du site, en normal et en gras), ascent / descent = hauteurs de la
+  vraie police ÷ size-adjust (Fraunces : 1956 et 510 sur 2000 ; Outfit : 1000
+  et 260 sur 1000). Un jeu de valeurs pour le texte normal, un pour le gras :
+  le gras est déclaré de 501 à 599 pour que le navigateur épaississe lui-même
+  la police (il ne le fait que si la police déclarée est plus fine que 600).
+*/
+@font-face {
+  font-family: "Fraunces secours Georgia";
+  src: local("Georgia");
+  font-weight: 100 500;
+  size-adjust: 102.16%;
+  ascent-override: 95.73%;
+  descent-override: 24.96%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Fraunces secours Georgia";
+  src: local("Georgia");
+  font-weight: 501 599;
+  size-adjust: 104.76%;
+  ascent-override: 93.36%;
+  descent-override: 24.34%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Fraunces secours Noto";
+  src: local("Noto Serif"), local("NotoSerif-Regular");
+  font-weight: 100 500;
+  size-adjust: 94.69%;
+  ascent-override: 103.29%;
+  descent-override: 26.93%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Fraunces secours Noto";
+  src: local("Noto Serif"), local("NotoSerif-Regular");
+  font-weight: 501 599;
+  size-adjust: 97.09%;
+  ascent-override: 100.73%;
+  descent-override: 26.26%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Fraunces secours Times";
+  src: local("Times New Roman"), local("TimesNewRomanPSMT"), local("Liberation Serif"), local("LiberationSerif"),
+    local("Tinos");
+  font-weight: 100 500;
+  size-adjust: 112.11%;
+  ascent-override: 87.24%;
+  descent-override: 22.75%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Fraunces secours Times";
+  src: local("Times New Roman"), local("TimesNewRomanPSMT"), local("Liberation Serif"), local("LiberationSerif"),
+    local("Tinos");
+  font-weight: 501 599;
+  size-adjust: 114.96%;
+  ascent-override: 85.08%;
+  descent-override: 22.18%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Outfit secours Arial";
+  src: local("Arial"), local("ArialMT"), local("Helvetica"), local("Liberation Sans"), local("LiberationSans"),
+    local("Arimo");
+  font-weight: 100 500;
+  size-adjust: 97.75%;
+  ascent-override: 102.3%;
+  descent-override: 26.6%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Outfit secours Arial";
+  src: local("Arial"), local("ArialMT"), local("Helvetica"), local("Liberation Sans"), local("LiberationSans"),
+    local("Arimo");
+  font-weight: 501 599;
+  size-adjust: 100.2%;
+  ascent-override: 99.8%;
+  descent-override: 25.95%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Outfit secours Roboto";
+  src: local("Roboto"), local("Roboto-Regular");
+  font-weight: 100 500;
+  size-adjust: 97.97%;
+  ascent-override: 102.08%;
+  descent-override: 26.54%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Outfit secours Roboto";
+  src: local("Roboto"), local("Roboto-Regular");
+  font-weight: 501 599;
+  size-adjust: 100.42%;
+  ascent-override: 99.58%;
+  descent-override: 25.89%;
+  line-gap-override: 0%;
+}
+
 :root {
   /* Couleurs de la marque */
   --vert-nuit: #052828;
@@ -18,9 +134,12 @@
   --or: #c9a15f;
   --or-fonce: #a87c45;
 
-  /* Typographies (provisoires, en attendant la charte de la graphiste) */
-  --font-titre: "Fraunces Variable", Georgia, "Times New Roman", serif;
-  --font-texte: "Outfit Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* Typographies (provisoires, en attendant la charte de la graphiste).
+     Les « secours » (plus bas) remplacent la police le temps qu'elle arrive. */
+  --font-titre: "Fraunces Variable", "Fraunces secours Georgia", "Fraunces secours Noto", "Fraunces secours Times",
+    Georgia, "Times New Roman", serif;
+  --font-texte: "Outfit Variable", "Outfit secours Arial", "Outfit secours Roboto", system-ui, -apple-system,
+    "Segoe UI", sans-serif;
 
   /* Mise en page */
   --largeur-max: 1120px;
