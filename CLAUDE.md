@@ -122,8 +122,8 @@ la demande de l'équipe, novembre 2026, qui ne les retrouvait pas ; menu burger
 en dessous de 1100 px de large, sinon le menu ne tient pas sur une ligne ; sous
 1100 px, un petit bouton Billetterie reste visible à côté du burger, décembre
 2026). Pied de page : Édition 2026, Les newsletters, Comment venir, Le
-week-end dans le Loiret, Presse, Contact, Le Domaine de Briquemault (rangé
-dans « Nous trouver »), Mentions légales, Confidentialité. Menus :
+week-end dans le Loiret, Presse, À propos, Contact, Le Domaine de Briquemault
+(rangé dans « Nous trouver »), Mentions légales, Confidentialité. Menus :
 `src/data/site.ts`.
 
 | Page | Fichier |
@@ -143,6 +143,7 @@ dans « Nous trouver »), Mentions légales, Confidentialité. Menus :
 | Édition 2026 (« Vous avez été nombreux, merci encore ! », **la magie en 2026** juste après l'en-tête, aftermovie, photothèque, partenaires) | `edition-2026.astro` |
 | Le cabinet de curiosités : la pièce (rideaux, six vitrines, tiroir secret) et six curiosités (voir « Le cabinet de curiosités ») | `cabinet/index.astro`, `cabinet/<curiosité>.astro` |
 | Les newsletters (archives) ; chaque lettre a une page web et une version e-mail | `lettres/index.astro`, `lettres/[slug]/` |
+| À propos : l'association 7 DE COEUR, l'histoire du festival, ses engagements, FAQ | `a-propos.astro` |
 | Mentions légales, confidentialité, page 404 | `mentions-legales.astro`, `confidentialite.astro`, `404.astro` |
 
 Billetterie, recharge cashless, formulaires externes, newsletter et réseaux
@@ -184,7 +185,7 @@ depuis les gares : à l'étude »), jamais « à compléter ».
 - **Les six curiosités** (données `src/data/cabinet.ts`, gabarit commun
   `src/layouts/Curiosite.astro`, matières communes `src/styles/cabinet.css`,
   outils `src/scripts/cabinet.ts`) : I jeu des gobelets, II boule de cristal
-  (« Quel Ragondin es-tu ? »), III platine (vrais instruments, sons
+  (l'horoscope du jour), III platine (vrais instruments, sons
   synthétisés : aucun droit), IV grimoire (la légende, conte provisoire **à
   relire par l'équipe**), V boutique enchantée (objets **sous le voile**,
   **aucun prix ni achat** : « Être prévenu de l'ouverture »), VI miroir de
@@ -199,11 +200,25 @@ depuis les gares : à l'étude »), jamais « à compléter ».
     manches 1 et 2 honnêtes ; manche 3 : la balle a disparu, une boule à
     facettes sort du gobelet choisi (point toujours accordé, score de 1 à 3) ;
     répliques du bonimenteur **à relire par l'équipe** ; « Défier un ami » ;
-  - **boule de cristal** : 3 questions, 6 Ragondins (fêtard, à paillettes,
-    marmotte, gourmand, mystique, égaré : `src/data/ragondins.ts`), emblèmes
-    dans la boule (pas de ragondin dessiné), prophécie du week-end, jour
-    conseillé, lien `?ragondin=…`, image story 1080×1920 ; **la boule tutoie**
-    (voyante de foire), le reste du site vouvoie ;
+  - **boule de cristal = l'horoscope du jour de la voyante** (10/12/2026,
+    Léo : « c'est la même chose que le miroir », « plutôt lire l'avenir en
+    mode horoscope ») : on choisit son signe (12 boutons) ou on donne jour et
+    mois de naissance (sans l'année, rien n'est envoyé) ; la boule se
+    trouble, le symbole apparaît, puis : amour, énergie, chance (une phrase
+    et 1 à 5 étoiles), conseil, porte-bonheur, nombre fétiche, « Votre avenir
+    au festival » et « J-xxx ». Données et calcul : `src/data/horoscope.ts`
+    (39 à 43 phrases par rubrique ; même signe + même jour = même horoscope,
+    il change à minuit, heure de Paris ; une phrase ne revient pas avant
+    39 jours ; la veille « C'est demain ! », les 3 jours du festival : textes
+    de L'éveil, La grande nuit, Le grand final, 5 étoiles ; après :
+    « Rendez-vous en 2028 »). Règles : vouvoiement sans adjectif accordé,
+    jamais d'alcool, de santé ni d'argent, aucun fait non confirmé. **Textes
+    à relire par l'équipe.** Partage : `?signe=<id>` (n'écrase pas le signe
+    du visiteur) + image story ; signe gardé dans le navigateur
+    (`ragondins-signe`, « Bon retour, Lion. ») ; ancien `?ragondin=` → accueil.
+    Données structurées `CreativeWork` (pas `WebApplication`, qui exige des
+    notes d'utilisateurs). Poussière d'or limitée à la boule et aux grands
+    écrans (vitesse). `ragondins.ts` et `EmblemeRagondin.astro` supprimés ;
   - **platine** : 6 pistes × 16 pas, motif partagé dans l'adresse `#m=…` ;
     rock (guitares saturées, basse, batterie, écho de salle) et pop (guitare
     claire, piano, basse, batterie douce, claps) en vrais instruments
@@ -235,8 +250,9 @@ depuis les gares : à l'étude »), jamais « à compléter ».
 - **Retours de Léo sur l'aperçu (10/12/2026)**, appliqués :
   - le tour de cartes (« nul ») est remplacé par **le jeu des gobelets**
     (vitrine I, `/cabinet/gobelets/`) ;
-  - la boule de cristal ne devine plus de symbole : **3 questions, et elle dit
-    « Tu es le Ragondin fêtard »**, etc. (« Quel Ragondin es-tu ? ») ;
+  - la boule de cristal ne devine plus de symbole : d'abord « Quel Ragondin
+    es-tu ? » (3 questions), puis, le même jour, **l'horoscope du jour**
+    (« la boule c'est la même chose que le miroir ») ;
   - le quiz du miroir, très aimé, est renommé **« Quel festivalier es-tu ? »**
     (`/cabinet/quel-festivalier-es-tu/`) pour ne pas doubler la boule, avec
     des textes plus drôles (« c'est quand même les Ragondins Farfelus ») ;
@@ -746,6 +762,34 @@ depuis les gares : à l'étude »), jamais « à compléter ».
   secours aux mesures de Fraunces et d'Outfit (plus de saut au chargement),
   Outfit préchargée partout, Fraunces hors accueil. Les 8 cas du miroir
   revérifiés.
+- **Titre du miroir (10/12/2026)** : Léo trouvait que « le nom du festival
+  n'apparaît plus au moment où on veut cliquer ». Cause : sur un réseau de
+  téléphone, le logo (175 Ko, son grain coûte cher) arrivait après le cadre
+  doré. Corrigé : logo en **AVIF** (`logo-480/640/840/1200.avif`, qualité 70,
+  même grain, 2,5 fois plus léger ; WebP pour les anciens navigateurs, dans un
+  `<picture>`), `sizes` calculés sur sa vraie largeur (60 % de l'affiche :
+  `(max-aspect-ratio: 59/100) 70vw, 42vh`), **préchargé en premier** par le
+  script du `<head>` (mêmes `imagesrcset`/`imagesizes`) ; cadre doré en trois
+  tailles (`cadre-or-500/-840`, le même dessin redimensionné) ; contour vide
+  des images sans `src` caché ; logo de l'en-tête en `fetchpriority="low"`.
+  **Filet de sécurité de l'eau** (`titreDessine` dans `miroir-eau.ts`) : après
+  le premier dessin, quelques points clairs des lettres sont relus dans le
+  canvas ; si le titre n'y est pas (texture refusée par un téléphone), l'eau
+  reste cachée et on voit le vrai titre. Pour refaire les AVIF :
+  `sharp(logo.webp).resize({width}).avif({quality: 70, effort: 7})`.
+  Lighthouse téléphone accueil : 98-99 (LCP 2,0 s simulé, au lieu de 2,3) ;
+  100 demanderait de retoucher l'affiche, ce qu'on ne fait pas.
+- **Référencement (10/12/2026)** : page **À propos** (`a-propos.astro` :
+  l'association, l'histoire, les engagements, FAQ dont « le site officiel »
+  contre la confusion avec un autre événement « Ragondin ») ; nœud `WebPage`
+  sur chaque page (`typePage` de `Base.astro` : `AboutPage`,
+  `CollectionPage`…), relié au site, au festival et à l'organisateur ;
+  **dates de mise à jour réelles** tirées de git (`outils/dates-pages.mjs` :
+  fichier de la page + contenus de l'administration qu'elle lit) pour le plan
+  du site (`lastmod`), `dateModified` et « Page mise à jour le … » dans le
+  pied de page (le workflow récupère tout l'historique, `fetch-depth: 0`) ;
+  **flux RSS** `/rss.xml` (newsletters publiées + artistes dévoilés,
+  annoncé dans chaque page et `llms.txt`).
 - **Typographie automatique** (décembre 2026) : `outils/typographie.mjs` pose
   à la construction les espaces insécables (avant : ; ? ! », après «) dans
   tout le site (texte, titres, alt, aria-label…), sauf l'administration,
