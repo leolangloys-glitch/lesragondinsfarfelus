@@ -58,6 +58,9 @@ def reecrire(html, principale):
     html = html.replace(".glb`", ".glb.wasm`")
     html = html.replace('"/monde"', '"monde"').replace('`/monde`', '`monde`').replace("/monde/", "monde/")
     html = re.sub(r'<link rel="sitemap"[^>]*>', "", html)
+    # L'aperçu est servi ailleurs (autre adresse, scripts du lecteur) : pas de CSP ni d'icônes d'application
+    html = re.sub(r'<meta http-equiv="Content-Security-Policy"[^>]*>', "", html)
+    html = re.sub(r'<link rel="(?:manifest|apple-touch-icon)"[^>]*>', "", html)
     def lien(m):
         chemin, ancre = m.group(1).strip("/"), m.group(2) or ""
         if chemin == "": return f'href="./{ancre}"'

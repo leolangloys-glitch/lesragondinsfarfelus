@@ -1,0 +1,22 @@
+---
+// Nom d'un magicien, avec un lien vers sa page officielle quand on la connaît
+// (src/data/site.ts, magiciens2026). Ouvre un nouvel onglet.
+import { magiciens2026 } from "../data/site";
+
+interface Props {
+  qui: keyof typeof magiciens2026;
+}
+
+const { nom, lien } = magiciens2026[Astro.props.qui];
+---
+
+{
+  lien ? (
+    <a class="nom-magicien" href={lien} target="_blank" rel="noopener">
+      {nom}
+      <span class="sr-only"> (nouvel onglet)</span>
+    </a>
+  ) : (
+    nom
+  )
+}

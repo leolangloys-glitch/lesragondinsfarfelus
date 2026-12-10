@@ -6,6 +6,7 @@
 // (src/data/souvenirs.json, liste photosMagie).
 // La carte de l'accueil (musique + magie) est dans Artistes2026.astro.
 import Phototheque from "./Phototheque.astro";
+import NomMagicien from "./NomMagicien.astro";
 import souvenirs from "../data/souvenirs.json";
 
 const photos = souvenirs.photosMagie ?? [];
@@ -35,7 +36,7 @@ const photos = souvenirs.photosMagie ?? [];
             <span class="magie-2026__quand">Sur scène</span>
             <h3>Antonio et Mao la magicienne</h3>
             <p class="texte-doux">
-              Sous les projecteurs, Antonio et Mao la magicienne ont présenté leur spectacle de
+              Sous les projecteurs, <NomMagicien qui="antonio" /> et <NomMagicien qui="mao" /> ont présenté leur spectacle de
               magie&nbsp;: une parenthèse pleine d'humour et de surprises.
             </p>
           </article>

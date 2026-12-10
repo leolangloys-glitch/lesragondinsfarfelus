@@ -108,6 +108,43 @@ const codeGoatcounter = (reglages.goatcounter ?? "")
   .toLowerCase();
 export const mesureAudience = codeGoatcounter ? `https://${codeGoatcounter}.goatcounter.com/count` : "";
 
+// Magiciens de l'édition 2026 (noms donnés par l'équipe) et leur page
+// officielle : site, sinon Instagram. Vide = nom affiché sans lien.
+export const magiciens2026 = {
+  antonio: { nom: "Antonio", lien: "" },
+  mao: { nom: "Mao la magicienne", lien: "https://www.instagram.com/maolamagicienne/" },
+};
+
+// Politique de sécurité du contenu (CSP), écrite dans chaque page : le
+// navigateur refuse tout script, cadre ou envoi de données vers un site qui
+// n'est pas listé ici (protection contre l'injection de code). Les services
+// réglés dans l'administration (newsletter, mesure d'audience) sont ajoutés
+// tout seuls. Pour intégrer un nouveau service (cadre d'un prestataire…),
+// ajouter son adresse ci-dessous.
+const origine = (lien: string) => {
+  try {
+    return lien ? new URL(lien).origin : "";
+  } catch {
+    return "";
+  }
+};
+const origines = (...liens: string[]) => [...new Set(liens.map(origine).filter(Boolean))].join(" ");
+export const politiqueSecurite = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline'",
+  "style-src 'self' 'unsafe-inline'",
+  `img-src 'self' data: blob: https://i.ytimg.com ${origines(mesureAudience)}`,
+  "font-src 'self' data:",
+  "media-src 'self' blob:",
+  `connect-src 'self' ${origines(reglages.newsletter, mesureAudience)}`,
+  `frame-src https://www.youtube-nocookie.com https://open.spotify.com ${origines(reglages.billetterie, reglages.rechargeCashless)}`,
+  `form-action 'self' ${origines(reglages.newsletter)}`,
+  "object-src 'none'",
+  "base-uri 'self'",
+]
+  .map((r) => r.trim())
+  .join("; ");
+
 // Pseudo Instagram (« @lesragondinsfarfelus »), tiré du lien
 export const pseudoInstagram = reglages.instagram
   ? "@" + reglages.instagram.replace(/\/+$/, "").split("/").pop()
@@ -133,6 +170,7 @@ export const menuPrincipal: Lien[] = [
   { libelle: "Programmation", href: "/programmation/" },
   { libelle: "Le Domaine", href: "/domaine/" },
   { libelle: "Édition 2026", href: "/edition-2026/" },
+  { libelle: "Curiosités", href: "/cabinet/" },
   { libelle: "Infos", href: "/infos/" },
   { libelle: "Cashless", href: "/cashless/" },
   { libelle: "Bénévoles", href: "/benevoles/" },
@@ -145,6 +183,7 @@ export const menuPied: { titre: string; liens: Lien[] }[] = [
     liens: [
       { libelle: "Programmation", href: "/programmation/" },
       { libelle: "Billetterie", href: "/billetterie/" },
+      { libelle: "Le cabinet de curiosités", href: "/cabinet/" },
       { libelle: "Cashless", href: "/cashless/" },
       { libelle: "Infos pratiques", href: "/infos/" },
       { libelle: "Édition 2026", href: "/edition-2026/" },
@@ -238,14 +277,25 @@ export function siteWebSchema() {
 }
 
 /** Fil d'Ariane (Accueil › page) pour les pages intérieures. */
+// Rubriques qui contiennent des sous-pages (fil d'Ariane à trois niveaux)
+const rubriques: Record<string, { nom: string; href: string }> = {
+  cabinet: { nom: "Le cabinet de curiosités", href: "/cabinet/" },
+  lettres: { nom: "Les newsletters", href: "/lettres/" },
+  artistes: { nom: "Programmation", href: "/programmation/" },
+};
+
 export function filArianeSchema(titre: string, chemin: string) {
+  const morceaux = chemin.split("/").filter(Boolean);
+  const parent = morceaux.length > 1 ? rubriques[morceaux[0]] : undefined;
+  const etapes = [
+    { name: "Accueil", item: `${SITE}/` },
+    ...(parent ? [{ name: parent.nom, item: `${SITE}${parent.href}` }] : []),
+    { name: titre, item: `${SITE}${chemin}` },
+  ];
   return {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
-    itemListElement: [
-      { "@type": "ListItem", position: 1, name: "Accueil", item: `${SITE}/` },
-      { "@type": "ListItem", position: 2, name: titre, item: `${SITE}${chemin}` },
-    ],
+    itemListElement: etapes.map((e, i) => ({ "@type": "ListItem", position: i + 1, ...e })),
   };
 }
 
@@ -353,8 +403,10 @@ export function edition2026Schema(
         ? [{ "@type": "Person", name: musique.parrain, description: musique.parrainPrecision || "Parrain du festival" }]
         : []),
       ...[musique?.coupDeCoeur?.nom, ...(musique?.artistes ?? [])].filter(Boolean).map((nom) => ({ "@type": "MusicGroup", name: nom })),
-      { "@type": "Person", name: "Antonio", jobTitle: "Magicien" },
-      { "@type": "Person", name: "Mao la magicienne", jobTitle: "Magicienne" },
+      ...[
+        { ...magiciens2026.antonio, metier: "Magicien" },
+        { ...magiciens2026.mao, metier: "Magicienne" },
+      ].map((m) => ({ "@type": "Person", name: m.nom, jobTitle: m.metier, ...(m.lien ? { sameAs: [m.lien] } : {}) })),
     ],
     sponsor: sponsors.map((s) => ({ "@type": "Organization", name: s.nom, ...(s.lien ? { url: s.lien } : {}) })),
     superEvent: { "@type": "EventSeries", name: festival.nom, url: `${SITE}/` },

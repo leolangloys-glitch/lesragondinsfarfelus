@@ -4,14 +4,21 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex, nofollow" />
+    <meta name="referrer" content="no-referrer" />
     <title>Administration · Les Ragondins Farfelus</title>
     <!--
       Interface d'administration du site (Sveltia CMS, sans serveur).
       Connexion avec un jeton d'accès personnel GitHub (voir CLAUDE.md,
       « Interface d'administration »). Les réglages sont dans config.yml.
+      Sécurité : le script est vérifié par son empreinte (integrity). En
+      changeant de version, recalculer l'empreinte du nouveau fichier.
     -->
   </head>
   <body>
-    <script src="https://unpkg.com/@sveltia/cms@0.256.1/dist/sveltia-cms.js"></script>
+    <script
+      src="https://unpkg.com/@sveltia/cms@0.256.1/dist/sveltia-cms.js"
+      integrity="sha384-LPT86oZkLhmoF84O1jKZBSaFJOVvKv8sjXDKap1SOaSwzbC8F6HH7rTJWekmAzG9"
+      crossorigin="anonymous"
+    ></script>
   </body>
 </html>

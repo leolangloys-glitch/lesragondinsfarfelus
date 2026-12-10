@@ -4,6 +4,7 @@ import { evenementSchema, festival, liensExternes, pseudoInstagram } from "../da
 import Phototheque from "../components/Phototheque.astro";
 import Artistes2026 from "../components/Artistes2026.astro";
 import ConcoursCostume from "../components/ConcoursCostume.astro";
+import TeaserCabinet from "../components/cabinet/Teaser.astro";
 import souvenirs from "../data/souvenirs.json";
 import { srcsetPhoto, vignette } from "../lib/medias";
 
@@ -336,6 +337,9 @@ const jours = [
       </p>
     </div>
   </section>
+
+  <!-- ===================== LE CABINET DE CURIOSITÉS ===================== -->
+  <TeaserCabinet />
 
   <!-- ===================== RETOUR SUR 2026 ===================== -->
   <section class="section retour" aria-labelledby="titre-retour">

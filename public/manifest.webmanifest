@@ -1,0 +1,17 @@
+{
+  "name": "Les Ragondins Farfelus · Festival de musique et de magie",
+  "short_name": "Ragondins",
+  "description": "Festival de musique et de magie les 28, 29 et 30 mai 2027 au Domaine de Briquemault (Loiret).",
+  "lang": "fr-FR",
+  "start_url": "/#site",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#062b2b",
+  "theme_color": "#083d3d",
+  "icons": [
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "/icone-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icone-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icone-masquable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
