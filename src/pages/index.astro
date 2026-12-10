@@ -116,7 +116,7 @@ const jours = [
   <div class="entree" data-etat="affiche">
     <div class="affiche">
       <div class="affiche__ciel" aria-hidden="true"></div>
-      <img class="affiche__sol" data-src="/brouillon/sol-damier.svg" alt="" width="6660" height="1596" />
+      <img class="affiche__sol" data-src="/brouillon/sol-damier.svg" alt="" width="6660" height="1596" decoding="sync" />
       <canvas class="affiche__eau" aria-hidden="true"></canvas>
       <img
         class="affiche__cadre"
@@ -125,8 +125,9 @@ const jours = [
         width="1007"
         height="1292"
         fetchpriority="high"
+        decoding="sync"
       />
-      <img class="affiche__escalier" data-src="/brouillon/escalier.webp" alt="" width="419" height="244" />
+      <img class="affiche__escalier" data-src="/brouillon/escalier.webp" alt="" width="419" height="244" decoding="sync" />
 
       <div class="portail">
         <div class="portail__logo">
@@ -496,10 +497,18 @@ const jours = [
       const cy = rc.top + rc.height * t.cy;
       const echelleFin = 1.6 * Math.max(window.innerWidth / (rc.width * t.l * 0.8), window.innerHeight / (rc.height * t.h * 0.8));
       affiche!.style.transformOrigin = `${cx - ra.left}px ${cy - ra.top}px`;
-      const debut = performance.now();
+      let debut = performance.now();
+      const limite = debut + 500;
       const ATTENTE = eau ? 650 : 150; // le temps de voir la vague partir
       const DUREE = 750;
       function pas(maintenant: number) {
+        // L'eau vient d'être lancée (toucher juste après l'arrivée) : on attend
+        // qu'elle soit dessinée pour laisser voir la vague
+        if (eau && !eau.estPrete() && maintenant < limite) {
+          debut = maintenant;
+          requestAnimationFrame(pas);
+          return;
+        }
         const k = Math.min(1, Math.max(0, (maintenant - debut - ATTENTE) / DUREE));
         affiche!.style.transform = `scale(${Math.pow(echelleFin, Math.pow(k, 2))})`;
         voile!.style.opacity = String(Math.min(1, Math.max(0, (k - 0.55) / 0.4)));
@@ -526,16 +535,28 @@ const jours = [
       else plonger(e.clientX, e.clientY);
     });
 
-    trou = await chargerTrou();
-    if (!reduit && trou) {
+    // L'eau (WebGL) et la police des titres du site (pour la suite, derrière le
+    // miroir) attendent que l'affiche soit affichée et la page au calme, ou le
+    // premier geste (souris, doigt, clavier). En attendant, on voit le vrai
+    // titre, identique à l'eau au repos : rien ne change à l'écran, mais
+    // l'affiche apparaît plus vite (petits téléphones, Google).
+    const declencheurs = ["pointermove", "pointerdown", "touchstart", "keydown", "wheel"] as const;
+    let moment: "geste" | "calme" | null = null;
+    let eauTentee = false;
+
+    function lancerEau() {
+      if (eauTentee || !moment || !trou || reduit || entree!.dataset.etat !== "affiche") return;
+      eauTentee = true;
       try {
         eau = creerEau({
-          canvas,
-          logo,
-          affiche,
+          canvas: canvas!,
+          logo: logo!,
+          affiche: affiche!,
           etoiles: "/brouillon/ciel-etoiles.webp",
-          surPret: () => affiche.classList.add("eau-active"),
-          surEchec: () => affiche.classList.remove("eau-active"),
+          surPret: () => affiche!.classList.add("eau-active"),
+          surEchec: () => affiche!.classList.remove("eau-active"),
+          // lancée au calme : la première goutte tombe un peu plus tôt
+          premiereGoutte: moment === "calme" ? 500 + Math.random() * 1000 : undefined,
         });
       } catch (erreur) {
         console.error("L'eau du miroir n'a pas pu s'animer :", erreur);
@@ -543,8 +564,8 @@ const jours = [
       if (eau) {
         // Au survol, de petites vagues suivent la souris
         let derniere = 0;
-        miroir.addEventListener("pointermove", (e) => {
-          if (e.pointerType !== "mouse" || entree.dataset.etat !== "affiche") return;
+        miroir!.addEventListener("pointermove", (e) => {
+          if (e.pointerType !== "mouse" || entree!.dataset.etat !== "affiche") return;
           const t = performance.now();
           if (t - derniere < 90) return;
           derniere = t;
@@ -552,6 +573,27 @@ const jours = [
         });
       }
     }
+
+    function auBonMoment(quand: "geste" | "calme") {
+      if (moment) return;
+      moment = quand;
+      declencheurs.forEach((n) => window.removeEventListener(n, surGeste, true));
+      // La police des titres, pour qu'elle soit prête de l'autre côté du miroir
+      document.fonts?.load('600 1em "Fraunces Variable"').catch(() => {});
+      lancerEau();
+    }
+    const surGeste = () => auBonMoment("geste");
+    declencheurs.forEach((n) => window.addEventListener(n, surGeste, { capture: true, passive: true }));
+    const auCalme = () =>
+      setTimeout(() => {
+        if ("requestIdleCallback" in window) requestIdleCallback(() => auBonMoment("calme"), { timeout: 1500 });
+        else auBonMoment("calme");
+      }, 3500);
+    if (document.readyState === "complete") auCalme();
+    else window.addEventListener("load", auCalme, { once: true });
+
+    trou = await chargerTrou();
+    lancerEau();
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", demarrer, { once: true });
@@ -559,6 +601,29 @@ const jours = [
 </script>
 
 <style is:global>
+  /* Ce qui est sous le haut de l'accueil n'est dessiné qu'à l'approche de
+     l'écran : l'affiche du miroir et le haut de l'accueil s'affichent plus vite.
+     Le contenu reste dans la page (Google, lecteurs d'écran, recherche). */
+  main > section:not(.haut),
+  body > section,
+  body > footer {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 900px;
+  }
+
+  /* Tant que le miroir est affiché, la suite de l'accueil (cachée dessous et
+     inaccessible) n'est pas dessinée, et la police des titres n'est pas encore
+     demandée (rien de ce qui est visible ne l'utilise) : ni ses photos ni cette
+     police ne passent avant l'affiche. Tout reste dans la page, s'affiche quand
+     on entre, et la police est chargée pendant qu'on regarde le miroir. */
+  html.avec-miroir main > section:not(.haut) {
+    content-visibility: hidden;
+  }
+
+  html.avec-miroir {
+    --font-titre: "Fraunces secours Georgia", "Fraunces secours Noto", "Fraunces secours Times", Georgia, serif;
+  }
+
   /* Pendant l'entrée par le miroir, la page ne défile pas */
   html.avec-miroir,
   html.avec-miroir body {

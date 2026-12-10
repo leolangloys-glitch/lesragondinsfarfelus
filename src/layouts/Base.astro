@@ -2,6 +2,11 @@
 import "@fontsource-variable/outfit";
 import "@fontsource-variable/fraunces/full.css";
 import "../styles/global.css";
+// Les fichiers des deux polices (les mêmes que ceux des feuilles ci-dessus),
+// préchargés pour qu'elles soient là dès le premier affichage (pas de saut du
+// texte quand elles arrivent)
+import policeTexte from "@fontsource-variable/outfit/files/outfit-latin-wght-normal.woff2?url";
+import policeTitres from "@fontsource-variable/fraunces/files/fraunces-latin-full-normal.woff2?url";
 import Entete from "../components/Entete.astro";
 import PiedDePage from "../components/PiedDePage.astro";
 import {
@@ -73,6 +78,12 @@ const altImage =
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <link rel="preload" href={policeTexte} as="font" type="font/woff2" crossorigin />
+    {
+      /* Sur l'accueil, rien de visible sur le miroir n'utilise la police des
+         titres : elle est chargée pendant qu'on le regarde (voir index.astro) */
+      !accueil && <link rel="preload" href={policeTitres} as="font" type="font/woff2" crossorigin />
+    }
     <title>{titreComplet}</title>
     {
       /* Sécurité : seulement en ligne (le serveur de développement a besoin de plus) */
