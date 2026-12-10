@@ -719,7 +719,7 @@ depuis les gares : à l'étude »), jamais « à compléter ».
 - Liens du pied de page : zone de toucher d'au moins 32 px de haut.
 - **Audit du site en ligne (01/12/2026, Lighthouse téléphone)** : SEO 100 et
   accessibilité 100 partout ; performance 94 à 99 sur les pages intérieures,
-  75 sur l'accueil (l'eau du miroir en WebGL : en test, sans carte graphique,
+  75 sur l'accueil (98 depuis le 10/12/2026, voir « Vitesse ») (l'eau du miroir en WebGL : en test, sans carte graphique,
   elle pèse sur le processeur ; sur un vrai téléphone elle est fluide ; la
   boucle s'arrête déjà quand l'eau est calme). Corrigé ensuite :
   - formulaires : plus d'attribut `action="mailto:…"` (Chrome le signalait
@@ -736,6 +736,16 @@ depuis les gares : à l'étude »), jamais « à compléter ».
   - titres raccourcis (Billetterie, Partenaires, Presse) ; description des
     mentions légales ; `llms.txt` : révélations et newsletter.
   Non modifiable : GitHub Pages met en cache 10 min seulement (note « cache »).
+- **Vitesse (10/12/2026)** : Lighthouse téléphone 98 sur l'accueil (75-88
+  avant) et 99-100 sur toutes les pages intérieures, CLS 0. L'eau du miroir
+  (WebGL) démarre au premier geste ou 3,5 s après le chargement (le vrai
+  titre HTML, identique à l'eau au repos, est visible en attendant) ;
+  compilation des shaders sans bloquer ; sous le miroir, la suite de
+  l'accueil n'est pas dessinée (`content-visibility: hidden`, tout reste dans
+  le HTML) ; sections de l'accueil en `content-visibility: auto`. Polices de
+  secours aux mesures de Fraunces et d'Outfit (plus de saut au chargement),
+  Outfit préchargée partout, Fraunces hors accueil. Les 8 cas du miroir
+  revérifiés.
 - **Typographie automatique** (décembre 2026) : `outils/typographie.mjs` pose
   à la construction les espaces insécables (avant : ; ? ! », après «) dans
   tout le site (texte, titres, alt, aria-label…), sauf l'administration,
