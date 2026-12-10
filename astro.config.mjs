@@ -2,6 +2,7 @@
 import { defineConfig } from "astro/config";
 import sitemap from "@astrojs/sitemap";
 import referencement from "./outils/referencement.mjs";
+import typographie from "./outils/typographie.mjs";
 import vignettes from "./outils/vignettes.mjs";
 
 // https://docs.astro.build/
@@ -14,13 +15,15 @@ export default defineConfig({
   build: { inlineStylesheets: "always" },
   integrations: [
     sitemap({
-      // Les pages légales n'ont pas besoin d'être mises en avant.
-      // ni les versions e-mail des newsletters (faites pour l'outil d'envoi).
-      filter: (page) => !/mentions-legales|confidentialite|\/lettres\/[^/]+\/email\//.test(page),
+      // Toutes les pages indexables, sauf les versions e-mail des newsletters
+      // (faites pour l'outil d'envoi, en noindex)
+      filter: (page) => !/\/lettres\/[^/]+\/email\//.test(page),
       // Date de dernière mise à jour (celle de la construction du site)
       lastmod: new Date(),
       i18n: { defaultLocale: "fr", locales: { fr: "fr-FR" } },
     }),
+    // Espaces insécables de la typographie française dans toutes les pages
+    typographie(),
     // Après le plan du site : llms-full.txt (assistants IA) et photos du plan du site
     referencement(),
     // Versions allégées des photos de public/medias/ (480, 960, 1600 px)

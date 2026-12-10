@@ -93,6 +93,13 @@ const liste = clips.filter((c) => c.video);
     background: #000;
   }
 
+  /* Les commandes de la vidéo prennent le focus : on entoure toute la vidéo */
+  .clips video:focus-visible,
+  .clips video:focus-within {
+    outline: 3px solid var(--rose);
+    outline-offset: 3px;
+  }
+
   .clips figcaption {
     margin-top: 0.5rem;
     font-size: 0.9rem;

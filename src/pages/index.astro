@@ -7,6 +7,7 @@ import ConcoursCostume from "../components/ConcoursCostume.astro";
 import TeaserCabinet from "../components/cabinet/Teaser.astro";
 import souvenirs from "../data/souvenirs.json";
 import { srcsetPhoto, vignette } from "../lib/medias";
+import { artistesPublies } from "../lib/artistes";
 
 // Textes provisoires : à relire et valider par l'équipe avant la mise en ligne.
 const univers = [
@@ -67,9 +68,9 @@ const jours = [
 
 <Base
   accueil
-  titre="Les Ragondins Farfelus · Festival musique et magie, Loiret, mai 2027"
+  titre="Les Ragondins Farfelus · Festival musique et magie, Loiret 2027"
   description="Festival de musique et de magie les 28, 29 et 30 mai 2027 au Domaine de Briquemault (Loiret), à 1 h 30 de Paris : concerts, DJ sets, magiciens, camping."
-  donneesStructurees={evenementSchema()}
+  donneesStructurees={evenementSchema(undefined, await artistesPublies())}
 >
   <!--
     Le miroir s'affiche à chaque ouverture (ou rechargement) de l'accueil.

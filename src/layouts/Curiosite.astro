@@ -41,7 +41,9 @@ const page = {
     name: "Le cabinet de curiosités des Ragondins Farfelus",
     url: `${SITE}/cabinet/`,
   },
-  about: { "@type": "Festival", name: `${festival.nom} 2027`, url: `${SITE}/` },
+  // (renvoi vers le festival décrit en entier sur l'accueil : un « Festival » incomplet
+  // ici serait lu par Google comme un événement sans date ni lieu)
+  about: { "@id": `${SITE}/#festival` },
   publisher: { "@type": "Organization", "@id": `${SITE}/#organisation`, name: festival.nom },
 };
 ---
