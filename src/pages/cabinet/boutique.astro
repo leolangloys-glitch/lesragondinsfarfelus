@@ -1,6 +1,7 @@
 ---
-// Curiosité V : la boutique enchantée. Des PROTOTYPES à regarder, essayer et
-// mettre de côté : aucun prix, aucun achat, aucune donnée « Product ».
+// Curiosité V : la boutique enchantée. Des PROTOTYPES encore « sous le voile »
+// (floutés : pas encore sortis) à regarder, essayer et mettre de côté : aucun
+// prix, aucun achat, aucune donnée « Product ».
 // « Être prévenu de l'ouverture » mène au bloc newsletter en bas de page.
 import Curiosite from "../../layouts/Curiosite.astro";
 import Tresor from "../../components/cabinet/boutique/Tresor.astro";
@@ -12,24 +13,20 @@ const slug = "boutique";
 
 const questions: Question[] = [
   {
-    q: "La boutique des Ragondins Farfelus est-elle ouverte ?",
-    r: `Pas encore&nbsp;: les trésors présentés ici sont des prototypes. Modèles, couleurs et disponibilité seront dévoilés à l'ouverture de la boutique. Pour être prévenu, <a href="#titre-newsletter">${restezInformes}</a>.`,
+    q: "La boutique des Ragondins Farfelus est-elle ouverte ?",
+    r: `Pas encore&nbsp;: les trésors sont encore sous le voile. Modèles, couleurs et disponibilité seront dévoilés à l'ouverture de la boutique. Pour être prévenu, <a href="#titre-newsletter">${restezInformes}</a>.`,
   },
   {
-    q: "Quels objets seront proposés ?",
-    r: "Les premières idées&nbsp;: un t-shirt, un tote bag, un briquet de collection, l'affiche du festival et un badge émaillé, aux couleurs de l'univers dessiné par la graphiste du festival. La sélection finale sera annoncée à l'ouverture.",
+    q: "Pourquoi les objets sont-ils flous ?",
+    r: "Parce qu'ils ne sont pas encore sortis&nbsp;! Les ragondins les gardent sous le voile jusqu'à l'ouverture. Vous pouvez toujours essayer de soulever le voile&nbsp;: ils veillent.",
   },
   {
-    q: "Où et comment se procurer les trésors ?",
-    r: "Tout sera annoncé à l'ouverture de la boutique. En attendant, rien n'est en vente sur cette page&nbsp;: vous pouvez seulement regarder, essayer les couleurs et mettre vos préférés de côté.",
+    q: "Quels objets seront proposés ?",
+    r: "Les premières idées&nbsp;: un t-shirt vert ou rose, un tote bag, un briquet de collection, l'affiche du festival et un badge émaillé, aux couleurs de l'univers dessiné par la graphiste du festival. La sélection finale sera annoncée à l'ouverture.",
   },
   {
-    q: "Ma liste d'envies est-elle enregistrée quelque part ?",
+    q: "Ma liste d'envies est-elle enregistrée quelque part ?",
     r: "Seulement dans votre navigateur, sur cet appareil&nbsp;: rien n'est envoyé ni enregistré ailleurs. Elle sert juste à vous souvenir de vos coups de cœur.",
-  },
-  {
-    q: "Les couleurs du t-shirt sont-elles définitives ?",
-    r: "Non&nbsp;: rose, vert forêt, crème et noir nuit sont des pistes. Les couleurs définitives seront dévoilées à l'ouverture de la boutique.",
   },
 ];
 import Decouverte from "../../components/cabinet/Decouverte.astro";
@@ -51,10 +48,10 @@ import Decouverte from "../../components/cabinet/Decouverte.astro";
     </div>
 
     <div class="echoppe__coeur">
-      <!-- Le présentoir de velours, sous sa cloche de verre -->
-      <div class="presentoir" aria-hidden="true">
-        <span class="presentoir__halo"></span>
-        <div class="presentoir__vitrine">
+      <!-- Le présentoir de velours, sous sa cloche de verre dépoli -->
+      <div class="presentoir">
+        <span class="presentoir__halo" aria-hidden="true"></span>
+        <div class="presentoir__vitrine" data-vitrine aria-hidden="true">
           <div class="presentoir__objets" data-objets>
             {
               tresors.map((t, i) => (
@@ -62,14 +59,14 @@ import Decouverte from "../../components/cabinet/Decouverte.astro";
                   {t.id === "tshirt" ? (
                     <div class="tshirt3d" data-tshirt>
                       <div class="tshirt3d__face">
-                        <Tresor objet="tshirt" id="presentoir-tshirt-avant" />
+                        <Tresor objet="tshirt" id="presentoir-tshirt-avant" voile />
                       </div>
                       <div class="tshirt3d__face tshirt3d__face--dos">
-                        <Tresor objet="tshirt" face="dos" id="presentoir-tshirt-dos" />
+                        <Tresor objet="tshirt" face="dos" id="presentoir-tshirt-dos" voile />
                       </div>
                     </div>
                   ) : (
-                    <Tresor objet={t.id} id={`presentoir-${t.id}`} />
+                    <Tresor objet={t.id} id={`presentoir-${t.id}`} voile />
                   )}
                 </div>
               ))
@@ -78,7 +75,12 @@ import Decouverte from "../../components/cabinet/Decouverte.astro";
           <span class="presentoir__cloche" data-cloche></span>
           <span class="presentoir__etincelles" data-etincelles></span>
         </div>
-        <svg class="presentoir__socle" viewBox="0 0 320 92" focusable="false">
+        <button class="sceau" type="button" data-sceau>
+          <span class="sceau__texte">Bientôt<br />dévoilé</span>
+          <span class="sr-only"> : essayer de soulever le voile</span>
+        </button>
+        <p class="presentoir__bulle" data-voile-bulle hidden></p>
+        <svg class="presentoir__socle" viewBox="0 0 320 92" focusable="false" aria-hidden="true">
           <defs>
             <radialGradient id="socle-velours" cx=".5" cy=".4" r=".7">
               <stop offset="0" stop-color="#b8487f"></stop>
@@ -123,7 +125,7 @@ import Decouverte from "../../components/cabinet/Decouverte.astro";
                   aria-label={`Poser sur le présentoir : ${t.nom}`}
                 >
                   <span class="tresor__vitrine">
-                    <Tresor objet={t.id} id={`etagere-${t.id}`} miniature />
+                    <Tresor objet={t.id} id={`etagere-${t.id}`} miniature voile />
                   </span>
                   <span class="tresor__etiquette" aria-hidden="true">
                     {t.etiquette}
@@ -141,7 +143,7 @@ import Decouverte from "../../components/cabinet/Decouverte.astro";
       <!-- La fiche du trésor posé sur le présentoir -->
       <div class="fiche" data-fiche>
         <h2 class="plaque fiche__plaque">
-          <span class="plaque__numero" data-fiche-numero>Trésor I sur V · prototype</span>
+          <span class="plaque__numero" data-fiche-numero>Trésor I sur V · bientôt dévoilé</span>
           <span class="plaque__nom" data-fiche-nom>{tresors[0].nom}</span>
         </h2>
         <p class="fiche__texte" data-fiche-texte>{tresors[0].description}</p>
@@ -212,7 +214,7 @@ import Decouverte from "../../components/cabinet/Decouverte.astro";
           </a>
         </div>
         <p class="comptoir__bulle" data-bulle hidden></p>
-        <p class="comptoir__note">Prototypes&nbsp;: modèles, couleurs et disponibilité dévoilés à l'ouverture de la boutique.</p>
+        <p class="comptoir__note">Tout est encore sous le voile&nbsp;: modèles, couleurs et disponibilité dévoilés à l'ouverture de la boutique.</p>
       </div>
     </div>
 
@@ -230,20 +232,11 @@ import Decouverte from "../../components/cabinet/Decouverte.astro";
 
   <h2>La boutique du festival Les Ragondins Farfelus</h2>
   <p>
-    T-shirts, tote bags, affiches, badges… La boutique enchantée du festival de musique et de magie Les Ragondins Farfelus
-    prépare ses premiers trésors, aux couleurs de l'univers dessiné par {festival.graphiste}, la graphiste du festival&nbsp;: le
-    vert profond des nuits du Loiret, le rose et l'or du miroir.
-  </p>
-  <p>
-    Ce ne sont encore que des prototypes&nbsp;: essayez les couleurs, mettez vos préférés de côté et {restezInformes}
-    pour être prévenu de l'ouverture.
-  </p>
-  <p>
-    Le plus beau des souvenirs reste de passer le portail en vrai, les {festival.dates.affichage} au <a href="/domaine/"
-      >{festival.lieu.nom}</a
-    > (Loiret). <a href="/programmation/">La programmation</a> se dévoile peu à peu&nbsp;: groupes, artistes et DJ, magie sur
-    scène et en close-up. Les <a href="/billetterie/">pass 1, 2 et 3 jours</a> vous attendent, camping possible avec tous les
-    pass.
+    T-shirts, tote bags, affiches, badges&nbsp;: la boutique enchantée du festival de musique et de magie Les Ragondins
+    Farfelus prépare ses trésors, aux couleurs de l'univers dessiné par {festival.graphiste}, la graphiste du festival. Ils
+    sont encore sous le voile&nbsp;: essayez le vert ou le rose, mettez vos préférés de côté et {restezInformes} pour être
+    prévenu de l'ouverture. Le plus beau des souvenirs reste de passer le portail en vrai, les {festival.dates.affichage}{" "}
+    au <a href="/domaine/">{festival.lieu.nom}</a> (Loiret).
   </p>
 </Curiosite>
 
@@ -409,14 +402,17 @@ import Decouverte from "../../components/cabinet/Decouverte.astro";
     margin-bottom: 8%;
   }
 
+  /* Le voile : les trésors ne sont pas encore sortis, on les devine à peine */
   .presentoir__objet {
     grid-area: 1 / 1;
     opacity: 0;
     visibility: hidden;
     transform: translateY(10px) scale(0.92);
+    filter: blur(var(--flou, 4px)) saturate(0.85);
     transition:
       opacity 0.45s var(--ease-magie),
       transform 0.6s var(--ease-magie),
+      filter 0.25s ease-in,
       visibility 0s 0.45s;
   }
 
@@ -427,8 +423,22 @@ import Decouverte from "../../components/cabinet/Decouverte.astro";
     transition:
       opacity 0.5s var(--ease-magie),
       transform 0.7s var(--ease-magie),
+      filter 0.25s ease-in,
       visibility 0s;
     animation: flotte 5s ease-in-out infinite;
+  }
+
+  /* On soulève le voile… un instant seulement */
+  .echoppe--souleve {
+    --flou: 1.2px;
+  }
+
+  .echoppe--souleve .presentoir__objet--actif {
+    transition:
+      opacity 0.5s var(--ease-magie),
+      transform 0.7s var(--ease-magie),
+      filter 0.7s var(--ease-magie),
+      visibility 0s;
   }
 
   @keyframes flotte {
@@ -465,14 +475,126 @@ import Decouverte from "../../components/cabinet/Decouverte.astro";
     inset: 0 1% 1.4rem;
     z-index: 2;
     border-radius: 48% 48% 9% 9% / 52% 52% 5% 5%;
+    /* verre dépoli : un voile laiteux et un grain fin */
     background:
       linear-gradient(100deg, rgba(220, 255, 245, 0.2), rgba(220, 255, 245, 0.04) 22%, transparent 45%, transparent 72%, rgba(220, 255, 245, 0.14) 92%),
-      radial-gradient(ellipse 30% 16% at 34% 14%, rgba(255, 255, 255, 0.35), transparent 70%);
+      radial-gradient(ellipse 30% 16% at 34% 14%, rgba(255, 255, 255, 0.35), transparent 70%),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='d'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23d)'/%3E%3C/svg%3E"),
+      radial-gradient(ellipse 60% 55% at 50% 55%, rgba(235, 250, 245, 0.16), rgba(235, 250, 245, 0.07) 70%);
+    transition:
+      opacity 0.25s ease-in,
+      transform 0.3s ease-in;
     box-shadow:
       inset 0 0 0 1.5px rgba(220, 255, 245, 0.38),
       inset 10px 0 24px rgba(255, 255, 255, 0.07),
       inset -10px 0 24px rgba(0, 0, 0, 0.12);
     pointer-events: none;
+  }
+
+  .echoppe--souleve .presentoir__cloche {
+    opacity: 0.35;
+    transform: translateY(-9%);
+    transition:
+      opacity 0.6s var(--ease-magie),
+      transform 0.7s var(--ease-magie);
+  }
+
+  /* Le sceau de cire : « Bientôt dévoilé » (on peut essayer de soulever le voile) */
+  .presentoir {
+    position: relative;
+  }
+
+  .presentoir__vitrine {
+    cursor: zoom-in;
+  }
+
+  .sceau {
+    position: absolute;
+    z-index: 3;
+    right: max(0rem, calc(50% - clamp(12.5rem, 58vw, 19rem) / 2 - 1.2rem));
+    bottom: clamp(2.6rem, 9vw, 3.6rem);
+    display: grid;
+    place-items: center;
+    width: 5.2rem;
+    height: 5.2rem;
+    padding: 0;
+    border: 0;
+    border-radius: 47% 53% 50% 50% / 52% 48% 52% 48%;
+    cursor: pointer;
+    color: #fff3cf;
+    background:
+      radial-gradient(circle at 36% 30%, rgba(255, 255, 255, 0.35), transparent 32%),
+      radial-gradient(circle at 50% 50%, #d4568f 0 52%, #a32e66 53% 60%, #c4467f 61% 100%);
+    box-shadow:
+      inset 0 0 0 3px rgba(120, 20, 70, 0.55),
+      inset 0 -4px 8px rgba(60, 0, 30, 0.45),
+      0 6px 14px rgba(0, 0, 0, 0.5);
+    transform: rotate(-12deg);
+    transition: transform 0.35s var(--ease-magie);
+  }
+
+  .sceau::before {
+    content: "";
+    position: absolute;
+    inset: 0.42rem;
+    border-radius: 50%;
+    border: 1.5px dashed rgba(255, 243, 207, 0.65);
+  }
+
+  .sceau:hover {
+    transform: rotate(-4deg) scale(1.06);
+  }
+
+  .sceau:active {
+    transform: rotate(-8deg) scale(0.96);
+  }
+
+  .sceau:focus-visible {
+    outline: 3px solid var(--creme);
+    outline-offset: 3px;
+  }
+
+  .sceau__texte {
+    font: 700 0.74rem/1.12 var(--font-titre);
+    letter-spacing: 0.04em;
+    text-align: center;
+    text-transform: uppercase;
+    text-shadow: 0 1px 0 rgba(90, 10, 50, 0.7);
+  }
+
+  .presentoir__bulle {
+    position: absolute;
+    z-index: 4;
+    left: 50%;
+    top: 0.6rem;
+    max-width: min(18rem, 86%);
+    margin: 0;
+    padding: 0.55rem 0.95rem;
+    border-radius: 1rem;
+    font: 650 0.95rem/1.3 var(--font-titre);
+    text-align: center;
+    color: #2a1b08;
+    background: linear-gradient(180deg, #fff6dc, #f3dfae);
+    box-shadow:
+      inset 0 0 0 1.5px var(--laiton),
+      0 10px 22px rgba(0, 0, 0, 0.45);
+    transform: translateX(-50%);
+    animation: bulle-voile 0.45s var(--ease-magie) both;
+  }
+
+  .presentoir__bulle[hidden] {
+    display: none;
+  }
+
+  @keyframes bulle-voile {
+    from {
+      opacity: 0;
+      transform: translate(-50%, 8px) scale(0.92);
+    }
+  }
+
+  .tresor__vitrine :global(.tresor-dessin) {
+    filter: blur(1.3px);
   }
 
   .presentoir__cloche::before {
