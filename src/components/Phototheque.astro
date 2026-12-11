@@ -3,6 +3,7 @@
 // Les photos se gèrent dans l'administration (« Souvenirs 2026 »).
 // Sans photo : des cadres « à venir ».
 // Dans la grille, une version allégée de chaque photo ; l'originale s'ouvre en grand.
+import sharp from "sharp";
 import { srcsetPhoto, vignette } from "../lib/medias";
 interface Photo {
   image: string;
@@ -19,7 +20,19 @@ interface Props {
 }
 
 const { photos, vides = 6, limite, visionneuse = true } = Astro.props;
-const liste = limite ? photos.slice(0, limite) : photos;
+// Largeur et hauteur de la version affichée (960 px de large), lues dans la
+// photo : le navigateur et Google connaissent sa forme avant de la charger.
+const liste = await Promise.all(
+  (limite ? photos.slice(0, limite) : photos).map(async (p) => {
+    try {
+      const m = await sharp(`public${decodeURI(p.image)}`).metadata();
+      const largeur = Math.min(960, m.width ?? 960);
+      return { ...p, largeur, hauteur: m.width && m.height ? Math.round((largeur * m.height) / m.width) : undefined };
+    } catch {
+      return { ...p, largeur: undefined, hauteur: undefined };
+    }
+  }),
+);
 ---
 
 {
@@ -33,6 +46,8 @@ const liste = limite ? photos.slice(0, limite) : photos;
               srcset={srcsetPhoto(p.image)}
               sizes="(max-width: 40rem) 48vw, 280px"
               alt={p.legende || "Photo de l'édition 2026"}
+              width={p.largeur}
+              height={p.hauteur}
               loading="lazy"
               decoding="async"
             />

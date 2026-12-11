@@ -2,7 +2,10 @@
 // - écrit dist/llms-full.txt : le texte de toutes les pages du site, pour les
 //   assistants IA (ChatGPT, Claude, Perplexity, Gemini…) ;
 // - ajoute les photos de chaque page au plan du site (sitemap « images »),
-//   pour Google Images.
+//   pour Google Images ;
+// - écrit une version Markdown de chaque page référencée, à son adresse suivie
+//   de « index.html.md » (convention llms.txt : /programmation/index.html.md),
+//   annoncée dans la page par <link rel="alternate" type="text/markdown">.
 // Sans bibliothèque : un petit lecteur HTML suffit pour ce site.
 import { existsSync } from "node:fs";
 import { readFile, writeFile, readdir } from "node:fs/promises";
@@ -23,6 +26,8 @@ const ORDRE = [
   "/partenaires/",
   "/presse/",
   "/edition-2026/",
+  "/a-propos/",
+  "/cabinet/",
   "/lettres/",
 ];
 // (l'administration, dont l'adresse est secrète, est reconnue à son fichier config.yml)
@@ -47,17 +52,31 @@ function ignorer(nom, attributs) {
   if (BALISES_IGNOREES.has(nom)) return true;
   if (/\baria-hidden="true"/.test(attributs)) return true;
   if (/\bhidden(\s|=|$)/.test(attributs)) return true;
+  // les plateaux de jeu du cabinet (les seize cartes du tour) : du bruit dans un texte
+  if (/\brole="(table|grid)"/.test(attributs) && !/^table$/.test(nom)) return true;
   // l'entrée par le miroir de l'accueil, le lien d'évitement, la photothèque vide
   return /class="[^"]*\b(entree|lien-evitement|phototheque--vide|visionneuse)\b/.test(attributs);
 }
 
-/** Texte lisible (titres « # », listes « - ») du contenu principal d'une page. */
-export function texteDePage(html) {
+/**
+ * Texte lisible (titres « # », listes « - ») du contenu principal d'une page.
+ * Options : `liens` (adresse du site) écrit les liens en Markdown, en adresses
+ * absolues ; `niveau` décale les titres (1 dans llms-full.txt, où « # » est le
+ * titre de la page ; 0 dans les versions Markdown) ; `page` : son chemin.
+ */
+export function texteDePage(html, { liens = "", niveau = 1, page = "/" } = {}) {
   const debut = html.indexOf("<main");
   const fin = html.lastIndexOf("</main>");
   const zone = debut >= 0 && fin > debut ? html.slice(debut, fin) : html;
   const pile = []; // { nom, ignore }
+  const ouverts = []; // liens en cours : { debut, href }
   let sortie = "";
+  const absolue = (href) => {
+    if (/^(https?:|mailto:|tel:)/.test(href)) return href;
+    if (href.startsWith("#")) return `${liens}${page}${href}`;
+    if (href.startsWith("/")) return `${liens}${href}`;
+    return null;
+  };
   const jeton = /<!--[\s\S]*?-->|<(\/?)([a-zA-Z][a-zA-Z0-9-]*)([^>]*?)(\/?)>|([^<]+)/g;
   for (const m of zone.matchAll(jeton)) {
     const [, fermante, nomBrut, attributs = "", autoFermante, texte] = m;
@@ -72,6 +91,15 @@ export function texteDePage(html) {
       const i = pile.map((e) => e.nom).lastIndexOf(nom);
       if (i >= 0) {
         const ferme = pile.splice(i);
+        if (nom === "a" && ferme[0].lien) {
+          const { debut, href } = ferme[0].lien;
+          ouverts.splice(ouverts.indexOf(ferme[0].lien), 1);
+          const texte = sortie.slice(debut).trim();
+          const url = absolue(href);
+          if (texte && url) {
+            sortie = sortie.slice(0, debut) + (texte.includes("\n") ? `${texte} ([lien](${url}))` : `[${texte.replace(/[[\]]/g, "")}](${url})`);
+          }
+        }
         if (!ferme.some((e) => e.ignore) && !pile.some((e) => e.ignore)) {
           if (EN_LIGNE.has(nom)) sortie += " ";
           else if (BLOCS.has(nom) && nom !== "dt") sortie += "\n";
@@ -81,23 +109,29 @@ export function texteDePage(html) {
     }
     const ignore = ignorer(nom, attributs);
     if (!dedansIgnore && !ignore) {
-      if (/^h[1-6]$/.test(nom)) sortie += `\n\n${"#".repeat(Math.min(Number(nom[1]) + 1, 4))} `;
+      if (/^h[1-6]$/.test(nom)) sortie += `\n\n${"#".repeat(Math.min(Number(nom[1]) + niveau, niveau ? 4 : 6))} `;
       else if (nom === "li") sortie += "\n- ";
       else if (nom === "dd") sortie += " : ";
       else if (nom === "br") sortie += "\n";
       else if (nom === "img") {
         // une image dans un titre (le logo de l'accueil) : son texte alternatif
+        // (et, dans les versions Markdown, celui d'un logo qui fait office de lien)
         const alt = attribut(attributs, "alt");
-        if (alt && pile.some((e) => /^h[1-6]$/.test(e.nom))) sortie += decoder(alt);
+        if (alt && (pile.some((e) => /^h[1-6]$/.test(e.nom)) || (liens && ouverts.length))) sortie += decoder(alt);
       } else if (EN_LIGNE.has(nom)) sortie += " ";
       else if (BLOCS.has(nom) && nom !== "dt") sortie += "\n";
     }
-    if (!VIDES.has(nom) && !autoFermante) pile.push({ nom, ignore });
+    let lien;
+    if (liens && nom === "a" && !dedansIgnore && !ignore) {
+      const href = decoder(attribut(attributs, "href") ?? "");
+      if (href) ouverts.push((lien = { debut: sortie.length, href }));
+    }
+    if (!VIDES.has(nom) && !autoFermante) pile.push({ nom, ignore, lien });
   }
   return sortie
     .split("\n")
     // (les précisions « nouvel onglet » des lecteurs d'écran n'ont pas de sens dans un texte)
-    .map((l) => l.replace(/\s*\((s'ouvre dans un )?nouvel onglet\)/g, "").replace(/\s+/g, " ").replace(/ ([,.])/g, "$1").replace(/(\d) ?- ?(?=\d)/g, "$1-").trim())
+    .map((l) => l.replace(/\s*\((s'ouvre dans un )?nouvel onglet\)/g, "").replace(/\s+/g, " ").replace(/ ([,.])/g, "$1").replace(/(\d) ?- ?(?=\d)/g, "$1-").replace(/([a-zà-ÿ])- (?=[a-zà-ÿ])/gi, "$1-").trim())
     .filter((l, i, t) => l !== "-" && !(l === "" && t[i - 1] === ""))
     .join("\n")
     .replace(/\n(#+ )\n+/g, "\n$1")
@@ -174,7 +208,38 @@ export default function referencement() {
         } catch (e) {
           logger.warn(`Plan du site non complété avec les photos : ${e.message}`);
         }
-        logger.info(`llms-full.txt (${pages.length} pages) et photos du plan du site : prêts`);
+
+        // 3. Version Markdown de chaque page référencée (pas les pages noindex,
+        //    ni l'administration, ni les versions e-mail des newsletters)
+        let nbMarkdown = 0;
+        for (const p of await pagesDe(dist)) {
+          if (/\/email\/$/.test(p) || existsSync(path.join(dist, p, "config.yml"))) continue;
+          const html = await readFile(path.join(dist, p, "index.html"), "utf8");
+          if (/<meta name="robots" content="[^"]*noindex/.test(html)) continue;
+          const titre = decoder((html.match(/<title>([\s\S]*?)<\/title>/) ?? [])[1] ?? p).trim();
+          const description = decoder(attribut(html.match(/<meta name="description"[^>]*>/)?.[0] ?? "", "content") ?? "");
+          const modifiee = (html.match(/"dateModified":"(\d{4}-\d{2}-\d{2})/) ?? [])[1];
+          const lignes = texteDePage(html, { liens: site, niveau: 0, page: p }).split("\n");
+          const i = lignes.findIndex((l) => l.startsWith("# "));
+          const h1 = i >= 0 ? lignes.splice(i, 1)[0] : `# ${titre}`;
+          const corps = lignes.join("\n").trim();
+          const md = [
+            h1,
+            description && `> ${description}`,
+            `Page : ${site}${p}${modifiee ? ` · Mise à jour : ${modifiee}` : ""}`,
+            corps,
+            `---\n\nSite officiel du festival Les Ragondins Farfelus : ${site}/ · Résumé pour les assistants IA : ${site}/llms.txt · Tout le site en texte : ${site}/llms-full.txt`,
+          ]
+            .filter(Boolean)
+            .join("\n\n");
+          // (listes serrées : pas de ligne vide entre deux éléments)
+          let propre = md.replace(/\n{3,}/g, "\n\n");
+          for (let avant = ""; avant !== propre; ) propre = (avant = propre).replace(/(\n- [^\n]*)\n\n(?=- )/g, "$1\n");
+          await writeFile(path.join(dist, p, "index.html.md"), propre + "\n");
+          nbMarkdown++;
+        }
+
+        logger.info(`llms-full.txt (${pages.length} pages), photos du plan du site et ${nbMarkdown} versions Markdown : prêts`);
       },
     },
   };

@@ -4,8 +4,10 @@ import ConcoursCostume from "../components/ConcoursCostume.astro";
 import EnTetePage from "../components/EnTetePage.astro";
 import ProchaineRevelation from "../components/ProchaineRevelation.astro";
 import { getCollection } from "astro:content";
-import { evenementSchema, liensExternes, restezInformes, SITE } from "../data/site";
+import Faq, { type Question } from "../components/Faq.astro";
+import { evenementSchema, faqSchema, liensExternes, restezInformes, SITE } from "../data/site";
 import { srcsetPhoto, vignette } from "../lib/medias";
+import { dimensions } from "../lib/dimensions";
 import souvenirs from "../data/souvenirs.json";
 
 // Les artistes viennent des fiches de l'administration (« Artistes »).
@@ -17,6 +19,8 @@ import souvenirs from "../data/souvenirs.json";
 const artistes = (await getCollection("artistes", (a) => a.data.publie)).sort(
   (a, b) => a.data.ordre - b.data.ordre || a.data.nom.localeCompare(b.data.nom, "fr"),
 );
+// Largeur et hauteur de chaque photo d'artiste (version de 480 px)
+const taillesPhotos = new Map(await Promise.all(artistes.map(async (a) => [a.id, await dimensions(a.data.photo, 480)] as const)));
 // (les artistes publiés deviennent les « performer » du festival et de leur jour)
 const evenement = evenementSchema(
   SITE,
@@ -69,6 +73,35 @@ const jours = [
 });
 const pluriel = (n: number, un: string, plusieurs: string) => (n > 1 ? plusieurs : un);
 import NomMagicien from "../components/NomMagicien.astro";
+
+// Questions fréquentes sur le programme (faits confirmés par l'équipe seulement :
+// aucun nom d'artiste, aucun horaire tant qu'ils ne sont pas annoncés)
+const questions: Question[] = [
+  {
+    q: "Qui joue au festival Les Ragondins Farfelus en 2027 ?",
+    r: `Les artistes sont dévoilés au fil des semaines sur cette page, avec un compte à rebours avant chaque révélation. Au programme&nbsp;: 24 groupes, artistes et DJ et 13 à 15 magiciens sur les trois jours, avec la soirée des têtes d'affiche le samedi. Pour les découvrir en premier, ${restezInformes}.`,
+  },
+  {
+    q: "Quels styles de musique entendra-t-on ?",
+    r: "Des DJ sets, de la pop, du rock et de l'électro, avec des groupes en live autant que des artistes solo et des DJ. Les styles se mélangent les trois jours&nbsp;: il n'y a pas un soir rock et un soir électro.",
+  },
+  {
+    q: "Qu'est-ce que la magie en close-up ?",
+    r: "C'est la magie de tout près&nbsp;: les magiciens viennent à votre rencontre, au milieu du public, et les tours se passent à quelques centimètres de vous, parfois entre vos mains. La magie se vit aussi sur scène, en spectacle&nbsp;: une magie fun, impressionnante et pleine de surprises.",
+  },
+  {
+    q: "Y a-t-il des spectacles pour les enfants ?",
+    r: `Oui, le dimanche, «&nbsp;Le grand final&nbsp;», journée des familles&nbsp;: de la musique et des spectacles de magie sur scène pensés pour les enfants. L'entrée est gratuite pour les moins de 11 ans (règle de l'édition 2026, à reconfirmer pour 2027)&nbsp;: <a href="/billetterie/">voir la billetterie</a>.`,
+  },
+  {
+    q: "Comment participer au concours du meilleur costume ?",
+    r: `Venez déguisé sur le thème de la magie, pris au sens large&nbsp;: ingéniosité, créativité, LED, paillettes et couleurs sont les bienvenues. Les déguisements les plus créatifs seront choisis&nbsp;; le jour, le déroulé et les récompenses seront annoncés très bientôt&nbsp;: <a href="#concours">tout sur le concours</a>.`,
+  },
+  {
+    q: "Quels sont les horaires des concerts et des spectacles ?",
+    r: `Les horaires de passage, scène par scène, seront publiés ici avec la programmation complète. Le vendredi, le portail s'ouvre en fin d'après-midi (premiers concerts et premiers tours de magie, puis DJ sets jusque tard dans la nuit)&nbsp;; le samedi, concerts et magie toute la journée, puis la grande soirée&nbsp;; le dimanche, la journée des familles. Pour l'accès et le camping&nbsp;: <a href="/infos/">infos pratiques</a>.`,
+  },
+];
 ---
 
 <Base
@@ -76,7 +109,7 @@ import NomMagicien from "../components/NomMagicien.astro";
   nomCourt="Programmation 2027"
   image="/partage/programmation.jpg"
   description="Programme des Ragondins Farfelus, 28-30 mai 2027 : DJ sets, pop, rock, électro et magie au Domaine de Briquemault (Loiret), à 1 h 30 de Paris."
-  donneesStructurees={evenement}
+  donneesStructurees={[evenement, faqSchema(questions)]}
 >
   <EnTetePage
     surtitre="Programmation du festival 2027"
@@ -155,7 +188,7 @@ import NomMagicien from "../components/NomMagicien.astro";
                 <li class:list={["artiste", "artiste--reel", { "artiste--magie": a.data.plateau === "magie" }]}>
                   <a href={`/artistes/${a.id}/`}>
                     {a.data.photo ? (
-                      <img class="artiste__photo" src={vignette(a.data.photo, 480)} srcset={srcsetPhoto(a.data.photo)} sizes="(max-width: 40rem) 46vw, 220px" alt="" loading="lazy" decoding="async" />
+                      <img class="artiste__photo" src={vignette(a.data.photo, 480)} srcset={srcsetPhoto(a.data.photo)} sizes="(max-width: 40rem) 46vw, 220px" alt="" {...taillesPhotos.get(a.id)} loading="lazy" decoding="async" />
                     ) : (
                       <span class="artiste__mystere" aria-hidden="true">✦</span>
                     )}
@@ -221,6 +254,16 @@ import NomMagicien from "../components/NomMagicien.astro";
         <a class="bouton bouton--rose" href="/billetterie/">{liensExternes.billetterie ? "Réserver mon billet" : "Voir les pass"}</a>
         <a class="bouton bouton--contour" href="/infos/">Infos pratiques</a>
       </div>
+    </div>
+  </section>
+
+  <section class="section fond-nuit" id="faq" aria-labelledby="titre-faq">
+    <div class="contenu">
+      <div class="titre-section">
+        <span class="surtitre">Questions fréquentes</span>
+        <h2 id="titre-faq">Le programme en questions</h2>
+      </div>
+      <Faq questions={questions} />
     </div>
   </section>
 </Base>

@@ -9,7 +9,7 @@ import CartePortrait from "../../components/cabinet/quiz/CartePortrait.astro";
 import Carte from "../../components/cabinet/carte/Carte.astro";
 import type { Question } from "../../components/Faq.astro";
 import { questionsQuiz } from "../../data/quiz";
-import { SITE, festival } from "../../data/site";
+import { SITE, festival, organisationRef } from "../../data/site";
 
 const slug = "quel-festivalier-es-tu";
 const lettres = ["A", "B", "C", "D"];
@@ -47,7 +47,7 @@ const quiz = {
   isAccessibleForFree: true,
   timeRequired: "PT2M",
   about: { "@id": `${SITE}/#festival` },
-  publisher: { "@type": "Organization", "@id": `${SITE}/#organisation`, name: festival.nom },
+  publisher: organisationRef(),
 };
 import Decouverte from "../../components/cabinet/Decouverte.astro";
 ---

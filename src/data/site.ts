@@ -238,7 +238,8 @@ const adressePostale = {
 
 export function lieuSchema() {
   return {
-    "@type": "Place",
+    // (le même nœud partout : un lieu, et un site à visiter, voir la page Domaine)
+    "@type": ["Place", "TouristAttraction"],
     "@id": `${SITE}/domaine/#lieu`,
     name: festival.lieu.nom,
     description:
@@ -250,15 +251,33 @@ export function lieuSchema() {
   };
 }
 
+// Les autres noms sous lesquels on cherche le festival (et pas l'autre
+// événement « Ragondin », qui n'a rien à voir)
+export const autresNoms = [
+  "Festival des Ragondins Farfelus",
+  "Festival Les Ragondins Farfelus",
+  "Les Ragondins Farfelus 2027",
+  "Ragondins Farfelus",
+];
+
+/** L'organisateur, en court mais complet (nom, adresse, logo), pour les événements et les pages. */
+export function organisationRef() {
+  return {
+    "@type": "Organization",
+    "@id": `${SITE}/#organisation`,
+    name: festival.nom,
+    alternateName: autresNoms.filter((n) => !/2027/.test(n)),
+    url: `${SITE}/`,
+    logo: { "@type": "ImageObject", url: `${SITE}/brouillon/logo.webp`, width: 1200, height: 717 },
+  };
+}
+
 export function organisationSchema() {
   const reseaux = [liensExternes.instagram, liensExternes.facebook, liensExternes.tiktok].filter(Boolean);
   return {
     "@context": "https://schema.org",
     "@type": "Organization",
-    "@id": `${SITE}/#organisation`,
-    name: festival.nom,
-    url: `${SITE}/`,
-    logo: { "@type": "ImageObject", url: `${SITE}/brouillon/logo.webp`, width: 1200, height: 717 },
+    ...organisationRef(),
     image: `${SITE}/brouillon/partage.jpg`,
     description: "Festival de musique et de magie dans le Loiret, à 1 h 30 de Paris, organisé par l'association 7 DE COEUR.",
     foundingDate: "2026",
@@ -282,6 +301,8 @@ export function siteWebSchema() {
     "@type": "WebSite",
     "@id": `${SITE}/#site`,
     name: festival.nom,
+    // (Google lit ces noms pour le « nom du site » affiché dans les résultats)
+    alternateName: autresNoms.filter((n) => !/2027/.test(n)),
     url: `${SITE}/`,
     inLanguage: "fr-FR",
     publisher: { "@id": `${SITE}/#organisation` },
@@ -340,7 +361,7 @@ export interface ArtistePublie {
 // Les artistes (performer) ne sont ajoutés que pour les fiches publiées :
 // jamais de nom non confirmé. Pas de prix tant que les tarifs ne sont pas fixés.
 export function evenementSchema(siteUrl = SITE, artistes: ArtistePublie[] = []) {
-  const organisateur = { "@type": "Organization", "@id": `${siteUrl}/#organisation`, name: festival.nom, url: `${siteUrl}/` };
+  const organisateur = organisationRef();
   const billets = {
     "@type": "Offer",
     url: `${siteUrl}/billetterie/`,
@@ -376,7 +397,7 @@ export function evenementSchema(siteUrl = SITE, artistes: ArtistePublie[] = []) 
     "@type": "Festival",
     "@id": `${siteUrl}/#festival`,
     name: `${festival.nom} 2027`,
-    alternateName: "Festival des Ragondins Farfelus",
+    alternateName: autresNoms,
     description:
       "Festival de musique et de magie dans le Loiret, à 1 h 30 de Paris : DJ sets, pop, rock et électro, magie fun, impressionnante et pleine de surprises, sur scène et en close-up, journée des familles le dimanche avec des spectacles de magie pour les enfants.",
     startDate: festival.dates.debut,
@@ -426,8 +447,8 @@ export function edition2026Schema(
     inLanguage: "fr-FR",
     url: `${SITE}/edition-2026/`,
     image: images.map((i) => new URL(i, SITE).href),
-    location: { "@id": `${SITE}/domaine/#lieu`, "@type": "Place", name: festival.lieu.nom, address: adressePostale },
-    organizer: { "@type": "Organization", "@id": `${SITE}/#organisation`, name: festival.nom, url: `${SITE}/` },
+    location: lieuSchema(),
+    organizer: organisationRef(),
     // Les magiciens du spectacle sur scène 2026 (donnés par l'équipe, décembre 2026)
     // Les artistes de 2026 (donnés par l'équipe, décembre 2026 ; musique modifiable
     // dans l'administration, « Souvenirs 2026 > La musique en 2026 »)

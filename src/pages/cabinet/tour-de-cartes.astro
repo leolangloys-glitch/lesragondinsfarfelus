@@ -7,7 +7,7 @@
 import Curiosite from "../../layouts/Curiosite.astro";
 import Decouverte from "../../components/cabinet/Decouverte.astro";
 import type { Question } from "../../components/Faq.astro";
-import { SITE, antoineLangloys, festival } from "../../data/site";
+import { SITE, antoineLangloys, festival, organisationRef } from "../../data/site";
 import { trouverCuriosite } from "../../data/cabinet";
 import { DOS_CARTE, PREMIERE, faceCarte, libelleCarte } from "../../data/tour-de-cartes";
 
@@ -54,7 +54,7 @@ const tour = {
   },
   about: { "@id": `${SITE}/#festival` },
   isPartOf: { "@id": `${SITE}/cabinet/#cabinet` },
-  publisher: { "@type": "Organization", "@id": `${SITE}/#organisation`, name: festival.nom },
+  publisher: organisationRef(),
 };
 
 const p = PREMIERE;

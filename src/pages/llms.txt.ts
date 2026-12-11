@@ -2,9 +2,14 @@
 // Gemini…), généré à partir des mêmes données que le site pour rester à jour.
 import type { APIRoute } from "astro";
 import souvenirs from "../data/souvenirs.json";
-import { contact, festival, liensExternes, SITE, trajets } from "../data/site";
+import { autresNoms, contact, festival, liensExternes, SITE, trajets } from "../data/site";
 import partenaires from "../data/partenaires.json";
 import { curiosites } from "../data/cabinet";
+
+// Adresse de la version Markdown d'une page (fabriquée par outils/referencement.mjs)
+const md = (chemin: string) => `${SITE}${chemin}index.html.md`;
+// Une ligne de la liste des pages : la page et sa version Markdown
+const page = (nom: string, chemin: string, quoi = "") => `- [${nom}](${SITE}${chemin}) ([Markdown](${md(chemin)}))${quoi ? ` : ${quoi}` : ""}`;
 
 export const GET: APIRoute = () => {
   const distances = trajets
@@ -14,11 +19,13 @@ export const GET: APIRoute = () => {
 
 > ${festival.nom} est un festival de musique et de magie. La 2e édition a lieu les ${festival.dates.affichage} au ${festival.lieu.nom}, ${festival.lieu.rue}, ${festival.lieu.codePostal} ${festival.lieu.commune}, dans le ${festival.lieu.departement} (${festival.lieu.region}), entre Montargis et Gien, à environ 1 h 30 de Paris et 1 h 15 d'Orléans. Il est organisé par l'association ${festival.editeur}. Identité visuelle (logo, affiche) : ${festival.graphiste}.
 
+Site officiel : ${SITE}/ (aussi appelé ${autresNoms.slice(0, 2).map((n) => `« ${n} »`).join(" ou ")}). À ne pas confondre avec d'autres événements dont le nom contient « Ragondin ».
+
 ## L'essentiel
 
 - Dates : vendredi 28, samedi 29 et dimanche 30 mai 2027 (1re édition : 30 et 31 mai 2026).
 - Lieu : ${festival.lieu.nom}, domaine historique de 10 hectares (site attesté dès 1240, ruines d'un château fort entouré de douves), au bord du Loing. Nouveauté 2027 : le château fort illuminé, avec une scène sur pilotis.
-- Musique : DJ sets, pop, rock et électro. Magie : une magie fun, impressionnante et pleine de surprises, sur scène et en close-up dans le public ; spectacles de magie pour les enfants le dimanche.
+- Musique : DJ sets, pop, rock et électro, mélangés les trois jours (il n'y a pas un soir rock et un soir électro). Magie : une magie fun, impressionnante et pleine de surprises, sur scène et en close-up dans le public ; spectacles de magie pour les enfants le dimanche.
 - Programme : vendredi, ouverture du camping, 6 groupes, artistes et DJ (concerts puis DJ sets) et 3 à 4 magiciens ; samedi, 13 groupes, artistes et DJ, 5 à 6 magiciens et soirée têtes d'affiche ; dimanche, journée des familles avec 5 groupes, artistes et DJ et 5 magiciens (dont des spectacles pour les enfants). Au total 24 groupes, artistes et DJ côté musique, et 13 à 15 magiciens.
 - Deux façons de vivre la magie : sur scène (spectacles) et en close-up (magie de tout près, au milieu du public).
 - Têtes d'affiche et artistes : révélés au fil des semaines sur ${SITE}/programmation/ (compte à rebours avant chaque révélation).
@@ -41,6 +48,8 @@ La 1re édition a eu lieu les 30 et 31 mai 2026 au Domaine de Briquemault : conc
 
 Avant le festival, le site propose un cabinet de curiosités : six expériences gratuites à vivre sur téléphone ou ordinateur, sans application ni compte (rien n'est envoyé : la progression reste dans le navigateur). ${SITE}/cabinet/
 ${curiosites.map((c) => `- [${c.nom}](${SITE}/cabinet/${c.slug}/) : ${c.description}`).join("\n")}
+
+Les résultats du quiz et de l'horoscope prennent la forme de cartes à collectionner, à partager en story. Quand on a découvert les six curiosités, un tiroir secret s'ouvre et offre un fond d'écran de téléphone aux couleurs du festival.
 
 ## Bénévoles
 
@@ -70,21 +79,33 @@ ${distances}
 
 ## Pages
 
-- [Accueil](${SITE}/) : présentation du festival
-- [À propos](${SITE}/a-propos/) : qui organise le festival (association 7 DE COEUR), son histoire, ses engagements
-- [Programmation](${SITE}/programmation/) : les trois jours, la musique et la magie, et le concours du meilleur costume sur le thème de la magie (au sens large : LED, paillettes, couleurs ; les déguisements les plus créatifs sont choisis)
-- [Billetterie](${SITE}/billetterie/) : pass 1, 2 ou 3 jours, camping possible avec tous les pass, gratuités
-- [Venir au festival](${SITE}/venir/) : itinéraires depuis Paris, Orléans, Montargis, Gien, Auxerre…
-- [Le week-end dans le Loiret](${SITE}/week-end-loiret/) : que voir et où dormir autour du festival
-- [Infos pratiques](${SITE}/infos/) : horaires, camping, accessibilité, FAQ, contact
-- [Cashless](${SITE}/cashless/) : recharger son bracelet
-- [Le Domaine de Briquemault](${SITE}/domaine/) : le lieu
-- [Devenir bénévole](${SITE}/benevoles/)
-- [Devenir partenaire](${SITE}/partenaires/) (partenaires ${partenaires.annee} : ${partenaires.liste.map((p) => p.nom).join(", ")}) : Club VIP, sponsoring et mécénat (dons ouvrant droit à une réduction d'impôt de 60 % pour les entreprises et 66 % pour les particuliers)
-- [Espace presse](${SITE}/presse/) : accréditations, revue de presse, contact presse
-- [Édition 2026](${SITE}/edition-2026/) : retour sur la 1re édition, photos, aftermovie
-- [Le cabinet de curiosités](${SITE}/cabinet/) : platine, tour de cartes en ligne (« La prédiction scellée », d'après une expérience du mentaliste Antoine Langloys), quiz « Quel festivalier es-tu ? », horoscope du jour de la boule de cristal, légende du festival et boutique
-- [Les newsletters](${SITE}/lettres/)
+Chaque page existe aussi en Markdown, à son adresse suivie de « index.html.md ».
+
+${[
+    page("Accueil", "/", "présentation du festival"),
+    page("À propos", "/a-propos/", "qui organise le festival (association 7 DE COEUR), son histoire, ses engagements"),
+    page("Programmation", "/programmation/", "les trois jours, la musique et la magie, et le concours du meilleur costume sur le thème de la magie (au sens large : LED, paillettes, couleurs ; les déguisements les plus créatifs sont choisis)"),
+    page("Billetterie", "/billetterie/", "pass 1, 2 ou 3 jours, camping possible avec tous les pass, gratuités"),
+    page("Venir au festival", "/venir/", "itinéraires depuis Paris, Orléans, Montargis, Gien, Auxerre…"),
+    page("Le week-end dans le Loiret", "/week-end-loiret/", "que voir et où dormir autour du festival"),
+    page("Infos pratiques", "/infos/", "horaires, camping, accessibilité, FAQ, contact"),
+    page("Cashless", "/cashless/", "recharger son bracelet"),
+    page("Le Domaine de Briquemault", "/domaine/", "le lieu"),
+    page("Devenir bénévole", "/benevoles/"),
+    page("Devenir partenaire", "/partenaires/", `partenaires ${partenaires.annee} : ${partenaires.liste.map((p) => p.nom).join(", ")} ; Club VIP, sponsoring et mécénat (dons ouvrant droit à une réduction d'impôt de 60 % pour les entreprises et 66 % pour les particuliers)`),
+    page("Espace presse", "/presse/", "accréditations, revue de presse, contact presse"),
+    page("Édition 2026", "/edition-2026/", "retour sur la 1re édition, photos, aftermovie"),
+    page("Le cabinet de curiosités", "/cabinet/", "platine, tour de cartes en ligne (« La prédiction scellée », d'après une expérience du mentaliste Antoine Langloys), quiz « Quel festivalier es-tu ? », horoscope du jour de la boule de cristal, légende du festival et boutique"),
+    page("Les newsletters", "/lettres/"),
+  ].join("\n")}
+
+## Optional
+
+${[
+    page("Mentions légales", "/mentions-legales/", "éditeur (association 7 DE COEUR), hébergement, crédits"),
+    page("Confidentialité", "/confidentialite/", "données personnelles, durées de conservation"),
+  ].join("\n")}
+- [Tout le site en texte](${SITE}/llms-full.txt)
 
 Version complète du site en texte (toutes les pages) : ${SITE}/llms-full.txt
 Actualités (newsletters et artistes annoncés, flux RSS) : ${SITE}/rss.xml

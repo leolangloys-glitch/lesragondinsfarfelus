@@ -97,6 +97,7 @@ def reecrire(html, principale):
     # L'aperçu est servi ailleurs (autre adresse, scripts du lecteur) : pas de CSP ni d'icônes d'application
     html = re.sub(r'<meta http-equiv="Content-Security-Policy"[^>]*>', "", html)
     html = re.sub(r'<link rel="(?:manifest|apple-touch-icon)"[^>]*>', "", html)
+    html = re.sub(r'<link rel="alternate" type="text/markdown"[^>]*>', "", html)  # versions Markdown (absentes de l'aperçu)
     def lien(m):
         chemin, ancre = m.group(1).strip("/"), m.group(2) or ""
         if chemin == "": return f'href="./{ancre}"'

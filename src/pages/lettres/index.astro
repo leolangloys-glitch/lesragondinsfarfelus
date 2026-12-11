@@ -4,10 +4,12 @@
 import { getCollection } from "astro:content";
 import Base from "../../layouts/Base.astro";
 import EnTetePage from "../../components/EnTetePage.astro";
+import { dimensions } from "../../lib/dimensions";
 
 const lettres = (await getCollection("lettres", (l) => l.data.publie)).sort(
   (a, b) => b.data.date.getTime() - a.data.date.getTime(),
 );
+const tailles = new Map(await Promise.all(lettres.map(async (l) => [l.id, await dimensions(l.data.couverture)] as const)));
 const formatDate = (d: Date) => d.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
 ---
 
@@ -33,7 +35,7 @@ const formatDate = (d: Date) => d.toLocaleDateString("fr-FR", { day: "numeric", 
             {lettres.map((l) => (
               <li class="lettre">
                 <a href={`/lettres/${l.id}/`}>
-                  {l.data.couverture && <img src={l.data.couverture} alt="" loading="lazy" />}
+                  {l.data.couverture && <img src={l.data.couverture} alt="" {...tailles.get(l.id)} loading="lazy" />}
                   <span class="lettre__texte">
                     <span class="lettre__date">{formatDate(l.data.date)}</span>
                     <span class="lettre__titre">{l.data.titre}</span>
