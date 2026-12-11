@@ -121,6 +121,17 @@ export function melanger<T>(t: readonly T[]): T[] {
 export const attendre = (ms: number) => new Promise<void>((ok) => setTimeout(ok, moinsDAnimations() ? Math.min(ms, 60) : ms));
 
 /**
+ * Attendre que le navigateur ait affiché la réponse au geste (bouton enfoncé,
+ * « Accordage… ») avant un gros calcul : le geste paraît instantané, même sur
+ * un petit téléphone. Au plus 250 ms d'attente si l'image ne vient pas.
+ */
+export const apresAffichage = () =>
+  new Promise<void>((ok) => {
+    requestAnimationFrame(() => setTimeout(ok, 0));
+    setTimeout(ok, 250);
+  });
+
+/**
  * Poussière d'or qui flotte dans la lumière (canvas léger, s'arrête hors de
  * l'écran, absent avec « réduire les animations »).
  */
