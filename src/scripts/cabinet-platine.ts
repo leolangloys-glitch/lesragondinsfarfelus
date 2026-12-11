@@ -10,7 +10,7 @@
 // La grille d'accords change à chaque mesure (quatre mesures). Le morceau se
 // partage dans l'adresse (#m=…) : rien n'est envoyé.
 
-import { compter, marquerDecouverte, moinsDAnimations } from "./cabinet";
+import { apresAffichage, compter, marquerDecouverte, moinsDAnimations } from "./cabinet";
 
 /** Les pistes. Leur nom (et leur son) change avec le style : voir `Kit.pistes`. La voix n'existe qu'en pop. */
 export const PISTES = [
@@ -386,21 +386,23 @@ const accent = (pas: number, temps: number, croche: number, double: number) =>
 const attendre = (ms: number) => new Promise<void>((ok) => setTimeout(ok, ms));
 
 /** Crée le moteur sonore (un contexte peut être fourni, par exemple pour un rendu hors ligne). */
-export function creerMoteur(contexte?: BaseAudioContext) {
-  let ctx = contexte as AudioContext;
-  if (!ctx) {
-    // Safari : jouer même si le téléphone est en mode silencieux
-    const session = (navigator as unknown as { audioSession?: { type: string } }).audioSession;
-    if (session) {
-      try {
-        session.type = "playback";
-      } catch {
-        /* tant pis */
-      }
+/** Le contexte audio, ouvert pendant le geste (Safari n'autorise le son qu'à ce moment-là) */
+export function ouvrirContexte() {
+  // Safari : jouer même si le téléphone est en mode silencieux
+  const session = (navigator as unknown as { audioSession?: { type: string } }).audioSession;
+  if (session) {
+    try {
+      session.type = "playback";
+    } catch {
+      /* tant pis */
     }
-    const Ctx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-    ctx = new Ctx({ latencyHint: "interactive" });
   }
+  const Ctx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+  return new Ctx({ latencyHint: "interactive" });
+}
+
+export function creerMoteur(contexte?: BaseAudioContext) {
+  const ctx = (contexte ?? ouvrirContexte()) as AudioContext;
 
   const filtre = (type: BiquadFilterType, freq: number, q = 0.7, gain = 0) => {
     const f = ctx.createBiquadFilter();
@@ -464,11 +466,16 @@ export function creerMoteur(contexte?: BaseAudioContext) {
         d[Math.floor(tr * sr)] += (Math.random() < 0.5 ? -1 : 1) * 0.55 * Math.exp(-tr * 16);
       }
       let sombre = 0;
-      for (let i = Math.floor(0.018 * sr); i < n; i++) {
+      const debut = Math.floor(0.018 * sr);
+      // exp(-5t) tenu à jour par multiplication (même courbe, bien plus rapide qu'un Math.exp par échantillon)
+      const pente = Math.exp(-5 / sr);
+      let decroit = Math.exp((-5 * debut) / sr);
+      for (let i = debut; i < n; i++) {
         const t = i / sr;
         const lissage = 0.2 + 0.72 * (t / duree);
         sombre += (1 - lissage) * (Math.random() * 2 - 1 - sombre);
-        d[i] += sombre * Math.exp(-t * 5) * Math.min(1, (t - 0.018) / 0.03) * 0.6;
+        d[i] += sombre * decroit * Math.min(1, (t - 0.018) / 0.03) * 0.6;
+        decroit *= pente;
       }
     }
     salle.buffer = ir;
@@ -687,21 +694,38 @@ export function creerMoteur(contexte?: BaseAudioContext) {
   };
 
   // ---------- Les sons de synthèse (secours) ----------
-  const bruit = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
-  {
-    const d = bruit.getChannelData(0);
-    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-  }
-  const metal = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 2), ctx.sampleRate);
-  {
-    const d = metal.getChannelData(0);
-    const freqs = [205.3, 304.4, 369.6, 522.7, 540, 800].map((f) => f * 1.7);
-    for (let i = 0; i < d.length; i++) {
-      let s = 0;
-      for (const f of freqs) s += Math.sin((2 * Math.PI * f * i) / ctx.sampleRate) > 0 ? 1 : -1;
-      d[i] = s / 6 + (Math.random() * 2 - 1) * 0.25;
+  // Bruit et métal : fabriqués dans une tâche à part, juste après le reste
+  // (ou au premier son qui en a besoin), pour ne jamais bloquer un geste
+  let bruit: AudioBuffer | null = null;
+  const lireBruit = () => {
+    if (!bruit) {
+      bruit = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+      const d = bruit.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     }
-  }
+    return bruit;
+  };
+  let metal: AudioBuffer | null = null;
+  const lireMetal = () => {
+    if (!metal) {
+      metal = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 2), ctx.sampleRate);
+      const d = metal.getChannelData(0);
+      const freqs = [205.3, 304.4, 369.6, 522.7, 540, 800].map((f) => f * 1.7);
+      // six signaux carrés (le signe d'un sinus), calculés par leur phase : même son, sans Math.sin
+      const pas = freqs.map((f) => f / ctx.sampleRate);
+      for (let i = 0; i < d.length; i++) {
+        let s = 0;
+        for (const p of pas) {
+          const x = p * i;
+          s += x - Math.floor(x) < 0.5 ? 1 : -1;
+        }
+        d[i] = s / 6 + (Math.random() * 2 - 1) * 0.25;
+      }
+    }
+    return metal;
+  };
+  setTimeout(lireBruit, 0);
+  setTimeout(lireMetal, 0);
 
   // Les notes de synthèse, calculées à la demande puis gardées
   const memoire = new Map<string, AudioBuffer>();
@@ -727,7 +751,7 @@ export function creerMoteur(contexte?: BaseAudioContext) {
   };
   const source = (t: number, duree: number) => {
     const s = ctx.createBufferSource();
-    s.buffer = bruit;
+    s.buffer = lireBruit();
     s.start(t, Math.random() * 0.5);
     s.stop(t + duree);
     return s;
@@ -799,7 +823,7 @@ export function creerMoteur(contexte?: BaseAudioContext) {
       const g = ctx.createGain();
       env(g, t, fort ? 0.7 : 0.45, ouvert ? 0.3 : fort ? 0.06 : 0.045, 0.001);
       const s = ctx.createBufferSource();
-      s.buffer = metal;
+      s.buffer = lireMetal();
       s.connect(filtre("bandpass", 10000, 0.9)).connect(filtre("highpass", 7000)).connect(g).connect(tr.hat);
       s.start(t, Math.random() * 1.5);
       s.stop(t + 0.35);
@@ -808,7 +832,7 @@ export function creerMoteur(contexte?: BaseAudioContext) {
       const g = ctx.createGain();
       env(g, t, 0.3, 1.8, 0.002);
       const s = ctx.createBufferSource();
-      s.buffer = metal;
+      s.buffer = lireMetal();
       s.connect(filtre("highpass", 4200)).connect(g).connect(tr.crash);
       s.start(t, Math.random() * 0.2);
       s.stop(t + 1.9);
@@ -1289,18 +1313,36 @@ export function demarrerPlatine() {
   );
 
   // ---------- Son ----------
+  let contexteAudio: AudioContext | null = null;
+  let fabrication: Promise<Moteur | null> | null = null;
   const reveiller = async () => {
     if (!moteur) {
-      try {
-        moteur = creerMoteur();
-        moteur.reglerEcho(dureePas());
-      } catch {
-        dire("Votre navigateur ne peut pas jouer de son ici, désolé.");
-        return null;
+      if (!fabrication) {
+        try {
+          // ouvert tout de suite, pendant le geste ; les instruments sont fabriqués juste après l'affichage
+          contexteAudio = ouvrirContexte();
+          contexteAudio.resume().catch(() => {});
+        } catch {
+          dire("Votre navigateur ne peut pas jouer de son ici, désolé.");
+          return null;
+        }
+        fabrication = apresAffichage().then(() => {
+          try {
+            moteur = creerMoteur(contexteAudio!);
+            moteur.reglerEcho(dureePas());
+            return moteur;
+          } catch {
+            dire("Votre navigateur ne peut pas jouer de son ici, désolé.");
+            fabrication = null;
+            return null;
+          }
+        });
       }
+      if (!(await fabrication)) return null;
     }
-    if (moteur.ctx.state !== "running") await moteur.ctx.resume().catch(() => {});
-    return moteur;
+    const m = moteur!;
+    if (m.ctx.state !== "running") await m.ctx.resume().catch(() => {});
+    return m;
   };
 
   /** Entendre une case qu'on vient d'allumer */
@@ -1389,21 +1431,28 @@ export function demarrerPlatine() {
 
   const demarrer = async () => {
     if (joue || accordage) return;
-    const m = await reveiller();
-    if (!m || joue || accordage) return;
-    // Premier « Lecture » : on va chercher les instruments enregistrés (jamais avant)
-    sonsDemandes = true;
-    if (!m.pret(kit)) {
-      const jeton = (accordage = Date.now());
+    // Rien n'est prêt : « Accordage… » s'affiche dès le geste, avant de fabriquer les instruments
+    const jeton = !moteur || !moteur.pret(kit) ? (accordage = Date.now()) : 0;
+    if (jeton) {
       lecture.setAttribute("aria-busy", "true");
       racine.classList.add("platine--accorde");
       texteLecture.textContent = "Accordage…";
+    }
+    const m = await reveiller();
+    if (jeton && accordage !== jeton) return; // « Lecture » touché de nouveau : on annule
+    if (!m || joue || (!jeton && accordage)) {
+      if (jeton) finAccordage();
+      return;
+    }
+    // Premier « Lecture » : on va chercher les instruments enregistrés (jamais avant)
+    sonsDemandes = true;
+    if (!m.pret(kit)) {
       dire("Accordage des instruments…");
       const charges = await Promise.race([m.charger(kit), attendre(7000).then(() => false)]);
       if (accordage !== jeton) return; // « Lecture » touché de nouveau : on annule
-      finAccordage();
       if (!charges && !m.pret(kit)) dire("Les instruments arrivent : la platine joue ses sons de synthèse en attendant.");
     }
+    if (jeton) finAccordage();
     joue = true;
     pas = 0;
     mesure = 0;
