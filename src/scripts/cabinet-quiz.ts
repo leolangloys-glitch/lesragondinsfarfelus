@@ -2,7 +2,7 @@
 // passe le téléphone), puis un portrait et une image à partager en story.
 // Les réponses et les prénoms restent dans la page : rien n'est envoyé.
 
-import { attendre, compter, decouvertes, marquerDecouverte, moinsDAnimations } from "./cabinet";
+import { attendre, compter, decouvertes, marquerDecouverte, moinsDAnimations, partagerImage } from "./cabinet";
 import {
   nomComplet,
   nomTitre,
@@ -351,24 +351,16 @@ export function demarrerQuiz() {
       dire("L'image se maquille encore : réessayez dans une seconde.");
       return;
     }
-    const fichier = new File([image.blob], image.nom, { type: image.blob.type });
     compter("quiz-partage-image");
-    if (navigator.canShare?.({ files: [fichier] })) {
-      try {
-        await navigator.share({ files: [fichier], title: "Quel festivalier es-tu ?", text: `${image.texte} ${lienPartage}` });
-        return;
-      } catch (e) {
-        if ((e as DOMException).name === "AbortError") return;
-      }
-    }
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(image.blob);
-    a.download = image.nom;
-    document.body.append(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-    dire("Image téléchargée : publiez-la en story !");
+    await partagerImage({
+      blob: image.blob,
+      nom: image.nom,
+      titre: "Quel festivalier es-tu ?",
+      texte: image.texte,
+      lien: lienPartage,
+      intitule: "Votre carte est prête",
+      alt: "Votre carte de festivalier en format story",
+    });
   });
 
   $("[data-partager-lien]").addEventListener("click", async () => {

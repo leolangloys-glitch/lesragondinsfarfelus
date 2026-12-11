@@ -348,7 +348,7 @@ const collection = {
 </Base>
 
 <script>
-  import { decouvertes, moinsDAnimations, nombreCartes, poussiereDOr } from "../../scripts/cabinet";
+  import { decouvertes, moinsDAnimations, nombreCartes, partagerImage, poussiereDOr } from "../../scripts/cabinet";
   import { creerRideaux } from "../../scripts/cabinet-rideaux";
   import { curiosites } from "../../data/cabinet";
 
@@ -466,24 +466,15 @@ const collection = {
       direTiroir("L'image n'a pas pu être préparée : réessayez dans un instant.");
       return;
     }
-    const fichier = new File([blob], "ragondins-farfelus-carte-legendaire.jpg", { type: blob.type });
-    const texte = "J'ai ouvert les six vitrines et le tiroir secret du cabinet des Ragondins Farfelus. Et toi ?";
-    if (navigator.canShare?.({ files: [fichier] })) {
-      try {
-        await navigator.share({ files: [fichier], title: "La carte légendaire", text: `${texte} ${location.origin}/cabinet/` });
-        return;
-      } catch (e) {
-        if ((e as DOMException).name === "AbortError") return;
-      }
-    }
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = fichier.name;
-    document.body.append(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-    direTiroir("Image téléchargée : publiez-la en story !");
+    await partagerImage({
+      blob,
+      nom: "ragondins-farfelus-carte-legendaire.jpg",
+      titre: "La carte légendaire",
+      texte: "J'ai ouvert les six vitrines et le tiroir secret du cabinet des Ragondins Farfelus. Et toi ?",
+      lien: `${location.origin}/cabinet/`,
+      intitule: "Votre carte légendaire",
+      alt: "La carte légendaire « Le Passe-Miroir » en format story",
+    });
   });
 
   // Fond d'écran secret : ciel de la graphiste, logo, date (1080 × 1920)
@@ -542,11 +533,13 @@ const collection = {
     await peindreFond(grand);
     grand.toBlob((blob) => {
       if (!blob) return;
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = "fond-ecran-ragondins-farfelus.png";
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      void partagerImage({
+        blob,
+        nom: "fond-ecran-ragondins-farfelus.png",
+        titre: "Fond d'écran Les Ragondins Farfelus",
+        intitule: "Votre fond d'écran",
+        alt: "Le fond d'écran du festival : le ciel étoilé, le logo et les dates",
+      });
     }, "image/png");
   });
 
