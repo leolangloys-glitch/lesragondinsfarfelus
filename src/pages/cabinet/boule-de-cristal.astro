@@ -9,6 +9,7 @@ import Curiosite from "../../layouts/Curiosite.astro";
 import Boule from "../../components/cabinet/boule-de-cristal/Boule.astro";
 import SymboleSigne from "../../components/cabinet/boule-de-cristal/SymboleSigne.astro";
 import Decouverte from "../../components/cabinet/Decouverte.astro";
+import Carte from "../../components/cabinet/carte/Carte.astro";
 import type { Question } from "../../components/Faq.astro";
 import { SITE, festival } from "../../data/site";
 import { MOIS, signes } from "../../data/horoscope";
@@ -21,7 +22,6 @@ const rubriques = [
   { id: "energie", nom: "Énergie" },
   { id: "chance", nom: "Chance" },
 ];
-const ETOILE = "M10 1.6l2.5 5.4 5.9.7-4.4 4 1.2 5.8L10 14.6l-5.2 2.9L6 11.7l-4.4-4 5.9-.7z";
 
 const questions: Question[] = [
   {
@@ -144,48 +144,26 @@ const horoscope = {
         </details>
       </div>
 
-      <!-- ===== Carte du résultat : bloc autonome (balisage ici, styles « carte du résultat »
-           plus bas, remplie par remplir() dans cabinet-boule.ts), facile à remplacer ===== -->
+      <!-- ===== Carte du résultat : la carte à collectionner du signe (Arcanes du zodiaque,
+           components/cabinet/carte), remplie par remplir() dans cabinet-boule.ts, et la
+           lecture complète à côté. Styles « carte du résultat » plus bas. ===== -->
       <article class="horoscope" data-horoscope aria-labelledby="horoscope-titre" hidden>
-        <header class="horoscope__tete">
-          <span class="horoscope__medaille" data-h-symbole></span>
-          <div>
-            <h2 class="horoscope__titre" id="horoscope-titre" tabindex="-1">
-              <span class="horoscope__sur">Horoscope du jour</span>
-              <span class="horoscope__signe" data-h-nom></span>
-            </h2>
-            <p class="horoscope__date">
-              <span data-h-date></span>
-              <span class="horoscope__periode" data-h-periode></span>
-            </p>
-          </div>
-        </header>
+        <p class="horoscope__sur">Horoscope du jour · <span data-h-date></span></p>
 
-        <ul class="jauges">
+        <div class="horoscope__carte">
+          <Carte id="horoscope-titre" focus avant="Horoscope du jour : " />
+        </div>
+
+        <dl class="lecture">
           {
             rubriques.map((r) => (
-              <li class="jauge" data-rubrique={r.id}>
-                <p class="jauge__tete">
-                  <span class="jauge__nom">{r.nom}</span>
-                  <span class="etoiles" aria-hidden="true">
-                    {[0, 1, 2, 3, 4].map(() => (
-                      <svg viewBox="0 0 20 20" focusable="false">
-                        <path d={ETOILE} />
-                      </svg>
-                    ))}
-                  </span>
-                  <span class="sr-only" data-note></span>
-                </p>
-                <p class="jauge__texte" data-texte-rubrique></p>
-              </li>
+              <div class="lecture__ligne">
+                <dt>{r.nom}</dt>
+                <dd data-texte-rubrique={r.id} />
+              </div>
             ))
           }
-        </ul>
-
-        <div class="conseil">
-          <p class="horoscope__etiquette">Le conseil de la voyante</p>
-          <p class="conseil__texte" data-h-conseil></p>
-        </div>
+        </dl>
 
         <dl class="talismans">
           <div class="talisman">
@@ -206,14 +184,15 @@ const horoscope = {
         <p class="compte" data-h-compte></p>
 
         <div class="voyance__fin">
-          <button class="bouton-laiton bouton-laiton--rose" type="button" data-partager-image>Partager mon horoscope</button>
+          <button class="bouton-laiton bouton-laiton--rose" type="button" data-partager-image>Partager ma carte du jour</button>
           <button class="bouton-laiton bouton-laiton--discret" type="button" data-partager-lien>Envoyer à un ami</button>
           <a class="bouton-laiton" href="/billetterie/" data-goatcounter-click="clic-billetterie-boule">Voir les pass</a>
           <button class="lien-rejouer" type="button" data-changer>Changer de signe</button>
         </div>
-        <p class="horoscope__demain">Revenez demain&nbsp;: votre horoscope change chaque jour.</p>
+        <p class="horoscope__demain">Revenez demain&nbsp;: votre carte du jour change chaque jour.</p>
         <p class="voyance__statut" role="status" data-statut></p>
       </article>
+
       <!-- ===== Fin de la carte du résultat ===== -->
 
       <Decouverte />
@@ -611,8 +590,7 @@ const horoscope = {
       0 0 22px rgba(255, 160, 203, 0.35);
   }
 
-  .signe__medaille,
-  .horoscope__medaille {
+  .signe__medaille {
     display: grid;
     place-items: center;
     flex: none;
@@ -758,20 +736,10 @@ const horoscope = {
     display: none;
   }
 
-  /* ---------- L'horoscope : la carte du résultat (bloc remplaçable) ---------- */
+  /* ---------- L'horoscope : la carte du résultat ---------- */
   .horoscope {
     display: grid;
-    gap: 1rem;
-    padding: clamp(1rem, 3.5vw, 1.6rem);
-    border-radius: 1.4rem;
-    background:
-      radial-gradient(90% 50% at 50% 0%, rgba(255, 220, 160, 0.1), transparent 70%),
-      linear-gradient(180deg, rgba(5, 40, 37, 0.94), rgba(2, 22, 20, 0.94));
-    box-shadow:
-      inset 0 0 0 1px rgba(216, 179, 106, 0.6),
-      inset 0 0 0 5px rgba(2, 22, 20, 0.9),
-      inset 0 0 0 6px rgba(216, 179, 106, 0.22),
-      0 24px 50px rgba(0, 0, 0, 0.45);
+    gap: 1.1rem;
     animation: horoscope-entre 0.8s var(--ease-magie) both;
   }
 
@@ -780,39 +748,6 @@ const horoscope = {
       opacity: 0;
       transform: translateY(14px);
     }
-  }
-
-  .horoscope__tete {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-  }
-
-  .horoscope__medaille {
-    width: clamp(3.8rem, 14vw, 4.6rem);
-  }
-
-  .horoscope__medaille .symbole-signe {
-    width: 62%;
-    height: 62%;
-    filter: drop-shadow(0 0 4px rgba(255, 214, 150, 0.55));
-  }
-
-  .horoscope__titre {
-    display: grid;
-    gap: 0.15rem;
-    margin: 0;
-    font: inherit;
-  }
-
-  .horoscope__titre:focus {
-    outline: none;
-  }
-
-  .horoscope__titre:focus-visible {
-    outline: 3px solid var(--rose);
-    outline-offset: 4px;
-    border-radius: 0.3rem;
   }
 
   .horoscope__sur,
@@ -824,126 +759,62 @@ const horoscope = {
     color: var(--rose);
   }
 
-  .horoscope__signe {
-    font-family: var(--font-titre);
-    font-weight: 600;
-    font-size: clamp(1.9rem, 6.5vw, 2.5rem);
-    font-variation-settings:
-      "SOFT" 100,
-      "WONK" 1;
-    line-height: 1.02;
-    color: var(--laiton-clair);
+  .horoscope__sur {
+    text-align: center;
   }
 
-  .horoscope__date {
+  .horoscope__carte {
     display: grid;
-    margin: 0.3rem 0 0;
-    font-size: 0.93rem;
-    line-height: 1.35;
-    color: var(--creme-doux);
+    justify-items: center;
+    --carte-l: min(100%, 21rem);
   }
 
-  .horoscope__periode {
-    font-size: 0.82rem;
-    opacity: 0.85;
+  /* La lecture complète, sous la carte : des filets, comme une page imprimée */
+  .lecture {
+    margin: 0.5rem 0 0;
+    border-top: 1px solid rgba(216, 179, 106, 0.4);
   }
 
-  .jauges {
+  .lecture__ligne {
     display: grid;
-    gap: 0.7rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
+    grid-template-columns: 5.4rem minmax(0, 1fr);
+    gap: 0.15rem 1rem;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid rgba(216, 179, 106, 0.4);
   }
 
-  .jauge {
-    padding: 0.8rem 1rem 0.85rem;
-    border-radius: 1rem;
-    background: rgba(255, 255, 255, 0.035);
-    box-shadow: inset 0 0 0 1px rgba(216, 179, 106, 0.26);
-  }
-
-  .jauge__tete {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.6rem;
-    margin: 0 0 0.35rem;
-  }
-
-  .jauge__nom {
-    font: 700 0.8rem/1.2 var(--font-texte);
+  .lecture dt {
+    font: 700 0.76rem/1.9 var(--font-texte);
     letter-spacing: 0.15em;
     text-transform: uppercase;
     color: var(--laiton-clair);
   }
 
-  .etoiles {
-    display: inline-flex;
-    gap: 0.18rem;
-  }
-
-  .etoiles svg {
-    display: block;
-    width: 1.1rem;
-    height: 1.1rem;
-    fill: rgba(216, 179, 106, 0.12);
-    stroke: rgba(216, 179, 106, 0.6);
-    stroke-width: 1.1;
-    stroke-linejoin: round;
-  }
-
-  .etoiles .etoile--pleine {
-    fill: #ecc77c;
-    stroke: #fbeec4;
-    filter: drop-shadow(0 0 4px rgba(255, 214, 150, 0.6));
-  }
-
-  .jauge__texte {
+  .lecture dd {
     margin: 0;
     line-height: 1.45;
     color: var(--creme);
   }
 
-  .conseil,
-  .avenir {
-    display: grid;
-    gap: 0.4rem;
-    padding: 0.95rem 1.1rem;
-    border-radius: 1rem;
-  }
-
-  .conseil {
-    background:
-      radial-gradient(120% 140% at 0% 0%, rgba(255, 160, 203, 0.16), transparent 60%),
-      rgba(2, 22, 20, 0.55);
-    box-shadow: inset 0 0 0 1px rgba(255, 160, 203, 0.42);
-  }
-
-  .conseil__texte,
-  .avenir__texte {
-    margin: 0;
-    font-family: var(--font-titre);
-    font-style: italic;
-    font-size: clamp(1.04rem, 2.6vw, 1.16rem);
-    line-height: 1.45;
-    color: var(--creme);
+  @media (max-width: 23rem) {
+    .lecture__ligne {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
 
   .talismans {
     display: grid;
     grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
-    gap: 0.7rem;
+    gap: 1rem;
     margin: 0;
+    padding-bottom: 0.9rem;
+    border-bottom: 1px solid rgba(216, 179, 106, 0.4);
   }
 
   .talisman {
     display: grid;
     align-content: start;
     gap: 0.35rem;
-    padding: 0.8rem 1rem;
-    border-radius: 1rem;
-    box-shadow: inset 0 0 0 1px rgba(216, 179, 106, 0.32);
   }
 
   .talisman dd {
@@ -955,39 +826,46 @@ const horoscope = {
   }
 
   .talisman--nombre {
-    justify-items: center;
-    text-align: center;
+    justify-items: end;
+    text-align: right;
   }
 
   .talisman--nombre dd {
     font-size: 2.2rem;
     font-weight: 600;
     line-height: 1;
+    font-variant-numeric: tabular-nums;
     color: var(--laiton-clair);
   }
 
   .avenir {
-    background:
-      radial-gradient(120% 140% at 100% 0%, rgba(255, 220, 160, 0.14), transparent 60%),
-      rgba(2, 22, 20, 0.55);
-    box-shadow: inset 0 0 0 1px rgba(216, 179, 106, 0.5);
+    display: grid;
+    gap: 0.4rem;
   }
 
   .avenir .horoscope__etiquette {
     color: var(--laiton-clair);
   }
 
+  .avenir__texte {
+    margin: 0;
+    font-family: var(--font-titre);
+    font-style: italic;
+    font-size: clamp(1.04rem, 2.6vw, 1.16rem);
+    line-height: 1.45;
+    color: var(--creme);
+  }
+
   .compte {
     justify-self: center;
     margin: 0;
-    padding: 0.55rem 1.3rem;
-    border-radius: 999px;
+    padding: 0.5rem 1.2rem;
+    border: 1.5px solid var(--rose);
+    border-radius: 0.3rem;
     font: 700 1rem/1.2 var(--font-texte);
-    letter-spacing: 0.02em;
+    letter-spacing: 0.04em;
     text-align: center;
-    color: #3a0b22;
-    background: linear-gradient(180deg, #ffe1ee, #ffa0cb 55%, #e283ae);
-    box-shadow: 0 6px 18px rgba(255, 160, 203, 0.3);
+    color: var(--rose);
   }
 
   .horoscope__demain {
