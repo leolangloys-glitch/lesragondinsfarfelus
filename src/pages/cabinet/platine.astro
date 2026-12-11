@@ -309,6 +309,7 @@ import Decouverte from "../../components/cabinet/Decouverte.astro";
     gap: 0.1rem;
     min-height: 4.6rem;
     padding: 0.55rem 0.35rem;
+    overflow-wrap: break-word;
     border: 0;
     border-radius: 0.9rem;
     color: var(--creme);
@@ -429,11 +430,14 @@ import Decouverte from "../../components/cabinet/Decouverte.astro";
     }
   }
 
+  /* Le tempo : titre et valeur sur une ligne (ou deux si le texte est très
+     espacé ou très grand), le curseur dessous */
   .tempo {
     flex: 1;
-    display: grid;
-    grid-template-columns: auto 1fr;
+    display: flex;
+    flex-wrap: wrap;
     align-items: center;
+    justify-content: space-between;
     gap: 0.2rem 0.6rem;
     min-width: 0;
   }
@@ -447,16 +451,16 @@ import Decouverte from "../../components/cabinet/Decouverte.astro";
   }
 
   .tempo__valeur {
-    grid-row: 1;
-    grid-column: 2;
-    justify-self: end;
+    order: 1;
+    margin-left: auto;
     font-family: var(--font-titre);
     font-weight: 600;
     color: var(--laiton-clair);
   }
 
   .tempo__curseur {
-    grid-column: 1 / -1;
+    order: 2;
+    flex: 1 1 100%;
     width: 100%;
     height: 2.75rem;
     margin: 0;
@@ -682,6 +686,40 @@ import Decouverte from "../../components/cabinet/Decouverte.astro";
 
   .decouverte :global(a) {
     color: var(--rose);
+  }
+
+  /* Contraste élevé de Windows : dégradés et ombres disparaissent ; les cases
+     gardent un contour, la case jouée un double trait, le curseur du tempo
+     une piste et une poignée visibles (états allumés : global.css) */
+  @media (forced-colors: active) {
+    .pas.actif {
+      outline: 4px double CanvasText;
+      outline-offset: 1px;
+    }
+
+    .lecture__icone svg {
+      fill: currentColor;
+    }
+
+    .tempo__curseur::-webkit-slider-runnable-track {
+      border: 2px solid CanvasText;
+    }
+
+    .tempo__curseur::-moz-range-track {
+      border: 2px solid CanvasText;
+    }
+
+    .tempo__curseur::-webkit-slider-thumb {
+      forced-color-adjust: none;
+      background: ButtonText;
+      border: 2px solid Canvas;
+    }
+
+    .tempo__curseur::-moz-range-thumb {
+      forced-color-adjust: none;
+      background: ButtonText;
+      border: 2px solid Canvas;
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {

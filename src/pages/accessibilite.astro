@@ -1,0 +1,182 @@
+---
+// Déclaration d'accessibilité du site (sur le modèle du RGAA). Honnête : un
+// audit interne, non certifié. L'accessibilité du lieu (accès, stationnement,
+// sanitaires) reste sur la page Infos : rien n'est inventé ici.
+import Base from "../layouts/Base.astro";
+import EnTetePage from "../components/EnTetePage.astro";
+import ReglagesAffichage from "../components/ReglagesAffichage.astro";
+import { festival } from "../data/site";
+
+const contact = "contact@domainedebriquemault.com";
+const sujet = encodeURIComponent("Accessibilité du site : un problème");
+---
+
+<Base
+  titre="Déclaration d'accessibilité du site"
+  nomCourt="Accessibilité"
+  description="Accessibilité du site du festival Les Ragondins Farfelus (Loiret) : ce qui a été testé, réglages d'affichage, limites connues, contact et recours."
+>
+  <EnTetePage
+    surtitre="Accessibilité numérique"
+    titre="Déclaration d'accessibilité"
+    intro="Musique, magie et curiosités : le site doit pouvoir se parcourir au clavier, avec un lecteur d'écran, en grands caractères ou sans animations. Voici ce que nous avons vérifié, et ce qui reste à améliorer."
+  />
+
+  <section class="section fond-nuit">
+    <div class="contenu texte-long">
+      <h2>Notre engagement</h2>
+      <p>
+        L'association {festival.editeur}, qui organise le festival, veut que son site soit utilisable par
+        toutes et tous, quels que soient l'appareil, la façon de naviguer ou le handicap. Cette déclaration
+        concerne le site <strong>lesragondinsfarfelus.com</strong>, toutes ses pages comprises, y compris le cabinet
+        de curiosités.
+      </p>
+
+      <h2>État de conformité</h2>
+      <p>
+        Le site n'a <strong>pas encore été audité par un organisme extérieur</strong> selon le référentiel
+        général d'amélioration de l'accessibilité (RGAA 4.1)&nbsp;: il n'a donc pas de taux de conformité
+        officiel. Nous avons mené un <strong>audit interne, non certifié</strong>, en décembre 2026, en
+        nous appuyant sur les règles internationales WCAG&nbsp;2.2 (niveaux A et AA, et une partie du
+        niveau AAA).
+      </p>
+
+      <h2>Ce que nous avons vérifié</h2>
+      <ul class="liste">
+        <li>
+          <strong>Toutes les pages, à chaque étape</strong>&nbsp;: menu ouvert, visionneuse de photos,
+          formulaires avec erreurs, entrée par le miroir et chaque étape des six curiosités du cabinet.
+          Aucune erreur détectée par l'outil axe-core, note de 100 sur 100 en accessibilité avec
+          Lighthouse.
+        </li>
+        <li>
+          <strong>Clavier</strong>&nbsp;: tout se fait sans souris, le focus est toujours visible et
+          revient au bon endroit (fermeture du menu ou de la visionneuse, pages du grimoire…).
+        </li>
+        <li>
+          <strong>Lecteurs d'écran</strong>&nbsp;: chaque bouton a un nom et un état (appuyé, coché,
+          ouvert), chaque résultat est annoncé (horoscope, quiz, tour de cartes, boutique). Vérifié
+          sur l'arbre d'accessibilité du navigateur.
+        </li>
+        <li>
+          <strong>Couleurs et contrastes</strong>&nbsp;: tous les textes atteignent le niveau AA. Le
+          texte courant (crème sur vert) dépasse même le niveau AAA (contraste de 11 pour 1). Le
+          mode «&nbsp;contraste élevé&nbsp;» de Windows et le réglage «&nbsp;contraste
+          renforcé&nbsp;» des appareils sont pris en charge.
+        </li>
+        <li>
+          <strong>Grands caractères</strong>&nbsp;: zoom à 200&nbsp;% et 400&nbsp;% (écran de
+          320&nbsp;px), espacement du texte agrandi (WCAG 1.4.12)&nbsp;: rien n'est coupé, pas de
+          défilement horizontal.
+        </li>
+        <li>
+          <strong>Tailles de toucher</strong>&nbsp;: chaque bouton et chaque lien mesure au moins
+          24&nbsp;×&nbsp;24&nbsp;px, et 44&nbsp;px pour les actions principales.
+        </li>
+        <li>
+          <strong>Animations</strong>&nbsp;: elles s'arrêtent avec le réglage «&nbsp;réduire les
+          animations&nbsp;» de l'appareil ou avec le bouton ci-dessous.
+        </li>
+      </ul>
+      <p>
+        Outils utilisés&nbsp;: axe-core, Lighthouse, Playwright et Chromium (émulation du contraste élevé,
+        du contraste renforcé et des animations réduites), relevé de l'arbre d'accessibilité,
+        navigation au clavier, zoom et espacement du texte.
+      </p>
+
+      <h2>Vos réglages d'affichage</h2>
+      <p>
+        Ces deux boutons agissent sur tout le site, comme les réglages de votre appareil, et votre
+        choix est gardé dans votre navigateur. Ils sont aussi en bas de chaque page.
+      </p>
+      <ReglagesAffichage titre="Réglages d'affichage" titreVisible={false} class="declaration__reglages" />
+
+      <h2>Limites connues et solutions</h2>
+      <ul class="liste">
+        <li>
+          <strong>Aucun test par des personnes qui utilisent un lecteur d'écran au quotidien</strong>
+          (NVDA, JAWS, VoiceOver, TalkBack). C'est la prochaine étape&nbsp;: vos retours sont précieux.
+        </li>
+        <li>
+          <strong>Couleurs du festival</strong>&nbsp;: le rose et le doré sur fond vert sont lisibles
+          (niveau AA), sans atteindre le niveau AAA. Le bouton «&nbsp;Contraste renforcé&nbsp;» les
+          éclaircit.
+        </li>
+        <li>
+          <strong>Effets visuels</strong>&nbsp;: l'eau du miroir, les rideaux, la poussière d'or et les
+          reflets des cartes sont décoratifs. Ils disparaissent avec «&nbsp;Réduire les
+          animations&nbsp;», sans rien enlever au contenu.
+        </li>
+        <li>
+          <strong>Le tour de cartes</strong> demande de suivre une carte de place en place. Avec un
+          lecteur d'écran, les cartes forment un tableau de quatre rangées et chaque consigne est lue
+          à voix haute&nbsp;; le tour reste plus facile à vivre à deux.
+        </li>
+        <li>
+          <strong>La platine</strong> sert à composer de la musique&nbsp;: elle se joue au clavier et
+          chaque case annonce son état, mais le résultat est sonore.
+        </li>
+        <li>
+          <strong>Vidéos</strong>&nbsp;: les courtes vidéos des bénévoles sont muettes et
+          illustratives. Les vidéos YouTube dépendent des sous-titres proposés par YouTube.
+        </li>
+        <li>
+          <strong>Services extérieurs</strong>&nbsp;: billetterie, recharge cashless, inscription à la
+          newsletter (Brevo), Instagram, YouTube et Spotify ont leur propre niveau d'accessibilité,
+          sur lequel nous n'avons pas la main. En cas de difficulté, écrivez-nous&nbsp;: nous vous
+          aidons par e-mail.
+        </li>
+      </ul>
+
+      <h2>Accessibilité du festival</h2>
+      <p>
+        Entrée, accompagnement, chiens d'assistance&nbsp;: les informations sur le lieu sont sur la
+        page{" "}
+        <a href="/infos/#accessibilite">Infos pratiques, rubrique Accessibilité</a>.
+      </p>
+
+      <h2>Un problème&nbsp;? Dites-le-nous</h2>
+      <p>
+        Une page, un bouton ou un contenu vous reste inaccessible&nbsp;? Écrivez-nous en décrivant la
+        page et la difficulté&nbsp;: nous vous répondons et vous transmettons l'information sous une
+        autre forme, puis nous corrigeons le site.
+      </p>
+      <p>
+        <a href={`mailto:${contact}?subject=${sujet}`}>{contact}</a>
+      </p>
+
+      <h2>Voies de recours</h2>
+      <p>
+        Si vous nous avez signalé un défaut d'accessibilité sans obtenir de réponse satisfaisante,
+        vous pouvez saisir le Défenseur des droits&nbsp;:
+      </p>
+      <ul class="liste">
+        <li>
+          par le{" "}
+          <a href="https://formulaire.defenseurdesdroits.fr/" rel="noopener" target="_blank">formulaire en ligne du Défenseur des droits<span class="sr-only"> (nouvel onglet)</span></a>&nbsp;;
+        </li>
+        <li>
+          auprès d'un{" "}
+          <a href="https://www.defenseurdesdroits.fr/carte-des-delegues" rel="noopener" target="_blank">délégué près de chez vous<span class="sr-only"> (nouvel onglet)</span></a>&nbsp;;
+        </li>
+        <li>
+          par courrier, gratuitement, sans timbre&nbsp;: Défenseur des droits, Libre réponse 71120,
+          75342 Paris CEDEX 07.
+        </li>
+      </ul>
+
+      <p class="declaration__date">Déclaration établie le 11 décembre 2026.</p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .declaration__reglages {
+    margin-top: 1.25rem;
+  }
+
+  .declaration__date {
+    margin-top: 2.5rem;
+    font-size: 0.95rem;
+  }
+</style>

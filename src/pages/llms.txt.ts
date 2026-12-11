@@ -99,6 +99,7 @@ ${[
     page("Édition 2026", "/edition-2026/", "retour sur la 1re édition, photos, aftermovie"),
     page("Le cabinet de curiosités", "/cabinet/", "platine, tour de cartes en ligne (« La prédiction scellée », d'après une expérience du mentaliste Antoine Langloys), quiz « Quel festivalier es-tu ? », horoscope du jour de la boule de cristal, légende du festival et boutique"),
     page("Les newsletters", "/lettres/"),
+    page("Accessibilité", "/accessibilite/", `déclaration d'accessibilité du site (audit interne, non certifié), réglages « Réduire les animations » et « Contraste renforcé », contact et recours ; l'accessibilité du lieu est sur ${SITE}/infos/#accessibilite`),
   ].join("\n")}
 
 ## Optional

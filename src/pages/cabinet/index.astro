@@ -7,6 +7,7 @@ import Base from "../../layouts/Base.astro";
 import Objet from "../../components/cabinet/Objet.astro";
 import Faq, { type Question } from "../../components/Faq.astro";
 import Carte from "../../components/cabinet/carte/Carte.astro";
+import ReglagesAffichage from "../../components/ReglagesAffichage.astro";
 import { CLE_DECOUVERTES, curiosites } from "../../data/cabinet";
 import { TOTAL_CARTES } from "../../data/collection";
 import { SITE, faqSchema, festival } from "../../data/site";
@@ -92,7 +93,12 @@ const collection = {
         // /cabinet/<curiosité>/ sur le site, cabinet--<curiosité>.html dans l'aperçu
         depuisCuriosite = ref.origin === location.origin && /\/cabinet\/.+|\/cabinet--/.test(ref.pathname);
       } catch (e) {}
-      if (!retour && !depuisCuriosite && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      if (
+        !retour &&
+        !depuisCuriosite &&
+        !matchMedia("(prefers-reduced-motion: reduce)").matches &&
+        document.documentElement.dataset.mouvement !== "reduit"
+      ) {
         document.documentElement.classList.add("rideaux-fermes");
         var l = document.createElement("link");
         l.rel = "preload";
@@ -171,6 +177,7 @@ const collection = {
       <button class="bouton-laiton rideaux__bouton" type="button" data-ouvrir-rideaux>
         Tirer les rideaux
       </button>
+      <ReglagesAffichage reglages={["mouvement"]} titre="Animations" titreVisible={false} compact class="rideaux__reglage" />
     </div>
   </div>
 
@@ -202,6 +209,7 @@ const collection = {
             <span class="piece__compte-album"><span data-compteur-cartes>0</span>/{TOTAL_CARTES}</span>
           </a>
         </p>
+        <ReglagesAffichage reglages={["mouvement"]} titre="Animations" titreVisible={false} compact class="piece__reglage" />
       </header>
 
       <div class="meuble">
@@ -391,7 +399,11 @@ const collection = {
       if (location.hash === "#tiroir") allerAuTiroir();
       else document.getElementById("titre-cabinet")?.focus({ preventScroll: true });
     };
-    rideaux.addEventListener("click", ouvrirRideaux);
+    rideaux.addEventListener("click", (e) => {
+      // le bouton « Réduire les animations » est posé sur les rideaux : il ne les ouvre pas
+      if ((e.target as Element).closest("[data-reglages]")) return;
+      ouvrirRideaux();
+    });
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") ouvrirRideaux();
     });
@@ -555,9 +567,10 @@ const collection = {
   if (toile) poussiereDOr(toile);
 
   // ----- Les objets suivent un peu la souris (ordinateur) -----
-  if (!moinsDAnimations() && matchMedia("(hover: hover)").matches) {
+  if (matchMedia("(hover: hover)").matches) {
     document.querySelectorAll<HTMLElement>(".vitrine").forEach((v) => {
       v.addEventListener("pointermove", (e) => {
+        if (moinsDAnimations()) return;
         const r = v.getBoundingClientRect();
         const x = (e.clientX - r.left) / r.width - 0.5;
         const y = (e.clientY - r.top) / r.height - 0.5;
