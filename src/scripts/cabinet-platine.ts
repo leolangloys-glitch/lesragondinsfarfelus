@@ -566,7 +566,7 @@ export function creerMoteur(contexte?: BaseAudioContext) {
     }),
   };
 
-  // Écho (synthé du vendredi)
+  // Écho (synthé de l'électro)
   const echo = ctx.createDelay(2);
   const retour = ctx.createGain();
   retour.gain.value = 0.32;
@@ -874,7 +874,7 @@ export function creerMoteur(contexte?: BaseAudioContext) {
     },
   };
 
-  // ---------- Le vendredi : basse et synthé (toujours en synthèse), batterie FreePats ----------
+  // ---------- L'électro : basse et synthé (toujours en synthèse), batterie FreePats ----------
   const electro = {
     bass(t: number, midi: number, duree: number) {
       const g = ctx.createGain();
@@ -1138,7 +1138,7 @@ function surprise(kit: number): boolean[][] {
         case "hat":
           return kit === 0 ? (i % 4 === 2 ? tirage(0.95) : tirage(0.3)) : i % 2 === 0 ? tirage(0.9) : tirage(0.2);
         case "extra":
-          // clap (vendredi), cymbale (samedi), guitare (dimanche)
+          // clap (électro), cymbale (rock), guitare (pop)
           if (kit === 1) return i === 0 ? tirage(0.8) : false;
           if (kit === 2) return i % 2 === 0 ? tirage(0.85) : tirage(0.1);
           return i === 4 || i === 12 ? tirage(0.9) : tirage(0.04);
