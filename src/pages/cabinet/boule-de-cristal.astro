@@ -1,7 +1,7 @@
 ---
 // Vitrine IV : la boule de cristal, l'horoscope du jour de la voyante. On
 // choisit son signe (ou on donne son jour de naissance), la boule se trouble
-// et lit l'horoscope du jour : amour, énergie, chance, conseil, porte-bonheur,
+// et lit l'horoscope du jour : rencontres, musique, magie, conseil, porte-bonheur,
 // nombre fétiche et avenir au festival. Il change chaque jour (heure de
 // Paris), le même pour tous les visiteurs d'un même signe. Données et calcul :
 // src/data/horoscope.ts ; scène : src/scripts/cabinet-boule.ts.
@@ -18,15 +18,15 @@ const slug = "boule-de-cristal";
 const ABREGES = ["janv.", "févr.", "mars", "avril", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
 const court = ([m, j]: [number, number]) => `${j === 1 ? "1er" : j} ${ABREGES[m - 1]}`;
 const rubriques = [
-  { id: "amour", nom: "Amour" },
-  { id: "energie", nom: "Énergie" },
-  { id: "chance", nom: "Chance" },
+  { id: "rencontres", nom: "Rencontres" },
+  { id: "musique", nom: "Musique" },
+  { id: "magie", nom: "Magie" },
 ];
 
 const questions: Question[] = [
   {
     q: "Comment la boule de cristal choisit-elle mon horoscope du jour ?",
-    r: "Chaque jour à minuit (heure de Paris), la boule compose un nouvel horoscope pour chacun des douze signes&nbsp;: amour, énergie et chance notés sur cinq étoiles, le conseil de la voyante, un porte-bonheur, un nombre fétiche et ce que le festival vous réserve. Tous les visiteurs d'un même signe lisent le même horoscope le même jour&nbsp;: comparez avec vos amis, puis revenez demain.",
+    r: "Chaque jour à minuit (heure de Paris), la boule compose un nouvel horoscope pour chacun des douze signes&nbsp;: rencontres, musique et magie notées de trois à cinq étoiles (la boule ne voit que du beau), le conseil de la voyante, un porte-bonheur, un nombre fétiche et ce que le festival vous réserve. Tous les visiteurs d'un même signe lisent le même horoscope le même jour&nbsp;: comparez avec vos amis, puis revenez demain.",
   },
   {
     q: "Faut-il croire à l'horoscope de la boule ?",
@@ -48,7 +48,7 @@ const horoscope = {
   "@id": `${SITE}/cabinet/${slug}/#horoscope`,
   name: "L'horoscope du jour de la boule de cristal des Ragondins Farfelus",
   description:
-    "Un horoscope du jour gratuit et humoristique pour les douze signes du zodiaque : amour, énergie et chance, conseil de la voyante, porte-bonheur, nombre fétiche et prédiction pour le festival de musique et de magie. Il change chaque jour.",
+    "Un horoscope du jour gratuit et humoristique pour les douze signes du zodiaque : rencontres, musique et magie, conseil de la voyante, porte-bonheur, nombre fétiche et prédiction pour le festival de musique et de magie. Il change chaque jour.",
   url: `${SITE}/cabinet/${slug}/`,
   genre: "Horoscope humoristique",
   inLanguage: "fr-FR",
@@ -209,7 +209,7 @@ const horoscope = {
   <h2>L'horoscope du jour gratuit de la boule de cristal</h2>
   <p>
     Chaque jour, la boule de cristal du cabinet de curiosités lit un horoscope du jour gratuit pour les douze signes du
-    zodiaque&nbsp;: amour, énergie et chance, le conseil de la voyante, un porte-bonheur et ce que le festival vous
+    zodiaque&nbsp;: rencontres, musique et magie, le conseil de la voyante, un porte-bonheur et ce que le festival vous
     réserve. Un jeu pour sourire en attendant le vrai festival de musique et de magie, les{" "}
     {festival.dates.affichage.toLowerCase()} au {festival.lieu.nom} (Loiret)&nbsp;:{" "}
     <a href="/programmation/">voir la programmation</a>.

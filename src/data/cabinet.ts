@@ -63,7 +63,7 @@ export const curiosites: Curiosite[] = [
     surtitre: "L'horoscope de la voyante",
     titreSeo: "Horoscope du jour : la boule de cristal",
     description:
-      "Choisissez votre signe : la boule de cristal des Ragondins Farfelus lit votre horoscope du jour (amour, énergie, chance) et votre avenir au festival.",
+      "Choisissez votre signe : la boule de cristal des Ragondins Farfelus lit votre horoscope du jour (rencontres, musique, magie) et votre avenir au festival.",
     numero: "IV",
   },
   {
