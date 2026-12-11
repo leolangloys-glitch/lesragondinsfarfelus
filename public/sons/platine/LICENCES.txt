@@ -91,3 +91,18 @@ transposées d'un demi-ton au plus).
 Modifications : filtre passe-haut à 45 Hz, coupées à 2,2 s avec fondu, niveaux
 rapprochés d'une note à l'autre, puis traitements communs.
 Crédit affiché sur la page de la platine et dans les mentions légales du site.
+
+
+voix.mp3
+--------
+« Singing Scale - A Major », mooncubedesign (Freesound, son n° 442571) : une
+chanteuse chante sur « ah » les notes la, si, do dièse, ré et mi, en montant
+puis en descendant.
+Licence : CC0 1.0 (domaine public), https://creativecommons.org/publicdomain/zero/1.0/
+Source : https://freesound.org/people/mooncubedesign/sounds/442571/
+Sons utilisés : les neuf notes chantées.
+Modifications : filtre passe-haut à 90 Hz ; chaque note recalée à la note juste
+et transposée de trois demi-tons au plus (sol 3, la 3, si 3, do 4, ré 4, mi 4,
+fa 4, sol 4) par superposition de périodes (TD-PSOLA, le timbre de la voix est
+gardé) ; légère compression ; coupées à 0,95 s avec fondu ; niveaux égalisés ;
+puis traitements communs.

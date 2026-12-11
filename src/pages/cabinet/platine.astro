@@ -1,8 +1,9 @@
 ---
 // Vitrine I : la platine enchantée. Une boîte à rythmes en WebAudio avec de
 // vrais instruments enregistrés (licences libres, voir public/sons/platine/
-// LICENCES.txt), trois motifs pour les trois soirs, et un morceau qui se
-// partage par un lien.
+// LICENCES.txt), trois styles (électro, rock, pop avec une voix), et un
+// morceau qui se partage par un lien. Aucun style n'est associé à un jour :
+// au festival, les trois se mélangent du vendredi au dimanche.
 import Curiosite from "../../layouts/Curiosite.astro";
 import Gramophone from "../../components/cabinet/platine/Gramophone.astro";
 import type { Question } from "../../components/Faq.astro";
@@ -14,7 +15,7 @@ const slug = "platine";
 const questions: Question[] = [
   {
     q: "D'où viennent les sons de la platine ?",
-    r: "Ce sont de vrais instruments, enregistrés par des musiciens et partagés sous licence libre&nbsp;: la batterie Virtuosity Drums, la basse et la guitare de Karoryfer Samples, la boîte à rythmes de FreePats (dans le domaine public) et le piano Salamander d'Alexander Holm (licence CC&nbsp;BY&nbsp;3.0). Pour le rock, la guitare passe dans un ampli recréé par le navigateur. Aucun extrait de morceau existant&nbsp;: votre composition vous appartient.",
+    r: "Ce sont de vrais instruments, enregistrés par des musiciens et partagés sous licence libre&nbsp;: la batterie Virtuosity Drums, la basse et la guitare de Karoryfer Samples, la boîte à rythmes de FreePats, la voix d'une chanteuse partagée sur Freesound (tous dans le domaine public) et le piano Salamander d'Alexander Holm (licence CC&nbsp;BY&nbsp;3.0). Pour le rock, la guitare passe dans un ampli recréé par le navigateur. Aucun extrait de morceau existant&nbsp;: votre composition vous appartient.",
   },
   {
     q: "Comment partager mon morceau ?",
@@ -26,7 +27,7 @@ const questions: Question[] = [
   },
   {
     q: "Quelle musique entendra-t-on au festival Les Ragondins Farfelus ?",
-    r: `Des DJ sets, de la pop, du rock et de l'électro&nbsp;: 24 groupes, artistes et DJ sur trois jours (6 le vendredi, 13 le samedi, 5 le dimanche), révélés au fil des semaines sur <a href="/programmation/">la programmation</a>.`,
+    r: `Des DJ sets, de la pop, du rock et de l'électro, mélangés les trois jours&nbsp;: il n'y a pas un soir rock et un soir électro. 24 groupes, artistes et DJ du vendredi au dimanche (6 le vendredi, 13 le samedi, 5 le dimanche), révélés au fil des semaines sur <a href="/programmation/">la programmation</a>.`,
   },
 ];
 
@@ -36,7 +37,7 @@ const oeuvre = {
   "@id": `${SITE}/cabinet/${slug}/#platine`,
   name: "La platine enchantée",
   description:
-    "Une boîte à rythmes en ligne avec de vrais instruments enregistrés (batterie, basse, guitares, piano) et une boîte à rythmes électro : seize pas, trois styles (rock, pop, électro) et un morceau à partager par un lien.",
+    "Une boîte à rythmes en ligne avec de vrais instruments enregistrés (batterie, basse, guitares, piano, voix) et une boîte à rythmes électro : seize pas, trois styles (rock, pop, électro) et un morceau à partager par un lien.",
   url: `${SITE}/cabinet/${slug}/`,
   inLanguage: "fr-FR",
   isAccessibleForFree: true,
@@ -66,16 +67,21 @@ import Decouverte from "../../components/cabinet/Decouverte.astro";
       </div>
 
       <div class="platine__commandes">
-        <div class="soirs" role="group" aria-label="Les trois soirs du festival">
-          {
-            KITS.map((k, i) => (
-              <button class="soir" type="button" data-kit={i} aria-pressed={i === KIT_DEPART ? "true" : "false"}>
-                <span class="soir__jour">{k.jour}</span>
-                <span class="soir__nom">{k.nom}</span>
-                <span class="soir__style">{k.style}</span>
-              </button>
-            ))
-          }
+        <div class="styles">
+          <div class="soirs" role="group" aria-label="Le style de votre morceau">
+            {
+              KITS.map((k, i) => (
+                <button class="soir" type="button" data-kit={i} aria-pressed={i === KIT_DEPART ? "true" : "false"}>
+                  <span class="soir__nom">{k.style}</span>
+                  <span class="soir__style">{k.court}</span>
+                </button>
+              ))
+            }
+          </div>
+          <p class="styles__melange">
+            <span aria-hidden="true">✦</span> Au festival, pas besoin de choisir&nbsp;: électro, rock, pop et DJ sets se
+            mélangent <strong>les trois jours</strong>.
+          </p>
         </div>
 
         <div class="transport">
@@ -104,14 +110,21 @@ import Decouverte from "../../components/cabinet/Decouverte.astro";
       </div>
     </div>
 
-    <div class="sequenceur" role="group" aria-label="Séquenceur : 6 instruments, 16 pas" aria-describedby="aide-sequenceur">
+    <div class="sequenceur" role="group" aria-label="Séquenceur : un instrument par ligne, 16 pas" aria-describedby="aide-sequenceur">
       <p class="sequenceur__aide" id="aide-sequenceur">
         Touchez les cases pour allumer les sons. <span class="sequenceur__clavier">Au clavier&nbsp;: flèches pour se
         déplacer, Espace pour allumer ou éteindre.</span>
       </p>
       {
         PISTES.map((piste, p) => (
-          <div class="piste" data-piste={p} role="group" aria-label={KITS[KIT_DEPART].pistes[p]} style={`--couleur: ${piste.couleur}`}>
+          <div
+            class="piste"
+            data-piste={p}
+            role="group"
+            aria-label={KITS[KIT_DEPART].pistes[p]}
+            style={`--couleur: ${piste.couleur}`}
+            hidden={piste.id === "voix" && !KITS[KIT_DEPART].contourVoix}
+          >
             <span class="piste__nom" aria-hidden="true">
               <span class="piste__pastille" />
               <span data-libelle>{KITS[KIT_DEPART].pistes[p]}</span>
@@ -136,7 +149,7 @@ import Decouverte from "../../components/cabinet/Decouverte.astro";
       Sons sous licence libre&nbsp;: piano Salamander Grand Piano d'Alexander Holm (<a
         href="https://creativecommons.org/licenses/by/3.0/deed.fr"
         rel="license">CC&nbsp;BY&nbsp;3.0</a>, notes extraites et compressées)&nbsp;; batterie Virtuosity Drums,
-      basse et guitare Karoryfer Samples, boîte à rythmes FreePats (domaine public).{" "}
+      basse et guitare Karoryfer Samples, boîte à rythmes FreePats, voix mooncubedesign sur Freesound (domaine public).{" "}
       <a href="/sons/platine/LICENCES.txt">Détail des licences</a>
     </p>
 
@@ -147,8 +160,9 @@ import Decouverte from "../../components/cabinet/Decouverte.astro";
   <p>
     La platine enchantée est la première vitrine du cabinet de curiosités du festival Les Ragondins Farfelus&nbsp;:
     une boîte à rythmes gratuite, sans application, avec de vrais instruments enregistrés (batterie, basse,
-    guitares, piano) et une boîte à rythmes pour l'électro. Choisissez votre soir, rock, pop ou électro, allumez les cases&nbsp;:
-    les accords suivent une jolie grille, impossible de jouer faux. Puis partagez votre morceau par un lien, et
+    guitares, piano, voix) et une boîte à rythmes pour l'électro. Choisissez votre style, rock, pop ou électro, allumez les
+    cases&nbsp;: les accords suivent une jolie grille, impossible de jouer faux. Au festival, pas besoin de choisir&nbsp;: les trois
+    se mélangent du vendredi au dimanche. Puis partagez votre morceau par un lien, et
     venez écouter les vrais&nbsp;: 24 groupes, artistes et DJ, les {festival.dates.affichage}{" "}
     au {festival.lieu.nom}.{" "}
     <a href="/programmation/">Découvrir la programmation</a>
@@ -258,7 +272,30 @@ import Decouverte from "../../components/cabinet/Decouverte.astro";
     gap: 1rem;
   }
 
-  /* Les trois soirs */
+  /* Les trois styles (sans jour : au festival, ils se mélangent chaque jour) */
+  .styles {
+    display: grid;
+    gap: 0.55rem;
+  }
+
+  .styles__melange {
+    margin: 0;
+    font-size: 0.86rem;
+    line-height: 1.4;
+    text-align: center;
+    color: var(--creme-doux);
+    text-wrap: balance;
+  }
+
+  .styles__melange span {
+    color: var(--laiton-clair);
+  }
+
+  .styles__melange strong {
+    color: var(--rose);
+    font-weight: 600;
+  }
+
   .soirs {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -301,27 +338,21 @@ import Decouverte from "../../components/cabinet/Decouverte.astro";
       0 0 24px rgba(255, 160, 203, 0.35);
   }
 
-  .soir__jour {
-    font-size: 0.68rem;
-    font-weight: 700;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: var(--rose);
-  }
-
-  .soir[aria-pressed="true"] .soir__jour {
-    color: var(--laiton-clair);
-  }
-
   .soir__nom {
     font-family: var(--font-titre);
     font-weight: 600;
-    font-size: clamp(0.92rem, 2.6vw, 1.1rem);
+    font-size: clamp(1.05rem, 3vw, 1.3rem);
     line-height: 1.1;
   }
 
+  .soir[aria-pressed="true"] .soir__nom {
+    color: var(--laiton-clair);
+  }
+
   .soir__style {
-    font-size: 0.78rem;
+    font-family: var(--font-texte);
+    font-size: 0.8rem;
+    line-height: 1.25;
     color: var(--creme-doux);
   }
 

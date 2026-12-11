@@ -2,7 +2,8 @@
 // instruments enregistrés, sous licences libres (détail et auteurs dans
 // public/sons/platine/LICENCES.txt) : batterie Virtuosity Drums, basse
 // Growlybass, guitare Emilyguitar (passée dans un ampli simulé pour le rock),
-// piano Salamander Grand Piano, boîte à rythmes FreePats pour l'électro.
+// piano Salamander Grand Piano, boîte à rythmes FreePats pour l'électro, et
+// pour la pop la voix d'une chanteuse (Freesound, mooncubedesign, CC0).
 // Les sons sont rangés dans six « planches » MP3 (1,3 Mo en tout) qui ne se
 // chargent qu'au premier « Lecture », jamais à l'ouverture de la page. En
 // attendant (ou si le chargement échoue), la platine joue ses sons de synthèse.
@@ -11,7 +12,7 @@
 
 import { compter, marquerDecouverte, moinsDAnimations } from "./cabinet";
 
-/** Les six pistes. Leur nom (et leur son) change avec le style du soir : voir `Kit.pistes`. */
+/** Les pistes. Leur nom (et leur son) change avec le style : voir `Kit.pistes`. La voix n'existe qu'en pop. */
 export const PISTES = [
   { id: "kick", couleur: "#ffa0cb" },
   { id: "snare", couleur: "#fbeec4" },
@@ -19,6 +20,7 @@ export const PISTES = [
   { id: "extra", couleur: "#c4a0ff" },
   { id: "bass", couleur: "#e0b25c" },
   { id: "melo", couleur: "#ff6fb5" },
+  { id: "voix", couleur: "#ffb38a" },
 ] as const;
 
 type Accord = {
@@ -30,32 +32,36 @@ type Accord = {
   notes: [number, number, number, number];
   /** Les cordes jouées à la guitare (accord de puissance en rock, accord ouvert en pop) */
   guitare: number[];
+  /** Les notes que chante la voix (pop) : de la plus grave à la plus aiguë */
+  voix?: [number, number, number, number];
 };
 
 export interface Kit {
-  jour: string;
-  nom: string;
+  /** Le style (aucun jour n'est associé à un style : au festival, les trois se mélangent chaque jour) */
   style: string;
+  /** Les instruments, en trois mots (sous le nom du style) */
+  court: string;
   tempo: number;
-  /** Le nom des six pistes */
-  pistes: [string, string, string, string, string, string];
-  /** Les instruments, en quelques mots (annoncés au changement de soir) */
+  /** Le nom des pistes */
+  pistes: [string, string, string, string, string, string, string];
+  /** Les instruments, en quelques mots (annoncés au changement de style) */
   ambiance: string;
   /** La grille d'accords : un accord par mesure, le motif tourne sur quatre mesures */
   accords: [Accord, Accord, Accord, Accord];
   /** Quelle note de l'accord joue la mélodie à chaque pas */
   contour: number[];
+  /** Quelle note de `Accord.voix` chante la voix à chaque pas (seulement les styles qui ont une voix) */
+  contourVoix?: number[];
   /** Le motif de départ, une ligne par piste */
   motif: string[];
 }
 
 export const KITS: Kit[] = [
   {
-    jour: "Vendredi",
-    nom: "L'éveil",
-    style: "électro",
+    style: "Électro",
+    court: "Boîte à rythmes et synthé",
     tempo: 124,
-    pistes: ["Grosse caisse", "Caisse claire", "Charleston", "Clap", "Basse", "Synthé"],
+    pistes: ["Grosse caisse", "Caisse claire", "Charleston", "Clap", "Basse", "Synthé", "Voix"],
     ambiance: "boîte à rythmes, basse et synthé",
     // la m, fa, do, sol
     accords: [
@@ -72,14 +78,14 @@ export const KITS: Kit[] = [
       "....x.......x...",
       "..xx..x...xx..x.",
       "x..x..x...x..x..",
+      "................",
     ],
   },
   {
-    jour: "Samedi",
-    nom: "La grande nuit",
-    style: "rock",
+    style: "Rock",
+    court: "Guitares saturées",
     tempo: 128,
-    pistes: ["Grosse caisse", "Caisse claire", "Charleston", "Cymbale", "Basse", "Guitare"],
+    pistes: ["Grosse caisse", "Caisse claire", "Charleston", "Cymbale", "Basse", "Guitare", "Voix"],
     ambiance: "guitares saturées, basse et batterie",
     // mi, do, sol, ré (accords de puissance)
     accords: [
@@ -96,23 +102,25 @@ export const KITS: Kit[] = [
       "x...............",
       "x.x.x.x.x.x.x.x.",
       "x..x..x.x..x..x.",
+      "................",
     ],
   },
   {
-    jour: "Dimanche",
-    nom: "Le grand final",
-    style: "pop",
+    style: "Pop",
+    court: "Piano, guitare et voix",
     tempo: 104,
-    pistes: ["Grosse caisse", "Claps", "Charleston", "Guitare", "Basse", "Piano"],
-    ambiance: "piano, guitare claire, basse et batterie",
+    pistes: ["Grosse caisse", "Claps", "Charleston", "Guitare", "Basse", "Piano", "Voix"],
+    ambiance: "piano, guitare claire, basse, batterie et une voix",
     // do, sol, la mineur, fa (I–V–vi–IV)
     accords: [
-      { nom: "C", basse: 48, notes: [72, 76, 79, 84], guitare: [48, 52, 55, 60, 64] },
-      { nom: "G", basse: 43, notes: [71, 74, 79, 83], guitare: [43, 47, 50, 55, 59, 67] },
-      { nom: "Am", basse: 45, notes: [72, 76, 81, 84], guitare: [45, 52, 57, 60, 64] },
-      { nom: "F", basse: 41, notes: [72, 77, 81, 84], guitare: [41, 48, 53, 57, 60, 65] },
+      { nom: "C", basse: 48, notes: [72, 76, 79, 84], guitare: [48, 52, 55, 60, 64], voix: [55, 60, 64, 67] },
+      { nom: "G", basse: 43, notes: [71, 74, 79, 83], guitare: [43, 47, 50, 55, 59, 67], voix: [55, 59, 62, 67] },
+      { nom: "Am", basse: 45, notes: [72, 76, 81, 84], guitare: [45, 52, 57, 60, 64], voix: [57, 60, 64, 67] },
+      { nom: "F", basse: 41, notes: [72, 77, 81, 84], guitare: [41, 48, 53, 57, 60, 65], voix: [57, 60, 65, 67] },
     ],
     contour: [0, 1, 2, 1, 0, 1, 2, 3, 2, 1, 0, 1, 2, 3, 2, 1],
+    // la voix : un sol tenu en haut (il va avec les quatre accords) et une note qui descend dessous (mi, ré, mi, fa)
+    contourVoix: [3, 2, 3, 2, 3, 2, 2, 1, 3, 2, 3, 2, 3, 2, 1, 0],
     motif: [
       "x.....x.x.......",
       "....x.......x...",
@@ -120,11 +128,12 @@ export const KITS: Kit[] = [
       "x.x.x.x.x.x.x.x.",
       "x.....x.x...x...",
       "x..x..x...x..x..",
+      "..x...x...x..x..",
     ],
   },
 ];
 
-/** Le soir chargé à l'arrivée (le plus « vrais instruments ») */
+/** Le style chargé à l'arrivée (le plus « vrais instruments », avec la voix) */
 export const KIT_DEPART = 2;
 
 const NB_PAS = 16;
@@ -137,7 +146,7 @@ const ARPEGE = [0, 2, 3, 4, 1, 3, 4, 2];
 /** Léger balancement (shuffle) de la pop : les doubles-croches impaires arrivent un peu après */
 const SHUFFLE = 0.11;
 
-/** Niveau de chaque soir, pour que les trois styles sonnent aussi fort (mesuré hors ligne) */
+/** Niveau de chaque style, pour que les trois styles sonnent aussi fort (mesuré hors ligne) */
 const NIVEAUX = [0.9, 0.82, 1];
 /** Éclat de la console par style (dB d'aigus au-dessus de 3,2 kHz) : la pop, plus feutrée à l'enregistrement, est ouverte au mastering */
 const ECLAT = [0, 1, 3.5];
@@ -150,7 +159,7 @@ const ECLAT = [0, 1, 3.5];
 type Zone = [number, number];
 /** Les couches de vélocité d'un instrument, chacune avec ses prises (jouées tour à tour) */
 type Voix = Zone[][];
-type NomPlanche = "batterie" | "electro" | "basse" | "guitare-rock" | "guitare-pop" | "piano";
+type NomPlanche = "batterie" | "electro" | "basse" | "guitare-rock" | "guitare-pop" | "piano" | "voix";
 
 // Fabriqué par le script de préparation des sons (voir LICENCES.txt) : ne pas modifier à la main.
 // Chaque planche commence par 0,1 s de silence et une marque (sinus de 5 ms) qui sert à
@@ -208,20 +217,32 @@ const PLANCHES: Record<NomPlanche, Record<string, Voix>> = {
     "81": [[[20.495, 2.2]]],
     "84": [[[22.755, 2.2]]],
   },
+  // fabriquée à part (voix.py, notes de session), avec la même marque
+  voix: {
+    "55": [[[0.155, 0.95]]],
+    "57": [[[1.165, 0.95], [2.175, 0.95]]],
+    "59": [[[3.185, 0.95], [4.195, 0.95]]],
+    "60": [[[5.205, 0.95], [6.215, 0.95]]],
+    "62": [[[7.225, 0.95], [8.235, 0.95]]],
+    "64": [[[9.245, 0.95]]],
+    "65": [[[10.255, 0.95]]],
+    "67": [[[11.265, 0.95]]],
+  },
 };
 
 const DOSSIER_SONS = "/sons/platine/";
-/** Les planches dont chaque soir a besoin */
+/** Les planches dont chaque style a besoin */
 const BESOINS: NomPlanche[][] = [
   ["electro"],
   ["batterie", "basse", "guitare-rock"],
-  ["batterie", "basse", "guitare-pop", "piano"],
+  ["batterie", "basse", "guitare-pop", "piano", "voix"],
 ];
 const TOUTES = Object.keys(PLANCHES) as NomPlanche[];
 /** Les notes enregistrées de chaque instrument mélodique (les autres sont transposées, ±1,5 demi-ton au plus) */
 const RACINES = {
   basse: Object.keys(PLANCHES.basse).map(Number),
   piano: Object.keys(PLANCHES.piano).map(Number),
+  voix: Object.keys(PLANCHES.voix).map(Number),
 };
 
 // ======================================================================
@@ -536,6 +557,13 @@ export function creerMoteur(contexte?: BaseAudioContext) {
       gain: 0.7,
     }),
     synthe: tranche(maitre, { reverb: 0.12, gain: 2.2 }),
+    // la voix de la pop : un peu d'air, de la salle et un écho discret (pointé, comme en studio)
+    voix: tranche(maitre, {
+      filtres: [filtre("highpass", 140), filtre("peaking", 320, 1, -2.5), filtre("peaking", 3200, 0.9, 2.5), filtre("highshelf", 9000, 0.7, 2.5)],
+      pan: 0.1,
+      reverb: 0.34,
+      gain: 0.72,
+    }),
   };
 
   // Écho (synthé du vendredi)
@@ -547,6 +575,10 @@ export function creerMoteur(contexte?: BaseAudioContext) {
   sortieEcho.gain.value = 0.6;
   echo.connect(filtreEcho).connect(retour).connect(echo);
   filtreEcho.connect(sortieEcho).connect(maitre);
+  // la voix de la pop envoie un peu d'elle-même dans l'écho
+  const envoiVoix = ctx.createGain();
+  envoiVoix.gain.value = 0.2;
+  tr.voix.connect(envoiVoix).connect(echo);
 
   // ---------- Les planches de sons enregistrés ----------
   const chargees = new Map<NomPlanche, { buffer: AudioBuffer; origine: number }>();
@@ -580,7 +612,7 @@ export function creerMoteur(contexte?: BaseAudioContext) {
     return p;
   };
   let toutDemande = false;
-  /** Charge les sons d'un soir, puis (sans se presser) ceux des deux autres */
+  /** Charge les sons d'un style, puis (sans se presser) ceux des deux autres */
   const charger = async (kit: number) => {
     const ok = await Promise.all(BESOINS[kit].map(chargerPlanche));
     if (!toutDemande) {
@@ -647,7 +679,7 @@ export function creerMoteur(contexte?: BaseAudioContext) {
     }
   };
   /** Une note d'un instrument mélodique : la note enregistrée la plus proche, transposée */
-  const jouerNote = (planche: "basse" | "piano", midi: number, t: number, vers: AudioNode, o: { force?: number; tenue?: number; lache?: number }) => {
+  const jouerNote = (planche: "basse" | "piano" | "voix", midi: number, t: number, vers: AudioNode, o: { force?: number; tenue?: number; lache?: number }) => {
     const racines = RACINES[planche];
     let r = racines[0];
     for (const x of racines) if (Math.abs(x - midi) < Math.abs(r - midi)) r = x;
@@ -818,6 +850,28 @@ export function creerMoteur(contexte?: BaseAudioContext) {
     piano(t: number, midi: number, gain: number, tenue: number) {
       jouerTampon(notePiano(midi), t, gain, tenue, tr.piano, 0.15);
     },
+    /** Un « ah » de secours : une note douce avec vibrato, filtrée comme une voyelle */
+    voix(t: number, midi: number, tenue: number) {
+      const o = ctx.createOscillator();
+      o.type = "triangle";
+      o.frequency.value = hz(midi);
+      const vibrato = ctx.createOscillator();
+      vibrato.frequency.value = 5.2;
+      const profondeur = ctx.createGain();
+      profondeur.gain.value = hz(midi) * 0.006;
+      vibrato.connect(profondeur).connect(o.frequency);
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.45, t + 0.04);
+      g.gain.setTargetAtTime(0.0001, t + tenue, 0.05);
+      o.connect(filtre("bandpass", 760, 2.4)).connect(g);
+      o.connect(filtre("bandpass", 1150, 3)).connect(g);
+      g.connect(tr.voix);
+      o.start(t);
+      vibrato.start(t);
+      o.stop(t + tenue + 0.35);
+      vibrato.stop(t + tenue + 0.35);
+    },
   };
 
   // ---------- Le vendredi : basse et synthé (toujours en synthèse), batterie FreePats ----------
@@ -859,6 +913,7 @@ export function creerMoteur(contexte?: BaseAudioContext) {
   let derniereBasse: Note | null = null;
   const guitaresRock: (Note | null)[] = [null, null];
   let guitarePop: Note | null = null;
+  let derniereVoix: Note | null = null;
   const touches = new Map<number, Note>();
 
   const instruments = {
@@ -943,6 +998,13 @@ export function creerMoteur(contexte?: BaseAudioContext) {
       if (n) touches.set(midi, n);
       else synthese.piano(t, midi, force * 0.4, tenue);
     },
+    /** La voix chante une note à la fois : la suivante coupe doucement la précédente */
+    voix(t: number, midi: number, tenue: number, force: number) {
+      const debut = t + flou(4);
+      etouffer(derniereVoix, debut, 0.03);
+      derniereVoix = jouerNote("voix", midi, debut, tr.voix, { force: nuance(force), tenue, lache: 0.1 });
+      if (!derniereVoix) synthese.voix(t, midi, tenue);
+    },
   };
 
   return {
@@ -961,6 +1023,12 @@ export function creerMoteur(contexte?: BaseAudioContext) {
       const accord = k.accords[mesure % 4];
       const id = PISTES[piste].id;
       reglerNiveau(kit);
+      if (id === "voix") {
+        // seulement les styles qui ont une voix (la pop)
+        if (!k.contourVoix || !accord.voix) return;
+        if (pas % 2 === 1) t += dureePas * SHUFFLE;
+        return instruments.voix(t, accord.voix[k.contourVoix[pas]], Math.min(longueur, 3) * dureePas * 0.95, accent(pas, 0.9, 0.8, 0.72));
+      }
       if (kit === 0) {
         switch (id) {
           case "kick":
@@ -1044,18 +1112,19 @@ function encoder(grille: boolean[][], kit: number, tempo: number) {
 }
 
 function decoder(hash: string) {
-  const m = /^#?m=([0-2])\.(\d{2,3})\.([0-9a-f]{24})$/i.exec(hash);
+  // 24 chiffres : les liens d'avant la voix (six pistes) restent valables
+  const m = /^#?m=([0-2])\.(\d{2,3})\.([0-9a-f]{24}(?:[0-9a-f]{4})?)$/i.exec(hash);
   if (!m) return null;
   const kit = Number(m[1]);
   const tempo = Math.min(160, Math.max(80, Number(m[2])));
   const grille = PISTES.map((_, p) => {
-    const n = parseInt(m[3].slice(p * 4, p * 4 + 4), 16);
+    const n = p * 4 < m[3].length ? parseInt(m[3].slice(p * 4, p * 4 + 4), 16) : 0;
     return Array.from({ length: NB_PAS }, (_, i) => Boolean(n & (1 << (NB_PAS - 1 - i))));
   });
   return { kit, tempo, grille };
 }
 
-/** Un motif au hasard, mais qui sonne bien (selon le style du soir). */
+/** Un motif au hasard, mais qui sonne bien (selon le style). */
 function surprise(kit: number): boolean[][] {
   const tirage = (p: number) => Math.random() < p;
   const g = PISTES.map((piste) =>
@@ -1076,6 +1145,8 @@ function surprise(kit: number): boolean[][] {
         case "bass":
           if (kit === 1) return i % 2 === 0 ? tirage(0.85) : tirage(0.1);
           return i % 2 === 0 ? tirage(0.55) : tirage(0.22);
+        case "voix":
+          return Boolean(KITS[kit].contourVoix) && (i % 2 === 0 ? tirage(0.3) : tirage(0.14));
         default:
           if (kit === 1) return i % 2 === 0 ? tirage(0.6) : tirage(0.25);
           return i % 2 === 0 ? tirage(0.5) : tirage(0.18);
@@ -1145,13 +1216,19 @@ export function demarrerPlatine() {
   const majKit = () => {
     boutonsKit.forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.kit) === kit)));
     racine.dataset.kit = String(kit);
-    // Le nom des pistes suit le style du soir (guitare, piano, synthé…)
+    // Le nom des pistes suit le style (guitare, piano, synthé…)
     KITS[kit].pistes.forEach((nom, p) => {
       if (libelles[p]) libelles[p].textContent = nom;
       groupes[p]?.setAttribute("aria-label", nom);
       pads[p].forEach((b, i) => b.setAttribute("aria-label", `${nom}, pas ${i + 1}`));
     });
-    // Après le premier « Lecture », les sons du nouveau soir (en principe déjà là)
+    // La ligne de la voix n'apparaît qu'avec les styles qui en ont une (la pop)
+    const avecVoix = Boolean(KITS[kit].contourVoix);
+    groupes.forEach((g, p) => {
+      if (PISTES[p].id === "voix") g.hidden = !avecVoix;
+    });
+    if (groupes[focus.p]?.hidden) placerFocus(0, focus.i, false);
+    // Après le premier « Lecture », les sons du nouveau style (en principe déjà là)
     if (moteur && sonsDemandes) void moteur.charger(kit);
   };
 
@@ -1196,7 +1273,10 @@ export function demarrerPlatine() {
         if (e.key in dep) {
           e.preventDefault();
           const [dp, di] = dep[e.key];
-          placerFocus((p + dp + PISTES.length) % PISTES.length, (i + di + NB_PAS) % NB_PAS);
+          const n = PISTES.length;
+          let q = (p + dp + n) % n;
+          while (dp && groupes[q].hidden) q = (q + dp + n) % n;
+          placerFocus(q, (i + di + NB_PAS) % NB_PAS);
         } else if (e.key === "Home") {
           e.preventDefault();
           placerFocus(p, 0);
@@ -1274,7 +1354,7 @@ export function demarrerPlatine() {
           halo?.animate([{ opacity: 1, transform: "scale(1.05)" }, { opacity: 0.75, transform: "scale(1)" }], { duration: 260, easing: "ease-out" });
           pavillon?.animate([{ transform: "scale(1.04)" }, { transform: "scale(1)" }], { duration: 200, easing: "ease-out" });
         }
-        if (grille[5][n]) envolerNote();
+        if (grille[5][n] || (KITS[kit].contourVoix && grille[6][n])) envolerNote();
       }
       pasJoues++;
       if (!decouvert && pasJoues >= NB_PAS * 2) {
@@ -1372,7 +1452,7 @@ export function demarrerPlatine() {
     b.addEventListener("click", () => {
       const k = Number(b.dataset.kit);
       charger(versGrille(KITS[k].motif), k, KITS[k].tempo);
-      dire(`${KITS[k].jour} · ${KITS[k].nom}, en ${KITS[k].style} : ${KITS[k].ambiance}.`);
+      dire(`${KITS[k].style} : ${KITS[k].ambiance}.`);
       if (!joue) demarrer();
     }),
   );
@@ -1412,7 +1492,7 @@ export function demarrerPlatine() {
   });
 
 
-  // ---------- Départ : morceau partagé ou soir par défaut ----------
+  // ---------- Départ : morceau partagé ou style par défaut ----------
   const partage = decoder(location.hash);
   if (partage) {
     charger(partage.grille, partage.kit, partage.tempo);
