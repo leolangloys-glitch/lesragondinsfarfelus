@@ -228,6 +228,14 @@ import Decouverte from "../../components/cabinet/Decouverte.astro";
     cursor: pointer;
   }
 
+  /* Sur un téléphone bas, le gramophone un peu plus petit : le bouton de
+     lecture se voit sans défiler */
+  @media (max-width: 51.99rem) {
+    .platine__deck {
+      width: max(11rem, min(100%, 26rem, 100svh - 32rem));
+    }
+  }
+
   .platine__notes {
     position: absolute;
     left: 80%;

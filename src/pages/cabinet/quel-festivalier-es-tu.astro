@@ -356,8 +356,23 @@ import Decouverte from "../../components/cabinet/Decouverte.astro";
   }
 
   .accueil__miroir {
-    width: min(17.5rem, 76vw);
+    /* (et assez petit sur un téléphone bas pour voir les boutons dessous) */
+    width: min(17.5rem, 76vw, 100svh - 30rem);
+    min-width: 12rem;
     --miroir-contenu: 24% 11% 20%;
+  }
+
+  /* Sur téléphone : les boutons de départ juste sous le miroir, l'invitation après */
+  @media (max-width: 51.99rem) {
+    .accueil__texte {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .accueil .quiz__modes {
+      order: -1;
+      margin-bottom: 1rem;
+    }
   }
 
   .accueil__titre {
