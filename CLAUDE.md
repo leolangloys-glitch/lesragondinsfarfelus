@@ -374,7 +374,53 @@ depuis les gares : à l'étude »), jamais « à compléter ».
     gagnée ; jamais avec « réduire les animations » ;
   - poids : `cabinet.ts` réexporte `collection.ts` : aucune page du cabinet
     ne charge un script de plus. Lighthouse téléphone : collection 98-99,
-    pièce 96 (les rideaux), curiosités 97-98.
+    pièce 96 (les rideaux), curiosités 97-98 ;
+  - **Sons du cabinet (11/12/2026, « 100/100 et au-delà »)** : bruitages
+    **coupés par défaut** ; bouton « Sons du cabinet » (`ReglageSons.astro` :
+    interrupteur dans les réglages de la pièce et de la collection, médaillon
+    en laiton sous l'objet de chaque curiosité ; `aria-pressed`, choix gardé
+    dans `ragondins-sons`). **Aucun fichier son** : tout est calculé en
+    WebAudio (`src/scripts/cabinet-sons.ts`, 4 Ko compressés, chargé
+    seulement quand les sons sont allumés ; `sons.ts` = le petit
+    interrupteur, à ne pas importer ailleurs). Contexte audio créé au premier
+    geste, en pause onglet caché, fermé au départ de la page ; silence pendant
+    que la platine joue. Les sons s'accrochent aux classes et événements
+    existants (`CLASSES_AJOUTEES` du moteur : `tc--donne`, `voyance--transe`,
+    `chapitre--dessous`, `echoppe--souleve`, `tiroir--ouvert`…, et
+    `cabinet:carte`, `cabinet:decouverte`) : **en renommant une de ces
+    classes, mettre la table à jour**. Son ponctuel ailleurs :
+    `window.dispatchEvent(new CustomEvent("cabinet:son", { detail: "nom" }))`.
+    Volumes : `VOLUMES`. Test : 47 vérifications (`sons-test.cjs`, notes de
+    session) ;
+  - **Le Conservateur (11/12/2026)** : une voix écrite, sans personnage
+    dessiné, sur un cartel en laiton sous le meuble (`Conservateur.astro`).
+    Sa phrase dépend de la progression (0 à 6, tiroir, collection, carte
+    légendaire), de l'heure de Paris, du retour du visiteur
+    (`ragondins-conservateur`), du compte à rebours, de la veille, des trois
+    jours et de l'après-festival (`src/data/conservateur.ts` : 41 messages,
+    22 salutations, 9 répliques de l'horloge ; même état + même jour = même
+    phrase ; 23 856 situations vérifiées par `conservateur-test.mts`, notes
+    de session). Phrase par défaut dans le HTML ; le reste
+    (`conservateur-piece.ts`) se charge au repos ou à l'approche du cartel.
+    Mêmes règles que l'horoscope. **Textes à relire par l'équipe** ;
+  - **Le secret de la pièce : l'horloge du Conservateur** (dessinée par nous,
+    vrai bouton, à l'heure de Paris) : chaque tour l'avance d'une heure avec
+    une réplique ; au 7e (`TOURS_AVANT_CARILLON`), elle sonne midi,
+    étincelles et vague de lumière sur les six vitrines. **Pas de carte en
+    plus** (collection à 20) ;
+  - **Relecture des textes (11/12/2026)** : tous les textes du cabinet relus
+    (pages, FAQ, données structurées, scripts, images à partager,
+    `llms.txt`), 23 corrections. Règles : textes des scripts sans accord qui
+    dépend de l'objet ou du visiteur (« L'affiche du festival rejoint vos
+    envies », « je l'ai promené ») ; pas d'horaire promis (« jusqu'au bout de
+    la nuit », comme l'accueil, jamais « au petit matin ») ; scène sur
+    pilotis « au pied des tours » (page Domaine) ; les FAQ disent exactement
+    ce que le navigateur garde. **À trancher par l'équipe** : la scène qui
+    « surgit des douves » dans le conte, les horaires tardifs suggérés par le
+    quiz (« deux heures du matin »), les gobelets dessinés sur la carte
+    Illusionniste, le masculin générique hors horoscope (« Toujours pas
+    convaincu ? », « Patience, curieux »), « très chatouilleux » ambigu dans
+    le grimoire.
 - **Finitions du cabinet (10/12/2026)** : Lighthouse téléphone 97-98 sur les
   7 pages (mesuré avec un serveur qui compresse, comme GitHub Pages ; sans
   compression les notes sont trop basses), accessibilité, bonnes pratiques et
