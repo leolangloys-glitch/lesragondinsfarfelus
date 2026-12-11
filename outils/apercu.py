@@ -59,12 +59,11 @@ def morceau_partage(nom):
     deja_integres.add(nom)
     code, avant = statiques((dist / "_astro" / nom).read_text())
     code, dyn = dynamiques(code)
-    avant += dyn
     assert not re.search(r"^import |\bimport\(|\bimport\{", code, re.M), f"{nom} importe d'autres fichiers"
     m = re.search(r"export\{([^}]*)\};?\s*$", code)
     exports = ",".join(f"{b.strip()}:{a.strip()}" for a, b in (x.split(" as ") if " as " in x else (x, x) for x in m.group(1).split(",")))
     code = code[: m.start()] + f"window.__rf=window.__rf||{{}};window.__rf['{nom}']={{{exports}}};"
-    return avant + f"<script type=\"module\">{code}</script>"
+    return avant + f"<script type=\"module\">{code}</script>" + dyn
 
 def dynamiques(js):
     """Imports à la demande (import(`./x.js`)) : le module est écrit dans la page
@@ -72,15 +71,20 @@ def dynamiques(js):
     modules = ""
     for nom in re.findall(r"import\(`\./([\w.-]+\.js)`\)", js):
         modules += morceau_partage(nom)
-        js = js.replace(f"import(`./{nom}`)", f"Promise.resolve(window.__rf['{nom}'])")
+        # le module peut être écrit après (dépendances circulaires) : on l'attend
+        js = js.replace(f"import(`./{nom}`)", f"new Promise(r=>{{const f=()=>window.__rf&&window.__rf['{nom}']?r(window.__rf['{nom}']):setTimeout(f,0);f()}})")
     # Plus rien à précharger : les modules chargés à la demande sont déjà dans la page
     js = re.sub(r"const __vite__mapDeps=\(i,m=__vite__mapDeps,d=\(m\.f\|\|\(m\.f=\[[^\]]*\]\)\)\)=>i\.map\(i=>d\[i\]\);", "const __vite__mapDeps=()=>[];", js)
     return js, modules
 
 def js_integre(src):
-    js, modules = statiques((dist / src.lstrip("/")).read_text())
+    chemin = dist / src.lstrip("/")
+    if src.startswith("/_astro/") and re.search(r"export\{([^}]*)\};?\s*$", chemin.read_text()):
+        # Script de la page qui sert aussi de module à d'autres : écrit une seule fois
+        return morceau_partage(chemin.name)
+    js, modules = statiques(chemin.read_text())
     js, dyn = dynamiques(js)
-    return modules + dyn + f"<script type=\"module\">{js}</script>"
+    return modules + f"<script type=\"module\">{js}</script>" + dyn
 
 def nom_page(chemin):
     # /lettres/ma-lettre/ -> lettres--ma-lettre.html (aperçu à plat)
