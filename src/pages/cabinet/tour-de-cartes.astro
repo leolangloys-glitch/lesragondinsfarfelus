@@ -463,6 +463,17 @@ const lignes = [0, 1, 2, 3];
     }
   }
 
+  /* Sur téléphone, avant le tour : l'enveloppe, la consigne et le bouton
+     « Commencer » d'abord, les cartes ensuite (le bouton se voit sans
+     défiler) ; le tour lancé, le plateau remonte en haut de l'écran et le
+     bouton passe sous les cartes */
+  @media (max-width: 55.99rem) {
+    .tc:not(.tc--en-cours, .tc--revele) .tc__panneau {
+      order: -1;
+      row-gap: 0.6rem;
+    }
+  }
+
   /* Sur téléphone, pendant le tour : une petite enveloppe, des consignes
      serrées, pour que les cartes et le bouton tiennent ensemble à l'écran */
   @media (max-width: 55.99rem) {
