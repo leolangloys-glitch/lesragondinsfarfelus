@@ -236,6 +236,21 @@ depuis les gares : à l'étude »), jamais « à compléter ».
     claire, piano, basse, batterie douce, claps) en vrais instruments
     synthétisés, électro en synthé ; pop au démarrage ; noms des pistes selon
     le style ; grille d'accords sur 4 mesures ;
+  - **platine : styles sans jours (11/12/2026, Léo : « les gens vont penser
+    que c'est que électro, que rock et que pop, alors qu'on va faire un mix
+    des trois les 3 jours »)** : les boutons disent seulement « Électro /
+    Boîte à rythmes et synthé », « Rock / Guitares saturées », « Pop /
+    Piano, guitare et voix » (plus aucun jour), avec dessous « Au festival,
+    pas besoin de choisir : électro, rock, pop et DJ sets se mélangent les
+    trois jours » (aussi dans la FAQ). **Ne jamais associer un style à un
+    jour** (le Rockeur du quiz est passé à « Les trois jours ») ; sons
+    gardés à l'identique ;
+  - **platine : voix dans la pop** (11/12/2026, demande de Léo) : 7e piste
+    « Voix » (seulement en pop, cachée ailleurs), une chanteuse en « ah »
+    accordée note à note (`public/sons/platine/voix.mp3`, Freesound 442571
+    « Singing Scale - A Major » de mooncubedesign, **CC0**, `LICENCES.txt`,
+    crédit sous la platine et dans les mentions légales) ; motifs à 28
+    chiffres dans l'adresse (les anciens liens à 24 restent valables) ;
   - **grimoire** : 4 pages courtes (50 mots max), barre « Page X sur 4 », tout
     le texte dans le HTML, données `ShortStory` ;
   - **grimoire réaliste (10/12/2026, Léo : « que le grimoire fasse vrai
@@ -280,7 +295,22 @@ depuis les gares : à l'étude »), jamais « à compléter ».
   - **quiz** : 7 questions, 6 profils au masculin générique à valider, textes
     farfelus, mode « Entre amis » de 2 à 6 prénoms jamais envoyés, image story
     1080×1920 (outils communs `src/scripts/cabinet-story.ts`), lien
-    `?profil=…` « Votre ami est… et vous ? ».
+    `?profil=…` « Votre ami est… et vous ? ». Jours conseillés : Noctambule
+    et Explorateur vendredi, Illusionniste samedi, Gardien dimanche,
+    Rockeur et Costumé les trois jours (pas de style lié à un jour) ;
+  - **cartes à collectionner (11/12/2026, Léo : « que la carte fasse moins
+    IA… comme un graphiste… cartes Pokémon »)** : le résultat du quiz et de
+    la boule est une vraie carte imprimée (`src/components/cabinet/Carte.astro`,
+    classe `.lame`, données `src/data/cartes.ts` et `cartes-zodiaque.ts`) :
+    séries « Collection 2027 » (quiz, 6 cartes) et « Arcanes du zodiaque »
+    (boule, 12), gravures en SVG fabriquées à la construction
+    (`/cabinet/gravures/<id>.svg`, `gravures.ts`, `symboles.ts`), statistiques,
+    rareté, devise en Fraunces italique ; elle se retourne (0,65 s) avec un
+    reflet holographique au mouvement, fondu avec « réduire les animations »
+    (`src/scripts/carte.ts`) ; même carte sur l'image story
+    (`cabinet-story.ts`). `Embleme.astro` supprimé ; quiz en `CreativeWork`.
+    **Statistiques et raretés à relire par l'équipe** ; petit texte des
+    cartes (≈ 8-9 px à 320 px) à juger sur un vrai téléphone.
   - Bandeau commun « Curiosité découverte : X sur 6 » :
     `src/components/cabinet/Decouverte.astro`. Événements comptés :
     `cabinet-gobelets-partie`, `-fini`, `-partage`, etc.
