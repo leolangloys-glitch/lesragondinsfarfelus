@@ -8,7 +8,7 @@
 import base64, re, sys, pathlib, shutil
 dist = pathlib.Path(sys.argv[1]); sortie = pathlib.Path(sys.argv[2])
 if sortie.exists(): shutil.rmtree(sortie)
-for dossier in ("brouillon", "medias", "monde", "photos", "sons", "grimoire", "cabinet/rideaux"):
+for dossier in ("brouillon", "medias", "monde", "photos", "sons", "grimoire", "cabinet/rideaux", "cabinet/gravures", "cabinet/cartes"):
     if (dist / dossier).exists():
         shutil.copytree(dist / dossier, sortie / dossier)
 # Polices : les CSS sont écrites dans les pages (url(/_astro/…woff2)) -> copiées à côté
@@ -39,31 +39,36 @@ def css_integre(href):
 
 deja_integres = set()  # morceaux partagés déjà écrits dans la page en cours
 
+def statiques(code):
+    """Remplace les imports statiques (import{a as e,n}from"./x.js") par window.__rf ;
+    renvoie le code et les morceaux à écrire avant lui (dans l'ordre des dépendances)."""
+    avant = ""
+    def remplace(m):
+        nonlocal avant
+        nom = m.group(2)
+        avant += morceau_partage(nom)
+        noms = ",".join(f"{a.strip()}:{b.strip()}" if " as " in x else f"{x.strip()}:{x.strip()}" for x in m.group(1).split(",") for a, b in [x.split(" as ") if " as " in x else (x, x)])
+        return f"const{{{noms}}}=window.__rf['{nom}'];"
+    code = re.sub(r'import\{([^}]*)\}from"\./([\w.-]+\.js)";?', remplace, code)
+    return code, avant
+
 def morceau_partage(nom):
     """Un module partagé (import statique) écrit une fois dans la page, exposé dans window.__rf."""
     if nom in deja_integres:
         return ""
     deja_integres.add(nom)
-    code = (dist / "_astro" / nom).read_text()
+    code, avant = statiques((dist / "_astro" / nom).read_text())
     assert not re.search(r"^import |\bimport\(|\bimport\{", code, re.M), f"{nom} importe d'autres fichiers"
     m = re.search(r"export\{([^}]*)\};?\s*$", code)
     exports = ",".join(f"{b.strip()}:{a.strip()}" for a, b in (x.split(" as ") if " as " in x else (x, x) for x in m.group(1).split(",")))
     code = code[: m.start()] + f"window.__rf=window.__rf||{{}};window.__rf['{nom}']={{{exports}}};"
-    return f"<script type=\"module\">{code}</script>"
+    return avant + f"<script type=\"module\">{code}</script>"
 
 def js_integre(src):
-    js = (dist / src.lstrip("/")).read_text()
-    modules = ""
-    # Imports statiques de morceaux partagés : import{a as e,n}from"./x.js"
-    def remplace(m):
-        nonlocal modules
-        nom = m.group(2)
-        modules += morceau_partage(nom)
-        noms = ",".join(f"{a.strip()}:{b.strip()}" if " as " in x else f"{x.strip()}:{x.strip()}" for x in m.group(1).split(",") for a, b in [x.split(" as ") if " as " in x else (x, x)])
-        return f"const{{{noms}}}=window.__rf['{nom}'];"
-    js = re.sub(r'import\{([^}]*)\}from"\./([\w.-]+\.js)";?', remplace, js)
+    js, modules = statiques((dist / src.lstrip("/")).read_text())
     for nom in re.findall(r"import\(`\./([\w.-]+\.js)`\)", js):
-        code = (dist / "_astro" / nom).read_text()
+        code, avant = statiques((dist / "_astro" / nom).read_text())
+        modules += avant
         assert not re.search(r"^import |\bimport\(", code, re.M), f"{nom} importe d'autres fichiers"
         m = re.search(r"export\{([^}]*)\};?\s*$", code)
         exports = ",".join(f"{b.strip()}:{a.strip()}" for a, b in (x.split(" as ") if " as " in x else (x, x) for x in m.group(1).split(",")))
@@ -84,7 +89,7 @@ def reecrire(html, principale):
     html = re.sub(r'<script type="module" src="([^"]+)"></script>', lambda m: js_integre(m.group(1)), html)
     html = html.replace("/brouillon/", "brouillon/").replace("/photos/", "photos/").replace('"/medias/', '"medias/').replace('href="/favicon.svg"', 'href="data:,"')
     # Fichiers du site en chemins relatifs, partout (attributs, srcset, url(), scripts)
-    html = re.sub(r"(?<=[\s\"'`(,])/(medias|sons|grimoire|cabinet/rideaux)/", r"\1/", html)
+    html = re.sub(r"(?<=[\s\"'`(,])/(medias|sons|grimoire|cabinet/rideaux|cabinet/gravures|cabinet/cartes)/", r"\1/", html)
     # Le service d'aperçu ne sert pas les .glb : on les publie en .glb.wasm (données binaires brutes)
     html = html.replace(".glb`", ".glb.wasm`")
     html = html.replace('"/monde"', '"monde"').replace('`/monde`', '`monde`').replace("/monde/", "monde/")
