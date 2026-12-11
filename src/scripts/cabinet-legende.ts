@@ -11,6 +11,17 @@ import { compter, marquerDecouverte, moinsDAnimations, poussiereDOr } from "./ca
 
 const SLUG = "legende";
 
+// Donne le focus au titre d'un chapitre (lecteurs d'écran, clavier). Avec
+// « réduire les animations », les transitions durent 0,01 ms : le chapitre qui
+// apparaît reste caché une image et le focus échouerait ; on réessaie alors.
+function viser(chapitre: Element | undefined) {
+  const titre = chapitre?.querySelector<HTMLElement>(".chapitre__titre");
+  if (!titre) return;
+  titre.focus({ preventScroll: true });
+  if (document.activeElement !== titre)
+    requestAnimationFrame(() => requestAnimationFrame(() => titre.focus({ preventScroll: true })));
+}
+
 type Sens = 1 | -1;
 
 // ---------- La courbe d'une feuille ----------
@@ -112,8 +123,7 @@ function initialiser(g: HTMLElement) {
       coin.hidden = courant === dernier;
       premiere.replaceChildren();
       dedans.replaceChildren();
-      const titre = chapitres[courant].querySelector<HTMLElement>(".chapitre__titre");
-      titre?.focus({ preventScroll: true });
+      viser(chapitres[courant]);
       const haut = g.getBoundingClientRect().top;
       const doux = moinsDAnimations() ? "auto" : "smooth";
       if (haut < 0 || haut > window.innerHeight * 0.5) g.scrollIntoView({ behavior: doux, block: "start" });
@@ -283,7 +293,7 @@ function initialiser(g: HTMLElement) {
     if (toutAffiche) {
       if (g.dataset.etat !== "ouvert") g.dataset.etat = "ouvert";
       commandes.hidden = true;
-      chapitres[0].querySelector<HTMLElement>(".chapitre__titre")?.focus({ preventScroll: true });
+      viser(chapitres[0]);
       g.scrollIntoView({ behavior: moinsDAnimations() ? "auto" : "smooth", block: "start" });
       observateur = new IntersectionObserver(
         ([entree]) => {
@@ -338,7 +348,7 @@ function initialiser(g: HTMLElement) {
       const focus = chapitres[courant].contains(document.activeElement);
       activer(vers);
       chapitres[vers].animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, easing: "ease-out" });
-      if (focus) chapitres[vers].querySelector<HTMLElement>(".chapitre__titre")?.focus({ preventScroll: true });
+      if (focus) viser(chapitres[vers]);
       return montrerLeHaut();
     }
     const sens: Sens = vers > courant ? 1 : -1;
@@ -499,7 +509,7 @@ function initialiser(g: HTMLElement) {
     tour = null;
     if (fait) {
       activer(t.vers);
-      if (focus) chapitres[t.vers].querySelector<HTMLElement>(".chapitre__titre")?.focus({ preventScroll: true });
+      if (focus) viser(chapitres[t.vers]);
       montrerLeHaut();
     } else {
       activer(courant, false);

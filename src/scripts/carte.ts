@@ -3,7 +3,7 @@
 // holographique avec la souris, et les dessiner dans l'image à partager.
 
 import type { Carte } from "../data/cartes";
-import { CADRE, SYMBOLES, traceSymbole, type IdSymbole } from "../components/cabinet/carte/symboles";
+import { CADRE, SYMBOLES, totalLu, traceSymbole, type IdSymbole } from "../components/cabinet/carte/symboles";
 import { attendre, moinsDAnimations } from "./cabinet";
 import { charger, espacement, lignes, TEXTE, TITRE } from "./cabinet-story";
 
@@ -44,6 +44,7 @@ export function remplirCarte(carte: HTMLElement, c: Carte) {
   texte("verso", c.verso);
   texte("rarete", c.rarete.nom);
   texte("total", c.total);
+  texte("total-lu", totalLu(c.total));
   champ("symbole-serie")!.innerHTML = traceSymbole(c.symboleSerie);
   champ("symbole-famille")!.innerHTML = traceSymbole(c.famille);
   const img = champ<HTMLImageElement>("gravure")!;

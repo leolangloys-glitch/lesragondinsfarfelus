@@ -7,7 +7,7 @@
 //
 // Sans `carte`, la carte est vide : le script la remplit (remplirCarte).
 import type { Carte } from "../../../data/cartes";
-import { CADRE, traceSymbole } from "./symboles";
+import { CADRE, totalLu, traceSymbole } from "./symboles";
 import italique from "@fontsource-variable/fraunces/files/fraunces-latin-wght-italic.woff2?url";
 
 interface Props {
@@ -63,7 +63,7 @@ const police = `@font-face{font-family:"Fraunces Italique";font-style:italic;fon
         <img data-c="gravure" src={c ? `/cabinet/gravures/${c.gravure}.svg` : undefined} alt={c ? `Gravure : ${c.alt}` : ""} width="240" height="150" decoding="async" />
       </div>
       <p class="lame__legende">
-        <span>Gravure du cabinet</span>
+        <span>Gravure du cabinet<span class="sr-only">. </span></span>
         <span><span data-c="libelle-famille">{c?.libelleFamille ?? "Famille"}</span>&nbsp;: <span data-c="famille">{c?.nomFamille}</span></span>
       </p>
 
@@ -88,11 +88,13 @@ const police = `@font-face{font-family:"Fraunces Italique";font-style:italic;fon
       <p class="lame__saveur" data-c="saveur">{c?.saveur}</p>
 
       <p class="lame__pied">
-        <span class="lame__mentions"><span data-c="pied">{c?.pied}</span><span>lesragondinsfarfelus.com</span></span>
+        <span class="lame__mentions"><span data-c="pied">{c?.pied}</span><span class="sr-only">, </span><span>lesragondinsfarfelus.com</span></span>
         <span class="lame__rarete">
+          <span class="sr-only">. Rareté : </span>
           <span class="lame__losanges" aria-hidden="true"><i></i><i></i><i></i></span>
           <span data-c="rarete">{c?.rarete.nom}</span>
-          <span class="lame__total" data-c="total">{c?.total}</span>
+          <span class="lame__total" data-c="total" aria-hidden="true">{c?.total}</span>
+          <span class="sr-only" data-c="total-lu">{c ? totalLu(c.total) : ""}</span>
         </span>
       </p>
     </div>
@@ -554,6 +556,100 @@ const police = `@font-face{font-family:"Fraunces Italique";font-style:italic;fon
     letter-spacing: 0.24em;
     text-transform: uppercase;
     color: var(--papier);
+  }
+
+  /* --- Lisible sur téléphone. Les plus petits textes de l'imprimé ne
+     descendent pas sous 9 px (11 px pour les statistiques et la phrase) sur
+     une carte de 200 à 280 px de large, sous 10 px (12 px) au-delà : ils
+     passent à la ligne et la gravure se resserre. Les vignettes de moins de
+     200 px gardent les proportions de l'imprimé. --- */
+  @container (min-width: 12.5rem) {
+    .lame__haut {
+      font-size: max(3cqw, 0.5625rem);
+    }
+
+    .lame__type {
+      font-size: max(3.05cqw, 0.5625rem);
+    }
+
+    .lame__legende {
+      font-size: max(2.65cqw, 0.5625rem);
+    }
+
+    .lame__pied {
+      flex-wrap: wrap;
+      font-size: max(2.6cqw, 0.5625rem);
+    }
+
+    .lame__rarete {
+      margin-left: auto;
+    }
+
+    .lame__stat {
+      font-size: max(4.1cqw, 0.6875rem);
+    }
+
+    .lame__saveur {
+      font-size: max(4.25cqw, 0.6875rem);
+    }
+
+    .lame__fenetre {
+      min-height: 24cqw;
+    }
+
+    .lame__medaillon span {
+      font-size: max(3.2cqw, 0.5625rem);
+    }
+  }
+
+  @container (min-width: 17.5rem) {
+    .lame__haut {
+      font-size: max(3cqw, 0.625rem);
+    }
+
+    .lame__type {
+      font-size: max(3.05cqw, 0.625rem);
+    }
+
+    .lame__legende {
+      font-size: max(2.65cqw, 0.625rem);
+    }
+
+    .lame__pied {
+      font-size: max(2.6cqw, 0.625rem);
+    }
+
+    .lame__stat {
+      font-size: max(4.1cqw, 0.75rem);
+    }
+
+    .lame__saveur {
+      font-size: max(4.25cqw, 0.75rem);
+    }
+
+    .lame__medaillon span {
+      font-size: max(3.2cqw, 0.625rem);
+    }
+  }
+
+  /* --- Contraste élevé (Windows) : les points des statistiques et les
+     losanges de rareté sont des ombres et des fonds, effacés par le système ;
+     on les redessine aux couleurs du système. --- */
+  @media (forced-colors: active) {
+    .lame__points i,
+    .lame__losanges i {
+      forced-color-adjust: none;
+      box-shadow: none;
+      border: 1px solid CanvasText;
+      background: Canvas;
+    }
+
+    .lame .lame__points i.plein,
+    .lame[data-rarete="1"] .lame__losanges i:nth-child(-n + 1),
+    .lame[data-rarete="2"] .lame__losanges i:nth-child(-n + 2),
+    .lame[data-rarete="3"] .lame__losanges i {
+      background: CanvasText;
+    }
   }
 
   /* --- Sur un écran tactile, sans souris : le reflet glisse tout seul --- */

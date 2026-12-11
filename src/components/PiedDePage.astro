@@ -1,5 +1,6 @@
 ---
 import Newsletter from "./Newsletter.astro";
+import ReglagesAffichage from "./ReglagesAffichage.astro";
 import { festival, liensExternes, menuPied, pseudoInstagram } from "../data/site";
 
 interface Props {
@@ -68,6 +69,8 @@ const ICONE = `<svg class="icone-instagram" viewBox="0 0 24 24" width="20" heigh
       ))
     }
   </div>
+
+  <ReglagesAffichage class="pied__reglages" />
 
   <p class="pied__bas">
     © 2027 {festival.nom} · Festival de musique et de magie · Édité par l'association {festival.editeur}
@@ -163,6 +166,11 @@ const ICONE = `<svg class="icone-instagram" viewBox="0 0 24 24" width="20" heigh
   a:hover {
     color: var(--rose);
     text-decoration: underline;
+  }
+
+  .pied__reglages {
+    max-width: var(--largeur-max);
+    margin: 3rem auto 0;
   }
 
   .pied__bas {

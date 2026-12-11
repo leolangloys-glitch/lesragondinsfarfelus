@@ -219,6 +219,7 @@ export const menuPied: { titre: string; liens: Lien[] }[] = [
       { libelle: "Le week-end dans le Loiret", href: "/week-end-loiret/" },
       { libelle: "Mentions légales", href: "/mentions-legales/" },
       { libelle: "Confidentialité", href: "/confidentialite/" },
+      { libelle: "Accessibilité", href: "/accessibilite/" },
     ],
   },
 ];

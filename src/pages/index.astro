@@ -442,6 +442,7 @@ const jours = [
 
 <script>
   import { creerEau, type Eau } from "../scripts/miroir-eau";
+  import { mouvementReduit, surChangement } from "../scripts/preferences";
 
   const racine = document.documentElement;
   const entree = document.querySelector<HTMLElement>(".entree");
@@ -453,7 +454,8 @@ const jours = [
   const logo = document.querySelector<HTMLImageElement>(".affiche .portail__logo img");
   const voile = document.querySelector<HTMLElement>(".voile-noir");
   const titre = document.querySelector<HTMLElement>("#titre-festival");
-  const reduit = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // « Réduire les animations » : réglage de l'appareil ou bouton du site
+  const reduit = mouvementReduit;
 
   type Trou = { cx: number; cy: number; l: number; h: number };
 
@@ -510,7 +512,7 @@ const jours = [
         if (x !== undefined && y !== undefined) eau.goutte(x, y, 1.8);
         else eau.goutteAuCentre(1.8);
       }
-      if (reduit) {
+      if (reduit()) {
         voile!.style.opacity = "1";
         setTimeout(entrerDansLeSite, 300);
         return;
@@ -570,7 +572,7 @@ const jours = [
     let eauTentee = false;
 
     function lancerEau() {
-      if (eauTentee || !moment || !trou || reduit || entree!.dataset.etat !== "affiche") return;
+      if (eauTentee || !moment || !trou || reduit() || entree!.dataset.etat !== "affiche") return;
       eauTentee = true;
       try {
         eau = creerEau({
@@ -619,6 +621,18 @@ const jours = [
 
     trou = await chargerTrou();
     lancerEau();
+
+    // Réglage de l'appareil changé pendant qu'on regarde le miroir : l'eau
+    // s'arrête (on voit le vrai titre, identique à l'eau au repos) ou repart
+    surChangement(() => {
+      if (entree!.dataset.etat !== "affiche") return;
+      if (reduit() && eau) {
+        eau.detruire();
+        eau = null;
+        eauTentee = false;
+        affiche!.classList.remove("eau-active");
+      } else if (!reduit()) lancerEau();
+    });
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", demarrer, { once: true });

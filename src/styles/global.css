@@ -198,6 +198,12 @@ a:hover {
   color: var(--rose-pale);
 }
 
+/* Zone de toucher des liens dans le texte : au moins 24 px de haut (WCAG 2.5.8),
+   sans changer l'interligne (le remplissage d'un élément en ligne ne pousse rien) */
+main a:not([class]) {
+  padding-block: 0.15em;
+}
+
 /* Les longues adresses e-mail passent à la ligne sur les petits téléphones */
 a[href^="mailto:"] {
   overflow-wrap: anywhere;
@@ -217,6 +223,8 @@ h3 {
   line-height: 1.1;
   margin: 0 0 0.5em;
   font-variation-settings: "SOFT" 100, "WONK" 1;
+  /* Un mot trop long pour l'écran (zoom à 400 %, texte espacé) passe à la ligne */
+  overflow-wrap: break-word;
 }
 
 h2 {
@@ -359,6 +367,114 @@ p {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+/* ---------- Contraste renforcé ----------
+   Réglage de l'appareil (prefers-contrast: more) ou bouton « Contraste
+   renforcé » du pied de page (recopié pour html[data-contraste="renforce"],
+   voir outils/preferences-css.mjs). Mêmes couleurs, en plus clair sur le
+   vert : tous les textes passent au niveau AAA (7:1), plus de grain, des
+   bordures et des soulignements nets. */
+@media (prefers-contrast: more) {
+  :root {
+    --rose: #ffc8e0;
+    --rose-pale: #ffe6f1;
+    --creme-doux: #fff6d8;
+    --or: #e6c88c;
+    --or-clair: #fff3d0;
+  }
+
+  body::before {
+    display: none;
+  }
+
+  main a:not([class]),
+  .pied a {
+    text-decoration: underline;
+  }
+
+  :focus-visible {
+    outline-width: 4px;
+  }
+
+  .bouton--contour,
+  .carte,
+  .carte--arche,
+  .encart,
+  .a-completer {
+    border-color: var(--or-clair);
+  }
+}
+
+/* ---------- Contraste élevé de Windows (couleurs forcées) ----------
+   Le système impose ses couleurs et retire dégradés et ombres : beaucoup de
+   boutons du site (pilules, cases de la platine, boutons en laiton) n'auraient
+   plus de contour. On leur en redonne un, et chaque état (allumé, choisi,
+   page en cours) prend la couleur de sélection du système. */
+@media (forced-colors: active) {
+  .bouton,
+  .bouton-laiton,
+  .carte,
+  .encart,
+  .a-completer,
+  .etapes li {
+    border: 2px solid CanvasText;
+  }
+
+  .bouton,
+  .bouton-laiton {
+    border-color: ButtonText;
+  }
+
+  /* Boutons sans bordure (le contour est dessiné à l'intérieur : la mise en
+     page ne bouge pas) */
+  button:not(.bouton, .bouton-laiton),
+  [role="button"],
+  summary,
+  select,
+  input:not([type="checkbox"], [type="radio"], [type="range"]),
+  textarea {
+    outline: 2px solid ButtonText;
+    outline-offset: -2px;
+  }
+
+  /* États : allumé, choisi, coché */
+  [aria-pressed="true"],
+  [aria-checked="true"],
+  [aria-selected="true"] {
+    forced-color-adjust: none;
+    background: Highlight !important;
+    color: HighlightText !important;
+    outline: 2px solid Highlight;
+  }
+
+  :is([aria-pressed="true"], [aria-checked="true"], [aria-selected="true"]) :not(img, image, svg, svg *) {
+    color: HighlightText !important;
+  }
+
+  :is([aria-pressed="true"], [aria-checked="true"], [aria-selected="true"]) svg:not([data-couleurs]) {
+    fill: HighlightText;
+    color: HighlightText;
+  }
+
+  .etapes li::before {
+    border: 2px solid CanvasText;
+  }
+
+  /* Les puces dorées sont des dégradés, effacés par le contraste élevé */
+  .liste li::before {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+
+  .texte-or {
+    color: CanvasText;
+  }
+
+  :focus-visible {
+    outline: 3px solid Highlight !important;
+    outline-offset: 2px !important;
   }
 }
 

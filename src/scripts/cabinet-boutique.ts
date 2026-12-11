@@ -238,6 +238,8 @@ function initialiser(e: HTMLElement) {
     sonnette.classList.add("sonnette--ding");
     bulle.textContent = phrases[phrase++ % phrases.length];
     bulle.hidden = false;
+    // la bulle s'affiche, la phrase est aussi lue par les lecteurs d'écran
+    annonce.textContent = bulle.textContent;
     window.clearTimeout(minuterieBulle);
     minuterieBulle = window.setTimeout(() => (bulle.hidden = true), 6500);
     compter("cabinet-boutique-clochette");

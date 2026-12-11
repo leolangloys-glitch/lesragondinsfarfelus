@@ -5,6 +5,7 @@ import referencement from "./outils/referencement.mjs";
 import typographie from "./outils/typographie.mjs";
 import { dateDePage } from "./outils/dates-pages.mjs";
 import vignettes from "./outils/vignettes.mjs";
+import preferencesCss from "./outils/preferences-css.mjs";
 
 // https://docs.astro.build/
 export default defineConfig({
@@ -14,6 +15,9 @@ export default defineConfig({
   // Le CSS est écrit directement dans chaque page (il est petit) : le texte
   // s'affiche sans attendre un fichier de plus, surtout sur téléphone.
   build: { inlineStylesheets: "always" },
+  // Boutons « Réduire les animations » et « Contraste renforcé » : chaque
+  // @media (prefers-reduced-motion / prefers-contrast) est recopié pour eux
+  vite: { css: { postcss: { plugins: [preferencesCss()] } } },
   integrations: [
     sitemap({
       // Toutes les pages indexables, sauf les versions e-mail des newsletters

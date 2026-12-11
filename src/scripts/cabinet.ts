@@ -3,12 +3,14 @@
 // visiteur : rien n'est envoyé ni enregistré ailleurs.
 
 import { CLE_DECOUVERTES, curiosites } from "../data/cabinet";
+import { mouvementReduit, surChangement } from "./preferences";
 // L'album « Ma collection » voyage avec ces outils (un seul fichier à
 // télécharger pour toutes les pages du cabinet, pas un de plus)
 export { lireAlbum, nombreCartes, obtenirCarte, vibrer } from "./collection";
 export { partagerImage } from "./partage-image";
 
-export const moinsDAnimations = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+/** Moins d'animations : réglage de l'appareil ou bouton « Réduire les animations » du site */
+export const moinsDAnimations = mouvementReduit;
 
 export function decouvertes(): string[] {
   try {
@@ -58,7 +60,6 @@ export const attendre = (ms: number) => new Promise<void>((ok) => setTimeout(ok,
  * l'écran, absent avec « réduire les animations »).
  */
 export function poussiereDOr(canvas: HTMLCanvasElement, densite = 0.00009) {
-  if (moinsDAnimations()) return;
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
   type Grain = { x: number; y: number; r: number; vx: number; vy: number; phase: number };
@@ -103,16 +104,26 @@ export function poussiereDOr(canvas: HTMLCanvasElement, densite = 0.00009) {
       ctx.arc(g.x, g.y, g.r, 0, Math.PI * 2);
       ctx.fill();
     }
-    boucle = visible && !document.hidden ? requestAnimationFrame(image) : 0;
+    boucle = visible && !document.hidden && !moinsDAnimations() ? requestAnimationFrame(image) : 0;
+    if (!boucle && moinsDAnimations()) ctx.clearRect(0, 0, largeur, hauteur);
+  };
+  const relancer = () => {
+    if (visible && !document.hidden && !boucle && !moinsDAnimations()) boucle = requestAnimationFrame(image);
   };
 
   mesurer();
   new ResizeObserver(mesurer).observe(canvas);
   new IntersectionObserver(([e]) => {
     visible = e.isIntersecting;
-    if (visible && !boucle) boucle = requestAnimationFrame(image);
+    relancer();
   }).observe(canvas);
-  document.addEventListener("visibilitychange", () => {
-    if (!document.hidden && visible && !boucle) boucle = requestAnimationFrame(image);
+  document.addEventListener("visibilitychange", relancer);
+  // « Réduire les animations » allumé ou éteint pendant la visite
+  surChangement(() => {
+    if (moinsDAnimations()) {
+      cancelAnimationFrame(boucle);
+      boucle = 0;
+      ctx.clearRect(0, 0, largeur, hauteur);
+    } else relancer();
   });
 }

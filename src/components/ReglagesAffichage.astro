@@ -1,0 +1,260 @@
+---
+// Boutons « Réduire les animations » et « Contraste renforcé ».
+// Ils font exactement comme les réglages de l'appareil (voir
+// src/scripts/preferences.ts et outils/preferences-css.mjs) ; le choix est
+// gardé dans le navigateur. Ils sont dans la page dès le départ (pas de
+// décalage à l'affichage) ; sans JavaScript, ils sont cachés (<noscript>).
+import type { Reglage } from "../scripts/preferences";
+
+interface Props {
+  /** Les réglages proposés (les deux par défaut) */
+  reglages?: Reglage[];
+  /** Titre du groupe (lu par les lecteurs d'écran, visible dans le pied de page) */
+  titre?: string;
+  /** Titre visible ou seulement pour les lecteurs d'écran */
+  titreVisible?: boolean;
+  /** Version centrée et discrète (cabinet de curiosités) */
+  compact?: boolean;
+  class?: string;
+}
+
+const {
+  reglages = ["mouvement", "contraste"],
+  titre = "Affichage",
+  titreVisible = true,
+  compact = false,
+  class: classe,
+} = Astro.props;
+const id = `reglages-${Math.random().toString(36).slice(2, 8)}`;
+const TEXTES: Record<Reglage, { libelle: string; appareil: string }> = {
+  mouvement: {
+    libelle: "Réduire les animations",
+    appareil: "Déjà réduites par le réglage de votre appareil.",
+  },
+  contraste: {
+    libelle: "Contraste renforcé",
+    appareil: "Déjà renforcé par le réglage de votre appareil.",
+  },
+};
+---
+
+<div class:list={["reglages", { "reglages--compact": compact }, classe]} role="group" aria-labelledby={`${id}-titre`} data-reglages>
+  <p class:list={["reglages__titre", { "sr-only": !titreVisible }]} id={`${id}-titre`}>{titre}</p>
+  <div class="reglages__boutons">
+    {
+      reglages.map((r) => (
+        <div class="reglage">
+          <button type="button" class="reglage__bouton" data-reglage={r} aria-pressed="false" aria-describedby={`${id}-${r}`}>
+            <span class="reglage__interrupteur" aria-hidden="true" />
+            <span>{TEXTES[r].libelle}</span>
+          </button>
+          <span class="reglage__note" id={`${id}-${r}`} data-note hidden>
+            {TEXTES[r].appareil}
+          </span>
+        </div>
+      ))
+    }
+  </div>
+</div>
+
+<noscript><style>[data-reglages]{display:none!important}</style></noscript>
+
+<script>
+  import { actif, choisir, parAppareil, parSite, surChangement, type Reglage } from "../scripts/preferences";
+
+  const groupes = document.querySelectorAll<HTMLElement>("[data-reglages]");
+
+  function maj() {
+    for (const bouton of document.querySelectorAll<HTMLButtonElement>("[data-reglage]")) {
+      const r = bouton.dataset.reglage as Reglage;
+      const appareil = parAppareil(r);
+      bouton.setAttribute("aria-pressed", String(actif(r)));
+      // Réglage de l'appareil : le site le respecte, le bouton ne peut pas l'éteindre
+      if (appareil) bouton.setAttribute("aria-disabled", "true");
+      else bouton.removeAttribute("aria-disabled");
+      const note = bouton.parentElement?.querySelector<HTMLElement>("[data-note]");
+      if (note) note.hidden = !appareil;
+    }
+  }
+
+  for (const groupe of groupes) {
+    groupe.hidden = false;
+    groupe.addEventListener("click", (e) => {
+      const bouton = (e.target as Element).closest<HTMLButtonElement>("[data-reglage]");
+      if (!bouton) return;
+      const r = bouton.dataset.reglage as Reglage;
+      if (parAppareil(r)) return;
+      choisir(r, !parSite(r));
+    });
+  }
+  maj();
+  surChangement(maj);
+</script>
+
+<style>
+  .reglages {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .reglages[hidden] {
+    display: none;
+  }
+
+  .reglages__titre {
+    margin: 0;
+    font-family: var(--font-texte);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--rose);
+  }
+
+  .reglages__boutons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1.25rem;
+  }
+
+  .reglage {
+    display: grid;
+    gap: 0.25rem;
+  }
+
+  .reglage__bouton {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.7rem;
+    min-height: 2.75rem;
+    padding: 0.4rem 1rem 0.4rem 0.6rem;
+    border-radius: 999px;
+    border: 1.5px solid rgba(243, 226, 176, 0.45);
+    background: transparent;
+    color: var(--creme);
+    font: inherit;
+    font-weight: 600;
+    font-size: 0.95rem;
+    cursor: pointer;
+    text-align: left;
+  }
+
+  .reglage__bouton:hover {
+    border-color: var(--rose);
+  }
+
+  .reglage__bouton[aria-disabled="true"] {
+    cursor: default;
+    opacity: 0.85;
+  }
+
+  /* Petit interrupteur : la pastille glisse à droite quand c'est allumé */
+  .reglage__interrupteur {
+    position: relative;
+    flex: none;
+    width: 2.5rem;
+    height: 1.5rem;
+    border-radius: 999px;
+    border: 1.5px solid var(--or-clair);
+    background: rgba(5, 40, 40, 0.6);
+    transition: background-color 0.2s ease;
+  }
+
+  .reglage__interrupteur::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 0.2rem;
+    width: 1rem;
+    height: 1rem;
+    border-radius: 50%;
+    background: var(--or-clair);
+    transform: translateY(-50%);
+    transition: transform 0.2s ease;
+  }
+
+  [aria-pressed="true"] .reglage__interrupteur {
+    background: var(--rose);
+    border-color: var(--rose);
+  }
+
+  [aria-pressed="true"] .reglage__interrupteur::after {
+    background: var(--vert);
+    transform: translate(1rem, -50%);
+  }
+
+  /* Même état dès le premier affichage, avant le script : réglage de
+     l'appareil, ou bouton du site (ces blocs sont recopiés pour lui) */
+  @media (prefers-reduced-motion: reduce) {
+    [data-reglage="mouvement"] .reglage__interrupteur {
+      background: var(--rose);
+      border-color: var(--rose);
+    }
+
+    [data-reglage="mouvement"] .reglage__interrupteur::after {
+      background: var(--vert);
+      transform: translate(1rem, -50%);
+    }
+  }
+
+  @media (prefers-contrast: more) {
+    [data-reglage="contraste"] .reglage__interrupteur {
+      background: var(--rose);
+      border-color: var(--rose);
+    }
+
+    [data-reglage="contraste"] .reglage__interrupteur::after {
+      background: var(--vert);
+      transform: translate(1rem, -50%);
+    }
+  }
+
+  .reglage__note {
+    font-size: 0.85rem;
+    color: var(--creme-doux);
+    padding-left: 0.6rem;
+  }
+
+  .reglage__note[hidden] {
+    display: none;
+  }
+
+  .reglages--compact {
+    justify-items: center;
+    text-align: center;
+  }
+
+  .reglages--compact .reglages__boutons {
+    justify-content: center;
+  }
+
+  .reglages--compact .reglage__bouton {
+    font-size: 0.875rem;
+    background: rgba(5, 40, 40, 0.55);
+  }
+
+  .reglages--compact .reglage__note {
+    padding-left: 0;
+  }
+
+  /* Contraste élevé de Windows : l'interrupteur garde sa forme et son état */
+  @media (forced-colors: active) {
+    .reglage__interrupteur {
+      border-color: ButtonText;
+      background: Canvas;
+    }
+
+    .reglage__interrupteur::after {
+      background: ButtonText;
+    }
+
+    [aria-pressed="true"] .reglage__interrupteur {
+      background: Highlight;
+      border-color: Highlight;
+    }
+
+    [aria-pressed="true"] .reglage__interrupteur::after {
+      background: HighlightText;
+    }
+  }
+</style>

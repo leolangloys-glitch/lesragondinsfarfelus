@@ -92,11 +92,22 @@ export function tourDeCartes(racine: HTMLElement) {
     facePrediction.innerHTML = "";
   };
 
+  /** Le texte d'un morceau de HTML (pour les lecteurs d'écran) */
+  const brut = (html: string) => {
+    const d = document.createElement("div");
+    d.innerHTML = html;
+    return (d.textContent ?? "").replace(/\s+/g, " ").trim();
+  };
   const afficher = (o: { etape?: string; titre: string; texte: string; annonce?: string; bouton?: string | null }) => {
     etape.textContent = o.etape ?? "";
     titre.innerHTML = o.titre;
     texte.innerHTML = o.texte;
-    annonce.textContent = o.annonce ?? "";
+    // Lecteurs d'écran : chaque nouvelle consigne est lue (le focus reste sur
+    // le bouton), précédée de ce qui vient de se passer
+    annonce.textContent = [o.annonce, o.etape, brut(o.titre), brut(o.texte)]
+      .filter(Boolean)
+      .map((t) => (/[.!?:…]$/.test(t!) ? t : `${t}.`))
+      .join(" ");
     // aria-disabled plutôt que disabled : le bouton garde le focus du clavier
     if (o.bouton === null) {
       bouton.setAttribute("aria-disabled", "true");

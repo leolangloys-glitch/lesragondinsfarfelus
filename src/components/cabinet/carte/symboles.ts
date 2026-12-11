@@ -60,3 +60,9 @@ export const CADRE = {
     [17, 683],
   ] as [number, number][],
 };
+
+/** « 01/06 » se lirait comme une date : les lecteurs d'écran entendent « carte 1 sur 6 ». */
+export function totalLu(total: string) {
+  const [n, sur] = total.split("/").map((x) => Number.parseInt(x, 10));
+  return Number.isFinite(n) && Number.isFinite(sur) ? `, carte ${n} sur ${sur}` : `, ${total}`;
+}

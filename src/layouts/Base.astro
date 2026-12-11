@@ -111,6 +111,16 @@ const altImage =
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    {
+      /* « Réduire les animations » et « Contraste renforcé » (boutons du pied
+         de page) : posés avant le premier affichage, voir scripts/preferences.ts */
+    }
+    <script is:inline>
+      try {
+        if (localStorage.getItem("ragondins-mouvement") === "reduit") document.documentElement.dataset.mouvement = "reduit";
+        if (localStorage.getItem("ragondins-contraste") === "renforce") document.documentElement.dataset.contraste = "renforce";
+      } catch (e) {}
+    </script>
     <link rel="preload" href={policeTexte} as="font" type="font/woff2" crossorigin />
     {
       /* Sur l'accueil, rien de visible sur le miroir n'utilise la police des

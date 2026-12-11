@@ -293,4 +293,26 @@ const estActif = (href: string) => cheminActuel === normaliser(href);
       min-height: 3rem;
     }
   }
+
+  /* Contraste élevé de Windows : en-tête opaque (le texte de la page ne passe
+     plus dessous) et traits du menu dessinés dans la couleur des boutons */
+  @media (forced-colors: active) {
+    .entete {
+      background: var(--vert-nuit);
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      border-bottom: 1px solid CanvasText;
+    }
+
+    .entete__burger-trait,
+    .entete__burger-trait::before,
+    .entete__burger-trait::after {
+      forced-color-adjust: none;
+      background: ButtonText;
+    }
+
+    .entete--ouvert .entete__burger-trait {
+      background: transparent;
+    }
+  }
 </style>

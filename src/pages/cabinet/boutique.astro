@@ -887,6 +887,20 @@ import Decouverte from "../../components/cabinet/Decouverte.astro";
       0 0 16px rgba(251, 238, 196, 0.6);
   }
 
+  /* Contraste élevé de Windows : les pastilles gardent leur vraie couleur
+     (c'est l'information) et la couleur choisie est entourée */
+  @media (forced-colors: active) {
+    .nuancier__rond {
+      forced-color-adjust: none;
+      border: 2px solid CanvasText;
+    }
+
+    .nuancier__pastille input:checked + .nuancier__rond {
+      outline: 4px solid Highlight;
+      outline-offset: 3px;
+    }
+  }
+
   .nuancier__pastille input:focus-visible + .nuancier__rond {
     outline: 3px solid var(--rose);
     outline-offset: 4px;

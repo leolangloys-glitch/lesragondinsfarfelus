@@ -47,20 +47,35 @@ const liste = clips.filter((c) => c.video);
 }
 
 <script>
-  // Lecture automatique (sans son) quand la vidéo est visible
-  const calme = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (!calme && "IntersectionObserver" in window) {
+  import { mouvementReduit, surChangement } from "../scripts/preferences";
+
+  // Lecture automatique (sans son) quand la vidéo est visible, sauf avec
+  // « réduire les animations » (réglage de l'appareil ou bouton du site)
+  const videos = [...document.querySelectorAll<HTMLVideoElement>(".clips video")];
+  const visibles = new Set<HTMLVideoElement>();
+  if ("IntersectionObserver" in window) {
     const observateur = new IntersectionObserver(
       (entrees) =>
         entrees.forEach((e) => {
           const v = e.target as HTMLVideoElement;
-          if (e.isIntersecting) v.play().catch(() => {});
-          else v.pause();
+          if (e.isIntersecting) {
+            visibles.add(v);
+            if (!mouvementReduit()) v.play().catch(() => {});
+          } else {
+            visibles.delete(v);
+            v.pause();
+          }
         }),
       { threshold: 0.4 },
     );
-    document.querySelectorAll<HTMLVideoElement>(".clips video").forEach((v) => observateur.observe(v));
+    videos.forEach((v) => observateur.observe(v));
   }
+  surChangement(() => {
+    for (const v of videos) {
+      if (mouvementReduit()) v.pause();
+      else if (visibles.has(v)) v.play().catch(() => {});
+    }
+  });
 </script>
 
 <style>
