@@ -780,6 +780,44 @@ depuis les gares : à l'étude »), jamais « à compléter ».
   tours rondes sans toit, mur en briques à arcades, douves, lavande, peupliers).
 - Pas de son pour l'instant (à décider, droits sur la musique nécessaires).
 
+## Accessibilité (11/12/2026, Léo : « 100 sur 100, voire plus »)
+
+- Boutons « Réduire les animations » et « Contraste renforcé » (pied de page,
+  cabinet, page Accessibilité ; `ReglagesAffichage.astro`), gardés dans le
+  navigateur (`ragondins-mouvement`, `ragondins-contraste`, posés dans le
+  `<head>` par Base.astro). Ils font EXACTEMENT comme les réglages de
+  l'appareil : `outils/preferences-css.mjs` recopie chaque
+  `@media (prefers-reduced-motion: reduce)` / `(prefers-contrast: more)` pour
+  `html[data-mouvement="reduit"]` / `[data-contraste="renforce"]` ; en JS,
+  toujours `mouvementReduit()` et `surChangement()`
+  (`src/scripts/preferences.ts`), jamais `matchMedia` directement.
+- Contraste renforcé : rose #ffc8e0, or #e6c88c, textes doux crème, liens
+  soulignés (0 échec AAA). Mode normal : couleurs de la graphiste (AA).
+- Contraste élevé de Windows (`forced-colors`) : règles dans global.css et dans
+  les composants (burger, platine, boutique, points des cartes, fenêtre de
+  partage). Un nouvel indicateur dessiné en fond, dégradé ou ombre disparaît
+  dans ce mode : lui donner une règle `forced-colors`.
+- Tour de cartes : chaque étape est lue en entier (zone `aria-live`), consigne
+  pour lecteur d'écran sous le tableau ; ne jamais y révéler le secret.
+- Cartes à collectionner : textes d'au moins 9 px (10 px dès 280 px de
+  carte), rareté lue « carte 1 sur 6 » (`totalLu`, symboles.ts).
+- Liens du texte : 24 px de haut ; actions principales 44 px ; titres :
+  `overflow-wrap`.
+- Page `/accessibilite/` : déclaration (audit interne, non certifié), à mettre
+  à jour après chaque gros changement ; l'accessibilité du lieu reste sur
+  Infos.
+- Contrôles du 11/12/2026 : axe 0 erreur (WCAG 2.2 AA + bonnes pratiques) sur
+  les 26 pages à 390 et 1280 px et dans 46 états des jeux ; texte espacé
+  (1.4.12) et zoom 400 % sans rien de coupé. **Manque : un test par une
+  personne aveugle ou malvoyante (NVDA, VoiceOver, TalkBack)**, et un vrai
+  Windows en contraste élevé.
+- **Partage des images** (`src/scripts/partage-image.ts`, 11/12/2026, Léo ne
+  pouvait pas partager sa carte depuis l'aperçu) : feuille de partage du
+  téléphone si possible ; sinon une fenêtre montre l'image avec « Enregistrer
+  l'image », l'appui long ou le clic droit, et « Copier le lien ». Jamais de
+  téléchargement à l'aveugle (bloqué dans les navigateurs intégrés
+  d'Instagram et Facebook, et dans l'aperçu).
+
 ## Référencement et « GEO » (priorité de l'équipe)
 
 - **Publics visés** : Paris et l'Île-de-France, le Loiret (Orléans, Montargis,
