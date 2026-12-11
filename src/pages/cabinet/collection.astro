@@ -9,6 +9,7 @@ import "../../styles/cabinet.css";
 import Base from "../../layouts/Base.astro";
 import Faq, { type Question } from "../../components/Faq.astro";
 import Carte from "../../components/cabinet/carte/Carte.astro";
+import ReglageSons from "../../components/cabinet/ReglageSons.astro";
 import { traceSymbole, type IdSymbole } from "../../components/cabinet/carte/symboles";
 import { signes } from "../../data/horoscope";
 import {
@@ -168,6 +169,7 @@ const page = {
           </button>
         </p>
       </div>
+      <div class="album__sons"><ReglageSons centre /></div>
     </header>
 
     {
@@ -531,6 +533,10 @@ const page = {
     color: var(--creme-doux);
     font-size: clamp(1.02rem, 2.4vw, 1.15rem);
     text-wrap: pretty;
+  }
+
+  .album__sons {
+    margin-top: 1rem;
   }
 
   .album__bilan {

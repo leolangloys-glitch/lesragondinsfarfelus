@@ -1,0 +1,341 @@
+---
+// Le Conservateur du cabinet : un cartel de laiton posé sous le meuble, avec
+// sa phrase du jour (src/data/conservateur.ts), et sa petite horloge, le
+// secret de la pièce : on la remonte d'un tour de clé à chaque toucher ; au
+// septième, elle sonne et toutes les vitrines brillent. Rien n'est gagné
+// (l'album reste à 20 cartes) : c'est juste pour le plaisir.
+//
+// Pas de personnage dessiné (la mascotte est en refonte) : le Conservateur
+// est une voix écrite. La phrase par défaut est dans le HTML (sans
+// JavaScript, et pour les moteurs de recherche) ; le script la remplace au
+// chargement seulement, sans zone « live » (rien n'est lu en plein milieu de
+// la visite). Les répliques de l'horloge, elles, répondent à un geste : elles
+// sont annoncées aux lecteurs d'écran.
+import { PHRASE_PAR_DEFAUT } from "../../data/conservateur";
+import { festival } from "../../data/site";
+
+const graduations = Array.from({ length: 12 }, (_, i) => i);
+---
+
+<div class="conservateur" data-conservateur data-debut={festival.dates.debut} data-fin={festival.dates.fin}>
+  <div class="horloge__place">
+    <button class="horloge" type="button" aria-label="Remonter l'horloge du Conservateur" data-horloge>
+      <svg class="horloge__dessin" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+        <defs>
+          <linearGradient id="horloge-laiton" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#fbeec4"></stop>
+            <stop offset=".45" stop-color="#d8b36a"></stop>
+            <stop offset="1" stop-color="#6e4f26"></stop>
+          </linearGradient>
+          <radialGradient id="horloge-email" cx=".42" cy=".38" r=".7">
+            <stop offset="0" stop-color="#fffaf0"></stop>
+            <stop offset=".72" stop-color="#f3e6c2"></stop>
+            <stop offset="1" stop-color="#d6c393"></stop>
+          </radialGradient>
+        </defs>
+        <circle class="horloge__anneau" cx="32" cy="4.6" r="3" fill="none" stroke="url(#horloge-laiton)" stroke-width="1.7"></circle>
+        <circle class="horloge__boitier" cx="32" cy="34" r="29" fill="url(#horloge-laiton)"></circle>
+        <circle cx="32" cy="34" r="25.6" fill="#3a2810"></circle>
+        <circle class="horloge__email" cx="32" cy="34" r="24.4" fill="url(#horloge-email)"></circle>
+        <g class="horloge__graduations" stroke="#083d3d" stroke-linecap="round">
+          {
+            graduations.map((i) => (
+              <line x1="32" y1="12" x2="32" y2={i % 3 ? 14.4 : 16.2} stroke-width={i % 3 ? 1 : 1.9} transform={`rotate(${i * 30} 32 34)`} />
+            ))
+          }
+        </g>
+        <circle cx="32" cy="45.5" r="2" fill="url(#horloge-laiton)"></circle>
+        <circle cx="32" cy="45.5" r=".9" fill="#3a2810"></circle>
+        <g class="horloge__aiguille" data-heures>
+          <path d="M32 35.5V21.5" stroke="#083d3d" stroke-width="2.6" stroke-linecap="round"></path>
+        </g>
+        <g class="horloge__aiguille" data-minutes>
+          <path d="M32 37.5V14.6" stroke="#083d3d" stroke-width="1.5" stroke-linecap="round"></path>
+        </g>
+        <circle class="horloge__axe" cx="32" cy="34" r="2.3" fill="#ffa0cb" stroke="#6e4f26" stroke-width=".8"></circle>
+        <path class="horloge__reflet" d="M16.5 27a17 17 0 0 1 13.5-11.2" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="2" stroke-linecap="round"></path>
+      </svg>
+    </button>
+    <span class="horloge__eclats" aria-hidden="true" data-eclats></span>
+  </div>
+  <div class="cartel">
+    <p class="cartel__titre">Le mot du Conservateur</p>
+    <p class="cartel__phrase" data-phrase>«&nbsp;{PHRASE_PAR_DEFAUT}&nbsp;»</p>
+  </div>
+  <p class="sr-only" role="status" data-annonce-horloge></p>
+</div>
+
+<script>
+  import { maintenantAParis } from "../../scripts/heure-paris";
+
+  // Les aiguilles sont à l'heure de Paris dès l'affichage. La phrase du jour,
+  // la mémoire des visites et le secret de l'horloge
+  // (src/scripts/conservateur-piece.ts) arrivent quand le navigateur a un
+  // moment, ou dès qu'on approche du cartel : rien de plus avant l'affichage
+  // de la pièce.
+  const racine = document.querySelector<HTMLElement>("[data-conservateur]");
+  const horloge = racine?.querySelector<HTMLButtonElement>("[data-horloge]");
+  if (racine && horloge) {
+    const { heure, minute } = maintenantAParis();
+    const v = (heure * 60 + minute) % 720; // comme conservateur-piece.ts (cadran de 12 heures)
+    horloge.querySelector<SVGGElement>("[data-minutes]")?.style.setProperty("transform", `rotate(${v * 6}deg)`);
+    horloge.querySelector<SVGGElement>("[data-heures]")?.style.setProperty("transform", `rotate(${v * 0.5}deg)`);
+
+    let clics = 0;
+    const compter = () => clics++;
+    horloge.addEventListener("click", compter);
+    let parti = false;
+    const vue = new IntersectionObserver((e) => e.some((x) => x.isIntersecting) && lancer(), { rootMargin: "50% 0px" });
+    function lancer() {
+      if (parti) return;
+      parti = true;
+      vue.disconnect();
+      import("../../scripts/conservateur-piece")
+        .then(({ animer }) => {
+          horloge!.removeEventListener("click", compter);
+          animer(racine!, clics);
+        })
+        .catch(() => {
+          /* hors connexion : la phrase par défaut reste, l'horloge garde l'heure */
+        });
+    }
+    vue.observe(racine);
+    horloge.addEventListener("focus", lancer, { once: true });
+    horloge.addEventListener("pointerdown", lancer, { once: true });
+    if ("requestIdleCallback" in window) requestIdleCallback(lancer, { timeout: 3000 });
+    else setTimeout(lancer, 2000);
+  }
+</script>
+
+<style>
+  .conservateur {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: clamp(0.6rem, 2.5vw, 1.1rem);
+    max-width: 38rem;
+    margin: clamp(1.75rem, 5vw, 2.75rem) auto 0;
+  }
+
+  /* ---------- L'horloge ---------- */
+  .horloge__place {
+    position: relative;
+    flex: none;
+  }
+
+  .horloge {
+    display: block;
+    width: clamp(4rem, 6vw, 4.75rem);
+    height: clamp(4rem, 6vw, 4.75rem);
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    cursor: pointer;
+    transform-origin: 50% 7%;
+    filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.5));
+    transition: filter 0.4s ease;
+  }
+
+  .horloge__dessin {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  .horloge__aiguille {
+    transform-origin: 32px 34px;
+    transition-property: transform;
+    transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .horloge:hover {
+    filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.5)) drop-shadow(0 0 10px rgba(255, 214, 150, 0.45));
+  }
+
+  /* Un tour de clé : l'horloge se balance sur son anneau */
+  .horloge--remonte {
+    animation: horloge-balance 0.6s cubic-bezier(0.3, 1.4, 0.5, 1);
+  }
+
+  @keyframes horloge-balance {
+    0% {
+      transform: rotate(0);
+    }
+    25% {
+      transform: rotate(-7deg);
+    }
+    55% {
+      transform: rotate(4deg);
+    }
+    80% {
+      transform: rotate(-1.5deg);
+    }
+    100% {
+      transform: rotate(0);
+    }
+  }
+
+  /* Le carillon : l'horloge rayonne */
+  .conservateur--carillon .horloge {
+    filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.5)) drop-shadow(0 0 16px rgba(255, 220, 150, 0.95));
+  }
+
+  .horloge__eclats {
+    position: absolute;
+    left: 50%;
+    top: 53%;
+    width: 0;
+    height: 0;
+    pointer-events: none;
+  }
+
+  .horloge__eclats :global(.conservateur__etincelle) {
+    position: absolute;
+    left: -3px;
+    top: -3px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #fffbe8 0 30%, #ffd98a 55%, transparent 72%);
+    box-shadow: 0 0 8px rgba(255, 214, 140, 0.9);
+    opacity: 0;
+    animation: conservateur-etincelle 1.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+
+  @keyframes conservateur-etincelle {
+    0% {
+      opacity: 0;
+      transform: translate(0, 0) scale(0.4);
+    }
+    20% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+      transform: translate(var(--dx), var(--dy)) scale(1.1);
+    }
+  }
+
+  /* ---------- Le cartel de laiton ---------- */
+  .cartel {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    padding: 0.7rem 1.4rem 0.8rem;
+    border-radius: 0.5rem;
+    color: #2a1b08;
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.4);
+    background:
+      linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.45) 45%, transparent 60%) -150% 0 / 250% 100% no-repeat,
+      linear-gradient(180deg, var(--laiton-clair), #ecd59c 55%, var(--laiton));
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.7),
+      inset 0 -1px 0 rgba(0, 0, 0, 0.3),
+      inset 0 0 0 4px rgba(138, 100, 49, 0.18),
+      0 2px 0 #3c2a10,
+      0 10px 22px rgba(0, 0, 0, 0.45);
+  }
+
+  /* Quatre petites vis */
+  .cartel::before,
+  .cartel::after {
+    content: "";
+    position: absolute;
+    top: 0.45rem;
+    bottom: 0.45rem;
+    width: 0.36rem;
+    background:
+      radial-gradient(circle at 35% 35%, #fff5d6, #8a6431 70%) 0 0 / 0.36rem 0.36rem no-repeat,
+      radial-gradient(circle at 35% 35%, #fff5d6, #8a6431 70%) 0 100% / 0.36rem 0.36rem no-repeat;
+  }
+
+  .cartel::before {
+    left: 0.45rem;
+  }
+
+  .cartel::after {
+    right: 0.45rem;
+  }
+
+  .cartel__titre {
+    margin: 0;
+    font-family: var(--font-titre);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: #4a3010;
+  }
+
+  .cartel__phrase {
+    margin: 0.2rem 0 0;
+    font-family: var(--font-titre);
+    font-style: italic;
+    font-size: clamp(0.98rem, 2.4vw, 1.08rem);
+    line-height: 1.35;
+    /* trois lignes réservées : la phrase du jour ne fait rien sauter */
+    min-height: calc(3 * 1.35em);
+    text-wrap: pretty;
+  }
+
+  @media (min-width: 40rem) {
+    .cartel__phrase {
+      min-height: calc(2 * 1.35em);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .horloge,
+    .horloge__aiguille {
+      transition: none;
+    }
+
+    .horloge--remonte {
+      animation: none;
+    }
+  }
+
+  /* Contraste élevé de Windows : le dessin garde ses traits, le cartel son cadre */
+  @media (forced-colors: active) {
+    .horloge {
+      border: 2px solid ButtonText;
+      forced-color-adjust: none;
+      background: Canvas;
+    }
+
+    .horloge__boitier,
+    .horloge__email {
+      fill: Canvas;
+      stroke: ButtonText;
+      stroke-width: 1.5;
+    }
+
+    .horloge__anneau {
+      stroke: ButtonText;
+    }
+
+    .horloge__graduations,
+    .horloge__aiguille path {
+      stroke: ButtonText;
+    }
+
+    .horloge__axe {
+      fill: ButtonText;
+    }
+
+    .horloge__reflet {
+      display: none;
+    }
+
+    .cartel {
+      border: 2px solid CanvasText;
+    }
+
+    .conservateur--carillon .horloge {
+      outline: 3px solid Highlight;
+    }
+  }
+</style>
