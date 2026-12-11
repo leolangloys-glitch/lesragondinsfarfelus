@@ -75,6 +75,8 @@ def js_integre(src):
         code = code[: m.start()] + f"window.__rf=window.__rf||{{}};window.__rf['{nom}']={{{exports}}};"
         modules += f"<script type=\"module\">{code}</script>"
         js = js.replace(f"import(`./{nom}`)", f"Promise.resolve(window.__rf['{nom}'])")
+    # Plus rien à précharger : les modules chargés à la demande sont déjà dans la page
+    js = re.sub(r"const __vite__mapDeps=\(i,m=__vite__mapDeps,d=\(m\.f\|\|\(m\.f=\[[^\]]*\]\)\)\)=>i\.map\(i=>d\[i\]\);", "const __vite__mapDeps=()=>[];", js)
     return modules + f"<script type=\"module\">{js}</script>"
 
 def nom_page(chemin):

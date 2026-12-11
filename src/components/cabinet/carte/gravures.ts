@@ -21,6 +21,7 @@
 import { ALT_PROFILS } from "../../../data/cartes";
 import { altSigne } from "../../../data/cartes-zodiaque";
 import type { IdProfil } from "../../../data/quiz";
+import { ALT_SECRETES, type IdSecrete } from "../../../data/cartes-secretes";
 
 export const ENCRE = "#1b1714";
 export const VERT = "#083d3d";
@@ -1038,6 +1039,178 @@ function signe(id: string, trace: string, p: string) {
 }
 
 // ======================================================================
+// Les secrets du cabinet : la carte du tour et la carte du tiroir
+// ======================================================================
+
+/** Un cœur (pointe en bas), centré en (x, y), de taille k. */
+const coeur = (x: number, y: number, k: number) =>
+  `M${n(x)} ${n(y + 9 * k)}C${n(x - 14 * k)} ${n(y)} ${n(x - 12 * k)} ${n(y - 11 * k)} ${n(x)} ${n(y - 5 * k)}C${n(x + 12 * k)} ${n(y - 11 * k)} ${n(x + 14 * k)} ${n(y)} ${n(x)} ${n(y + 9 * k)}Z`;
+
+/** Une petite étoile à quatre branches, taillée (éclat de magie). */
+const eclat = (x: number, y: number, r: number) => taille(x - r, y, x + r, y, r * 0.18) + taille(x, y - r, x, y + r, r * 0.18);
+
+function septDeCoeur(p: string) {
+  const defs = trame(`${p}-h`, OR, 0.62, 3, 20) + trame(`${p}-o`, ENCRE, 0.55, 2.8, 30);
+  // Le tapis vert du magicien, ses fibres
+  const fibres = (() => {
+    const g = alea(77);
+    let d = "";
+    for (let i = 0; i < 46; i++) {
+      const x = -60 + g() * 360;
+      const y = 4 + g() * 150;
+      d += taille(x, y, x + 3 + g() * 6, y + (g() - 0.5) * 1.2, 0.55);
+    }
+    return d;
+  })();
+  // La carte : 46 × 64, inclinée, qui sort de l'enveloppe
+  const pips: [number, number][] = [
+    [-8.5, -18],
+    [8.5, -18],
+    [0, -8],
+    [-8.5, 2],
+    [8.5, 2],
+    [-8.5, 21],
+    [8.5, 21],
+  ];
+  const carte =
+    `<g transform="translate(121 58) rotate(-8)">` +
+    aplat(`M-23 -32h46v64h-46z`, PAPIER, 0.9, 0.6) +
+    chemin(hachures([[17, -30], [23, -30], [23, 30], [19, 30]], 80, 2.1, 0.6, 3), `fill="${ENCRE}"`) +
+    pips.map(([x, y]) => aplat(coeur(x, y, y > 10 ? -0.34 : 0.34), ROSE, 0.6, 0.4)).join("") +
+    chemin(pips.map(([x, y]) => coeur(x, y, y > 10 ? -0.34 : 0.34)).join(""), `fill="none" stroke="${ENCRE}" stroke-width=".9"`) +
+    // l'indice « 7 » et son petit cœur, dans le coin
+    trait(`M-19.5 -28.5h5l-3.4 8`, ENCRE, 1.3) +
+    aplat(coeur(-17.4, -17, 0.18), ROSE, 0.3, 0.2) +
+    chemin(coeur(-17.4, -17, 0.18), `fill="none" stroke="${ENCRE}" stroke-width=".55"`) +
+    chemin(`M-19 -32h38a4 4 0 0 1 4 4v56a4 4 0 0 1-4 4h-38a4 4 0 0 1-4-4v-56a4 4 0 0 1 4-4z`, `fill="none" stroke="${ENCRE}" stroke-width="1.8"`) +
+    chemin(taille(-16, -6, -15, 18, 1.1), `fill="${PAPIER}"`) +
+    `</g>`;
+  // L'enveloppe : le dos, le rabat ouvert, la poche de devant
+  const dos = `M62 78H178V138H62Z`;
+  const rabat = `M62 78L120 44L178 78Z`;
+  const poche = `M62 84L120 114L178 84V138H62Z`;
+  const contenu = [
+    fond(VERT),
+    chemin(fibres, `fill="${PAPIER}" fill-opacity=".35"`),
+    // Le halo du projecteur, en trame dorée
+    `<ellipse cx="120" cy="70" rx="92" ry="64" fill="url(#${p}-h)"/>`,
+    // L'ombre de l'enveloppe sur le tapis
+    `<path d="M70 140L186 140L192 146L74 147Z" fill="url(#${p}-o)"/>`,
+    aplat(rabat, ROSE),
+    chemin(hachures([[120, 48], [174, 77], [140, 77]], 58, 2.2, 0.7, 13), `fill="${ENCRE}"`),
+    chemin(rabat, `fill="none" stroke="${ENCRE}" stroke-width="1.7" stroke-linejoin="round"`),
+    aplat(dos, PAPIER),
+    chemin(dos, `fill="none" stroke="${ENCRE}" stroke-width="1.7"`),
+    carte,
+    aplat(poche, PAPIER),
+    chemin(hachures([[62, 112], [104, 138], [62, 138]], 32, 2.3, 0.7, 21) + hachures([[178, 112], [178, 138], [140, 138]], -34, 2.3, 0.7, 23), `fill="${ENCRE}"`),
+    chemin(poche, `fill="none" stroke="${ENCRE}" stroke-width="1.9" stroke-linejoin="round"`),
+    trait(`M62 138L106 106M178 138L134 106`, ENCRE, 1.1),
+    // Le sceau de cire, brisé en deux, tombé sur le tapis
+    `<g transform="translate(194 126) rotate(-14)">` +
+      aplat(`M-1 -7.5a7.5 7.5 0 0 0 0 15l2.4-3.8-2-3.4 2.2-3.2z`, ROSE, 0.7, 0.5) +
+      chemin(`M-1 -7.5a7.5 7.5 0 0 0 0 15l2.4-3.8-2-3.4 2.2-3.2z`, `fill="none" stroke="${ENCRE}" stroke-width="1.2" stroke-linejoin="round"`) +
+      chemin(taille(-5.4, -3.6, -6, 2, 0.8), `fill="${PAPIER}"`) +
+      `</g>`,
+    `<g transform="translate(206 133) rotate(22)">` +
+      aplat(`M1 -7.5a7.5 7.5 0 0 1 0 15l-2.4-3.8 2-3.4-2.2-3.2z`, ROSE, 0.7, 0.5) +
+      chemin(`M1 -7.5a7.5 7.5 0 0 1 0 15l-2.4-3.8 2-3.4-2.2-3.2z`, `fill="none" stroke="${ENCRE}" stroke-width="1.2" stroke-linejoin="round"`) +
+      `</g>`,
+    // Éclats de magie
+    chemin(eclat(84, 30, 5) + eclat(164, 40, 6) + eclat(176, 18, 3.4) + eclat(70, 54, 3) + eclat(150, 14, 2.6), `fill="${PAPIER}"`),
+    chemin(eclat(198, 60, 4.2) + eclat(44, 36, 4), `fill="${OR}"`),
+  ].join("");
+  return { defs, contenu };
+}
+
+function passeMiroir(p: string) {
+  const defs =
+    trame(`${p}-l`, OR, 0.75, 3, 30) +
+    trame(`${p}-r`, ROSE, 0.55, 2.6, 45) +
+    `<clipPath id="${p}-g"><ellipse cx="0" cy="0" rx="13.5" ry="17.5"/></clipPath>`;
+  // Le meuble : bois sombre, veiné
+  const veines = (() => {
+    const g = alea(41);
+    let d = "";
+    for (let y = 124; y < 160; y += 3.2) {
+      let x = -60 + g() * 10;
+      while (x < 300) {
+        const l = 8 + g() * 16;
+        d += taille(x, y + (g() - 0.5), x + l, y + (g() - 0.5) + 0.3, 0.45);
+        x += l + 3 + g() * 10;
+      }
+    }
+    return d;
+  })();
+  // La lumière du tiroir, qui monte en éventail
+  const lumiere = `M70 106L170 106L236 -20L4 -20Z`;
+  // Les étoiles qui s'échappent du tiroir
+  const montee = (() => {
+    const g = alea(5);
+    let d = "";
+    for (let i = 0; i < 16; i++) {
+      const t = g();
+      const x = 80 + g() * 80 + (g() - 0.5) * t * 90;
+      const y = 102 - t * 96;
+      d += eclat(x, y, 1.2 + (1 - t) * 2.6);
+    }
+    return d;
+  })();
+  // La clé : un anneau en miroir ovale, une tige, un panneton
+  const cle =
+    `<g transform="translate(112 54) rotate(-22)">` +
+    // l'ombre portée de la tige
+    `<path d="M-6 9H68V15H-6Z" fill="${ENCRE}" fill-opacity=".45"/>` +
+    // la tige et le panneton
+    aplat(`M-4 -3H62V3H-4Z`, OR) +
+    aplat(`M48 3H62V16H58V11H54V16H48Z`, OR) +
+    chemin(hachures([[-4, 0], [62, 0], [62, 3], [-4, 3]], 0, 1.4, 0.5, 17), `fill="${ENCRE}"`) +
+    chemin(`M-4 -3H62V3H-4ZM48 3H62V16H58V11H54V16H48Z`, `fill="none" stroke="${ENCRE}" stroke-width="1.5" stroke-linejoin="round"`) +
+    trait(`M6 -4.6V4.6M10 -4V4`, ENCRE, 1.4) +
+    // l'anneau : un petit miroir ovale cerclé d'or
+    `<g transform="translate(-24 0)">` +
+    `<ellipse cx=".8" cy=".6" rx="19" ry="23" fill="${OR}"/>` +
+    `<ellipse cx="0" cy="0" rx="19" ry="23" fill="none" stroke="${ENCRE}" stroke-width="2.2"/>` +
+    `<g clip-path="url(#${p}-g)"><rect x="-16" y="-20" width="32" height="40" fill="${PAPIER}"/><rect x="-16" y="-20" width="32" height="40" fill="url(#${p}-r)"/>` +
+    chemin(taille(-8, -12, 2, -16, 2.4) + taille(-10, -4, -6, -8, 1.4) + taille(4, 12, 9, 6, 1.6), `fill="${PAPIER}"`) +
+    `</g>` +
+    `<ellipse cx="0" cy="0" rx="13.5" ry="17.5" fill="none" stroke="${ENCRE}" stroke-width="1.6"/>` +
+    chemin(Array.from({ length: 12 }, (_, i) => {
+      const a = (i / 12) * Math.PI * 2;
+      return taille(Math.cos(a) * 15.8, Math.sin(a) * 19.8, Math.cos(a) * 17.6, Math.sin(a) * 21.8, 0.7);
+    }).join(""), `fill="${ENCRE}"`) +
+    `</g>` +
+    `</g>`;
+  const contenu = [
+    fond(VERT),
+    chemin(poussiere(30, -60, -20, 300, 100, 9, [120, 60, 46]), `fill="${PAPIER}"`),
+    `<path d="${lumiere}" fill="url(#${p}-l)"/>`,
+    // Le meuble et le tiroir entrouvert
+    chemin(`M-220 120H460V300H-220Z`, `fill="${ENCRE}"`),
+    chemin(veines, `fill="${OR}" fill-opacity=".45"`),
+    trait(`M-220 120H460`, OR, 1.6),
+    // l'intérieur du tiroir (ouvert vers nous), d'où sort la lumière
+    chemin(`M70 106H170L178 114H62Z`, `fill="${ENCRE}"`),
+    aplat(`M58 114H182V146H58Z`, ROSE),
+    chemin(hachures([[150, 114], [182, 114], [182, 146], [160, 146]], 78, 2, 0.7, 29), `fill="${ENCRE}"`),
+    chemin(`M58 114H182V146H58ZM70 106H170L178 114H62Z`, `fill="none" stroke="${ENCRE}" stroke-width="1.9" stroke-linejoin="round"`),
+    // la poignée et la serrure
+    chemin(`M108 126h24a3 3 0 0 1 0 6h-24a3 3 0 0 1 0-6z`, `fill="${OR}" stroke="${ENCRE}" stroke-width="1.3"`),
+    chemin(`M120 135.5a2 2 0 1 1 0 .1l1 4.5h-2z`, `fill="${ENCRE}"`),
+    // les étoiles qui s'envolent
+    chemin(montee, `fill="${PAPIER}"`),
+    cle,
+    chemin(eclat(196, 26, 5) + eclat(40, 30, 4.4) + eclat(206, 82, 3), `fill="${OR}"`),
+  ].join("");
+  return { defs, contenu };
+}
+
+const SECRETES: Record<IdSecrete, (p: string) => { defs: string; contenu: string }> = {
+  "sept-de-coeur": septDeCoeur,
+  "passe-miroir": passeMiroir,
+};
+
+// ======================================================================
 // Les gravures complètes
 // ======================================================================
 
@@ -1066,4 +1239,10 @@ export function gravureProfil(id: IdProfil) {
 export function gravureSigne(id: string, de: string, trace: string) {
   const { defs, contenu } = signe(id, trace, `gv-${id}`);
   return enveloppe(id, `gv-${id}`, altSigne(de), defs, contenu);
+}
+
+/** La gravure d'une carte des « Secrets du cabinet » (tour de cartes, tiroir). */
+export function gravureSecrete(id: IdSecrete) {
+  const { defs, contenu } = SECRETES[id](`gv-${id}`);
+  return enveloppe(id, `gv-${id}`, ALT_SECRETES[id], defs, contenu);
 }

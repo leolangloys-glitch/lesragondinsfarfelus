@@ -1,51 +1,149 @@
 ---
-// Petit bandeau « Curiosité découverte : X sur 6 », qui apparaît quand la
-// curiosité appelle marquerDecouverte() (événement « cabinet:decouverte »).
-// La zone role="status" reste dans la page pour que l'annonce soit lue.
+// Petit bandeau de fin de curiosité : « Curiosité découverte : X sur 6 »,
+// la carte gagnée qui rejoint l'album (« cabinet:carte »), puis la suite :
+// la prochaine vitrine encore fermée (ou le tiroir secret), l'album, le
+// cabinet. Il apparaît quand la curiosité appelle marquerDecouverte()
+// (événement « cabinet:decouverte »). La zone role="status" reste dans la
+// page pour que l'annonce soit lue. Son script n'importe rien (les liens des
+// vitrines sont dans un <template>, les clés du navigateur dans data-…) :
+// Astro l'écrit dans la page, sans fichier de plus à télécharger.
+import { CLE_DECOUVERTES, curiosites } from "../../data/cabinet";
+import { CLE_COLLECTION, TOTAL_CARTES } from "../../data/collection";
+
+const slug = Astro.url.pathname.split("/").filter(Boolean)[1] ?? "";
+const rang = Math.max(0, curiosites.findIndex((c) => c.slug === slug));
+const suivante = curiosites[(rang + 1) % curiosites.length];
 ---
 
-<div class="decouverte" role="status" data-decouverte>
+<div
+  class="decouverte"
+  role="status"
+  data-decouverte
+  data-slug={slug}
+  data-cle-decouvertes={CLE_DECOUVERTES}
+  data-cle-album={CLE_COLLECTION}
+>
+  <template data-decouverte-vitrines>
+    {
+      curiosites.map((c) => (
+        <a href={`/cabinet/${c.slug}/`} data-slug={c.slug}>
+          {c.nom}
+        </a>
+      ))
+    }
+    <a href="/cabinet/#tiroir">Ouvrir le tiroir secret</a>
+  </template>
   <div class="decouverte__carte" data-decouverte-carte hidden>
     <span class="decouverte__gemme" aria-hidden="true"></span>
     <p class="decouverte__texte">
       <strong>Curiosité découverte&nbsp;: <span data-decouverte-nombre>1</span> sur 6</strong>
       <span data-decouverte-suite></span>
     </p>
-    <a class="bouton-laiton bouton-laiton--discret decouverte__lien" href="/cabinet/">
-      <span aria-hidden="true">←</span> Retour au cabinet
-    </a>
+    <p class="decouverte__gain" data-decouverte-gain hidden>
+      <span class="decouverte__lame" aria-hidden="true"></span>
+      <span data-decouverte-gain-texte></span>
+    </p>
+    <p class="decouverte__liens">
+      <a class="bouton-laiton decouverte__lien" href={`/cabinet/${suivante.slug}/`} data-decouverte-prochaine>
+        <span data-decouverte-prochaine-texte>Vitrine suivante&nbsp;: {suivante.nom}</span> <span aria-hidden="true">→</span>
+      </a>
+      <a class="bouton-laiton bouton-laiton--discret decouverte__lien" href="/cabinet/collection/">
+        <span>Ma collection <span class="decouverte__compte">(<span data-decouverte-cartes>0</span>/{TOTAL_CARTES})</span></span>
+      </a>
+      <a class="decouverte__retour" href="/cabinet/"><span aria-hidden="true">←</span> Retour au cabinet</a>
+    </p>
   </div>
 </div>
 
 <script>
+  const fine = (t: string) => t.replace(/ ([:;?!»])/g, " $1");
+  const zones = () => document.querySelectorAll<HTMLElement>("[data-decouverte]");
+  const lire = (cle = "", vide = "{}") => {
+    try {
+      return JSON.parse(localStorage.getItem(cle) || vide);
+    } catch {
+      return JSON.parse(vide);
+    }
+  };
+
+  /** La prochaine vitrine encore fermée, dans l'ordre du meuble (ou le tiroir). */
+  function majSuite(zone: HTMLElement) {
+    // Les liens des six vitrines, dans l'ordre du meuble, puis celui du tiroir
+    const modele = zone.querySelector<HTMLTemplateElement>("[data-decouverte-vitrines]");
+    const ordre = [...(modele?.content.querySelectorAll<HTMLAnchorElement>("a") ?? [])];
+    const tiroir = ordre.pop();
+    const brut = lire(zone.dataset.cleDecouvertes, "[]");
+    const vues: unknown[] = Array.isArray(brut) ? brut : [];
+    const rang = ordre.findIndex((a) => a.dataset.slug === zone.dataset.slug);
+    const lien = zone.querySelector<HTMLAnchorElement>("[data-decouverte-prochaine]");
+    const texte = zone.querySelector("[data-decouverte-prochaine-texte]");
+    if (!lien || !texte || !tiroir) return;
+    const suite = ordre.map((_, i) => ordre[(rang + 1 + i) % ordre.length]);
+    const prochaine = suite.find((a) => !vues.includes(a.dataset.slug));
+    const cible = prochaine ?? tiroir;
+    lien.setAttribute("href", cible.getAttribute("href") ?? "/cabinet/");
+    texte.textContent = prochaine ? fine(`Vitrine suivante : ${prochaine.textContent?.trim()}`) : (tiroir.textContent ?? "").trim();
+    // Le nombre de cartes de l'album (voir scripts/collection.ts)
+    const compte = zone.querySelector("[data-decouverte-cartes]");
+    const album = lire(zone.dataset.cleAlbum) ?? {};
+    if (compte) compte.textContent = String(Object.values(album).filter((o) => (o as { carte?: object })?.carte).length);
+  }
+
   window.addEventListener("cabinet:decouverte", (e) => {
     const total = (e as CustomEvent<{ total: number }>).detail?.total ?? 1;
-    document.querySelectorAll<HTMLElement>("[data-decouverte]").forEach((zone) => {
+    zones().forEach((zone) => {
       const carte = zone.querySelector<HTMLElement>("[data-decouverte-carte]");
       const nombre = zone.querySelector("[data-decouverte-nombre]");
       const suite = zone.querySelector("[data-decouverte-suite]");
       if (!carte || !nombre || !suite) return;
       nombre.textContent = String(total);
       const reste = 6 - total;
-      suite.textContent =
+      suite.textContent = fine(
         reste <= 0
-          ? "Les six vitrines sont ouvertes : le tiroir secret vous attend."
-          : `Encore ${reste} vitrine${reste > 1 ? "s" : ""} à ouvrir.`;
+          ? "Les six vitrines sont ouvertes : le tiroir secret vous attend."
+          : `Encore ${reste} vitrine${reste > 1 ? "s" : ""} à ouvrir.`,
+      );
+      majSuite(zone);
       carte.hidden = false;
     });
+  });
+
+  // Les cartes gagnées en même temps (entre amis) sont annoncées ensemble
+  let nouvelles: string[] = [];
+  let attente = 0;
+  window.addEventListener("cabinet:carte", (e) => {
+    const d = (e as CustomEvent<{ nom: string; nouvelle: boolean }>).detail;
+    if (!d?.nouvelle) {
+      zones().forEach(majSuite);
+      return;
+    }
+    nouvelles.push(d.nom);
+    clearTimeout(attente);
+    attente = window.setTimeout(() => {
+      const n = nouvelles.length;
+      const liste = n === 1 ? nouvelles[0] : `${nouvelles.slice(0, -1).join(", ")} et ${nouvelles.at(-1)}`;
+      const texte = n === 1 ? `Nouvelle carte dans votre collection : ${liste}.` : `${n} nouvelles cartes dans votre collection : ${liste}.`;
+      nouvelles = [];
+      zones().forEach((zone) => {
+        const gain = zone.querySelector<HTMLElement>("[data-decouverte-gain]");
+        const t = zone.querySelector("[data-decouverte-gain-texte]");
+        if (!gain || !t) return;
+        t.textContent = fine(texte);
+        gain.hidden = false;
+        majSuite(zone);
+      });
+    }, 0);
   });
 </script>
 
 <style>
   .decouverte__carte {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: center;
-    gap: 0.75rem 1rem;
+    display: grid;
+    justify-items: center;
+    gap: 0.75rem;
     margin: 1.25rem auto 0;
     max-width: 40rem;
-    padding: 0.85rem 1.1rem;
+    padding: 1rem 1.1rem 1.1rem;
     border-radius: 1rem;
     text-align: center;
     background: linear-gradient(180deg, rgba(74, 18, 51, 0.85), rgba(40, 8, 28, 0.9));
@@ -55,7 +153,8 @@
     animation: decouverte-arrive 0.7s var(--ease-magie) both;
   }
 
-  .decouverte__carte[hidden] {
+  .decouverte__carte[hidden],
+  .decouverte__gain[hidden] {
     display: none;
   }
 
@@ -85,10 +184,69 @@
     color: var(--laiton-clair);
   }
 
+  /* La carte gagnée : une petite carte qui se retourne, et son nom */
+  .decouverte__gain {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    margin: 0;
+    padding: 0.55rem 0.9rem;
+    border-radius: 0.75rem;
+    color: var(--creme);
+    font-size: 0.98rem;
+    text-align: left;
+    background: rgba(8, 40, 36, 0.7);
+    box-shadow: inset 0 0 0 1px rgba(216, 179, 106, 0.55);
+  }
+
+  .decouverte__lame {
+    flex: none;
+    width: 1.5rem;
+    aspect-ratio: 5 / 7;
+    border-radius: 0.2rem;
+    background:
+      repeating-conic-gradient(var(--vert) 0 25%, #fff6d8 0 50%) 50% 50% / 0.5rem 0.5rem,
+      #fff6d8;
+    box-shadow:
+      0 0 0 2px #fff6d8,
+      0 0 0 3px #1b1714,
+      0 0 14px rgba(255, 214, 150, 0.6);
+    animation: decouverte-lame 0.9s var(--ease-magie) both;
+  }
+
+  .decouverte__liens {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem 0.75rem;
+    margin: 0.15rem 0 0;
+  }
+
   .decouverte__lien {
     min-height: 2.75rem;
     padding: 0.5rem 1.2rem;
     font-size: 0.95rem;
+  }
+
+  .decouverte__compte {
+    font-variant-numeric: tabular-nums;
+    opacity: 0.85;
+  }
+
+  .decouverte__retour {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 2.75rem;
+    padding-inline: 0.4rem;
+    color: var(--laiton-clair);
+    font-weight: 600;
+    font-size: 0.95rem;
+  }
+
+  .decouverte__retour:hover {
+    color: #fff;
   }
 
   @keyframes decouverte-arrive {
@@ -98,8 +256,15 @@
     }
   }
 
+  @keyframes decouverte-lame {
+    from {
+      transform: perspective(200px) rotateY(180deg) scale(0.6);
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
-    .decouverte__carte {
+    .decouverte__carte,
+    .decouverte__lame {
       animation: none;
     }
   }

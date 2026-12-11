@@ -1,0 +1,905 @@
+---
+// « Ma collection » : l'album des cartes à collectionner du cabinet de
+// curiosités (20 cartes, trois séries). La page contient tous les emplacements
+// et leurs indices (lisibles sans JavaScript et par Google) ; le script pose
+// les cartes gagnées, gardées dans le navigateur du visiteur
+// (scripts/collection.ts) : rien n'est envoyé. Une carte touchée s'ouvre en
+// grand, à partager ; l'album entier se partage aussi en image story.
+import "../../styles/cabinet.css";
+import Base from "../../layouts/Base.astro";
+import Faq, { type Question } from "../../components/Faq.astro";
+import Carte from "../../components/cabinet/carte/Carte.astro";
+import { traceSymbole, type IdSymbole } from "../../components/cabinet/carte/symboles";
+import { signes } from "../../data/horoscope";
+import {
+  INDICES_PROFILS,
+  INDICES_SECRETES,
+  PROFILS_ALBUM,
+  SECRETES_ALBUM,
+  SIGNES_ALBUM,
+  TOTAL_CARTES,
+  idCarteProfil,
+  idCarteSecrete,
+  idCarteSigne,
+} from "../../data/collection";
+import { SITE, faqSchema, festival, liensExternes } from "../../data/site";
+
+const ROMAINS = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"];
+const nomSigne = (de: string) =>
+  de.replace(/^du /, "Le ").replace(/^de la /, "La ").replace(/^de l'/, "L'").replace(/^des /, "Les ");
+
+interface Emplacement {
+  id: string;
+  numero: string;
+  /** Nom affiché tant que la carte n'est pas gagnée (« ??? » pour les surprises) */
+  nom: string;
+  indice: string;
+}
+
+interface Serie {
+  id: string;
+  nom: string;
+  symbole: IdSymbole;
+  description: string;
+  lien: { href: string; texte: string };
+  cartes: Emplacement[];
+}
+
+const series: Serie[] = [
+  {
+    id: "festivaliers",
+    nom: "Collection 2027",
+    symbole: "miroir",
+    description: "Les six festivaliers du miroir de poche. Refaites le quiz, ou jouez entre amis, pour les réunir.",
+    lien: { href: "/cabinet/quel-festivalier-es-tu/", texte: "Interroger le miroir de poche" },
+    cartes: PROFILS_ALBUM.map((id, i) => ({
+      id: idCarteProfil(id),
+      numero: String(i + 1).padStart(2, "0"),
+      nom: "Festivalier mystère",
+      indice: INDICES_PROFILS[id],
+    })),
+  },
+  {
+    id: "zodiaque",
+    nom: "Arcanes du zodiaque",
+    symbole: "boule",
+    description: "Douze cartes, une par signe : chaque horoscope lu dans la boule de cristal rejoint l'album.",
+    lien: { href: "/cabinet/boule-de-cristal/", texte: "Consulter la boule de cristal" },
+    cartes: SIGNES_ALBUM.map((id, i) => {
+      const s = signes.find((x) => x.id === id)!;
+      return {
+        id: idCarteSigne(id),
+        numero: ROMAINS[i],
+        nom: nomSigne(s.de),
+        indice: `L'horoscope ${s.de} (${s.periode}), à la boule de cristal.`,
+      };
+    }),
+  },
+  {
+    id: "secrets",
+    nom: "Secrets du cabinet",
+    symbole: "cle",
+    description: "Deux cartes rares qui ne se gagnent qu'en allant au bout des choses.",
+    lien: { href: "/cabinet/tour-de-cartes/", texte: "Tenter le tour de cartes" },
+    cartes: SECRETES_ALBUM.map((id, i) => ({
+      id: idCarteSecrete(id),
+      numero: ROMAINS[i],
+      nom: "Carte secrète",
+      indice: INDICES_SECRETES[id],
+    })),
+  },
+];
+
+const questions: Question[] = [
+  {
+    q: "Comment gagner les cartes du cabinet ?",
+    r: `En vivant les curiosités jusqu'au bout&nbsp;: <a href="/cabinet/quel-festivalier-es-tu/">le miroir de poche</a> donne une carte de festivalier, <a href="/cabinet/boule-de-cristal/">la boule de cristal</a> une carte par signe du zodiaque, <a href="/cabinet/tour-de-cartes/">le tour de cartes</a> une carte rare. La carte légendaire dort dans le tiroir secret, qui s'ouvre quand les six vitrines sont découvertes.`,
+  },
+  {
+    q: "Combien y a-t-il de cartes à collectionner ?",
+    r: `${TOTAL_CARTES} cartes en trois séries&nbsp;: six festivaliers («&nbsp;Collection 2027&nbsp;»), douze arcanes du zodiaque et deux secrets du cabinet, dont une légendaire.`,
+  },
+  {
+    q: "Ma collection est-elle enregistrée ?",
+    r: "Seulement dans votre navigateur, sur ce téléphone ou cet ordinateur&nbsp;: rien ne nous est envoyé, il n'y a ni compte ni inscription. Sur un autre appareil, ou après avoir effacé les données du navigateur, l'album repart de zéro.",
+  },
+  {
+    q: "Peut-on partager sa collection ?",
+    r: "Oui&nbsp;: touchez une carte pour la voir en grand et la partager, ou partagez tout l'album d'un coup, en image au format story.",
+  },
+];
+
+const url = `${SITE}/cabinet/collection/`;
+const page = {
+  "@context": "https://schema.org",
+  "@type": "CollectionPage",
+  "@id": `${url}#page`,
+  url,
+  name: "Cartes à collectionner du cabinet",
+  description:
+    "L'album des cartes à collectionner du festival Les Ragondins Farfelus : festivaliers, arcanes du zodiaque et secrets du cabinet de curiosités.",
+  inLanguage: "fr-FR",
+  primaryImageOfPage: `${SITE}/partage/cabinet-collection.jpg`,
+  isPartOf: {
+    "@type": "CollectionPage",
+    "@id": `${SITE}/cabinet/#cabinet`,
+    name: "Le cabinet de curiosités des Ragondins Farfelus",
+    url: `${SITE}/cabinet/`,
+  },
+  about: { "@id": `${SITE}/#festival` },
+  publisher: { "@type": "Organization", "@id": `${SITE}/#organisation`, name: festival.nom },
+};
+---
+
+<Base
+  titre="Cartes à collectionner du cabinet"
+  nomCourt="Ma collection"
+  description="L'album des cartes à collectionner du festival Les Ragondins Farfelus : 20 cartes illustrées à gagner dans le cabinet de curiosités, à partager."
+  image="/partage/cabinet-collection.jpg"
+  donneesStructurees={[page, faqSchema(questions)]}
+>
+  <div class="album mur-damasse" data-album>
+    <nav class="album__fil" aria-label="Dans le cabinet">
+      <a class="album__retour" href="/cabinet/"><span aria-hidden="true">←</span> Retour au cabinet</a>
+      <span class="album__marque">Hors vitrine</span>
+    </nav>
+
+    <header class="album__entete">
+      <h1>
+        <span class="surtitre">Cartes à collectionner du festival</span><span class="sr-only"> : </span>
+        <span class="titre-grave">Ma collection</span>
+      </h1>
+      <p class="album__intro">
+        Chaque curiosité vécue jusqu'au bout glisse une carte dans cet album. Réunissez les {TOTAL_CARTES}, jusqu'à la
+        légendaire.
+      </p>
+      <div class="album__bilan">
+        <p class="album__compteur">
+          <strong data-total>0</strong> <span>sur {TOTAL_CARTES} cartes</span>
+        </p>
+        <div class="album__jauge" aria-hidden="true"><span data-jauge></span></div>
+        <p class="album__etat" data-etat role="status">
+          L'album se remplit dans votre navigateur&nbsp;: ouvrez une vitrine pour gagner votre première carte.
+        </p>
+        <p class="album__actions">
+          <button class="bouton-laiton bouton-laiton--rose" type="button" data-partager-album hidden>
+            Partager ma collection
+          </button>
+        </p>
+      </div>
+    </header>
+
+    {
+      series.map((serie) => (
+        <section class="serie" aria-labelledby={`serie-${serie.id}`} data-serie={serie.id}>
+          <div class="serie__entete">
+            <h2 id={`serie-${serie.id}`} class="serie__nom">
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" set:html={traceSymbole(serie.symbole)} />
+              {serie.nom}
+            </h2>
+            <p class="serie__compte">
+              <strong data-serie-total>0</strong> sur {serie.cartes.length}
+            </p>
+            <p class="serie__description">{serie.description}</p>
+            <a class="serie__lien" href={serie.lien.href}>
+              {serie.lien.texte} <span aria-hidden="true">→</span>
+            </a>
+          </div>
+          <ol class="serie__grille">
+            {serie.cartes.map((c) => (
+              <li class="emplacement" data-emplacement={c.id}>
+                <div class="emplacement__vide">
+                  <span class="emplacement__numero">N° {c.numero}</span>
+                  <svg class="emplacement__symbole" viewBox="0 0 24 24" aria-hidden="true" focusable="false" set:html={traceSymbole(serie.symbole)} />
+                  <h3 class="emplacement__nom">{c.nom}</h3>
+                  <p class="emplacement__indice">{c.indice}</p>
+                  <span class="sr-only">Carte pas encore gagnée.</span>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </section>
+      ))
+    }
+  </div>
+
+  <!-- Le modèle d'une carte de l'album (remplie par le script) -->
+  <template id="album-carte">
+    <div class="emplacement__plein">
+      <span class="emplacement__nouvelle" hidden>Nouvelle&nbsp;!</span>
+      <Carte titre="h3" class="emplacement__lame" />
+      <button class="emplacement__zoom" type="button" aria-haspopup="dialog"><span class="sr-only">Voir en grand</span></button>
+    </div>
+  </template>
+
+  <!-- La carte en grand -->
+  <dialog class="loupe" aria-labelledby="loupe-nom" data-loupe>
+    <div class="loupe__contenu">
+      <Carte titre="h2" focus id="loupe-nom" class="loupe__lame" />
+      <p class="loupe__date" data-loupe-date></p>
+      <p class="loupe__actions">
+        <button class="bouton-laiton bouton-laiton--rose" type="button" data-partager-carte>Partager cette carte</button>
+        <button class="bouton-laiton bouton-laiton--discret" type="button" data-fermer>Fermer</button>
+      </p>
+      <p class="loupe__message" role="status" data-loupe-message></p>
+    </div>
+  </dialog>
+
+  <section class="section fond-nuit album-texte" aria-labelledby="titre-album-texte">
+    <div class="contenu">
+      <h2 id="titre-album-texte">Des cartes à collectionner, comme au festival</h2>
+      <p>
+        Le cabinet de curiosités du festival {festival.nom} cache {TOTAL_CARTES} cartes illustrées, dessinées comme de
+        vieilles gravures imprimées&nbsp;: six festivaliers, douze arcanes du zodiaque et deux secrets. On les gagne en
+        jouant, on les garde dans son navigateur, on les partage en story. Le vrai rendez-vous reste au festival, les
+        {" "}{festival.dates.affichage.toLowerCase()} au {festival.lieu.nom} (Loiret).
+      </p>
+      <div class="album-texte__faq">
+        <h2>Questions fréquentes</h2>
+        <Faq questions={questions} />
+      </div>
+    </div>
+  </section>
+
+  <section class="section fond-vert appel" aria-labelledby="titre-appel">
+    <div class="contenu appel__contenu">
+      <span class="surtitre">{festival.dates.affichage} · {festival.lieu.nom}</span>
+      <h2 id="titre-appel">La vraie magie, c'est en vrai</h2>
+      <p class="intro">
+        Au festival, les magiciens jouent sur scène et en close-up, à quelques centimètres de vous, et la musique ne
+        s'arrête qu'au petit matin&nbsp;: trois jours de concerts, de DJ sets et de surprises.
+      </p>
+      <div class="boutons">
+        <a class="bouton bouton--rose" href="/billetterie/" data-goatcounter-click="clic-billetterie-collection">
+          {liensExternes.billetterie ? "Réserver mon billet" : "Voir les pass"}
+        </a>
+        <a class="bouton bouton--contour" href="/programmation/">Découvrir la programmation</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { compter, decouvertes } from "../../scripts/cabinet";
+  import { lireAlbum, marquerVues, type Obtenue } from "../../scripts/collection";
+  import { chargerPolicesCarte, preparerCarte, remplirCarte, retourner } from "../../scripts/carte";
+  import { enJpeg, fondCarte, logo, piedCarte, surtitre, texteOr, toileStory, L, TITRE } from "../../scripts/cabinet-story";
+  import { IDS_CARTES, TOTAL_CARTES } from "../../data/collection";
+  import type { Carte } from "../../data/cartes";
+
+  const album = lireAlbum();
+  const gagnees = IDS_CARTES.filter((id) => album[id]);
+  const fine = (t: string) => t.replace(/ ([:;?!»])/g, " $1");
+  const nomComplet = (c: Carte) => `${c.article.endsWith("'") ? c.article : `${c.article} `}${c.nom}`;
+  const modele = document.querySelector<HTMLTemplateElement>("#album-carte");
+
+  // ----- Le bilan -----
+  const total = gagnees.length;
+  document.querySelector("[data-total]")!.textContent = String(total);
+  document.querySelector<HTMLElement>("[data-jauge]")!.style.width = `${(total / TOTAL_CARTES) * 100}%`;
+  const nouvelles = gagnees.filter((id) => !album[id].vue);
+  const etat = document.querySelector("[data-etat]")!;
+  etat.textContent = fine(
+    total === 0
+      ? "Votre album est encore vide : le miroir de poche, la boule de cristal et le tour de cartes vous attendent."
+      : total === TOTAL_CARTES
+        ? "Collection complète ! Vous avez réuni les vingt cartes du cabinet, légendaire comprise. Chapeau bas."
+        : nouvelles.length
+          ? `${nouvelles.length === 1 ? "Une nouvelle carte vient" : `${nouvelles.length} nouvelles cartes viennent`} d'entrer dans l'album. Encore ${TOTAL_CARTES - total} à trouver.`
+          : `Encore ${TOTAL_CARTES - total} carte${TOTAL_CARTES - total > 1 ? "s" : ""} à trouver.`,
+  );
+  const boutonAlbum = document.querySelector<HTMLButtonElement>("[data-partager-album]")!;
+  boutonAlbum.hidden = total === 0;
+  document.querySelector("[data-album]")?.classList.toggle("album--complet", total === TOTAL_CARTES);
+
+  // Le tiroir est ouvert (six vitrines) mais la carte légendaire pas encore prise
+  if (decouvertes().length >= 6 && !album["secret-passe-miroir"]) {
+    const indice = document.querySelector('[data-emplacement="secret-passe-miroir"] .emplacement__indice');
+    if (indice) indice.innerHTML = 'Les six vitrines sont ouvertes&nbsp;: <a href="/cabinet/#tiroir">le tiroir secret vous attend</a>.';
+  }
+
+  document.querySelectorAll<HTMLElement>("[data-serie]").forEach((serie) => {
+    const ids = [...serie.querySelectorAll<HTMLElement>("[data-emplacement]")].map((e) => e.dataset.emplacement!);
+    serie.querySelector("[data-serie-total]")!.textContent = String(ids.filter((id) => album[id]).length);
+  });
+
+  // ----- Les cartes gagnées, posées dans leurs emplacements -----
+  const aRetourner: HTMLElement[] = [];
+  for (const id of gagnees) {
+    const place = document.querySelector<HTMLElement>(`[data-emplacement="${id}"]`);
+    if (!place || !modele) continue;
+    const o = album[id];
+    const plein = modele.content.firstElementChild!.cloneNode(true) as HTMLElement;
+    plein.querySelector("style")?.remove();
+    const lame = plein.querySelector<HTMLElement>("[data-carte]")!;
+    lame.querySelector<HTMLImageElement>("[data-c='gravure']")!.loading = "lazy";
+    remplirCarte(lame, o.carte);
+    const nom = nomComplet(o.carte);
+    const zoom = plein.querySelector<HTMLButtonElement>(".emplacement__zoom")!;
+    zoom.querySelector(".sr-only")!.textContent = `Voir en grand : ${nom}`;
+    zoom.addEventListener("click", () => ouvrirLoupe(o, zoom));
+    if (!o.vue) {
+      plein.querySelector<HTMLElement>(".emplacement__nouvelle")!.hidden = false;
+      place.classList.add("emplacement--nouvelle");
+      lame.dataset.face = "verso";
+      aRetourner.push(lame);
+    }
+    place.querySelector(".emplacement__vide")?.remove();
+    place.classList.add("emplacement--gagne");
+    place.append(plein);
+  }
+  // Les nouvelles cartes se retournent l'une après l'autre, puis sont marquées vues
+  aRetourner.forEach((lame, i) => void retourner(lame, 500 + i * 260));
+  if (nouvelles.length) marquerVues(nouvelles);
+
+  // ----- La carte en grand -----
+  const loupe = document.querySelector<HTMLDialogElement>("[data-loupe]")!;
+  const lameLoupe = loupe.querySelector<HTMLElement>("[data-carte]")!;
+  const dateLoupe = loupe.querySelector("[data-loupe-date]")!;
+  const messageLoupe = loupe.querySelector("[data-loupe-message]")!;
+  let enGrand: Obtenue | null = null;
+  let declencheur: HTMLElement | null = null;
+
+  function ouvrirLoupe(o: Obtenue, depuis: HTMLElement) {
+    enGrand = o;
+    declencheur = depuis;
+    remplirCarte(lameLoupe, o.carte);
+    const le = new Date(o.le);
+    dateLoupe.textContent = Number.isNaN(le.getTime())
+      ? ""
+      : `Gagnée le ${le.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Paris" })}`;
+    messageLoupe.textContent = "";
+    loupe.showModal();
+    loupe.querySelector<HTMLElement>("[data-focus]")?.focus();
+    void retourner(lameLoupe, 160);
+    compter("cabinet-collection-carte");
+  }
+  loupe.querySelector("[data-fermer]")?.addEventListener("click", () => loupe.close());
+  loupe.addEventListener("click", (e) => {
+    if (e.target === loupe) loupe.close();
+  });
+  loupe.addEventListener("close", () => declencheur?.focus());
+
+  // ----- Partage : une carte, ou tout l'album (images story 1080 × 1920) -----
+  async function partager(blob: Blob, nomFichier: string, texte: string, dire: (t: string) => void) {
+    const fichier = new File([blob], nomFichier, { type: blob.type });
+    const lien = `${location.origin}/cabinet/collection/`;
+    if (navigator.canShare?.({ files: [fichier] })) {
+      try {
+        await navigator.share({ files: [fichier], title: "Ma collection du cabinet", text: `${texte} ${lien}` });
+        return;
+      } catch (e) {
+        if ((e as DOMException).name === "AbortError") return;
+      }
+    }
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = nomFichier;
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    dire("Image téléchargée : publiez-la en story !");
+  }
+
+  const direDans = (zone: Element) => (t: string) => {
+    zone.textContent = "";
+    requestAnimationFrame(() => (zone.textContent = fine(t)));
+  };
+
+  async function imageCarte(c: Carte) {
+    const { toile, ctx } = toileStory();
+    await chargerPolicesCarte();
+    const [, dessiner] = await Promise.all([fondCarte(ctx), preparerCarte(ctx, c, 720)]);
+    await logo(ctx, 84, 480);
+    surtitre(ctx, "Une carte de ma collection du cabinet", 478);
+    dessiner(L / 2, 1060, -0.042);
+    piedCarte(ctx);
+    return enJpeg(toile);
+  }
+
+  loupe.querySelector("[data-partager-carte]")?.addEventListener("click", async () => {
+    if (!enGrand) return;
+    const dire = direDans(messageLoupe);
+    dire("L'image se prépare…");
+    try {
+      const blob = await imageCarte(enGrand.carte);
+      compter("cabinet-collection-partage-carte");
+      await partager(blob, `ragondins-farfelus-${enGrand.carte.gravure}.jpg`, `Ma carte ${nomComplet(enGrand.carte)}, au cabinet de curiosités des Ragondins Farfelus.`, dire);
+    } catch {
+      dire("L'image n'a pas pu être préparée : réessayez dans un instant.");
+    }
+  });
+
+  /** Tout l'album sur une image : 5 × 4 emplacements, les cartes gagnées et les silhouettes. */
+  async function imageAlbum() {
+    const { toile, ctx } = toileStory();
+    await chargerPolicesCarte();
+    const largeur = 168;
+    const hauteur = largeur * 1.4;
+    const ecart = 22;
+    const x0 = (L - 5 * largeur - 4 * ecart) / 2 + largeur / 2;
+    const y0 = 690 + hauteur / 2;
+    const [, ...dessins] = await Promise.all([
+      fondCarte(ctx),
+      ...IDS_CARTES.map((id) => (album[id] ? preparerCarte(ctx, album[id].carte, largeur) : Promise.resolve(null))),
+    ]);
+    await logo(ctx, 84, 420);
+    surtitre(ctx, "Ma collection du cabinet de curiosités", 440);
+    ctx.textAlign = "center";
+    ctx.font = `600 112px ${TITRE}`;
+    texteOr(ctx, `${total} / ${TOTAL_CARTES}`, L / 2, 600, 112);
+    IDS_CARTES.forEach((_, i) => {
+      const cx = x0 + (i % 5) * (largeur + ecart);
+      const cy = y0 + Math.floor(i / 5) * (hauteur + ecart);
+      const dessin = dessins[i];
+      if (dessin) {
+        dessin(cx, cy, 0);
+        return;
+      }
+      // Silhouette : un emplacement vide, filet doré pointillé et point d'interrogation
+      ctx.save();
+      ctx.beginPath();
+      ctx.roundRect(cx - largeur / 2, cy - hauteur / 2, largeur, hauteur, largeur * 0.046);
+      ctx.fillStyle = "rgba(2, 22, 20, 0.6)";
+      ctx.fill();
+      ctx.setLineDash([9, 7]);
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = "rgba(216, 179, 106, 0.75)";
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = "rgba(251, 238, 196, 0.75)";
+      ctx.font = `600 64px ${TITRE}`;
+      ctx.textAlign = "center";
+      ctx.fillText("?", cx, cy + 22);
+      ctx.restore();
+    });
+    piedCarte(ctx);
+    return enJpeg(toile);
+  }
+
+  const messageAlbum = document.querySelector("[data-etat]")!;
+  boutonAlbum.addEventListener("click", async () => {
+    const dire = direDans(messageAlbum);
+    dire("L'image de votre collection se prépare…");
+    boutonAlbum.disabled = true;
+    try {
+      const blob = await imageAlbum();
+      compter("cabinet-collection-partage");
+      await partager(blob, "ragondins-farfelus-ma-collection.jpg", `J'ai ${total} cartes sur ${TOTAL_CARTES} au cabinet de curiosités des Ragondins Farfelus. Et toi ?`, dire);
+    } catch {
+      dire("L'image n'a pas pu être préparée : réessayez dans un instant.");
+    } finally {
+      boutonAlbum.disabled = false;
+    }
+  });
+
+</script>
+
+<style>
+  .album {
+    padding: calc(var(--hauteur-entete) + 1.25rem) var(--marge) clamp(3rem, 8vw, 5rem);
+  }
+
+  .album__fil {
+    max-width: var(--largeur-max);
+    margin: 0 auto 1rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    font-size: 0.95rem;
+  }
+
+  .album__retour {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 2.75rem;
+    color: var(--laiton-clair);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .album__retour:hover {
+    color: #fff;
+    text-decoration: underline;
+  }
+
+  .album__marque {
+    color: var(--creme-doux);
+    font-family: var(--font-titre);
+    font-style: italic;
+  }
+
+  .album__entete {
+    max-width: 44rem;
+    margin: 0 auto clamp(2rem, 6vw, 3rem);
+    text-align: center;
+  }
+
+  .album__entete h1 {
+    display: grid;
+    gap: 0.2rem;
+    margin: 0;
+    font-size: clamp(2.3rem, 8vw, 3.8rem);
+    line-height: 1.02;
+    text-wrap: balance;
+  }
+
+  .album__entete h1 .surtitre {
+    margin: 0;
+  }
+
+  .album__intro {
+    margin: 0.8rem auto 0;
+    max-width: 34rem;
+    color: var(--creme-doux);
+    font-size: clamp(1.02rem, 2.4vw, 1.15rem);
+    text-wrap: pretty;
+  }
+
+  .album__bilan {
+    display: grid;
+    justify-items: center;
+    gap: 0.6rem;
+    margin-top: 1.4rem;
+    padding: 1.1rem 1.2rem 1.2rem;
+    border-radius: 1.1rem;
+    background: rgba(2, 22, 20, 0.55);
+    box-shadow: inset 0 0 0 1px rgba(216, 179, 106, 0.45);
+  }
+
+  .album__compteur {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    margin: 0;
+    color: var(--creme-doux);
+  }
+
+  .album__compteur strong {
+    font-family: var(--font-titre);
+    font-size: 2.6rem;
+    line-height: 1;
+    color: var(--laiton-clair);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .album__jauge {
+    width: min(100%, 22rem);
+    height: 0.6rem;
+    overflow: hidden;
+    border-radius: 999px;
+    background: rgba(255, 246, 216, 0.12);
+    box-shadow: inset 0 0 0 1px rgba(216, 179, 106, 0.45);
+  }
+
+  .album__jauge span {
+    display: block;
+    height: 100%;
+    width: 0;
+    border-radius: inherit;
+    background: linear-gradient(90deg, var(--rose), var(--laiton-clair));
+    transition: width 1.2s var(--ease-magie);
+  }
+
+  .album__etat {
+    margin: 0.2rem 0 0;
+    max-width: 30rem;
+    color: var(--creme);
+    text-wrap: pretty;
+  }
+
+  .album__actions {
+    margin: 0.3rem 0 0;
+  }
+
+  .album__actions [hidden] {
+    display: none;
+  }
+
+  /* ----- Les séries ----- */
+  .serie {
+    max-width: var(--largeur-max);
+    margin: 0 auto clamp(2.5rem, 7vw, 4rem);
+  }
+
+  .serie__entete {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: baseline;
+    gap: 0.25rem 1rem;
+    margin-bottom: 1.1rem;
+    padding-bottom: 0.8rem;
+    border-bottom: 1px solid rgba(216, 179, 106, 0.35);
+  }
+
+  .serie__nom {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    margin: 0;
+    font-size: clamp(1.55rem, 4.5vw, 2.1rem);
+    color: var(--laiton-clair);
+  }
+
+  .serie__nom svg {
+    flex: none;
+    width: 1.6rem;
+    height: 1.6rem;
+    color: var(--rose);
+  }
+
+  .serie__compte {
+    margin: 0;
+    color: var(--creme-doux);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .serie__compte strong {
+    color: var(--laiton-clair);
+    font-size: 1.25rem;
+  }
+
+  .serie__description {
+    grid-column: 1 / -1;
+    margin: 0;
+    color: var(--creme-doux);
+    max-width: 40rem;
+  }
+
+  .serie__lien {
+    grid-column: 1 / -1;
+    justify-self: start;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 2.75rem;
+    color: var(--rose);
+    font-weight: 600;
+  }
+
+  .serie__lien:hover {
+    color: #fff;
+  }
+
+  .serie__grille {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(46%, 10.5rem), 1fr));
+    gap: clamp(0.8rem, 2.5vw, 1.4rem);
+  }
+
+  /* ----- Un emplacement : vide (silhouette) ou plein (la carte) ----- */
+  .emplacement {
+    position: relative;
+    container-type: inline-size;
+  }
+
+  .emplacement__vide {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    aspect-ratio: 5 / 7;
+    padding: 9cqw 8cqw;
+    border-radius: 4.6cqw;
+    text-align: center;
+    background:
+      repeating-conic-gradient(rgba(216, 179, 106, 0.07) 0 25%, transparent 0 50%) 50% 50% / 14cqw 14cqw,
+      rgba(2, 22, 20, 0.6);
+    box-shadow: inset 0 0 0 2px rgba(216, 179, 106, 0.55);
+    outline: 1.5px dashed rgba(216, 179, 106, 0.55);
+    outline-offset: -7px;
+  }
+
+  .emplacement__numero {
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--laiton-clair);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .emplacement__symbole {
+    width: 30cqw;
+    height: 30cqw;
+    margin: 0.2rem 0;
+    color: rgba(251, 238, 196, 0.45);
+  }
+
+  .emplacement__nom {
+    margin: 0;
+    font-family: var(--font-titre);
+    font-size: clamp(1rem, 11cqw, 1.3rem);
+    line-height: 1.1;
+    color: var(--creme);
+    text-wrap: balance;
+  }
+
+  .emplacement__indice {
+    margin: 0;
+    font-size: 0.85rem;
+    line-height: 1.35;
+    color: var(--creme-doux);
+    text-wrap: pretty;
+  }
+
+  .emplacement__indice :global(a) {
+    color: var(--rose);
+  }
+
+  .emplacement__plein {
+    position: relative;
+  }
+
+  .emplacement__plein :global(.emplacement__lame) {
+    --carte-l: 100%;
+  }
+
+  /* Toute la carte est le bouton « Voir en grand » */
+  .emplacement__zoom {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    border-radius: 4.6cqw;
+    background: transparent;
+    cursor: zoom-in;
+    transition: box-shadow 0.25s;
+  }
+
+  .emplacement__zoom:hover,
+  .emplacement__zoom:focus-visible {
+    box-shadow:
+      0 0 0 3px var(--laiton-clair),
+      0 0 24px rgba(255, 214, 150, 0.5);
+  }
+
+  .emplacement__zoom:focus-visible {
+    outline: 3px solid var(--rose);
+    outline-offset: 4px;
+  }
+
+  .emplacement__nouvelle {
+    position: absolute;
+    z-index: 4;
+    top: -0.55rem;
+    right: -0.35rem;
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: #3a0b22;
+    background: linear-gradient(180deg, #ffe1ee, var(--rose));
+    box-shadow:
+      0 0 0 2px #3a0b22,
+      0 4px 12px rgba(0, 0, 0, 0.4);
+    transform: rotate(6deg);
+    pointer-events: none;
+  }
+
+  .emplacement__nouvelle[hidden] {
+    display: none;
+  }
+
+  .emplacement--nouvelle {
+    animation: emplacement-brille 2.4s ease-out 0.6s both;
+  }
+
+  @keyframes emplacement-brille {
+    0%,
+    100% {
+      filter: none;
+    }
+    30% {
+      filter: drop-shadow(0 0 18px rgba(255, 214, 150, 0.85));
+    }
+  }
+
+  /* Album complet : la jauge et le compteur s'illuminent */
+  .album--complet .album__bilan {
+    box-shadow:
+      inset 0 0 0 1.5px var(--laiton-clair),
+      0 0 40px rgba(255, 214, 150, 0.25);
+  }
+
+  /* ----- La loupe (dialogue) ----- */
+  .loupe {
+    width: min(100% - 2rem, 26rem);
+    max-height: calc(100dvh - 2rem);
+    padding: 0;
+    border: 0;
+    overflow: visible;
+    color: var(--creme);
+    background: transparent;
+  }
+
+  .loupe::backdrop {
+    background: rgba(1, 12, 11, 0.82);
+    backdrop-filter: blur(3px);
+  }
+
+  .loupe__contenu {
+    display: grid;
+    justify-items: center;
+    gap: 0.75rem;
+    max-height: calc(100dvh - 2rem);
+    overflow-y: auto;
+    padding: 0.5rem 0.25rem 0.75rem;
+  }
+
+  .loupe__contenu :global(.loupe__lame) {
+    --carte-l: min(100%, 21rem, calc((100dvh - 10rem) * 5 / 7));
+  }
+
+  .loupe__date {
+    margin: 0;
+    font-family: var(--font-titre);
+    font-style: italic;
+    color: var(--laiton-clair);
+  }
+
+  .loupe__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.6rem;
+    margin: 0;
+  }
+
+  .loupe__message {
+    min-height: 1.4em;
+    margin: 0;
+    text-align: center;
+  }
+
+  /* ----- Texte et appel ----- */
+  .album-texte h2 {
+    font-size: clamp(1.7rem, 4vw, 2.4rem);
+  }
+
+  .album-texte p {
+    color: var(--creme-doux);
+    max-width: 46rem;
+  }
+
+  .album-texte__faq {
+    margin-top: clamp(2.5rem, 6vw, 4rem);
+  }
+
+  .appel__contenu {
+    text-align: center;
+  }
+
+  .appel__contenu .intro {
+    margin-inline: auto;
+  }
+
+  .appel__contenu .boutons {
+    justify-content: center;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .album__jauge span {
+      transition: none;
+    }
+
+    .emplacement--nouvelle {
+      animation: none;
+    }
+
+    .emplacement__zoom {
+      transition: none;
+    }
+  }
+</style>
