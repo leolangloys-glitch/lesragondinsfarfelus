@@ -890,6 +890,29 @@ depuis les gares : à l'étude »), jamais « à compléter ».
   pied de page (le workflow récupère tout l'historique, `fetch-depth: 0`) ;
   **flux RSS** `/rss.xml` (newsletters publiées + artistes dévoilés,
   annoncé dans chaque page et `llms.txt`).
+- **SEO/GEO « à 100 » (11/12/2026)** : audit automatique de toutes les pages
+  (`audit.cjs`, notes de session) : 0 défaut corrigeable ; restent seulement
+  les données qui dépendent de l'équipe (prix et date de vente des billets,
+  artistes). Lighthouse SEO 100 sur les 23 pages.
+  - **Versions Markdown** : `outils/referencement.mjs` écrit
+    `/<page>/index.html.md` pour chaque page référencée (convention llms.txt,
+    liens absolus, plateaux de jeu `role="table|grid"` exclus), annoncées par
+    `<link rel="alternate" type="text/markdown">` (`Base.astro`) et listées
+    dans `llms.txt` ; `robots.txt` les interdit aux moteurs classiques
+    (Googlebot, Bingbot, DuckDuckBot, Qwantbot, YandexBot : pas de doublons),
+    les robots des assistants IA y ont accès.
+  - Données structurées : `organisationRef()` (organisateur complet) partout,
+    jamais un organisateur réduit à son nom ; `autresNoms` = noms alternatifs
+    du festival, de l'organisation et du site ; `lieuSchema()` toujours
+    `["Place", "TouristAttraction"]`.
+  - Photos : largeur et hauteur toujours renseignées (`src/lib/dimensions.ts`,
+    lues par `sharp`).
+  - Programmation : FAQ structurée (qui joue, styles mélangés les trois jours,
+    close-up, enfants, concours, horaires). **Jamais deux fois la même
+    question de FAQ sur deux pages.**
+  - Questions sans réponse (à demander à l'équipe) : tarifs, prix du camping,
+    horaires, navettes, détails PMR, animaux, nourriture et boissons, pluie,
+    âge minimum, gratuités 2027.
 - **Typographie automatique** (décembre 2026) : `outils/typographie.mjs` pose
   à la construction les espaces insécables (avant : ; ? ! », après «) dans
   tout le site (texte, titres, alt, aria-label…), sauf l'administration,
