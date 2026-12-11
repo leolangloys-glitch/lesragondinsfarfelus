@@ -6,6 +6,7 @@ import { CLE_DECOUVERTES, curiosites } from "../data/cabinet";
 // L'album « Ma collection » voyage avec ces outils (un seul fichier à
 // télécharger pour toutes les pages du cabinet, pas un de plus)
 export { lireAlbum, nombreCartes, obtenirCarte, vibrer } from "./collection";
+export { partagerImage } from "./partage-image";
 
 export const moinsDAnimations = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 

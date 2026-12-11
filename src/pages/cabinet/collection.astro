@@ -260,7 +260,7 @@ const page = {
 </Base>
 
 <script>
-  import { compter, decouvertes } from "../../scripts/cabinet";
+  import { compter, decouvertes, partagerImage } from "../../scripts/cabinet";
   import { lireAlbum, marquerVues, type Obtenue } from "../../scripts/collection";
   import { chargerPolicesCarte, preparerCarte, remplirCarte, retourner } from "../../scripts/carte";
   import { enJpeg, fondCarte, logo, piedCarte, surtitre, texteOr, toileStory, L, TITRE } from "../../scripts/cabinet-story";
@@ -361,25 +361,16 @@ const page = {
   loupe.addEventListener("close", () => declencheur?.focus());
 
   // ----- Partage : une carte, ou tout l'album (images story 1080 × 1920) -----
-  async function partager(blob: Blob, nomFichier: string, texte: string, dire: (t: string) => void) {
-    const fichier = new File([blob], nomFichier, { type: blob.type });
-    const lien = `${location.origin}/cabinet/collection/`;
-    if (navigator.canShare?.({ files: [fichier] })) {
-      try {
-        await navigator.share({ files: [fichier], title: "Ma collection du cabinet", text: `${texte} ${lien}` });
-        return;
-      } catch (e) {
-        if ((e as DOMException).name === "AbortError") return;
-      }
-    }
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = nomFichier;
-    document.body.append(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-    dire("Image téléchargée : publiez-la en story !");
+  async function partager(blob: Blob, nomFichier: string, texte: string) {
+    await partagerImage({
+      blob,
+      nom: nomFichier,
+      titre: "Ma collection du cabinet",
+      texte,
+      lien: `${location.origin}/cabinet/collection/`,
+      intitule: "Votre image est prête",
+      alt: "Votre carte ou votre collection en format story",
+    });
   }
 
   const direDans = (zone: Element) => (t: string) => {
@@ -405,7 +396,8 @@ const page = {
     try {
       const blob = await imageCarte(enGrand.carte);
       compter("cabinet-collection-partage-carte");
-      await partager(blob, `ragondins-farfelus-${enGrand.carte.gravure}.jpg`, `Ma carte ${nomComplet(enGrand.carte)}, au cabinet de curiosités des Ragondins Farfelus.`, dire);
+      await partager(blob, `ragondins-farfelus-${enGrand.carte.gravure}.jpg`, `Ma carte ${nomComplet(enGrand.carte)}, au cabinet de curiosités des Ragondins Farfelus.`);
+      dire("");
     } catch {
       dire("L'image n'a pas pu être préparée : réessayez dans un instant.");
     }
@@ -466,7 +458,8 @@ const page = {
     try {
       const blob = await imageAlbum();
       compter("cabinet-collection-partage");
-      await partager(blob, "ragondins-farfelus-ma-collection.jpg", `J'ai ${total} cartes sur ${TOTAL_CARTES} au cabinet de curiosités des Ragondins Farfelus. Et toi ?`, dire);
+      await partager(blob, "ragondins-farfelus-ma-collection.jpg", `J'ai ${total} cartes sur ${TOTAL_CARTES} au cabinet de curiosités des Ragondins Farfelus. Et toi ?`);
+      dire("");
     } catch {
       dire("L'image n'a pas pu être préparée : réessayez dans un instant.");
     } finally {

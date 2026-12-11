@@ -5,7 +5,7 @@
 // est retenu par le navigateur, pour accueillir le visiteur la fois suivante ;
 // le jour de naissance n'est ni envoyé ni gardé.
 
-import { attendre, compter, marquerDecouverte, moinsDAnimations, poussiereDOr } from "./cabinet";
+import { attendre, compter, marquerDecouverte, moinsDAnimations, partagerImage, poussiereDOr } from "./cabinet";
 import { enJpeg, fondCarte, L, logo, piedCarte, surtitre, toileStory } from "./cabinet-story";
 import { chargerPolicesCarte, preparerCarte, remplirCarte, retourner } from "./carte";
 import { carteSigne } from "../data/cartes-zodiaque";
@@ -292,23 +292,15 @@ export function bouleDeCristal(racine: HTMLElement) {
       return;
     }
     compter("cabinet-boule-partage-image");
-    const fichier = new File([image.blob], image.nom, { type: image.blob.type });
-    if (navigator.canShare?.({ files: [fichier] })) {
-      try {
-        await navigator.share({ files: [fichier], title: "Mon horoscope du jour", text: `${phrase()} ${lien()}` });
-        return;
-      } catch (e) {
-        if ((e as DOMException).name === "AbortError") return;
-      }
-    }
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(image.blob);
-    a.download = image.nom;
-    document.body.append(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-    informer("Image téléchargée : à publier en story !");
+    await partagerImage({
+      blob: image.blob,
+      nom: image.nom,
+      titre: "Mon horoscope du jour",
+      texte: phrase(),
+      lien: lien(),
+      intitule: "Votre carte du jour est prête",
+      alt: "Votre carte du zodiaque et votre horoscope du jour en format story",
+    });
   });
 
   q("[data-partager-lien]").addEventListener("click", async () => {

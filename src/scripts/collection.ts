@@ -55,6 +55,10 @@ export function marquerVues(ids: string[]) {
 /** Une très courte vibration (Android), jamais avec « réduire les animations ». */
 export function vibrer(motif: number | number[] = 24) {
   if (moinsDAnimations() || typeof navigator.vibrate !== "function") return;
+  // Pas avant un premier geste du visiteur (le navigateur refuse et l'écrit
+  // en erreur dans la console : arrivée par un lien d'horoscope, par exemple)
+  const activation = (navigator as Navigator & { userActivation?: { hasBeenActive: boolean } }).userActivation;
+  if (activation && !activation.hasBeenActive) return;
   try {
     navigator.vibrate(motif);
   } catch {
