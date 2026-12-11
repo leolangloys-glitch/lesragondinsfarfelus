@@ -8,7 +8,7 @@ import Curiosite from "../../layouts/Curiosite.astro";
 import Gramophone from "../../components/cabinet/platine/Gramophone.astro";
 import type { Question } from "../../components/Faq.astro";
 import { KITS, KIT_DEPART, PISTES } from "../../scripts/cabinet-platine";
-import { SITE, festival } from "../../data/site";
+import { SITE, festival, organisationRef } from "../../data/site";
 
 const slug = "platine";
 
@@ -44,7 +44,7 @@ const oeuvre = {
   interactivityType: "active",
   genre: ["Électro", "Rock", "Pop"],
   about: { "@id": `${SITE}/#festival` },
-  publisher: { "@type": "Organization", "@id": `${SITE}/#organisation`, name: festival.nom },
+  publisher: organisationRef(),
 };
 import Decouverte from "../../components/cabinet/Decouverte.astro";
 ---

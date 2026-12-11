@@ -11,7 +11,7 @@ import SymboleSigne from "../../components/cabinet/boule-de-cristal/SymboleSigne
 import Decouverte from "../../components/cabinet/Decouverte.astro";
 import Carte from "../../components/cabinet/carte/Carte.astro";
 import type { Question } from "../../components/Faq.astro";
-import { SITE, festival } from "../../data/site";
+import { SITE, festival, organisationRef } from "../../data/site";
 import { MOIS, signes } from "../../data/horoscope";
 
 const slug = "boule-de-cristal";
@@ -37,8 +37,8 @@ const questions: Question[] = [
     r: "Touchez «&nbsp;Je ne connais pas mon signe&nbsp;» et indiquez votre jour et votre mois de naissance, sans l'année. Le signe est calculé dans la page&nbsp;: rien n'est envoyé. Seul le signe est retenu par votre navigateur, pour vous accueillir à votre prochaine visite. Anniversaire un 29 février&nbsp;? Vous êtes Poissons.",
   },
   {
-    q: "Quand et où a lieu le festival Les Ragondins Farfelus ?",
-    r: `Les ${festival.dates.affichage.toLowerCase()} au ${festival.lieu.nom}, à ${festival.lieu.commune} (Loiret), à 1&nbsp;h&nbsp;30 de Paris&nbsp;: <a href="/billetterie/">voir les pass</a>.`,
+    q: "Quand vérifier les prédictions de la boule au festival ?",
+    r: `Sur place, les ${festival.dates.affichage.toLowerCase()} au ${festival.lieu.nom}, à ${festival.lieu.commune} (Loiret), à 1&nbsp;h&nbsp;30 de Paris&nbsp;: ces trois jours-là, la boule a des prédictions à part. <a href="/billetterie/">Voir les pass</a>.`,
   },
 ];
 
@@ -56,7 +56,7 @@ const horoscope = {
   interactivityType: "active",
   about: { "@id": `${SITE}/#festival` },
   isPartOf: { "@id": `${SITE}/cabinet/#cabinet` },
-  publisher: { "@type": "Organization", "@id": `${SITE}/#organisation`, name: festival.nom },
+  publisher: organisationRef(),
 };
 ---
 

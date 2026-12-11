@@ -3,8 +3,18 @@
 User-agent: *
 Allow: /
 
+# Moteurs de recherche classiques : tout le site, sauf les copies en Markdown
+# des pages (/…/index.html.md, faites pour les assistants IA) qui feraient
+# doublon avec les vraies pages dans les résultats de recherche.
 User-agent: Googlebot
 User-agent: Bingbot
+User-agent: DuckDuckBot
+User-agent: Qwantbot
+User-agent: YandexBot
+Allow: /
+Disallow: /*.html.md$
+
+# Assistants IA : tout le site, copies en Markdown comprises
 User-agent: Google-Extended
 User-agent: GPTBot
 User-agent: OAI-SearchBot
@@ -16,10 +26,7 @@ User-agent: PerplexityBot
 User-agent: Perplexity-User
 User-agent: Applebot
 User-agent: Applebot-Extended
-User-agent: DuckDuckBot
 User-agent: DuckAssistBot
-User-agent: Qwantbot
-User-agent: YandexBot
 User-agent: meta-externalagent
 User-agent: FacebookBot
 User-agent: Amazonbot

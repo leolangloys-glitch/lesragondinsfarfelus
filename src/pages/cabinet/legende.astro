@@ -6,7 +6,7 @@ import Curiosite from "../../layouts/Curiosite.astro";
 import Vignette from "../../components/cabinet/legende/Vignette.astro";
 import type { Question } from "../../components/Faq.astro";
 import { chapitres } from "../../data/legende";
-import { SITE, festival } from "../../data/site";
+import { SITE, festival, organisationRef } from "../../data/site";
 
 const slug = "legende";
 const url = `${SITE}/cabinet/${slug}/`;
@@ -53,9 +53,9 @@ const recit = {
   genre: ["Conte", "Merveilleux"],
   isAccessibleForFree: true,
   wordCount: nombreDeMots,
-  author: { "@type": "Organization", "@id": `${SITE}/#organisation`, name: festival.nom },
-  publisher: { "@type": "Organization", "@id": `${SITE}/#organisation`, name: festival.nom },
-  isPartOf: { "@type": "CollectionPage", "@id": `${SITE}/cabinet/#cabinet` },
+  author: organisationRef(),
+  publisher: organisationRef(),
+  isPartOf: { "@id": `${SITE}/cabinet/#cabinet` },
   mainEntityOfPage: { "@id": `${url}#page` },
   contentLocation: {
     "@type": "Place",

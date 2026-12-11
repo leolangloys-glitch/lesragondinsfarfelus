@@ -7,7 +7,7 @@ import Base from "./Base.astro";
 import Objet from "../components/cabinet/Objet.astro";
 import Faq, { type Question } from "../components/Faq.astro";
 import { curiosites, trouverCuriosite } from "../data/cabinet";
-import { SITE, faqSchema, festival, liensExternes } from "../data/site";
+import { SITE, faqSchema, festival, liensExternes, organisationRef } from "../data/site";
 
 interface Props {
   slug: string;
@@ -44,7 +44,7 @@ const page = {
   // (renvoi vers le festival décrit en entier sur l'accueil : un « Festival » incomplet
   // ici serait lu par Google comme un événement sans date ni lieu)
   about: { "@id": `${SITE}/#festival` },
-  publisher: { "@type": "Organization", "@id": `${SITE}/#organisation`, name: festival.nom },
+  publisher: organisationRef(),
 };
 ---
 

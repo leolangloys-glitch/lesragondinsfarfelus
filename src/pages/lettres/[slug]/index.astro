@@ -2,6 +2,7 @@
 // Une newsletter, version web (même contenu que l'e-mail envoyé).
 import { getCollection, render } from "astro:content";
 import Base from "../../../layouts/Base.astro";
+import { dimensions } from "../../../lib/dimensions";
 
 export async function getStaticPaths() {
   const lettres = await getCollection("lettres", (l) => l.data.publie);
@@ -11,6 +12,7 @@ export async function getStaticPaths() {
 const { lettre } = Astro.props;
 const l = lettre.data;
 const { Content } = await render(lettre);
+const tailleCouverture = await dimensions(l.couverture);
 const date = l.date.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
 ---
 
@@ -26,7 +28,7 @@ const date = l.date.toLocaleDateString("fr-FR", { day: "numeric", month: "long",
       <span class="surtitre">Newsletter · {date}</span>
       <h1>{l.titre}</h1>
       {l.chapo && <p class="intro">{l.chapo}</p>}
-      {l.couverture && <img class="lettre-page__couverture" src={l.couverture} alt="" />}
+      {l.couverture && <img class="lettre-page__couverture" src={l.couverture} alt="" {...tailleCouverture} />}
       <div class="texte-long lettre-page__texte">
         <Content />
       </div>

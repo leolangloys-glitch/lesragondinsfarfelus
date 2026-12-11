@@ -6,6 +6,7 @@ import Base from "../../layouts/Base.astro";
 import Video from "../../components/Video.astro";
 import { liensExternes, SITE } from "../../data/site";
 import { lecteurSpotify, nomPlateforme, srcsetPhoto, vignette } from "../../lib/medias";
+import { dimensions } from "../../lib/dimensions";
 
 export async function getStaticPaths() {
   const artistes = await getCollection("artistes", (a) => a.data.publie);
@@ -23,6 +24,7 @@ export async function getStaticPaths() {
 const { artiste, autres } = Astro.props;
 const a = artiste.data;
 const { Content } = await render(artiste);
+const taillePhoto = await dimensions(a.photo, 960);
 
 const jours = { vendredi: "Vendredi 28 mai", samedi: "Samedi 29 mai", dimanche: "Dimanche 30 mai" };
 const plateau = a.plateau === "musique" ? "Musique" : "Magie";
@@ -65,7 +67,7 @@ const schema = {
         <figure class="artiste-page__photo">
           {
             a.photo ? (
-              <img src={vignette(a.photo, 960)} srcset={srcsetPhoto(a.photo, [480, 960, 1600])} sizes="(max-width: 48rem) 92vw, 520px" alt={`${a.nom}`} />
+              <img src={vignette(a.photo, 960)} srcset={srcsetPhoto(a.photo, [480, 960, 1600])} sizes="(max-width: 48rem) 92vw, 520px" alt={`${a.nom}`} {...taillePhoto} />
             ) : (
               <span class="artiste-page__mystere" aria-hidden="true">✦</span>
             )

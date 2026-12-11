@@ -144,6 +144,12 @@ const altImage =
     {verification.google && <meta name="google-site-verification" content={verification.google} />}
     {verification.bing && <meta name="msvalidate.01" content={verification.bing} />}
     <link rel="alternate" type="text/plain" title="Résumé du festival pour les assistants IA" href="/llms.txt" />
+    {
+      /* La même page en Markdown, pour les assistants IA (fabriquée par outils/referencement.mjs) */
+      indexer && canonique && (
+        <link rel="alternate" type="text/markdown" title="Cette page en Markdown" href={`${Astro.url.pathname}index.html.md`} />
+      )
+    }
     <link rel="alternate" type="application/rss+xml" title="Actualités des Ragondins Farfelus" href="/rss.xml" />
     {
       /* Mesure d'audience sans cookie (GoatCounter), seulement si un code est réglé */
