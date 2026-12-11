@@ -61,8 +61,8 @@ export const profils: Record<IdProfil, Profil> = {
     texte:
       "Le samedi soir, pour la nuit des têtes d'affiche, vous êtes au premier rang, entre les douves et la scène, à jouer de la guitare imaginaire avec une précision chirurgicale. Vous avez de la voix pour trois, des bras pour applaudir dix fois plus fort, et le dimanche, vous communiquez par gestes.",
     traits: ["Voix d'or (le samedi)", "Voix de canard (le dimanche)", "Guitare imaginaire de niveau international"],
-    jour: "Samedi · La grande nuit",
-    pourquoi: "Concerts toute la journée, puis la grande soirée des têtes d'affiche.",
+    jour: "Les trois jours",
+    pourquoi: "Rock, pop et électro se mélangent les trois jours ; le samedi soir, en plus, les têtes d'affiche.",
     allie: "noctambule",
     bande: "une meute de rockeurs des douves",
   },
