@@ -94,7 +94,7 @@ function initialiser(e: HTMLElement) {
     envies = garde ? envies.filter((id) => id !== courant) : [...envies, courant];
     ecrireEnvies();
     afficherEnvies(garde ? undefined : courant);
-    annonce.textContent = garde ? `${t.nom} : retiré de vos envies.` : `${t.nom} : mis de côté dans vos envies.`;
+    annonce.textContent = garde ? `${t.nom} ne fait plus partie de vos envies.` : `${t.nom} rejoint vos envies.`;
     if (!garde) {
       compter("cabinet-boutique-envie");
       pluieDEtincelles(8);

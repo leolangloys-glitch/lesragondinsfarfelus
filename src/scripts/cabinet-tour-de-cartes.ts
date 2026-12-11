@@ -353,7 +353,7 @@ export function tourDeCartes(racine: HTMLElement) {
   q("[data-partager]").addEventListener("click", async () => {
     const url = `${location.origin}${location.pathname}?defi=1`;
     const message =
-      "J'ai posé le doigt sur une carte, je me suis promené où je voulais… et la prédiction scellée m'attendait au bout. À toi\u00a0:";
+      "J'ai posé le doigt sur une carte, je l'ai promené où je voulais… et la prédiction scellée m'attendait au bout. À toi\u00a0:";
     try {
       if (navigator.share) {
         await navigator.share({ title: "Le tour de cartes des Ragondins Farfelus", text: message, url });

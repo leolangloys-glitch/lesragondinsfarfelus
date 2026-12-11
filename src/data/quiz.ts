@@ -128,7 +128,7 @@ export const questionsQuiz: QuestionQuiz[] = [
     icone: "portail",
     question: "Le portail s'ouvre. Votre premier réflexe ?",
     reponses: [
-      { texte: "Foncer vers la musique : je l'entends déjà (c'est peut-être les balances)", points: { noctambule: 2, rockeur: 1 } },
+      { texte: "Foncer vers la musique : je l'entends déjà (ce sont peut-être les balances)", points: { noctambule: 2, rockeur: 1 } },
       { texte: "Repérer les magiciens qui rôdent dans la foule, l'air de rien", points: { illusionniste: 2 } },
       { texte: "Explorer chaque recoin du domaine, avec ou sans plan", points: { explorateur: 2 } },
       { texte: "Compter la bande. Recompter. Il en manque un.", points: { gardien: 2 } },
