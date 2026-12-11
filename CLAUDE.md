@@ -174,8 +174,10 @@ depuis les gares : à l'étude »), jamais « à compléter ».
   curiosités « de dessin animé, mais haut de gamme »** caché derrière le
   miroir, avec la boutique enchantée, la légende et le quiz à partager (seul
   ou à plusieurs).
-- **La pièce** (`src/pages/cabinet/index.astro`) : rideaux de velours à la
-  première visite de la session (pas avec « réduire les animations »), mur
+- **La pièce** (`src/pages/cabinet/index.astro`) : rideaux de velours à chaque
+  arrivée dans le cabinet (menu, accueil, lien, rechargement ; Léo, 11/12/2026 :
+  « je trouvais ça sympa »), sauf au retour d'une curiosité ou avec le bouton
+  retour, et pas avec « réduire les animations », mur
   damassé, appliques, poussière d'or, meuble laqué vert à fronton (hublot
   avec les étoiles de la graphiste), six vitrines en arche (objets en SVG
   animés, `src/components/cabinet/objets/`), sol en damier, compteur

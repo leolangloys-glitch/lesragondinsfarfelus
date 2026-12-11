@@ -74,15 +74,25 @@ const collection = {
     is:inline
     slot="tete"
     define:vars={{
-      cle: "ragondins-cabinet-rideaux",
       velours: ["/cabinet/rideaux/velours-portrait.webp", "/cabinet/rideaux/velours-paysage.webp"],
     }}
   >
-    // Les rideaux ne se ferment qu'à la première visite de la session (et pas
-    // avec « réduire les animations »), avant l'affichage : pas de clignotement.
-    // Le velours (une image) est alors demandé en premier.
+    // Les rideaux sont fermés à chaque arrivée dans le cabinet (menu, accueil,
+    // lien partagé, rechargement : Léo, 11/12/2026, « je trouvais ça sympa »),
+    // mais pas au retour d'une curiosité (« Retour au cabinet », « Vitrine
+    // suivante », bouton retour du navigateur) ni avec « réduire les
+    // animations ». Décidé avant l'affichage : pas de clignotement. Le velours
+    // (une image) est alors demandé en premier.
     try {
-      if (!sessionStorage.getItem(cle) && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      var nav = performance.getEntriesByType ? performance.getEntriesByType("navigation")[0] : null;
+      var retour = !!nav && nav.type === "back_forward";
+      var depuisCuriosite = false;
+      try {
+        var ref = new URL(document.referrer);
+        // /cabinet/<curiosité>/ sur le site, cabinet--<curiosité>.html dans l'aperçu
+        depuisCuriosite = ref.origin === location.origin && /\/cabinet\/.+|\/cabinet--/.test(ref.pathname);
+      } catch (e) {}
+      if (!retour && !depuisCuriosite && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
         document.documentElement.classList.add("rideaux-fermes");
         var l = document.createElement("link");
         l.rel = "preload";
@@ -373,9 +383,6 @@ const collection = {
     const ouvrirRideaux = async () => {
       if (ouverts) return;
       ouverts = true;
-      try {
-        sessionStorage.setItem("ragondins-cabinet-rideaux", "1");
-      } catch {}
       racine.classList.add("rideaux-ouverts");
       caches.forEach((e) => e.removeAttribute("inert"));
       if (!moinsDAnimations()) await spectacle.ouvrir();
