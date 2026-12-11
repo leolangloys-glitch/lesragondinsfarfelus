@@ -225,10 +225,20 @@ depuis les gares : à l'étude »), jamais « à compléter ».
     Léo : « c'est la même chose que le miroir », « plutôt lire l'avenir en
     mode horoscope ») : on choisit son signe (12 boutons) ou on donne jour et
     mois de naissance (sans l'année, rien n'est envoyé) ; la boule se
-    trouble, le symbole apparaît, puis : amour, énergie, chance (une phrase
-    et 1 à 5 étoiles), conseil, porte-bonheur, nombre fétiche, « Votre avenir
-    au festival » et « J-xxx ». Données et calcul : `src/data/horoscope.ts`
-    (39 à 43 phrases par rubrique ; même signe + même jour = même horoscope,
+    trouble, le symbole apparaît, puis : rencontres, musique, magie (une
+    phrase et 3 à 5 étoiles), conseil, porte-bonheur, nombre fétiche, « Votre
+    avenir au festival » et « J-xxx ». **Signes plus festival et plus positifs
+    (11/12/2026, demande de Léo)** : rubriques **Rencontres** (amis, bande,
+    voisins de camping, amour), **Musique** (concerts, DJ sets, danse ; les
+    styles se mélangent les trois jours, jamais un style lié à un jour) et
+    **Magie** (close-up, scène, surprises, chance), notées **de 3 à 5 étoiles
+    seulement** (5 pendant le festival, au moins 14 phrases à 5 étoiles par
+    rubrique) ; toutes les phrases, conseils, porte-bonheur (objets du
+    festival), prédictions et traits des 12 signes réécrits, tous liés au
+    festival et positifs. Vérification : `verifier.mts` (notes de session :
+    400 jours × 12 signes, répétitions, notes, mots interdits). Données et
+    calcul : `src/data/horoscope.ts`
+    (40 à 44 phrases par rubrique ; même signe + même jour = même horoscope,
     il change à minuit, heure de Paris ; une phrase ne revient pas avant
     39 jours ; la veille « C'est demain ! », les 3 jours du festival : textes
     de L'éveil, La grande nuit, Le grand final, 5 étoiles ; après :
