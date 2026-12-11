@@ -8,6 +8,8 @@ import Objet from "../../components/cabinet/Objet.astro";
 import Faq, { type Question } from "../../components/Faq.astro";
 import Carte from "../../components/cabinet/carte/Carte.astro";
 import ReglagesAffichage from "../../components/ReglagesAffichage.astro";
+import ReglageSons from "../../components/cabinet/ReglageSons.astro";
+import Conservateur from "../../components/cabinet/Conservateur.astro";
 import { CLE_DECOUVERTES, curiosites } from "../../data/cabinet";
 import { TOTAL_CARTES } from "../../data/collection";
 import { SITE, faqSchema, festival } from "../../data/site";
@@ -177,7 +179,7 @@ const collection = {
       <button class="bouton-laiton rideaux__bouton" type="button" data-ouvrir-rideaux>
         Tirer les rideaux
       </button>
-      <ReglagesAffichage reglages={["mouvement"]} titre="Animations" titreVisible={false} compact class="rideaux__reglage" />
+      <ReglagesAffichage reglages={["mouvement"]} titre="Réglages du cabinet" titreVisible={false} compact class="rideaux__reglage"><ReglageSons /></ReglagesAffichage>
     </div>
   </div>
 
@@ -209,7 +211,7 @@ const collection = {
             <span class="piece__compte-album"><span data-compteur-cartes>0</span>/{TOTAL_CARTES}</span>
           </a>
         </p>
-        <ReglagesAffichage reglages={["mouvement"]} titre="Animations" titreVisible={false} compact class="piece__reglage" />
+        <ReglagesAffichage reglages={["mouvement"]} titre="Réglages du cabinet" titreVisible={false} compact class="piece__reglage"><ReglageSons /></ReglagesAffichage>
       </header>
 
       <div class="meuble">
@@ -325,6 +327,7 @@ const collection = {
           <span class="meuble__pied" />
         </div>
       </div>
+      <Conservateur />
     </div>
     <div class="piece__sol" aria-hidden="true"></div>
   </section>

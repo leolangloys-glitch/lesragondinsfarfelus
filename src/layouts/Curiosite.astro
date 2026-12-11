@@ -5,6 +5,7 @@
 import "../styles/cabinet.css";
 import Base from "./Base.astro";
 import Objet from "../components/cabinet/Objet.astro";
+import ReglageSons from "../components/cabinet/ReglageSons.astro";
 import Faq, { type Question } from "../components/Faq.astro";
 import { curiosites, trouverCuriosite } from "../data/cabinet";
 import { SITE, faqSchema, festival, liensExternes, organisationRef } from "../data/site";
@@ -65,6 +66,7 @@ const page = {
       <div class="curiosite__objet" style={`view-transition-name: objet-${slug}`}>
         <Objet slug={slug} id={`entete-${slug}`} />
       </div>
+      <div class="curiosite__sons"><ReglageSons medaillon /></div>
       <div class="curiosite__titres">
         <h1>
           <span class="surtitre">{c.surtitre}</span><span class="sr-only"> : </span>
@@ -190,6 +192,7 @@ const page = {
   }
 
   .curiosite__objet {
+    align-self: end;
     filter: drop-shadow(0 10px 24px rgba(0, 0, 0, 0.5)) drop-shadow(0 0 22px rgba(255, 214, 150, 0.18));
   }
 
@@ -210,6 +213,36 @@ const page = {
     color: var(--creme-doux);
     font-size: clamp(1.02rem, 2.4vw, 1.2rem);
     max-width: 36rem;
+  }
+
+  /* Le médaillon « Sons » sous l'objet, à côté des titres (pas de hauteur en plus) */
+  .curiosite__sons {
+    grid-column: 1;
+    grid-row: 2;
+    justify-self: center;
+    align-self: start;
+  }
+
+  .curiosite__titres {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+
+  /* Grand écran : le médaillon à droite des titres */
+  @media (min-width: 48rem) {
+    .curiosite__sons {
+      grid-column: 3;
+      grid-row: 1;
+      align-self: center;
+    }
+
+    .curiosite__titres {
+      grid-row: 1;
+    }
+
+    .curiosite__objet {
+      align-self: center;
+    }
   }
 
   .curiosite__scene {
