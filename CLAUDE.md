@@ -374,7 +374,7 @@ depuis les gares : à l'étude »), jamais « à compléter ».
     gagnée ; jamais avec « réduire les animations » ;
   - poids : `cabinet.ts` réexporte `collection.ts` : aucune page du cabinet
     ne charge un script de plus. Lighthouse téléphone : collection 98-99,
-    pièce 96 (les rideaux), curiosités 97-98 ;
+    pièce 96 (les rideaux), curiosités 97-98 (avant la vitesse du 11/12) ;
   - **Sons du cabinet (11/12/2026, « 100/100 et au-delà »)** : bruitages
     **coupés par défaut** ; bouton « Sons du cabinet » (`ReglageSons.astro` :
     interrupteur dans les réglages de la pièce et de la collection, médaillon
@@ -420,7 +420,34 @@ depuis les gares : à l'étude »), jamais « à compléter ».
     quiz (« deux heures du matin »), les gobelets dessinés sur la carte
     Illusionniste, le masculin générique hors horoscope (« Toujours pas
     convaincu ? », « Patience, curieux »), « très chatouilleux » ambigu dans
-    le grimoire.
+    le grimoire ;
+  - **Vitesse et réactivité (11/12/2026, « 100/100 et au-delà »)** :
+    Lighthouse téléphone 98-99 sur les 8 pages du cabinet (pièce 95 → 99),
+    CLS 0. **Polices du premier écran** : chaque curiosité charge d'abord un
+    morceau de Fraunces limité aux lettres de son premier écran
+    (`public/cabinet/polices/<page>.woff2`, OFL, `LICENCES.txt`), via
+    `PolicePremierEcran.astro` et `sansPrechargerTitres` (Base.astro) ; la
+    police entière se charge au premier geste (classe `titres-prets`,
+    retenue dans `ragondins-titres`). Ne jamais la charger plus tôt (un
+    repeint tardif = un LCP tardif). La pièce utilise `rideaux/plaque.woff2`
+    pour la plaque. **Après avoir changé un titre ou un texte du premier
+    écran** : `npm run build`, `node outils/polices-cabinet.mjs` (fontTools),
+    puis reconstruire. Ne jamais écrire « Fraunces Variable » en dur dans un
+    élément du premier écran : `var(--font-titre)`, y compris dans les SVG.
+    Poussière d'or : une image de grain dessinée une fois (plus de flou par
+    grain), en pause derrière les rideaux. Sections sous la scène en
+    `content-visibility: auto`, cartes de l'album aussi (taille 5 × 7).
+    Platine : contexte audio ouvert pendant le geste, instruments fabriqués
+    après l'affichage (`apresAffichage()` dans `cabinet.ts`) : INP 696 →
+    104 ms. Boutons de départ du tour et du quiz visibles sans défiler
+    (390×844, 375×667, 360×740). Sans JavaScript : commandes des jeux
+    masquées (`@media (scripting: none)` dans `cabinet.css`). Robustesse
+    testée sans erreur : stockage bloqué, hors ligne, 3G, sans WebGL, 320 px,
+    téléphone couché, 2560 px, rotation, 20 allers-retours. **Restent
+    au-dessus de 200 ms d'INP (processeur × 4, sans carte graphique)** :
+    rideaux (WebGL), tiroir, tour de page du grimoire, boutique, loupe de la
+    collection ; à juger sur un vrai téléphone. Non testés ici : Safari,
+    vrais téléphones, Windows en contraste élevé.
 - **Finitions du cabinet (10/12/2026)** : Lighthouse téléphone 97-98 sur les
   7 pages (mesuré avec un serveur qui compresse, comme GitHub Pages ; sans
   compression les notes sont trop basses), accessibilité, bonnes pratiques et
