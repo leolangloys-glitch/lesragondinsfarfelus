@@ -8,7 +8,7 @@
 import base64, re, sys, pathlib, shutil
 dist = pathlib.Path(sys.argv[1]); sortie = pathlib.Path(sys.argv[2])
 if sortie.exists(): shutil.rmtree(sortie)
-for dossier in ("brouillon", "medias", "monde", "photos", "sons", "grimoire", "cabinet/rideaux", "cabinet/gravures", "cabinet/cartes"):
+for dossier in ("brouillon", "medias", "monde", "photos", "sons", "grimoire", "cabinet/rideaux", "cabinet/gravures", "cabinet/cartes", "cabinet/polices"):
     if (dist / dossier).exists():
         shutil.copytree(dist / dossier, sortie / dossier)
 # Polices : les CSS sont écrites dans les pages (url(/_astro/…woff2)) -> copiées à côté
@@ -58,26 +58,29 @@ def morceau_partage(nom):
         return ""
     deja_integres.add(nom)
     code, avant = statiques((dist / "_astro" / nom).read_text())
+    code, dyn = dynamiques(code)
+    avant += dyn
     assert not re.search(r"^import |\bimport\(|\bimport\{", code, re.M), f"{nom} importe d'autres fichiers"
     m = re.search(r"export\{([^}]*)\};?\s*$", code)
     exports = ",".join(f"{b.strip()}:{a.strip()}" for a, b in (x.split(" as ") if " as " in x else (x, x) for x in m.group(1).split(",")))
     code = code[: m.start()] + f"window.__rf=window.__rf||{{}};window.__rf['{nom}']={{{exports}}};"
     return avant + f"<script type=\"module\">{code}</script>"
 
-def js_integre(src):
-    js, modules = statiques((dist / src.lstrip("/")).read_text())
+def dynamiques(js):
+    """Imports à la demande (import(`./x.js`)) : le module est écrit dans la page
+    (window.__rf) et l'import devient Promise.resolve(window.__rf['x.js'])."""
+    modules = ""
     for nom in re.findall(r"import\(`\./([\w.-]+\.js)`\)", js):
-        code, avant = statiques((dist / "_astro" / nom).read_text())
-        modules += avant
-        assert not re.search(r"^import |\bimport\(", code, re.M), f"{nom} importe d'autres fichiers"
-        m = re.search(r"export\{([^}]*)\};?\s*$", code)
-        exports = ",".join(f"{b.strip()}:{a.strip()}" for a, b in (x.split(" as ") if " as " in x else (x, x) for x in m.group(1).split(",")))
-        code = code[: m.start()] + f"window.__rf=window.__rf||{{}};window.__rf['{nom}']={{{exports}}};"
-        modules += f"<script type=\"module\">{code}</script>"
+        modules += morceau_partage(nom)
         js = js.replace(f"import(`./{nom}`)", f"Promise.resolve(window.__rf['{nom}'])")
     # Plus rien à précharger : les modules chargés à la demande sont déjà dans la page
     js = re.sub(r"const __vite__mapDeps=\(i,m=__vite__mapDeps,d=\(m\.f\|\|\(m\.f=\[[^\]]*\]\)\)\)=>i\.map\(i=>d\[i\]\);", "const __vite__mapDeps=()=>[];", js)
-    return modules + f"<script type=\"module\">{js}</script>"
+    return js, modules
+
+def js_integre(src):
+    js, modules = statiques((dist / src.lstrip("/")).read_text())
+    js, dyn = dynamiques(js)
+    return modules + dyn + f"<script type=\"module\">{js}</script>"
 
 def nom_page(chemin):
     # /lettres/ma-lettre/ -> lettres--ma-lettre.html (aperçu à plat)
@@ -87,11 +90,12 @@ def reecrire(html, principale):
     deja_integres.clear()
     html = html.replace("url(/_astro/", "url(polices/")  # « _ » est réservé par le service d'aperçu
     html = re.sub(r'href="/_astro/([^"]+\.woff2)"', r'href="polices/\1"', html)  # polices préchargées
+    html = re.sub(r'"/_astro/([^"]+\.woff2)"', r'"polices/\1"', html)  # polices nommées dans les scripts
     html = re.sub(r'<link rel="stylesheet" href="([^"]+)">', lambda m: f"<style>{css_integre(m.group(1))}</style>", html)
     html = re.sub(r'<script type="module" src="([^"]+)"></script>', lambda m: js_integre(m.group(1)), html)
     html = html.replace("/brouillon/", "brouillon/").replace("/photos/", "photos/").replace('"/medias/', '"medias/').replace('href="/favicon.svg"', 'href="data:,"')
     # Fichiers du site en chemins relatifs, partout (attributs, srcset, url(), scripts)
-    html = re.sub(r"(?<=[\s\"'`(,])/(medias|sons|grimoire|cabinet/rideaux|cabinet/gravures|cabinet/cartes)/", r"\1/", html)
+    html = re.sub(r"(?<=[\s\"'`(,])/(medias|sons|grimoire|cabinet/rideaux|cabinet/gravures|cabinet/cartes|cabinet/polices)/", r"\1/", html)
     # Le service d'aperçu ne sert pas les .glb : on les publie en .glb.wasm (données binaires brutes)
     html = html.replace(".glb`", ".glb.wasm`")
     html = html.replace('"/monde"', '"monde"').replace('`/monde`', '`monde`').replace("/monde/", "monde/")
