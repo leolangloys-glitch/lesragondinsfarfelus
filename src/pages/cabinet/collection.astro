@@ -150,8 +150,8 @@ const page = {
         <span class="titre-grave">Ma collection</span>
       </h1>
       <p class="album__intro">
-        Chaque curiosité vécue jusqu'au bout glisse une carte dans cet album. Réunissez les {TOTAL_CARTES}, jusqu'à la
-        légendaire.
+        Le tour de cartes, le miroir de poche et la boule de cristal glissent leurs cartes dans cet album.
+        Réunissez les {TOTAL_CARTES}, jusqu'à la légendaire.
       </p>
       <div class="album__bilan">
         <p class="album__compteur">
@@ -159,7 +159,8 @@ const page = {
         </p>
         <div class="album__jauge" aria-hidden="true"><span data-jauge></span></div>
         <p class="album__etat" data-etat role="status">
-          L'album se remplit dans votre navigateur&nbsp;: ouvrez une vitrine pour gagner votre première carte.
+          L'album se remplit dans votre navigateur&nbsp;: le tour de cartes, le miroir de poche et la boule de cristal vous
+          donnent vos premières cartes.
         </p>
         <p class="album__actions">
           <button class="bouton-laiton bouton-laiton--rose" type="button" data-partager-album hidden>
@@ -246,8 +247,8 @@ const page = {
       <span class="surtitre">{festival.dates.affichage} · {festival.lieu.nom}</span>
       <h2 id="titre-appel">La vraie magie, c'est en vrai</h2>
       <p class="intro">
-        Au festival, les magiciens jouent sur scène et en close-up, à quelques centimètres de vous, et la musique ne
-        s'arrête qu'au petit matin&nbsp;: trois jours de concerts, de DJ sets et de surprises.
+        Au festival, les magiciens jouent sur scène et en close-up, à quelques centimètres de vous, et la musique joue
+        jusqu'au bout de la nuit&nbsp;: trois jours de concerts, de DJ sets et de surprises.
       </p>
       <div class="boutons">
         <a class="bouton bouton--rose" href="/billetterie/" data-goatcounter-click="clic-billetterie-collection">
@@ -396,7 +397,7 @@ const page = {
     try {
       const blob = await imageCarte(enGrand.carte);
       compter("cabinet-collection-partage-carte");
-      await partager(blob, `ragondins-farfelus-${enGrand.carte.gravure}.jpg`, `Ma carte ${nomComplet(enGrand.carte)}, au cabinet de curiosités des Ragondins Farfelus.`);
+      await partager(blob, `ragondins-farfelus-${enGrand.carte.gravure}.jpg`, `Ma carte «\u00a0${nomComplet(enGrand.carte)}\u00a0», au cabinet de curiosités des Ragondins Farfelus.`);
       dire("");
     } catch {
       dire("L'image n'a pas pu être préparée : réessayez dans un instant.");

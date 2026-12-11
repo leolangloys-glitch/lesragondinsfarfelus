@@ -51,7 +51,7 @@ Avant le festival, le site propose un cabinet de curiosités : six expériences 
 ${curiosites.map((c) => `- [${c.nom}](${SITE}/cabinet/${c.slug}/) : ${c.description}`).join("\n")}
 - [Ma collection](${SITE}/cabinet/collection/) : l'album des ${TOTAL_CARTES} cartes à collectionner gagnées dans le cabinet (6 festivaliers du quiz, 12 arcanes du zodiaque de la boule de cristal, la carte du tour de cartes et une carte légendaire cachée dans le tiroir secret), gardé dans le navigateur et partageable en image.
 
-Les résultats du quiz et de l'horoscope prennent la forme de cartes à collectionner, à partager en story. Quand on a découvert les six curiosités, un tiroir secret s'ouvre et offre un fond d'écran de téléphone aux couleurs du festival.
+Les résultats du quiz, de l'horoscope et du tour de cartes prennent la forme de cartes à collectionner, à partager en story. Quand on a découvert les six curiosités, un tiroir secret s'ouvre : il offre la carte légendaire et un fond d'écran de téléphone aux couleurs du festival.
 
 ## Bénévoles
 

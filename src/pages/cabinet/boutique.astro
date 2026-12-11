@@ -14,7 +14,7 @@ const slug = "boutique";
 const questions: Question[] = [
   {
     q: "La boutique des Ragondins Farfelus est-elle ouverte ?",
-    r: `Pas encore&nbsp;: les trésors sont encore sous le voile. Modèles, couleurs et disponibilité seront dévoilés à l'ouverture de la boutique. Pour être prévenu, <a href="#titre-newsletter">${restezInformes}</a>.`,
+    r: `Pas encore&nbsp;: les trésors sont toujours sous le voile. Modèles, couleurs et disponibilité seront dévoilés à l'ouverture de la boutique. Pour être prévenu, <a href="#titre-newsletter">${restezInformes}</a>.`,
   },
   {
     q: "Pourquoi les objets sont-ils flous ?",
@@ -26,7 +26,7 @@ const questions: Question[] = [
   },
   {
     q: "Ma liste d'envies est-elle enregistrée quelque part ?",
-    r: "Seulement dans votre navigateur, sur cet appareil&nbsp;: rien n'est envoyé ni enregistré ailleurs. Elle sert juste à vous souvenir de vos coups de cœur.",
+    r: "Seulement dans votre navigateur, sur cet appareil&nbsp;: rien n'est envoyé ni enregistré ailleurs. Elle sert juste à garder en mémoire vos coups de cœur.",
   },
 ];
 import Decouverte from "../../components/cabinet/Decouverte.astro";
@@ -189,7 +189,7 @@ import Decouverte from "../../components/cabinet/Decouverte.astro";
         </p>
         <ul class="registre__liste" data-liste-envies></ul>
         <p class="registre__vide" data-registre-vide>Rien de côté pour l'instant&nbsp;: touchez «&nbsp;Mettre de côté&nbsp;» sur un trésor.</p>
-        <p class="registre__note">Gardée sur cet appareil seulement.</p>
+        <p class="registre__note">Liste gardée sur cet appareil seulement.</p>
       </div>
       <div class="comptoir__appel">
         <div class="comptoir__ligne">

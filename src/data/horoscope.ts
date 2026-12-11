@@ -173,7 +173,7 @@ export const signes: Signe[] = [
     trace: "M9 39L39 9M25 9h14v14M14 24l10 10",
     traits: [
       "L'aventure vous appelle, et elle a une adresse dans le Loiret.",
-      "Votre flèche vise toujours plus loin. Cette fois, elle vise droit sur la scène.",
+      "Votre flèche vise toujours plus loin. Cette fois, elle file droit vers la scène.",
       "Un départ sur un coup de tête vers un château illuminé ? C'est tout vous.",
     ],
   },
@@ -286,7 +286,7 @@ const RENCONTRES: Phrase[] = [
   [3, "Mercure vous souffle d'appeler ce cousin qui adore la magie. Il n'attendait qu'une invitation."],
   [3, "Le ciel vous voit partager une chanson avec quelqu'un. C'est le début d'une très bonne playlist à deux."],
   [3, "Une rencontre au rayon des lampes frontales ? La boule ne promet rien, mais elle sourit."],
-  [3, "Vous retrouverez la photo d'un bel été. Elle vous fera sourire toute la journée, et donnera des idées."],
+  [3, "Vous retrouverez la photo d'un bel été. Elle vous fera sourire toute la journée, et vous donnera des idées."],
   [4, "Vénus vous fait les yeux doux. Rendez-lui la pareille : c'est la moindre des politesses entre étoiles."],
   [4, "Quelqu'un pense à vous en écoutant une chanson. Vous la danserez peut-être ensemble au festival."],
   [4, "Votre aura brille tellement qu'on pourrait vous confondre avec les cours illuminées du domaine."],
