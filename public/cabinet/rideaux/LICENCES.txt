@@ -19,6 +19,14 @@ puis enregistrées en WebP :
 Ces images appartiennent au site du Festival des Ragondins Farfelus, comme le
 reste de son code. Aucun droit à payer, aucune attribution à donner.
 
+- plaque.woff2 (17 Ko) : un morceau de la police Fraunces (Undercase Type,
+  Phaedra Charles et Flavia Zimbardi, « The Fraunces Project Authors »), sous
+  licence SIL Open Font License 1.1 (https://openfontlicense.org), réduit aux
+  lettres de la plaque « Entrée réservée aux curieux · Le cabinet de
+  curiosités ». La licence permet ce découpage ; le nom et l'avis de droits
+  d'auteur de la police sont gardés dans le fichier. Il évite de télécharger
+  la police entière (120 Ko) avant que les rideaux s'affichent.
+
 Poids total : environ 124 Ko (un visiteur n'en charge que deux : environ
 57 Ko sur téléphone, 89 Ko sur ordinateur).
 

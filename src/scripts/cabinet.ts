@@ -37,6 +37,71 @@ export function marquerDecouverte(slug: string) {
   if (compteur) compteur.textContent = String(liste.length);
 }
 
+const TITRES = '650 1em "Fraunces Variable"';
+
+/**
+ * La police entière des titres, chargée après le premier affichage, prend le
+ * relais de sa doublure : le petit morceau du premier écran
+ * (PolicePremierEcran.astro) ou, derrière les rideaux de la pièce, les polices
+ * de secours. Classe `titres-prets` sur <html> quand elle est là (rien ne
+ * change si elle ne peut pas arriver) ; retenue sur l'appareil pour les pages
+ * suivantes. Renvoie la fonction qui la demande tout de suite.
+ */
+let demanderTitres: (() => void) | undefined;
+export function titresApresAffichage(): () => void {
+  return (demanderTitres ??= installerTitres());
+}
+function installerTitres(): () => void {
+  const racine = document.documentElement;
+  const retenir = () => {
+    try {
+      if (document.fonts?.check(TITRES)) localStorage.setItem("ragondins-titres", "1");
+    } catch {
+      /* navigation privée : les pages suivantes reprendront le petit morceau */
+    }
+  };
+  let demande = false;
+  const charger = () => {
+    if (demande) return;
+    demande = true;
+    if (!document.fonts?.load) return racine.classList.add("titres-prets");
+    document.fonts.load(TITRES).then(
+      () => {
+        if (!document.fonts.check(TITRES)) return;
+        racine.classList.add("titres-prets");
+        retenir();
+      },
+      () => {},
+    );
+  };
+  if (racine.classList.contains("titres-prets") || !racine.matches(".titres-differes, .rideaux-fermes")) {
+    // la police entière est déjà employée : la retenir dès qu'elle est là
+    document.fonts?.ready.then(retenir);
+    return charger;
+  }
+  if (racine.classList.contains("rideaux-fermes")) {
+    // Derrière les rideaux : dès que la page est affichée, pour être là à
+    // leur ouverture
+    try {
+      new PerformanceObserver((liste, observateur) => {
+        if (!liste.getEntries().length) return;
+        observateur.disconnect();
+        requestAnimationFrame(() => setTimeout(charger, 0));
+      }).observe({ type: "paint", buffered: true });
+    } catch {
+      /* navigateur sans mesure des affichages */
+    }
+    setTimeout(charger, 2500);
+  }
+  // Ailleurs, au premier geste (toucher, clic, clavier, molette, défilement) :
+  // le premier écran est déjà complet avec le petit morceau, et un relais
+  // plus tôt redessinerait la page pendant ses apparitions en fondu
+  for (const geste of ["pointerdown", "touchstart", "keydown", "wheel", "scroll"]) {
+    addEventListener(geste, charger, { once: true, passive: true });
+  }
+  return charger;
+}
+
 /** Compte un événement (seulement si la mesure d'audience est activée). */
 export function compter(evenement: string) {
   const g = (window as unknown as { goatcounter?: { count?: (o: object) => void } }).goatcounter;
@@ -70,12 +135,33 @@ export function poussiereDOr(canvas: HTMLCanvasElement, densite = 0.00009) {
   let boucle = 0;
   const ratio = Math.min(window.devicePixelRatio || 1, 2);
 
+  // Un grain modèle, dessiné une seule fois avec son halo, puis recopié à la
+  // taille de chaque grain : le même dessin qu'un disque avec `shadowBlur`
+  // (le halo, qui ignore la transformation, vaut 6 × r pixels de l'écran
+  // pour un disque de r × ratio pixels : il grandit avec le grain), sans
+  // recalculer un flou par grain et par image (60 ms par image sur un
+  // téléphone modeste, avant).
+  const R_MODELE = 24;
+  const flouModele = (6 * R_MODELE) / ratio;
+  const demiModele = Math.ceil(R_MODELE + 1.6 * flouModele);
+  const modele = document.createElement("canvas");
+  modele.width = modele.height = demiModele * 2;
+  const m = modele.getContext("2d");
+  if (m) {
+    m.fillStyle = "rgba(255, 231, 176, 0.55)";
+    m.shadowColor = "rgba(255, 214, 140, 0.9)";
+    m.shadowBlur = flouModele;
+    m.arc(demiModele, demiModele, R_MODELE, 0, Math.PI * 2);
+    m.fill();
+  }
+
   const mesurer = () => {
     largeur = canvas.clientWidth;
     hauteur = canvas.clientHeight;
     canvas.width = Math.round(largeur * ratio);
     canvas.height = Math.round(hauteur * ratio);
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    ctx.imageSmoothingQuality = "high"; // grain modèle réduit sans crénelage
     const n = Math.min(140, Math.round(largeur * hauteur * densite));
     grains = Array.from({ length: n }, () => ({
       x: Math.random() * largeur,
@@ -97,13 +183,11 @@ export function poussiereDOr(canvas: HTMLCanvasElement, densite = 0.00009) {
         g.x = Math.random() * largeur;
       }
       const eclat = 0.35 + 0.65 * Math.abs(Math.sin(t / 900 + g.phase));
-      ctx.beginPath();
-      ctx.fillStyle = `rgba(255, 231, 176, ${0.55 * eclat})`;
-      ctx.shadowColor = "rgba(255, 214, 140, 0.9)";
-      ctx.shadowBlur = 6 * g.r;
-      ctx.arc(g.x, g.y, g.r, 0, Math.PI * 2);
-      ctx.fill();
+      const demi = (demiModele * g.r) / R_MODELE;
+      ctx.globalAlpha = eclat;
+      ctx.drawImage(modele, g.x - demi, g.y - demi, demi * 2, demi * 2);
     }
+    ctx.globalAlpha = 1;
     boucle = visible && !document.hidden && !moinsDAnimations() ? requestAnimationFrame(image) : 0;
     if (!boucle && moinsDAnimations()) ctx.clearRect(0, 0, largeur, hauteur);
   };
@@ -127,3 +211,6 @@ export function poussiereDOr(canvas: HTMLCanvasElement, densite = 0.00009) {
     } else relancer();
   });
 }
+
+// Sur chaque page du cabinet (toutes passent par ce fichier)
+if (typeof document !== "undefined") titresApresAffichage();

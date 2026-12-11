@@ -42,6 +42,8 @@ interface Props {
   epure?: boolean;
   /** Type de la page pour les données structurées (AboutPage, CollectionPage…) */
   typePage?: string;
+  /** La page précharge elle-même la police des titres, ou pas (le cabinet derrière ses rideaux) */
+  sansPrechargerTitres?: boolean;
 }
 
 const {
@@ -55,6 +57,7 @@ const {
   indexer = true,
   epure = false,
   typePage = "WebPage",
+  sansPrechargerTitres = false,
 } = Astro.props;
 
 const titreComplet = accueil ? titre : `${titre} · ${festival.nom}`;
@@ -124,8 +127,9 @@ const altImage =
     <link rel="preload" href={policeTexte} as="font" type="font/woff2" crossorigin />
     {
       /* Sur l'accueil, rien de visible sur le miroir n'utilise la police des
-         titres : elle est chargée pendant qu'on le regarde (voir index.astro) */
-      !accueil && <link rel="preload" href={policeTitres} as="font" type="font/woff2" crossorigin />
+         titres : elle est chargée pendant qu'on le regarde (voir index.astro).
+         Même chose derrière les rideaux du cabinet (voir cabinet/index.astro). */
+      !accueil && !sansPrechargerTitres && <link rel="preload" href={policeTitres} as="font" type="font/woff2" crossorigin />
     }
     <title>{titreComplet}</title>
     {
