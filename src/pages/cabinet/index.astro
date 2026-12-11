@@ -12,7 +12,7 @@ import { SITE, faqSchema, festival } from "../../data/site";
 const questions: Question[] = [
   {
     q: "Qu'est-ce que le cabinet de curiosités des Ragondins Farfelus ?",
-    r: "Une pièce cachée du site du festival&nbsp;: six vitrines, six expériences à vivre sur téléphone ou sur ordinateur. Le jeu des gobelets, une boule de cristal qui lit votre horoscope du jour, une platine pour composer son morceau, la légende du festival, la boutique enchantée et le quiz «&nbsp;Quel festivalier es-tu&nbsp;?&nbsp;» à partager.",
+    r: "Une pièce cachée du site du festival&nbsp;: six vitrines, six expériences à vivre sur téléphone ou sur ordinateur. Une platine pour composer son morceau, un tour de cartes qui devine la vôtre, le quiz «&nbsp;Quel festivalier es-tu&nbsp;?&nbsp;» à partager, une boule de cristal qui lit votre horoscope du jour, la légende du festival et la boutique enchantée.",
   },
   {
     q: "Faut-il installer une application ou créer un compte ?",
@@ -23,8 +23,8 @@ const questions: Question[] = [
     r: "Non&nbsp;: vos choix restent sur votre téléphone ou votre ordinateur et ne nous sont jamais envoyés. Seule la liste des vitrines déjà ouvertes est gardée dans votre navigateur, pour le compteur et le tiroir secret.",
   },
   {
-    q: "Peut-on vraiment gagner au jeu des gobelets ?",
-    r: "Oui, avec de bons yeux… et un peu de chance, car le bonimenteur triche. Au festival, les magiciens font le vrai tour des gobelets en close-up, à quelques centimètres de vous.",
+    q: "Comment marche le tour de cartes ?",
+    r: "Un magicien ne dévoile jamais ses secrets&nbsp;! Posez le doigt sur une carte et suivez les consignes&nbsp;: la page ne voit jamais où vous êtes. Au festival, les magiciens font de la magie en close-up, à quelques centimètres de vous.",
   },
   {
     q: "Quand et où a lieu le festival Les Ragondins Farfelus ?",
@@ -39,7 +39,7 @@ const collection = {
   url: `${SITE}/cabinet/`,
   name: "Le cabinet de curiosités des Ragondins Farfelus",
   description:
-    "Six expériences interactives du festival Les Ragondins Farfelus : jeu des gobelets, boule de cristal, platine, légende, boutique et quiz.",
+    "Six expériences interactives du festival Les Ragondins Farfelus : platine, tour de cartes, quiz, horoscope de la boule de cristal, légende et boutique.",
   inLanguage: "fr-FR",
   isPartOf: { "@type": "WebSite", "@id": `${SITE}/#site`, url: `${SITE}/`, name: festival.nom },
   about: { "@id": `${SITE}/#festival` },
@@ -60,7 +60,7 @@ const collection = {
 <Base
   titre="Cabinet de curiosités : jeux et quiz"
   nomCourt="Le cabinet de curiosités"
-  description="Six vitrines à ouvrir : le jeu des gobelets, l'horoscope de la boule de cristal, une platine, la légende du festival, la boutique et un quiz."
+  description="Six vitrines à ouvrir : une platine, un tour de cartes, un quiz, l'horoscope de la boule de cristal, la légende du festival et la boutique."
   image="/partage/cabinet.jpg"
   donneesStructurees={[collection, faqSchema(questions)]}
 >

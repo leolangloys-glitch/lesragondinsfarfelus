@@ -34,14 +34,14 @@ export const curiosites: Curiosite[] = [
     numero: "I",
   },
   {
-    slug: "gobelets",
-    nom: "Le jeu des gobelets",
-    etiquette: "Suivez la balle",
-    accroche: "Trois gobelets, une balle, un bonimenteur qui triche. Suivez bien.",
-    surtitre: "Jeu de magie en ligne",
-    titreSeo: "Jeu des gobelets : suivez la balle",
+    slug: "tour-de-cartes",
+    nom: "La prédiction scellée",
+    etiquette: "Un tour de cartes",
+    accroche: "Posez le doigt sur une carte, promenez-vous où vous voulez : la prédiction vous attend au bout.",
+    surtitre: "Tour de cartes en ligne",
+    titreSeo: "Tour de cartes en ligne : la prédiction",
     description:
-      "Le jeu des gobelets du festival Les Ragondins Farfelus : suivez la balle sous les gobelets… si vous pouvez. Un jeu de magie gratuit, sur téléphone.",
+      "Un tour de magie en ligne : posez le doigt sur une carte, promenez-vous, les cartes disparaissent une à une jusqu'à la prédiction scellée. Gratuit.",
     numero: "II",
   },
   {
