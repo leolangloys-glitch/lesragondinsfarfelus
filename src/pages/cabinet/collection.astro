@@ -22,7 +22,7 @@ import {
   idCarteSecrete,
   idCarteSigne,
 } from "../../data/collection";
-import { SITE, faqSchema, festival, liensExternes } from "../../data/site";
+import { SITE, faqSchema, festival, liensExternes, organisationRef } from "../../data/site";
 
 const ROMAINS = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"];
 const nomSigne = (de: string) =>
@@ -127,7 +127,7 @@ const page = {
     url: `${SITE}/cabinet/`,
   },
   about: { "@id": `${SITE}/#festival` },
-  publisher: { "@type": "Organization", "@id": `${SITE}/#organisation`, name: festival.nom },
+  publisher: organisationRef(),
 };
 ---
 

@@ -338,6 +338,31 @@ depuis les gares : à l'étude »), jamais « à compléter ».
   - **Le tiroir secret** (sous le meuble) : la récompense des 6 curiosités
     découvertes, un fond d'écran de téléphone à télécharger, pour garder le
     festival sous les yeux jusqu'en mai.
+  - **« Ma collection » (11/12/2026, Léo : « 17 c'est nul », esprit cartes
+    Pokémon)** : `/cabinet/collection/` (`collection.astro`), album de 20
+    cartes gardé dans le navigateur seulement (`ragondins-collection`,
+    `src/scripts/collection.ts`, `src/data/collection.ts`) : 6 festivaliers
+    (quiz ; entre amis, toutes les cartes tirées sur le téléphone),
+    12 arcanes (boule, lien d'un ami compris), « Secrets du cabinet »
+    (`src/data/cartes-secretes.ts`) : le Sept de cœur (tour de cartes) et
+    **« Le Passe-Miroir », carte légendaire du tiroir secret** (vernis irisé
+    `.lame--legendaire`, chargée à l'ouverture du tiroir,
+    `scripts/carte-legendaire.ts`). Silhouettes avec indice, loupe, partage
+    d'une carte ou de l'album (story 1080×1920), FAQ + `CollectionPage`,
+    image `public/partage/cabinet-collection.jpg`. Accès : ligne « Ma
+    collection de cartes X/20 » de la pièce, bandeau de fin, tiroir, FAQ du
+    cabinet, `llms.txt`. **À décider par l'équipe : une surprise au festival
+    pour qui montre la carte légendaire ?** (le site ne promet rien) ;
+  - **bandeau de fin** (`Decouverte.astro`) : « Nouvelle carte dans votre
+    collection », « Vitrine suivante : … » (prochaine vitrine fermée dans
+    l'ordre du meuble, puis « Ouvrir le tiroir secret » → `/cabinet/#tiroir`),
+    « Ma collection (n/20) ». Son script n'importe rien (liens dans un
+    `<template>`) pour rester écrit dans la page ;
+  - vibration très courte (Android, `vibrer()`) : prédiction du tour, carte
+    gagnée ; jamais avec « réduire les animations » ;
+  - poids : `cabinet.ts` réexporte `collection.ts` : aucune page du cabinet
+    ne charge un script de plus. Lighthouse téléphone : collection 98-99,
+    pièce 96 (les rideaux), curiosités 97-98.
 - **Finitions du cabinet (10/12/2026)** : Lighthouse téléphone 97-98 sur les
   7 pages (mesuré avec un serveur qui compresse, comme GitHub Pages ; sans
   compression les notes sont trop basses), accessibilité, bonnes pratiques et
