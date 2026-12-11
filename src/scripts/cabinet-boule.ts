@@ -9,6 +9,8 @@ import { attendre, compter, marquerDecouverte, moinsDAnimations, poussiereDOr } 
 import { enJpeg, fondCarte, L, logo, piedCarte, surtitre, toileStory } from "./cabinet-story";
 import { chargerPolicesCarte, preparerCarte, remplirCarte, retourner } from "./carte";
 import { carteSigne } from "../data/cartes-zodiaque";
+import { idCarteSigne } from "../data/collection";
+import { obtenirCarte } from "./collection";
 import {
   fine,
   horoscopeDuJour,
@@ -191,6 +193,7 @@ export function bouleDeCristal(racine: HTMLElement) {
     carte.hidden = false;
     racine.classList.add("voyance--horoscope");
     void retourner(carteSigneEl, 380);
+    obtenirCarte(idCarteSigne(s.id), carteSigne(h));
     marquerDecouverte(SLUG);
     compter(`cabinet-boule-${s.id}`);
     if (rituel) {

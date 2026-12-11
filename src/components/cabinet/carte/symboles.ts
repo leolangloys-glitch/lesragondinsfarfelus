@@ -17,6 +17,8 @@ export const SYMBOLES = {
   // Séries
   miroir: { d: "M12 2.5c3.9 0 6.4 3.5 6.4 7.8s-2.5 7.7-6.4 7.7-6.4-3.4-6.4-7.7S8.1 2.5 12 2.5zM12 18v3M8.5 21.5h7" },
   boule: { d: "M12 3.5a7 7 0 1 1 0 14a7 7 0 1 1 0-14zM7.5 21.5h9l-1.8-3.4H9.3z" },
+  // « Secrets du cabinet » : une clé ancienne
+  cle: { d: "M6.8 7.6a4.4 4.4 0 1 1 0 8.8a4.4 4.4 0 1 1 0-8.8zM11.2 12h9.6M17.4 12v3.8M20.4 12v2.6" },
 } satisfies Record<string, { d: string; plein?: string }>;
 
 export type IdSymbole = keyof typeof SYMBOLES;

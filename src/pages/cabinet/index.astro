@@ -6,7 +6,9 @@ import "../../styles/cabinet.css";
 import Base from "../../layouts/Base.astro";
 import Objet from "../../components/cabinet/Objet.astro";
 import Faq, { type Question } from "../../components/Faq.astro";
+import Carte from "../../components/cabinet/carte/Carte.astro";
 import { CLE_DECOUVERTES, curiosites } from "../../data/cabinet";
+import { TOTAL_CARTES } from "../../data/collection";
 import { SITE, faqSchema, festival } from "../../data/site";
 
 const questions: Question[] = [
@@ -20,7 +22,11 @@ const questions: Question[] = [
   },
   {
     q: "Mes choix et mes réponses sont-ils enregistrés ?",
-    r: "Non&nbsp;: vos choix restent sur votre téléphone ou votre ordinateur et ne nous sont jamais envoyés. Seule la liste des vitrines déjà ouvertes est gardée dans votre navigateur, pour le compteur et le tiroir secret.",
+    r: "Non&nbsp;: vos choix restent sur votre téléphone ou votre ordinateur et ne nous sont jamais envoyés. Seules la liste des vitrines déjà ouvertes et vos cartes à collectionner sont gardées dans votre navigateur, pour le compteur, l'album et le tiroir secret.",
+  },
+  {
+    q: "Que sont les cartes à collectionner du cabinet ?",
+    r: `Le miroir de poche, la boule de cristal et le tour de cartes vous donnent des cartes illustrées, à réunir dans <a href="/cabinet/collection/">votre collection</a>&nbsp;: ${TOTAL_CARTES} cartes en tout, dont une carte légendaire cachée dans le tiroir secret.`,
   },
   {
     q: "Comment marche le tour de cartes ?",
@@ -179,6 +185,13 @@ const collection = {
           </span>
           <span><strong data-compteur-decouvertes>0</strong> sur {curiosites.length} curiosités découvertes</span>
         </p>
+        <p class="piece__album">
+          <a class="bouton-laiton bouton-laiton--discret piece__lien-album" href="/cabinet/collection/">
+            <span class="piece__mini-lame" aria-hidden="true"></span>
+            Ma collection de cartes
+            <span class="piece__compte-album"><span data-compteur-cartes>0</span>/{TOTAL_CARTES}</span>
+          </a>
+        </p>
       </header>
 
       <div class="meuble">
@@ -248,7 +261,7 @@ const collection = {
             }
           </ul>
 
-          <div class="tiroir" data-tiroir>
+          <div class="tiroir" id="tiroir" data-tiroir>
             <button class="tiroir__facade" type="button" aria-expanded="false" aria-controls="tiroir-secret" data-ouvrir-tiroir>
               <span class="tiroir__poignee" aria-hidden="true" />
               <span class="tiroir__texte">
@@ -259,20 +272,32 @@ const collection = {
             </button>
             <div class="tiroir__contenu" id="tiroir-secret" hidden>
               <div class="tiroir__recompense">
-                <canvas class="tiroir__fond" width="270" height="480" aria-label="Aperçu du fond d'écran secret du festival" role="img"></canvas>
-                <div>
+                <div class="tiroir__textes">
                   <h2>Vous avez percé tous les secrets du cabinet</h2>
                   <p>
-                    Pour vous, un fond d'écran secret pour votre téléphone&nbsp;: le ciel étoilé du miroir, le logo
-                    du festival et la date du rendez-vous. Ne le montrez qu'aux vrais curieux.
-                  </p>
-                  <p class="boutons">
-                    <button class="bouton-laiton bouton-laiton--rose" type="button" data-telecharger-fond>
-                      Télécharger le fond d'écran
-                    </button>
-                    <a class="bouton-laiton bouton-laiton--discret" href="/billetterie/">Voir les pass</a>
+                    Au fond du tiroir dormait une carte légendaire, la seule qui ne se gagne qu'ici&nbsp;: elle
+                    rejoint votre collection. Et pour votre téléphone, un fond d'écran secret&nbsp;: le ciel étoilé du
+                    miroir, le logo du festival et la date du rendez-vous. Ne les montrez qu'aux vrais curieux.
                   </p>
                 </div>
+                <div class="tiroir__tresors">
+                  <figure class="tiroir__tresor">
+                    <Carte titre="h3" class="tiroir__lame lame--legendaire" />
+                    <figcaption>La carte légendaire</figcaption>
+                  </figure>
+                  <figure class="tiroir__tresor">
+                    <canvas class="tiroir__fond" width="270" height="480" aria-label="Aperçu du fond d'écran secret du festival" role="img"></canvas>
+                    <figcaption>Le fond d'écran</figcaption>
+                  </figure>
+                </div>
+                <p class="boutons tiroir__boutons">
+                  <button class="bouton-laiton bouton-laiton--rose" type="button" data-partager-legendaire>
+                    Partager ma carte légendaire
+                  </button>
+                  <button class="bouton-laiton" type="button" data-telecharger-fond>Télécharger le fond d'écran</button>
+                  <a class="bouton-laiton bouton-laiton--discret" href="/cabinet/collection/">Voir ma collection</a>
+                </p>
+                <p class="tiroir__message" role="status" data-tiroir-message></p>
               </div>
             </div>
           </div>
@@ -309,6 +334,11 @@ const collection = {
           ))
         }
       </ol>
+      <p class="cabinet-texte__album">
+        Le miroir de poche, la boule de cristal et le tour de cartes donnent des cartes illustrées à collectionner&nbsp;:
+        {TOTAL_CARTES} en tout, à réunir dans <a href="/cabinet/collection/">votre collection</a>, jusqu'à la carte
+        légendaire du tiroir secret.
+      </p>
       <div class="cabinet-texte__faq">
         <h2>Questions fréquentes</h2>
         <Faq questions={questions} />
@@ -318,7 +348,7 @@ const collection = {
 </Base>
 
 <script>
-  import { decouvertes, moinsDAnimations, poussiereDOr } from "../../scripts/cabinet";
+  import { decouvertes, moinsDAnimations, nombreCartes, poussiereDOr } from "../../scripts/cabinet";
   import { creerRideaux } from "../../scripts/cabinet-rideaux";
   import { curiosites } from "../../data/cabinet";
 
@@ -351,7 +381,8 @@ const collection = {
       if (!moinsDAnimations()) await spectacle.ouvrir();
       racine.classList.remove("rideaux-fermes", "rideaux-ouverts");
       rideaux.remove();
-      document.getElementById("titre-cabinet")?.focus({ preventScroll: true });
+      if (location.hash === "#tiroir") allerAuTiroir();
+      else document.getElementById("titre-cabinet")?.focus({ preventScroll: true });
     };
     rideaux.addEventListener("click", ouvrirRideaux);
     document.addEventListener("keydown", (e) => {
@@ -362,6 +393,8 @@ const collection = {
 
   // ----- Progression -----
   const vues = decouvertes();
+  const compteurCartes = document.querySelector<HTMLElement>("[data-compteur-cartes]");
+  if (compteurCartes) compteurCartes.textContent = String(nombreCartes());
   const compteur = document.querySelector("[data-compteur-decouvertes]");
   if (compteur) compteur.textContent = String(vues.length);
   vues.forEach((slug) => {
@@ -385,6 +418,17 @@ const collection = {
     etat.textContent = `Fermé à clé. Encore ${reste} curiosité${reste > 1 ? "s" : ""} à découvrir pour l'ouvrir.`;
   }
 
+  // La carte légendaire : elle rejoint l'album à la première ouverture du tiroir.
+  // Ses outils (dessin de la carte, image story) ne se chargent qu'à ce
+  // moment-là : la pièce reste aussi légère qu'avant au premier affichage.
+  const lameSecrete = document.querySelector<HTMLElement>(".tiroir__lame");
+  const legendaire = () => import("../../scripts/carte-legendaire");
+
+  function allerAuTiroir() {
+    tiroir?.scrollIntoView({ block: "center", behavior: moinsDAnimations() ? "auto" : "smooth" });
+    facade?.focus({ preventScroll: true });
+  }
+
   facade?.addEventListener("click", () => {
     if (!ouvert) {
       tiroir?.classList.remove("tiroir--secoue");
@@ -396,7 +440,50 @@ const collection = {
     facade.setAttribute("aria-expanded", String(!deja));
     if (contenu) contenu.hidden = deja;
     tiroir?.classList.toggle("tiroir--ouvert", !deja);
-    if (!deja) dessinerFond(document.querySelector<HTMLCanvasElement>(".tiroir__fond"));
+    if (!deja) {
+      dessinerFond(document.querySelector<HTMLCanvasElement>(".tiroir__fond"));
+      void legendaire().then(({ revelerLegendaire }) => {
+        const total = revelerLegendaire(lameSecrete);
+        if (compteurCartes) compteurCartes.textContent = String(total);
+      });
+    }
+  });
+
+  if (location.hash === "#tiroir" && !racine.classList.contains("rideaux-fermes")) requestAnimationFrame(allerAuTiroir);
+
+  // Partager la carte légendaire (image story 1080 × 1920)
+  const messageTiroir = document.querySelector("[data-tiroir-message]");
+  const direTiroir = (t: string) => {
+    if (!messageTiroir) return;
+    messageTiroir.textContent = "";
+    requestAnimationFrame(() => (messageTiroir.textContent = t));
+  };
+  document.querySelector("[data-partager-legendaire]")?.addEventListener("click", async () => {
+    let blob: Blob;
+    try {
+      blob = await (await legendaire()).imageLegendaire();
+    } catch {
+      direTiroir("L'image n'a pas pu être préparée : réessayez dans un instant.");
+      return;
+    }
+    const fichier = new File([blob], "ragondins-farfelus-carte-legendaire.jpg", { type: blob.type });
+    const texte = "J'ai ouvert les six vitrines et le tiroir secret du cabinet des Ragondins Farfelus. Et toi ?";
+    if (navigator.canShare?.({ files: [fichier] })) {
+      try {
+        await navigator.share({ files: [fichier], title: "La carte légendaire", text: `${texte} ${location.origin}/cabinet/` });
+        return;
+      } catch (e) {
+        if ((e as DOMException).name === "AbortError") return;
+      }
+    }
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = fichier.name;
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    direTiroir("Image téléchargée : publiez-la en story !");
   });
 
   // Fond d'écran secret : ciel de la graphiste, logo, date (1080 × 1920)
@@ -556,6 +643,36 @@ const collection = {
   .piece__progression strong {
     font-family: var(--font-titre);
     font-size: 1.1rem;
+  }
+
+  .piece__album {
+    margin: 0.8rem 0 0;
+  }
+
+  .piece__lien-album {
+    min-height: 2.75rem;
+    padding: 0.45rem 0.6rem 0.45rem 1.1rem;
+    font-size: 0.95rem;
+  }
+
+  .piece__mini-lame {
+    flex: none;
+    width: 1.05rem;
+    aspect-ratio: 5 / 7;
+    border-radius: 0.15rem;
+    background: repeating-conic-gradient(var(--vert) 0 25%, #fff6d8 0 50%) 50% 50% / 0.42rem 0.42rem;
+    box-shadow:
+      0 0 0 1.5px #fff6d8,
+      0 0 0 2.5px #1b1714;
+    transform: rotate(-8deg);
+  }
+
+  .piece__compte-album {
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+    font-variant-numeric: tabular-nums;
+    color: var(--creme);
+    background: rgba(216, 179, 106, 0.2);
   }
 
   .piece__gemmes {
@@ -1021,23 +1138,56 @@ const collection = {
 
   .tiroir__recompense {
     display: grid;
-    gap: 1.5rem;
-    align-items: center;
+    gap: 1.25rem;
+    justify-items: center;
+    text-align: center;
   }
 
-  @media (min-width: 40rem) {
-    .tiroir__recompense {
-      grid-template-columns: 11rem 1fr;
-    }
+  .tiroir__textes {
+    max-width: 38rem;
+  }
+
+  /* Les deux trésors : la carte légendaire et le fond d'écran */
+  .tiroir__tresors {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 1.5rem 2rem;
+  }
+
+  .tiroir__tresor {
+    display: grid;
+    justify-items: center;
+    gap: 0.6rem;
+    margin: 0;
+  }
+
+  .tiroir__tresor figcaption {
+    color: var(--laiton-clair);
+    font-family: var(--font-titre);
+    font-style: italic;
+  }
+
+  .tiroir__tresor :global(.tiroir__lame) {
+    --carte-l: min(15rem, 68vw);
   }
 
   .tiroir__fond {
-    width: 11rem;
+    width: 9rem;
     height: auto;
     aspect-ratio: 9 / 16;
-    margin-inline: auto;
     border-radius: 1rem;
     box-shadow: 0 0 0 3px #1d1306, 0 0 0 5px var(--laiton), 0 14px 30px rgba(0, 0, 0, 0.6);
+  }
+
+  .tiroir__boutons {
+    justify-content: center;
+  }
+
+  .tiroir__message {
+    min-height: 1.5em;
+    margin: 0;
   }
 
   .tiroir__recompense h2 {

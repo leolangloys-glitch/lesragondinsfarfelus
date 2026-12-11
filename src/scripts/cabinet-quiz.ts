@@ -14,6 +14,8 @@ import {
   type Profil,
 } from "../data/quiz";
 import { carteProfil } from "../data/cartes";
+import { idCarteProfil } from "../data/collection";
+import { obtenirCarte } from "./collection";
 import { enJpeg, espacement, fondCarte, H, L, lignesEquilibrees, logo, piedCarte, surtitre, TEXTE, TITRE, toileStory } from "./cabinet-story";
 import { chargerPolicesCarte, preparerCarte, remplirCarte, retourner, urlGravure } from "./carte";
 
@@ -234,6 +236,8 @@ export function demarrerQuiz() {
     $("[data-libelle-image]").textContent = mode === "groupe" ? "Partager nos cartes" : "Partager ma carte";
     if (mode === "groupe") montrerBande(resultats);
     else montrerPortrait(resultats[0]);
+    // Les cartes rejoignent l'album (entre amis : toutes celles distribuées sur ce téléphone)
+    [...new Set(resultats)].forEach((id) => obtenirCarte(idCarteProfil(id), carteProfil(id)));
     marquerDecouverte(SLUG);
     compter(`quiz-${mode === "groupe" ? "bande" : resultats[0]}`);
     try {

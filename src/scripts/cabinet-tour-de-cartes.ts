@@ -3,6 +3,9 @@
 // (l'autre main), ou avec Entrée quand on garde le curseur sur sa carte.
 
 import { attendre, compter, marquerDecouverte, moinsDAnimations } from "./cabinet";
+import { carteTour } from "../data/cartes-secretes";
+import { idCarteSecrete } from "../data/collection";
+import { obtenirCarte, vibrer } from "./collection";
 import {
   PREMIERE,
   faceCarte,
@@ -210,6 +213,7 @@ export function tourDeCartes(racine: HTMLElement) {
     await attendre(320);
     if (!encore()) return;
     eclats();
+    vibrer([30, 50, 30]);
     await attendre(380);
     if (!encore()) return;
 
@@ -227,6 +231,7 @@ export function tourDeCartes(racine: HTMLElement) {
     bilan.hidden = false;
     titre.focus({ preventScroll: true });
     noterPartie();
+    obtenirCarte(idCarteSecrete("sept-de-coeur"), carteTour(), true);
     marquerDecouverte(SLUG);
     compter(`cabinet-${SLUG}-fini`);
   };
