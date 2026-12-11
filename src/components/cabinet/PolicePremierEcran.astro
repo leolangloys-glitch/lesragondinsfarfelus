@@ -1,0 +1,39 @@
+---
+// Le premier écran d'une page du cabinet s'écrit avec un petit morceau de la
+// police des titres : seulement les lettres de ce premier écran (≈ 30 Ko au
+// lieu de 120, fabriqué par outils/polices-cabinet.mjs), la page s'affiche
+// plus vite sur un téléphone. La police entière arrive juste après le premier
+// affichage et prend le relais sans que rien ne bouge : mêmes dessins, mêmes
+// approches (titresApresAffichage, scripts/cabinet.ts). Une fois la police
+// entière chargée sur l'appareil (elle est alors dans le cache du navigateur),
+// les pages suivantes s'en servent tout de suite, comme le reste du site.
+// Sans JavaScript : la police entière.
+// La page passe `sansPrechargerTitres` à Base.
+import policeTitres from "@fontsource-variable/fraunces/files/fraunces-latin-full-normal.woff2?url";
+
+interface Props {
+  /** Nom du morceau : public/cabinet/polices/<page>.woff2 */
+  page: string;
+}
+
+const morceau = `/cabinet/polices/${Astro.props.page}.woff2`;
+const policeMorceau = `@font-face{font-family:"Fraunces premier écran";font-style:normal;font-display:swap;font-weight:100 900;src:url("${morceau}") format("woff2")}`;
+---
+
+<script is:inline define:vars={{ morceau, policeTitres }}>
+  (function () {
+    var entiere = false;
+    try {
+      entiere = localStorage.getItem("ragondins-titres") === "1";
+    } catch (e) {}
+    var l = document.createElement("link");
+    l.rel = "preload";
+    l.as = "font";
+    l.type = "font/woff2";
+    l.crossOrigin = "anonymous";
+    l.href = entiere ? policeTitres : morceau;
+    document.head.appendChild(l);
+    if (!entiere) document.documentElement.classList.add("titres-differes");
+  })();
+</script>
+<style is:inline set:html={policeMorceau}></style>

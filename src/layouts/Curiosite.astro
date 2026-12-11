@@ -6,6 +6,7 @@ import "../styles/cabinet.css";
 import Base from "./Base.astro";
 import Objet from "../components/cabinet/Objet.astro";
 import ReglageSons from "../components/cabinet/ReglageSons.astro";
+import PolicePremierEcran from "../components/cabinet/PolicePremierEcran.astro";
 import Faq, { type Question } from "../components/Faq.astro";
 import { curiosites, trouverCuriosite } from "../data/cabinet";
 import { SITE, faqSchema, festival, liensExternes, organisationRef } from "../data/site";
@@ -55,7 +56,9 @@ const page = {
   description={c.description}
   image={image}
   donneesStructurees={[page, ...(questions.length ? [faqSchema(questions)] : []), ...donnees]}
+  sansPrechargerTitres
 >
+  <PolicePremierEcran slot="tete" page={slug} />
   <div class="curiosite mur-damasse">
     <nav class="curiosite__fil" aria-label="Dans le cabinet">
       <a class="curiosite__retour" href="/cabinet/"><span aria-hidden="true">←</span> Retour au cabinet</a>

@@ -33,6 +33,25 @@
   }
 }
 
+/* Premier écran : le petit morceau de la police des titres (seulement ses
+   lettres), jusqu'à l'arrivée de la police entière, qui a les mêmes dessins
+   (PolicePremierEcran.astro, titresApresAffichage dans scripts/cabinet.ts) */
+html.titres-differes:not(.titres-prets) {
+  --font-titre: "Fraunces premier écran", "Fraunces secours Georgia", "Fraunces secours Noto", "Fraunces secours Times",
+    Georgia, "Times New Roman", serif;
+}
+
+/* Sous la scène (explications, questions, autres vitrines, appel, lettre,
+   pied de page), rien n'est dessiné avant l'approche de l'écran : la scène
+   s'affiche plus vite et les images du bas ne passent pas avant elle. Tout
+   reste dans la page (Google, lecteurs d'écran, recherche dans la page). */
+main > section:not(.piece),
+body > section,
+body > footer {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 900px;
+}
+
 /* ---------- Mur tendu de papier peint damassé ---------- */
 .mur-damasse {
   background-color: #04201e;

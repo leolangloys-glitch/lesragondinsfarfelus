@@ -13,6 +13,9 @@ import Conservateur from "../../components/cabinet/Conservateur.astro";
 import { CLE_DECOUVERTES, curiosites } from "../../data/cabinet";
 import { TOTAL_CARTES } from "../../data/collection";
 import { SITE, faqSchema, festival } from "../../data/site";
+// La police des titres (même fichier que Base.astro) : préchargée ici seulement
+// quand les rideaux ne sont pas tirés, voir le script de tête
+import policeTitres from "@fontsource-variable/fraunces/files/fraunces-latin-full-normal.woff2?url";
 
 const questions: Question[] = [
   {
@@ -72,12 +75,14 @@ const collection = {
   description="Six vitrines à ouvrir : une platine, un tour de cartes, un quiz, l'horoscope de la boule de cristal, la légende du festival et la boutique."
   image="/partage/cabinet.jpg"
   donneesStructurees={[collection, faqSchema(questions)]}
+  sansPrechargerTitres
 >
   <script
     is:inline
     slot="tete"
     define:vars={{
       velours: ["/cabinet/rideaux/velours-portrait.webp", "/cabinet/rideaux/velours-paysage.webp"],
+      policeTitres,
     }}
   >
     // Les rideaux sont fermés à chaque arrivée dans le cabinet (menu, accueil,
@@ -85,7 +90,21 @@ const collection = {
     // mais pas au retour d'une curiosité (« Retour au cabinet », « Vitrine
     // suivante », bouton retour du navigateur) ni avec « réduire les
     // animations ». Décidé avant l'affichage : pas de clignotement. Le velours
-    // (une image) est alors demandé en premier.
+    // (une image) est alors demandé en premier, avec la petite police de la
+    // plaque ; la grande police des titres (118 Ko), inutile tant que la pièce
+    // est cachée, attend le premier affichage (voir plus bas).
+    var precharger = function (href, as, priorite) {
+      var l = document.createElement("link");
+      l.rel = "preload";
+      l.as = as;
+      l.href = href;
+      if (as === "font") {
+        l.type = "font/woff2";
+        l.crossOrigin = "anonymous";
+      }
+      if (priorite) l.setAttribute("fetchpriority", priorite);
+      document.head.appendChild(l);
+    };
     try {
       var nav = performance.getEntriesByType ? performance.getEntriesByType("navigation")[0] : null;
       var retour = !!nav && nav.type === "back_forward";
@@ -102,14 +121,12 @@ const collection = {
         document.documentElement.dataset.mouvement !== "reduit"
       ) {
         document.documentElement.classList.add("rideaux-fermes");
-        var l = document.createElement("link");
-        l.rel = "preload";
-        l.as = "image";
-        l.setAttribute("fetchpriority", "high");
-        l.href = velours[matchMedia("(min-aspect-ratio: 1/1)").matches ? 1 : 0];
-        document.head.appendChild(l);
-      }
-    } catch (e) {}
+        precharger(velours[matchMedia("(min-aspect-ratio: 1/1)").matches ? 1 : 0], "image", "high");
+        precharger("/cabinet/rideaux/plaque.woff2", "font");
+      } else precharger(policeTitres, "font");
+    } catch (e) {
+      precharger(policeTitres, "font");
+    }
   </script>
 
   <!-- Les rideaux de velours : une image au repos, WebGL pour l'ouverture
@@ -369,7 +386,14 @@ const collection = {
 </Base>
 
 <script>
-  import { decouvertes, moinsDAnimations, nombreCartes, partagerImage, poussiereDOr } from "../../scripts/cabinet";
+  import {
+    decouvertes,
+    moinsDAnimations,
+    nombreCartes,
+    partagerImage,
+    poussiereDOr,
+    titresApresAffichage,
+  } from "../../scripts/cabinet";
   import { creerRideaux } from "../../scripts/cabinet-rideaux";
   import { curiosites } from "../../data/cabinet";
 
@@ -386,17 +410,28 @@ const collection = {
       ...Array.from(document.body.children).filter((e) => e !== main && !e.matches("header, script, .lien-evitement")),
     ];
     caches.forEach((e) => e.setAttribute("inert", ""));
+    // La police des titres, mise de côté pendant le premier affichage : elle
+    // se charge juste après (premier geste, ou dès que la page est affichée),
+    // et remplace sa doublure derrière les rideaux, avant leur ouverture.
+    const chargerTitres = titresApresAffichage();
     const spectacle = creerRideaux(rideaux);
     // WebGL se prépare au premier geste du visiteur (jamais pendant le chargement)
-    for (const geste of ["pointermove", "pointerdown", "touchstart", "keydown", "wheel"])
+    for (const geste of ["pointermove", "pointerdown", "touchstart", "keydown", "wheel"]) {
       addEventListener(geste, spectacle.preparer, { once: true, passive: true });
+    }
     let ouverts = false;
     const ouvrirRideaux = async () => {
       if (ouverts) return;
       ouverts = true;
+      racine.classList.add("titres-prets");
+      chargerTitres();
       racine.classList.add("rideaux-ouverts");
       caches.forEach((e) => e.removeAttribute("inert"));
-      if (!moinsDAnimations()) await spectacle.ouvrir();
+      if (!moinsDAnimations()) {
+        // la poussière d'or se lève avec les rideaux (inutile derrière le velours)
+        requestAnimationFrame(lancerPoussiere);
+        await spectacle.ouvrir();
+      } else lancerPoussiere();
       racine.classList.remove("rideaux-fermes", "rideaux-ouverts");
       rideaux.remove();
       if (location.hash === "#tiroir") allerAuTiroir();
@@ -566,8 +601,15 @@ const collection = {
   });
 
   // ----- Poussière d'or -----
-  const toile = document.querySelector<HTMLCanvasElement>(".piece__poussiere");
-  if (toile) poussiereDOr(toile);
+  // Derrière les rideaux fermés, elle attend leur ouverture (lancerPoussiere).
+  function lancerPoussiere() {
+    const toile = document.querySelector<HTMLCanvasElement>(".piece__poussiere");
+    if (toile && !toile.dataset.lancee) {
+      toile.dataset.lancee = "1";
+      poussiereDOr(toile);
+    }
+  }
+  if (!racine.classList.contains("rideaux-fermes")) lancerPoussiere();
 
   // ----- Les objets suivent un peu la souris (ordinateur) -----
   if (matchMedia("(hover: hover)").matches) {
@@ -1252,6 +1294,41 @@ const collection = {
      (sous l'en-tête) ; la page ne défile pas tant qu'ils sont fermés. */
   :global(html.rideaux-fermes:not(.rideaux-ouverts)) {
     overflow: hidden;
+  }
+
+  /* La plaque des rideaux a sa petite police : Fraunces réduite aux seules
+     lettres de ses deux lignes (17 Ko au lieu de 118, mêmes dessins, mêmes
+     axes, licence OFL comme Fraunces). En changeant le texte de la plaque,
+     refaire le fichier avec le nouveau texte :
+     pyftsubset node_modules/@fontsource-variable/fraunces/files/fraunces-latin-full-normal.woff2
+       --text="Entrée réservée aux curieux Le cabinet de curiosités" --layout-features='*'
+       --name-IDs='*' --flavor=woff2 --output-file=public/cabinet/rideaux/plaque.woff2 */
+  @font-face {
+    font-family: "Fraunces plaque";
+    font-style: normal;
+    font-display: swap;
+    font-weight: 100 900;
+    src: url("/cabinet/rideaux/plaque.woff2") format("woff2");
+  }
+
+  .rideaux__plaque :is(.plaque__numero, .plaque__nom) {
+    font-family: "Fraunces plaque", "Fraunces secours Georgia", "Fraunces secours Noto", "Fraunces secours Times",
+      Georgia, serif;
+  }
+
+  /* Tant que les rideaux sont fermés, la pièce (cachée) se passe de la grande
+     police des titres : elle arrive juste après le premier affichage et prend
+     sa place avant l'ouverture (« titres-prets », script plus bas). */
+  :global(html.rideaux-fermes:not(.titres-prets)) {
+    --font-titre: "Fraunces secours Georgia", "Fraunces secours Noto", "Fraunces secours Times", Georgia, serif;
+  }
+
+  /* Derrière le velours, la pièce attend, immobile : ses objets et ses
+     flammes s'animent quand les rideaux s'ouvrent (rien à recalculer avant) */
+  :global(html.rideaux-fermes:not(.rideaux-ouverts)) .piece :global(*),
+  :global(html.rideaux-fermes:not(.rideaux-ouverts)) .piece :global(*::before),
+  :global(html.rideaux-fermes:not(.rideaux-ouverts)) .piece :global(*::after) {
+    animation-play-state: paused !important;
   }
 
   .rideaux {

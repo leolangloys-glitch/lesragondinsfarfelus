@@ -7,6 +7,7 @@
 // grand, à partager ; l'album entier se partage aussi en image story.
 import "../../styles/cabinet.css";
 import Base from "../../layouts/Base.astro";
+import PolicePremierEcran from "../../components/cabinet/PolicePremierEcran.astro";
 import Faq, { type Question } from "../../components/Faq.astro";
 import Carte from "../../components/cabinet/carte/Carte.astro";
 import ReglageSons from "../../components/cabinet/ReglageSons.astro";
@@ -138,7 +139,9 @@ const page = {
   description="L'album des cartes à collectionner du festival Les Ragondins Farfelus : 20 cartes illustrées à gagner dans le cabinet de curiosités, à partager."
   image="/partage/cabinet-collection.jpg"
   donneesStructurees={[page, faqSchema(questions)]}
+  sansPrechargerTitres
 >
+  <PolicePremierEcran slot="tete" page="collection" />
   <div class="album mur-damasse" data-album>
     <nav class="album__fil" aria-label="Dans le cabinet">
       <a class="album__retour" href="/cabinet/"><span aria-hidden="true">←</span> Retour au cabinet</a>
