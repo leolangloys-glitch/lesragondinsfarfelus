@@ -38,7 +38,7 @@ const PAGES = {
   "tour-de-cartes": { lettres: "A2345678910VDR" }, // coins des cartes de la donne
   "quel-festivalier-es-tu": {},
   "boule-de-cristal": {},
-  legende: { selecteur: ".chapitre" }, // les pages du grimoire, sous la couverture
+  legende: { selecteur: "#chapitre-1" }, // la première page du grimoire, sous la couverture
   boutique: {},
   collection: {},
 };
