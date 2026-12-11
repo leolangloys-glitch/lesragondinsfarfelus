@@ -6,7 +6,9 @@
 // le jour de naissance n'est ni envoyé ni gardé.
 
 import { attendre, compter, marquerDecouverte, moinsDAnimations, poussiereDOr } from "./cabinet";
-import { enJpeg, espacement, fond, L, lignesEquilibrees, logo, pied, TEXTE, texteOr, TITRE, toileStory } from "./cabinet-story";
+import { enJpeg, fondCarte, L, logo, piedCarte, surtitre, toileStory } from "./cabinet-story";
+import { chargerPolicesCarte, preparerCarte, remplirCarte, retourner } from "./carte";
+import { carteSigne } from "../data/cartes-zodiaque";
 import {
   fine,
   horoscopeDuJour,
@@ -70,6 +72,7 @@ export function bouleDeCristal(racine: HTMLElement) {
   const choix = q("[data-choix]");
   const carte = q("[data-horoscope]");
   const titreCarte = q("#horoscope-titre");
+  const carteSigneEl = q("[data-horoscope] [data-carte]");
   const statut = q("[data-statut]");
   const changer = q<HTMLButtonElement>("[data-changer]");
   const ami = q("[data-ami]");
@@ -116,19 +119,11 @@ export function bouleDeCristal(racine: HTMLElement) {
     });
   }
 
-  /** Remplit la carte du résultat (bloc « horoscope » de la page, remplaçable d'un tenant). */
+  /** Remplit le résultat : la carte du signe et la lecture complète à côté. */
   function remplir(h: Horoscope) {
-    q("[data-h-symbole]").replaceChildren(symbole(h.signe));
-    q("[data-h-nom]").textContent = h.signe.nom;
+    remplirCarte(carteSigneEl, carteSigne(h));
     q("[data-h-date]").textContent = h.date;
-    q("[data-h-periode]").textContent = h.signe.periode;
-    for (const r of h.rubriques) {
-      const li = q(`[data-rubrique="${r.id}"]`);
-      li.querySelectorAll(".etoiles svg").forEach((e, i) => e.classList.toggle("etoile--pleine", i < r.note));
-      li.querySelector("[data-note]")!.textContent = fine(` : ${r.note} sur 5`);
-      li.querySelector("[data-texte-rubrique]")!.textContent = r.texte;
-    }
-    q("[data-h-conseil]").textContent = h.conseil;
+    for (const r of h.rubriques) q(`[data-texte-rubrique="${r.id}"]`).textContent = r.texte;
     q("[data-h-porte]").textContent = h.porteBonheur.charAt(0).toUpperCase() + h.porteBonheur.slice(1);
     q("[data-h-nombre]").textContent = String(h.nombre);
     q("[data-h-avenir-titre]").textContent = h.avenir.titre;
@@ -187,6 +182,7 @@ export function bouleDeCristal(racine: HTMLElement) {
 
     montrerVision(s);
     remplir(h);
+    carteSigneEl.dataset.face = "verso";
     if (rituel) await dire("Les astres ont parlé.", `Voici l'horoscope du jour ${s.de}.`);
     else {
       titre.innerHTML = fine(`L'horoscope du jour ${s.de}`);
@@ -194,6 +190,7 @@ export function bouleDeCristal(racine: HTMLElement) {
     }
     carte.hidden = false;
     racine.classList.add("voyance--horoscope");
+    void retourner(carteSigneEl, 380);
     marquerDecouverte(SLUG);
     compter(`cabinet-boule-${s.id}`);
     if (rituel) {
@@ -344,184 +341,17 @@ export function bouleDeCristal(racine: HTMLElement) {
 }
 
 // ======================================================================
-// L'image à partager (1080 × 1920, format story) : dessin simple et
-// fonctionnel, tout entier dans dessinerHoroscope() et ses deux aides
-// (etoile, medaille), pour être remplacé d'un bloc par la future « carte à
-// collectionner » commune aux curiosités.
+// L'image à partager (1080 × 1920, format story) : la carte du signe,
+// posée de biais sur le fond étoilé et le damier de la graphiste.
 // ======================================================================
-
-function etoile(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, pleine: boolean) {
-  ctx.beginPath();
-  for (let i = 0; i < 10; i++) {
-    const a = -Math.PI / 2 + (i * Math.PI) / 5;
-    const rr = i % 2 ? r * 0.45 : r;
-    ctx.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr);
-  }
-  ctx.closePath();
-  if (pleine) {
-    const g = ctx.createLinearGradient(0, y - r, 0, y + r);
-    g.addColorStop(0, "#fff6d8");
-    g.addColorStop(0.5, "#ecc77c");
-    g.addColorStop(1, "#b3843d");
-    ctx.save();
-    ctx.shadowColor = "rgba(255, 214, 150, 0.7)";
-    ctx.shadowBlur = 14;
-    ctx.fillStyle = g;
-    ctx.fill();
-    ctx.restore();
-  } else {
-    ctx.fillStyle = "rgba(216, 179, 106, 0.12)";
-    ctx.fill();
-    ctx.lineWidth = 2.5;
-    ctx.strokeStyle = "rgba(216, 179, 106, 0.55)";
-    ctx.stroke();
-  }
-}
-
-function medaille(ctx: CanvasRenderingContext2D, s: Signe, cx: number, cy: number, r: number) {
-  ctx.save();
-  ctx.shadowColor = "rgba(0, 0, 0, 0.55)";
-  ctx.shadowBlur = 40;
-  ctx.shadowOffsetY = 16;
-  const anneau = ctx.createLinearGradient(cx - r, cy - r, cx + r, cy + r);
-  anneau.addColorStop(0, "#fbeec4");
-  anneau.addColorStop(0.45, "#d8b36a");
-  anneau.addColorStop(1, "#6e4c22");
-  ctx.fillStyle = anneau;
-  ctx.beginPath();
-  ctx.arc(cx, cy, r, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.restore();
-  const dedans = ctx.createRadialGradient(cx, cy - r * 0.35, 10, cx, cy, r);
-  dedans.addColorStop(0, "#14615a");
-  dedans.addColorStop(0.75, "#032320");
-  ctx.fillStyle = dedans;
-  ctx.beginPath();
-  ctx.arc(cx, cy, r - 12, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.lineWidth = 2;
-  ctx.strokeStyle = "rgba(216, 179, 106, 0.55)";
-  ctx.beginPath();
-  ctx.arc(cx, cy, r - 22, 0, Math.PI * 2);
-  ctx.stroke();
-  // Le symbole, tracé doré
-  const taille = r * 1.15;
-  const k = taille / 48;
-  ctx.save();
-  ctx.translate(cx - taille / 2, cy - taille / 2);
-  ctx.scale(k, k);
-  const or = ctx.createLinearGradient(0, 4, 0, 44);
-  or.addColorStop(0, "#fff6d8");
-  or.addColorStop(0.45, "#ecc77c");
-  or.addColorStop(1, "#b3843d");
-  ctx.strokeStyle = or;
-  ctx.lineWidth = 3.2;
-  ctx.lineCap = "round";
-  ctx.lineJoin = "round";
-  ctx.shadowColor = "rgba(255, 214, 150, 0.8)";
-  ctx.shadowBlur = 18;
-  ctx.stroke(new Path2D(s.trace));
-  ctx.restore();
-}
 
 async function dessinerHoroscope(h: Horoscope): Promise<Blob> {
   const { toile, ctx } = toileStory();
-  await fond(ctx);
-  await Promise.all([document.fonts.load(`700 30px ${TEXTE}`), document.fonts.load(`italic 400 40px ${TITRE}`)]).catch(() => {});
-  const cx = L / 2;
-  let y = await logo(ctx, 92, 380);
-
-  ctx.textAlign = "center";
-  espacement(ctx, 8);
-  ctx.font = `700 28px ${TEXTE}`;
-  ctx.fillStyle = "#ffa0cb";
-  ctx.fillText("MON HOROSCOPE DU JOUR", cx, y + 66);
-  espacement(ctx, 0);
-
-  // Le signe
-  const r = 112;
-  const cy = y + 100 + r;
-  medaille(ctx, h.signe, cx, cy, r);
-  y = cy + r + 104;
-  ctx.font = `600 96px ${TITRE}`;
-  texteOr(ctx, h.signe.nom, cx, y, 96);
-  y += 58;
-  ctx.font = `italic 400 36px ${TITRE}`;
-  ctx.fillStyle = "#e6dfc6";
-  ctx.fillText(h.date, cx, y);
-
-  // Les trois jauges
-  y += 46;
-  const x0 = 170;
-  const largeur = L - 2 * x0;
-  const hauteurLigne = 78;
-  ctx.beginPath();
-  ctx.roundRect(x0, y, largeur, hauteurLigne * 3 + 24, 26);
-  ctx.fillStyle = "rgba(2, 22, 20, 0.6)";
-  ctx.fill();
-  ctx.lineWidth = 2;
-  ctx.strokeStyle = "rgba(216, 179, 106, 0.55)";
-  ctx.stroke();
-  let ly = y + 12 + hauteurLigne / 2;
-  for (const rub of h.rubriques) {
-    ctx.textAlign = "left";
-    espacement(ctx, 5);
-    ctx.font = `700 30px ${TEXTE}`;
-    ctx.fillStyle = "#fbeec4";
-    ctx.fillText(rub.nom.toUpperCase(), x0 + 44, ly + 11);
-    espacement(ctx, 0);
-    for (let i = 0; i < 5; i++) etoile(ctx, x0 + largeur - 64 - (4 - i) * 58, ly, 23, i < rub.note);
-    ly += hauteurLigne;
-  }
-  y += hauteurLigne * 3 + 24;
-
-  // Le conseil de la voyante
-  y += 80;
-  ctx.textAlign = "center";
-  espacement(ctx, 6);
-  ctx.font = `700 24px ${TEXTE}`;
-  ctx.fillStyle = "#ffa0cb";
-  ctx.fillText("LE CONSEIL DE LA VOYANTE", cx, y);
-  espacement(ctx, 0);
-  y += 62;
-  let taille = 42;
-  ctx.font = `italic 400 ${taille}px ${TITRE}`;
-  let l = lignesEquilibrees(ctx, `« ${h.conseil} »`, 880);
-  if (l.length > 4) {
-    taille = 36;
-    ctx.font = `italic 400 ${taille}px ${TITRE}`;
-    l = lignesEquilibrees(ctx, `« ${h.conseil} »`, 900);
-  }
-  ctx.fillStyle = "#ffd6e8";
-  for (const ligne of l) {
-    ctx.fillText(ligne, cx, y);
-    y += taille * 1.3;
-  }
-
-  // Le porte-bonheur, le nombre fétiche et le compte à rebours
-  y += 34;
-  ctx.font = `500 32px ${TEXTE}`;
-  ctx.fillStyle = "#e6dfc6";
-  for (const ligne of lignesEquilibrees(ctx, fine(`Porte-bonheur du jour : ${h.porteBonheur}`), 900)) {
-    ctx.fillText(ligne, cx, y);
-    y += 44;
-  }
-  ctx.fillText(fine(`Nombre fétiche : ${h.nombre}`), cx, y);
-
-  const yCompte = Math.round((y + 1740) / 2);
-  ctx.font = `700 32px ${TEXTE}`;
-  const w = ctx.measureText(h.compte).width + 84;
-  ctx.beginPath();
-  ctx.roundRect(cx - w / 2, yCompte - 34, w, 68, 34);
-  const rose = ctx.createLinearGradient(0, yCompte - 34, 0, yCompte + 34);
-  rose.addColorStop(0, "#ffe1ee");
-  rose.addColorStop(0.55, "#ffa0cb");
-  rose.addColorStop(1, "#e283ae");
-  ctx.fillStyle = rose;
-  ctx.fill();
-  ctx.fillStyle = "#3a0b22";
-  ctx.fillText(h.compte, cx, yCompte + 11);
-
-  pied(ctx);
+  await chargerPolicesCarte();
+  const [, dessiner] = await Promise.all([fondCarte(ctx), preparerCarte(ctx, carteSigne(h), 720)]);
+  await logo(ctx, 84, 480);
+  surtitre(ctx, "Mon horoscope du jour", 478);
+  dessiner(L / 2, 1060, 0.038);
+  piedCarte(ctx);
   return enJpeg(toile);
 }

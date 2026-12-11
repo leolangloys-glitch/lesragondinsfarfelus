@@ -13,22 +13,9 @@ import {
   type IdProfil,
   type Profil,
 } from "../data/quiz";
-import {
-  copierSvg,
-  enJpeg,
-  espacement,
-  fond,
-  imageSvg,
-  L,
-  lignesEquilibrees,
-  logo,
-  pied,
-  pilule,
-  TEXTE,
-  texteOr,
-  TITRE,
-  toileStory,
-} from "./cabinet-story";
+import { carteProfil } from "../data/cartes";
+import { enJpeg, espacement, fondCarte, H, L, lignesEquilibrees, logo, piedCarte, surtitre, TEXTE, TITRE, toileStory } from "./cabinet-story";
+import { chargerPolicesCarte, preparerCarte, remplirCarte, retourner, urlGravure } from "./carte";
 
 const SLUG = "quel-festivalier-es-tu";
 const MAX_JOUEURS = 6;
@@ -42,7 +29,7 @@ export function demarrerQuiz() {
   const $$ = <T extends Element = HTMLElement>(sel: string) => [...racine.querySelectorAll<T>(sel)];
 
   const ecrans = $$<HTMLElement>("[data-ecran]");
-  const gabaritEmblemes = document.querySelector<HTMLTemplateElement>("#quiz-emblemes");
+  const gabaritCarte = document.querySelector<HTMLTemplateElement>("#quiz-carte");
   const partage = $("[data-partage]");
   const message = $("[data-message]");
   const apercu = $<HTMLImageElement>("[data-apercu]");
@@ -55,10 +42,6 @@ export function demarrerQuiz() {
   let image: { blob: Blob; nom: string; texte: string } | null = null;
   let urlApercu = "";
   let lienPartage = `${location.origin}${location.pathname}`;
-
-  // ---------- Outils ----------
-  /** Copie d'un emblème, avec des identifiants uniques (dégradés, masques). */
-  const embleme = (id: IdProfil) => copierSvg(gabaritEmblemes?.content.querySelector(`[data-embleme="${id}"]`));
 
   const afficher = (nom: string) => {
     ecrans.forEach((e) => (e.hidden = e.dataset.ecran !== nom));
@@ -79,7 +62,7 @@ export function demarrerQuiz() {
   if (profilAmi && profilAmi in profils) {
     const p = profils[profilAmi];
     $("[data-ami-nom]").textContent = nomComplet(p);
-    $("[data-ami-embleme]").append(embleme(profilAmi));
+    $<HTMLImageElement>("[data-ami-gravure]").src = urlGravure(profilAmi);
     $("[data-ami]").hidden = false;
     $("[data-libelle-solo]").textContent = "Faire le quiz";
   }
@@ -248,7 +231,7 @@ export function demarrerQuiz() {
     // L'image se prépare pendant que le miroir se trouble
     const preparation = mode === "groupe" ? preparerImageGroupe(resultats) : preparerImageSolo(resultats[0]);
     await attendre(1900);
-    $("[data-libelle-image]").textContent = mode === "groupe" ? "Partager notre portrait" : "Partager mon portrait";
+    $("[data-libelle-image]").textContent = mode === "groupe" ? "Partager nos cartes" : "Partager ma carte";
     if (mode === "groupe") montrerBande(resultats);
     else montrerPortrait(resultats[0]);
     marquerDecouverte(SLUG);
@@ -262,23 +245,16 @@ export function demarrerQuiz() {
 
   const montrerPortrait = (id: IdProfil) => {
     const p = profils[id];
-    $("[data-resultat-nom]").textContent = nomTitre(p);
-    $("[data-resultat-devise]").textContent = `« ${p.devise} »`;
     $("[data-resultat-texte]").textContent = p.texte;
     $("[data-resultat-pourquoi]").textContent = p.pourquoi;
     $("[data-resultat-jour]").textContent = p.jour;
     $("[data-resultat-allie]").textContent = nomComplet(profils[p.allie]);
-    const traits = $("[data-resultat-traits]");
-    traits.replaceChildren(
-      ...p.traits.map((t) => {
-        const li = document.createElement("li");
-        li.textContent = t;
-        return li;
-      }),
-    );
-    $("[data-resultat-embleme]").replaceChildren(embleme(id));
+    const carte = $("[data-resultat-carte] [data-carte]");
+    remplirCarte(carte, carteProfil(id));
     lienPartage = `${location.origin}${location.pathname}?profil=${id}`;
+    carte.dataset.face = "verso";
     afficher("resultat");
+    void retourner(carte, 260);
   };
 
   const analyseBande = (resultats: IdProfil[]) => {
@@ -302,31 +278,23 @@ export function demarrerQuiz() {
     $("[data-bande-nom]").textContent = a.nom.charAt(0).toUpperCase() + a.nom.slice(1);
     $("[data-bande-texte]").textContent = a.texte;
     $("[data-bande-jour]").textContent = a.jour;
-    $("[data-bande-liste]").replaceChildren(
+    const cartes: HTMLElement[] = [];
+    const liste = $("[data-bande-liste]");
+    liste.dataset.n = String(joueurs.length);
+    liste.replaceChildren(
       ...joueurs.map((j, i) => {
-        const p = profils[resultats[i]];
-        const li = document.createElement("li");
-        li.style.setProperty("--i", String(i));
-        const pastille = document.createElement("span");
-        pastille.className = "bande-resultat__embleme";
-        pastille.append(embleme(p.id));
-        const texte = document.createElement("span");
-        const prenom = document.createElement("span");
-        prenom.className = "bande-resultat__prenom";
-        prenom.textContent = j.nom;
-        const profil = document.createElement("span");
-        profil.className = "bande-resultat__profil";
-        profil.textContent = nomTitre(p);
-        const jour = document.createElement("span");
-        jour.className = "bande-resultat__jour";
-        jour.textContent = p.jour;
-        texte.append(prenom, profil, jour);
-        li.append(pastille, texte);
+        const li = gabaritCarte!.content.firstElementChild!.cloneNode(true) as HTMLElement;
+        li.querySelector("[data-prenom]")!.textContent = j.nom;
+        const carte = li.querySelector<HTMLElement>("[data-carte]")!;
+        remplirCarte(carte, carteProfil(resultats[i], j.nom));
+        carte.dataset.face = "verso";
+        cartes.push(carte);
         return li;
       }),
     );
     lienPartage = `${location.origin}${location.pathname}`;
     afficher("resultat-groupe");
+    cartes.forEach((carte, i) => void retourner(carte, 300 + i * 220));
   };
 
 
@@ -342,7 +310,7 @@ export function demarrerQuiz() {
     apercu.removeAttribute("src");
     const p = profils[id];
     apercu.alt = `Aperçu de l'image à partager : ${nomTitre(p)}`;
-    const blob = await dessinerSolo(p, embleme(id));
+    const blob = await dessinerSolo(id);
     image = {
       blob,
       nom: `ragondins-farfelus-${id}.jpg`,
@@ -357,7 +325,7 @@ export function demarrerQuiz() {
     const a = analyseBande(resultats);
     apercu.alt = `Aperçu de l'image à partager : ${a.nom}`;
     const blob = await dessinerBande(
-      joueurs.map((j, i) => ({ nom: j.nom, profil: profils[resultats[i]], embleme: embleme(resultats[i]) })),
+      joueurs.map((j, i) => ({ nom: j.nom, profil: resultats[i] })),
       a.nom,
       a.jour,
     );
@@ -428,235 +396,105 @@ export function demarrerQuiz() {
 }
 
 // ======================================================================
-// Dessin des images (1080 × 1920, format story)
+// Dessin des images (1080 × 1920, format story) : la carte, inclinée comme
+// posée à la main, sur le fond étoilé et le damier de la graphiste.
 // ======================================================================
 
-async function dessinerSolo(p: Profil, svg: SVGSVGElement): Promise<Blob> {
+async function dessinerSolo(id: IdProfil): Promise<Blob> {
   const { toile, ctx } = toileStory();
-  await fond(ctx);
-  await logo(ctx, 96, 520);
-
-  // Surtitre
-  ctx.textAlign = "center";
-  espacement(ctx, 8);
-  ctx.font = `700 30px ${TEXTE}`;
-  ctx.fillStyle = "#ffa0cb";
-  ctx.fillText("LE MIROIR DE POCHE A PARLÉ", L / 2, 498);
-  espacement(ctx, 0);
-
-  // L'arche de velours bordée d'or
-  const ax = L / 2;
-  const r = 250;
-  const haut = 560;
-  const bas = 1190;
-  const arche = () => {
-    ctx.beginPath();
-    ctx.moveTo(ax - r, bas);
-    ctx.lineTo(ax - r, haut + r);
-    ctx.arc(ax, haut + r, r, Math.PI, 0);
-    ctx.lineTo(ax + r, bas);
-    ctx.closePath();
-  };
-  ctx.save();
-  ctx.shadowColor = "rgba(0, 0, 0, 0.55)";
-  ctx.shadowBlur = 50;
-  ctx.shadowOffsetY = 24;
-  arche();
-  const velours = ctx.createLinearGradient(0, haut, 0, bas);
-  velours.addColorStop(0, "#8a2f61");
-  velours.addColorStop(0.6, "#4a1233");
-  velours.addColorStop(1, "#2b0a1c");
-  ctx.fillStyle = velours;
-  ctx.fill();
-  ctx.restore();
-  ctx.save();
-  arche();
-  ctx.clip();
-  for (let x = ax - r; x < ax + r; x += 34) {
-    ctx.fillStyle = "rgba(0, 0, 0, 0.16)";
-    ctx.fillRect(x, haut, 4, bas - haut);
-  }
-  const projecteur = ctx.createRadialGradient(ax, haut + 60, 10, ax, haut + 160, 380);
-  projecteur.addColorStop(0, "rgba(255, 230, 180, 0.45)");
-  projecteur.addColorStop(1, "rgba(255, 230, 180, 0)");
-  ctx.fillStyle = projecteur;
-  ctx.fillRect(ax - r, haut, 2 * r, bas - haut);
-  ctx.restore();
-  const or = ctx.createLinearGradient(ax - r, haut, ax + r, bas);
-  or.addColorStop(0, "#fbeec4");
-  or.addColorStop(0.45, "#d8b36a");
-  or.addColorStop(1, "#8a6431");
-  arche();
-  ctx.lineWidth = 14;
-  ctx.strokeStyle = or;
-  ctx.stroke();
-  ctx.save();
-  ctx.translate(ax, haut + r);
-  ctx.scale(0.93, 0.93);
-  ctx.translate(-ax, -(haut + r));
-  arche();
-  ctx.lineWidth = 3;
-  ctx.strokeStyle = "rgba(251, 238, 196, 0.65)";
-  ctx.stroke();
-  ctx.restore();
-
-  // L'emblème
-  try {
-    const img = await imageSvg(svg);
-    ctx.drawImage(img, ax - 220, 650, 440, 440);
-  } catch {
-    /* sans emblème */
-  }
-
-  // Plaque du jour, sur le bas de l'arche
-  ctx.font = `600 34px ${TITRE}`;
-  const jour = p.jour;
-  const wPlaque = Math.max(380, ctx.measureText(jour).width + 110);
-  const yPlaque = bas - 10;
-  ctx.beginPath();
-  ctx.roundRect(ax - wPlaque / 2, yPlaque - 50, wPlaque, 100, 14);
-  const laiton = ctx.createLinearGradient(0, yPlaque - 50, 0, yPlaque + 50);
-  laiton.addColorStop(0, "#fbeec4");
-  laiton.addColorStop(0.45, "#d8b36a");
-  laiton.addColorStop(1, "#8a6431");
-  ctx.fillStyle = laiton;
-  ctx.shadowColor = "rgba(0, 0, 0, 0.5)";
-  ctx.shadowBlur = 20;
-  ctx.shadowOffsetY = 8;
-  ctx.fill();
-  ctx.shadowColor = "transparent";
-  ctx.fillStyle = "#2a1b08";
-  ctx.textAlign = "center";
-  espacement(ctx, 5);
-  ctx.font = `700 20px ${TEXTE}`;
-  ctx.globalAlpha = 0.75;
-  ctx.fillText("MON JOUR", ax, yPlaque - 12);
-  ctx.globalAlpha = 1;
-  espacement(ctx, 0);
-  ctx.font = `600 34px ${TITRE}`;
-  ctx.fillText(jour, ax, yPlaque + 30);
-
-  // Le nom
-  let y = 1316;
-  ctx.font = `400 40px ${TEXTE}`;
-  ctx.fillStyle = "#e6dfc6";
-  ctx.fillText("Je suis", ax, y);
-  y += 96;
-  let taille = 92;
-  ctx.font = `600 ${taille}px ${TITRE}`;
-  let l = lignesEquilibrees(ctx, nomTitre(p), 940);
-  if (l.length > 2) {
-    taille = 76;
-    ctx.font = `600 ${taille}px ${TITRE}`;
-    l = lignesEquilibrees(ctx, nomTitre(p), 940);
-  }
-  for (const ligne of l) {
-    texteOr(ctx, ligne, ax, y, taille);
-    y += taille * 1.05;
-  }
-
-  // La devise
-  y += 20;
-  ctx.font = `italic 400 42px ${TITRE}`;
-  ctx.fillStyle = "#ffd6e8";
-  for (const ligne of lignesEquilibrees(ctx, `« ${p.devise} »`, 900)) {
-    ctx.fillText(ligne, ax, y);
-    y += 54;
-  }
-
-  pied(ctx);
+  await chargerPolicesCarte();
+  const [, , dessiner] = await Promise.all([fondCarte(ctx), Promise.resolve(), preparerCarte(ctx, carteProfil(id), 720)]);
+  await logo(ctx, 84, 480);
+  surtitre(ctx, "Le miroir de poche m'a donné ma carte", 478);
+  dessiner(L / 2, 1060, -0.042);
+  piedCarte(ctx);
   return enJpeg(toile);
 }
 
-async function dessinerBande(
-  membres: { nom: string; profil: Profil; embleme: SVGSVGElement }[],
-  nomBande: string,
-  jour: string,
-): Promise<Blob> {
+async function dessinerBande(membres: { nom: string; profil: IdProfil }[], nomBande: string, jour: string): Promise<Blob> {
   const { toile, ctx } = toileStory();
-  await fond(ctx);
-  await logo(ctx, 90, 420);
-
-  // Mise en page : titre, jour puis cartes, le tout centré entre le logo et le pied
-  const titre = nomBande.charAt(0).toUpperCase() + nomBande.slice(1);
-  let taille = 84;
-  ctx.font = `600 ${taille}px ${TITRE}`;
-  let l = lignesEquilibrees(ctx, titre, 940);
-  if (l.length > 2) {
-    taille = 68;
-    ctx.font = `600 ${taille}px ${TITRE}`;
-    l = lignesEquilibrees(ctx, titre, 940);
-  }
+  await chargerPolicesCarte();
   const n = membres.length;
-  const hEntete = 70 + taille * 0.85 + (l.length - 1) * taille * 1.08 + 174;
-  const zoneHaut = 380;
-  const zoneBas = 1730;
-  const pas = Math.min(210, (zoneBas - zoneHaut - hEntete) / n);
-  const total = hEntete + pas * n;
-  let y = zoneHaut + Math.max(0, (zoneBas - zoneHaut - total) / 2);
+  // Une rangée en éventail jusqu'à 3 cartes, deux rangées au-delà
+  const rangs = n <= 3 ? [n] : [Math.ceil(n / 2), Math.floor(n / 2)];
+  const largeur = n <= 2 ? 450 : n === 3 ? 380 : 330;
+  const [, dessins] = await Promise.all([
+    fondCarte(ctx),
+    Promise.all(membres.map((m) => preparerCarte(ctx, carteProfil(m.profil, m.nom), largeur))),
+  ]);
+  await logo(ctx, 70, 360);
 
-  ctx.textAlign = "center";
-  espacement(ctx, 8);
-  ctx.font = `700 30px ${TEXTE}`;
-  ctx.fillStyle = "#ffa0cb";
-  ctx.fillText("LE MIROIR A PARLÉ : NOUS SOMMES", L / 2, y + 30);
-  espacement(ctx, 0);
-  y += 70 + taille * 0.85;
+  // Le nom de la bande
+  const titre = nomBande.charAt(0).toUpperCase() + nomBande.slice(1);
+  let taille = 70;
   ctx.font = `600 ${taille}px ${TITRE}`;
-  for (const ligne of l) {
-    texteOr(ctx, ligne, L / 2, y, taille);
-    y += taille * 1.08;
+  let l = lignesEquilibrees(ctx, titre, 900);
+  if (l.length > 2) {
+    taille = 58;
+    ctx.font = `600 ${taille}px ${TITRE}`;
+    l = lignesEquilibrees(ctx, titre, 900);
   }
-  const yPilule = y - taille * 1.08 + 80;
-  pilule(ctx, `Notre jour : ${jour}`, yPilule);
-  y = yPilule + 94;
+  surtitre(ctx, "Le miroir a parlé : nous sommes", 360);
+  let y = 360 + 30 + taille;
+  ctx.font = `600 ${taille}px ${TITRE}`;
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#fff6d8";
+  for (const ligne of l) {
+    ctx.fillText(ligne, L / 2, y);
+    y += taille * 1.06;
+  }
+  ctx.font = `600 30px ${TEXTE}`;
+  espacement(ctx, 1);
+  ctx.fillStyle = "#ffa0cb";
+  ctx.fillText(`Notre jour : ${jour}`, L / 2, y + 6);
+  espacement(ctx, 0);
 
-  // Les portraits, en cartes
-  const hCarte = pas - 22;
-  const emb = Math.min(150, hCarte - 16);
-  let yc = y;
-  const images = await Promise.all(membres.map((m) => imageSvg(m.embleme).catch(() => null)));
-  membres.forEach((m, i) => {
-    const x = 110;
-    const w = L - 220;
-    ctx.beginPath();
-    ctx.roundRect(x, yc, w, hCarte, 28);
-    const g = ctx.createLinearGradient(0, yc, 0, yc + hCarte);
-    g.addColorStop(0, "rgba(13, 63, 58, 0.95)");
-    g.addColorStop(1, "rgba(4, 30, 28, 0.95)");
-    ctx.fillStyle = g;
-    ctx.fill();
-    ctx.lineWidth = 2;
-    ctx.strokeStyle = "rgba(216, 179, 106, 0.6)";
-    ctx.stroke();
-    const cx = x + 30 + emb / 2;
-    const cy = yc + hCarte / 2;
-    ctx.beginPath();
-    ctx.arc(cx, cy, emb / 2, 0, Math.PI * 2);
-    const v = ctx.createRadialGradient(cx, cy - emb / 4, 4, cx, cy, emb / 2);
-    v.addColorStop(0, "#7d2557");
-    v.addColorStop(1, "#2b0a1c");
-    ctx.fillStyle = v;
-    ctx.fill();
-    ctx.lineWidth = 4;
-    ctx.strokeStyle = "#d8b36a";
-    ctx.stroke();
-    const img = images[i];
-    if (img) ctx.drawImage(img, cx - emb / 2, cy - emb / 2, emb, emb);
-    ctx.textAlign = "left";
-    const tx = x + 60 + emb;
-    const tailleNom = Math.min(54, hCarte * 0.36);
-    ctx.font = `600 ${tailleNom}px ${TITRE}`;
-    ctx.fillStyle = "#fff6d8";
-    let prenom = m.nom;
-    while (ctx.measureText(prenom).width > w - (tx - x) - 30 && prenom.length > 3) prenom = `${prenom.slice(0, -2)}…`;
-    ctx.fillText(prenom, tx, cy - 4);
-    ctx.font = `600 ${Math.min(34, hCarte * 0.24)}px ${TEXTE}`;
-    ctx.fillStyle = "#fbeec4";
-    ctx.fillText(nomTitre(m.profil), tx, cy + tailleNom * 0.82);
-    yc += pas;
+  // Les cartes en éventail, chacune avec le prénom sur un onglet
+  const hCarte = largeur * 1.4;
+  const haut = y + 60;
+  const bas = H - 220;
+  const pasRang = rangs.length === 1 ? 0 : Math.min(hCarte * 0.78, (bas - haut - hCarte) / (rangs.length - 1));
+  const yRang0 = rangs.length === 1 ? (haut + bas) / 2 : haut + hCarte / 2 + 20;
+  let k = 0;
+  rangs.forEach((nb, r) => {
+    const pas = Math.min(largeur * 0.86, (L - 60 - largeur) / Math.max(1, nb - 1));
+    const x0 = L / 2 - (pas * (nb - 1)) / 2;
+    for (let i = 0; i < nb; i++, k++) {
+      const t = nb === 1 ? 0 : i / (nb - 1) - 0.5;
+      const angle = t * 0.2 + (r % 2 ? 0.02 : -0.02);
+      const cx = x0 + i * pas;
+      const cy = yRang0 + r * pasRang + Math.abs(t) * 34;
+      dessins[k](cx, cy, angle);
+      onglet(ctx, membres[k].nom, cx, cy, angle, largeur);
+    }
   });
 
-  pied(ctx);
+  piedCarte(ctx);
   return enJpeg(toile);
+}
+
+/** L'onglet rose au prénom, collé en haut de la carte. */
+function onglet(ctx: CanvasRenderingContext2D, nom: string, cx: number, cy: number, angle: number, largeur: number) {
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(angle);
+  const taille = Math.round(largeur * 0.085);
+  ctx.font = `600 ${taille}px ${TITRE}`;
+  let prenom = nom;
+  while (ctx.measureText(prenom).width > largeur * 0.8 && prenom.length > 3) prenom = `${prenom.slice(0, -2)}…`;
+  const w = ctx.measureText(prenom).width + taille * 1.1;
+  const h = taille * 1.45;
+  const x = -largeur / 2 + largeur * 0.08;
+  const y = -largeur * 0.7 - h + 4;
+  ctx.fillStyle = "#ffa0cb";
+  ctx.beginPath();
+  ctx.roundRect(x, y, w, h + 10, [10, 10, 0, 0]);
+  ctx.fill();
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = "#1b1714";
+  ctx.stroke();
+  ctx.fillStyle = "#1b1714";
+  ctx.textAlign = "left";
+  ctx.fillText(prenom, x + taille * 0.55, y + h * 0.72);
+  ctx.restore();
 }

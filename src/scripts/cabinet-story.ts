@@ -188,3 +188,58 @@ export function toileStory() {
 /** La toile en JPEG. */
 export const enJpeg = (toile: HTMLCanvasElement) =>
   new Promise<Blob>((ok, ko) => toile.toBlob((b) => (b ? ok(b) : ko(new Error("image"))), "image/jpeg", 0.9));
+
+// ----------------------------------------------------------------------
+// Images des cartes à collectionner (quiz, horoscope) : un fond imprimé à
+// plat, sans dégradé ni halo. Le vert de la marque, les étoiles et le sol en
+// damier de la graphiste (ses fichiers, tels quels), le logo en haut, les
+// dates et l'adresse du site en bas.
+// ----------------------------------------------------------------------
+
+/** Fond des images « carte » : vert à plat, étoiles et damier de la graphiste. */
+export async function fondCarte(ctx: CanvasRenderingContext2D) {
+  ctx.fillStyle = "#083d3d";
+  ctx.fillRect(0, 0, L, H);
+  const [ciel, sol] = await Promise.all([
+    charger("/brouillon/ciel-etoiles.webp").catch(() => null),
+    charger("/brouillon/sol-damier.webp").catch(() => null),
+  ]);
+  if (ciel) {
+    for (let y = -120; y < H - 300; y += ciel.height) ctx.drawImage(ciel, (L - ciel.width) / 2, y);
+  }
+  if (sol) {
+    const w = 1620;
+    const h = (sol.height / sol.width) * w;
+    ctx.drawImage(sol, (L - w) / 2, H - h, w, h);
+  }
+}
+
+/** Petit titre en capitales espacées. */
+export function surtitre(ctx: CanvasRenderingContext2D, texte: string, y: number, couleur = "#ffa0cb") {
+  ctx.textAlign = "center";
+  espacement(ctx, 7);
+  ctx.font = `700 29px ${TEXTE}`;
+  ctx.fillStyle = couleur;
+  ctx.fillText(texte.toUpperCase(), L / 2, y);
+  espacement(ctx, 0);
+}
+
+/** Bas des images « carte » : dates, lieu et adresse du site, posés sur le damier. */
+export function piedCarte(ctx: CanvasRenderingContext2D) {
+  ctx.textAlign = "center";
+  const y = H - 112;
+  ctx.fillStyle = "#083d3d";
+  ctx.fillRect(70, y - 54, L - 140, 128);
+  ctx.strokeStyle = "#1b1714";
+  ctx.lineWidth = 5;
+  ctx.strokeRect(70, y - 54, L - 140, 128);
+  espacement(ctx, 4);
+  ctx.font = `600 26px ${TEXTE}`;
+  ctx.fillStyle = "#fff6d8";
+  ctx.fillText("28 · 29 · 30 MAI 2027 · DOMAINE DE BRIQUEMAULT", L / 2, y);
+  espacement(ctx, 1);
+  ctx.font = `600 33px ${TEXTE}`;
+  ctx.fillStyle = "#ffa0cb";
+  ctx.fillText("lesragondinsfarfelus.com", L / 2, y + 50);
+  espacement(ctx, 0);
+}

@@ -1,0 +1,589 @@
+---
+// Une carte à collectionner imprimée (5 × 7) : « Collection 2027 » du miroir de
+// poche, « Arcanes du zodiaque » de la boule de cristal. Papier crème, tons
+// directs (vert, rose, or, noir), gravure, statistiques, phrase en italique,
+// rareté. Recto et verso : la carte arrive face cachée et se retourne
+// (scripts/carte.ts). Tout le texte est du vrai texte HTML.
+//
+// Sans `carte`, la carte est vide : le script la remplit (remplirCarte).
+import type { Carte } from "../../../data/cartes";
+import { CADRE, traceSymbole } from "./symboles";
+import italique from "@fontsource-variable/fraunces/files/fraunces-latin-wght-italic.woff2?url";
+
+interface Props {
+  carte?: Carte;
+  /** Balise du nom de la carte */
+  titre?: "h2" | "h3" | "p";
+  /** Le nom reçoit le focus quand la carte apparaît (data-focus) */
+  focus?: boolean;
+  /** Identifiant du nom (pour aria-labelledby) */
+  id?: string;
+  /** Texte lu avant le nom par les lecteurs d'écran (« Horoscope du jour : ») */
+  avant?: string;
+  class?: string;
+}
+
+const { carte: c, titre: Titre = "h2", focus = false, id, avant, class: classe = "" } = Astro.props;
+const points = (note: number) => Array.from({ length: 5 }, (_, i) => i < note);
+// La police italique n'est chargée que si une carte s'affiche (phrase du bas).
+const police = `@font-face{font-family:"Fraunces Italique";font-style:italic;font-weight:100 900;font-display:swap;src:url(${italique}) format("woff2")}`;
+---
+
+<style is:inline set:html={police}></style>
+<div class:list={["lame", classe]} data-carte data-face="recto" data-rarete={c?.rarete.niveau ?? 1}>
+  <div class="lame__tranche">
+    <div class="lame__recto">
+      <svg class="lame__cadre" viewBox="0 0 500 700" aria-hidden="true" focusable="false">
+        <path d={CADRE.gros} fill="none" stroke="currentColor" stroke-width="4.4"></path>
+        <path d={CADRE.fin} fill="none" stroke="currentColor" stroke-width="1.3"></path>
+        {CADRE.points.map(([x, y]) => <circle cx={x} cy={y} r="4.2" fill="currentColor" />)}
+      </svg>
+
+      <p class="lame__haut">
+        <span class="lame__serie">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-c="symbole-serie" set:html={c ? traceSymbole(c.symboleSerie) : ""} />
+          <span data-c="serie">{c?.serie}</span>
+        </span>
+        <span class="lame__numero">N° <span data-c="numero">{c?.numero}</span></span>
+      </p>
+
+      <div class="lame__bandeau">
+        <Titre class="lame__nom" id={id} tabindex={focus ? -1 : undefined} data-focus={focus || undefined}>
+          {avant && <span class="sr-only">{avant}</span>}<span class="lame__article" data-c="article">{c ? (c.article.endsWith("'") ? c.article : `${c.article} `) : ""}</span><span data-c="nom">{c?.nom}</span>
+        </Titre>
+        <span class="lame__holo" aria-hidden="true"><span></span></span>
+        <svg class="lame__pastille" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-c="symbole-famille" set:html={c ? traceSymbole(c.famille) : ""} />
+      </div>
+
+      <p class="lame__type">
+        <strong data-c="type1">{c?.type[0]}</strong> — <span data-c="type2">{c?.type[1]}</span>
+      </p>
+
+      <div class="lame__fenetre">
+        <img data-c="gravure" src={c ? `/cabinet/gravures/${c.gravure}.svg` : undefined} alt={c ? `Gravure : ${c.alt}` : ""} width="240" height="150" decoding="async" />
+      </div>
+      <p class="lame__legende">
+        <span>Gravure du cabinet</span>
+        <span><span data-c="libelle-famille">{c?.libelleFamille ?? "Famille"}</span>&nbsp;: <span data-c="famille">{c?.nomFamille}</span></span>
+      </p>
+
+      <dl class="lame__stats" data-c="stats">
+        {
+          c?.stats.map((s) => (
+            <div class="lame__stat">
+              <dt>{s.nom}</dt>
+              <dd>
+                <span class="lame__points" aria-hidden="true">
+                  {points(s.note).map((plein) => (
+                    <i class={plein ? "plein" : undefined} />
+                  ))}
+                </span>
+                <span class="sr-only">{s.note} sur 5</span>
+              </dd>
+            </div>
+          ))
+        }
+      </dl>
+
+      <p class="lame__saveur" data-c="saveur">{c?.saveur}</p>
+
+      <p class="lame__pied">
+        <span class="lame__mentions"><span data-c="pied">{c?.pied}</span><span>lesragondinsfarfelus.com</span></span>
+        <span class="lame__rarete">
+          <span class="lame__losanges" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span data-c="rarete">{c?.rarete.nom}</span>
+          <span class="lame__total" data-c="total">{c?.total}</span>
+        </span>
+      </p>
+    </div>
+
+    <div class="lame__verso" aria-hidden="true">
+      <span class="lame__damier"></span>
+      <svg class="lame__cadre" viewBox="0 0 500 700" focusable="false">
+        <path d={`M0 0H500V700H0Z${CADRE.gros}`} fill-rule="evenodd" fill="var(--papier)"></path>
+        <path d={CADRE.gros} fill="none" stroke="currentColor" stroke-width="4.4"></path>
+        {CADRE.points.map(([x, y]) => <circle cx={x} cy={y} r="4.2" fill="currentColor" />)}
+      </svg>
+      <div class="lame__medaillon">
+        <img
+          src="/brouillon/logo-mini.webp"
+          srcset="/brouillon/logo-mini.webp 270w, /brouillon/logo-petit.webp 564w"
+          sizes="15rem"
+          alt=""
+          width="270"
+          height="161"
+          loading="lazy"
+          decoding="async"
+        />
+        <span data-c="verso">{c?.verso ?? "Collection 2027"}</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style is:global>
+  /* ---------------------------------------------------------------
+     La carte : tout est mesuré en largeur de carte (cqw), comme sur
+     une vraie carte imprimée qui ne change pas de mise en page.
+     --------------------------------------------------------------- */
+  .lame {
+    --encre: #1b1714;
+    --papier: #fff6d8;
+    --rx: 0.5;
+    position: relative;
+    container-type: inline-size;
+    width: var(--carte-l, min(100%, 21rem));
+    aspect-ratio: 5 / 7;
+    perspective: 1400px;
+    color: var(--encre);
+    text-align: left;
+  }
+
+  .lame__tranche {
+    position: absolute;
+    inset: 0;
+    transform-style: preserve-3d;
+    transition: transform 0.65s cubic-bezier(0.3, 0.7, 0.25, 1);
+  }
+
+  .lame[data-face="verso"] .lame__tranche {
+    transform: rotateY(180deg);
+  }
+
+  .lame__recto,
+  .lame__verso {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    border-radius: 4.6cqw;
+    backface-visibility: hidden;
+    /* L'ombre d'une vraie carte posée */
+    box-shadow:
+      0 0.3cqw 0.5cqw rgba(0, 0, 0, 0.35),
+      0 4cqw 7cqw -2cqw rgba(0, 0, 0, 0.55);
+  }
+
+  /* Le papier : crème, avec un grain discret */
+  .lame__recto {
+    display: flex;
+    flex-direction: column;
+    padding: 7cqw 7.6cqw 6.4cqw;
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .32 0 0 0 0 .25 0 0 0 0 .14 0 0 0 .11 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23g)'/%3E%3C/svg%3E"),
+      var(--papier);
+  }
+
+  .lame__cadre {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  /* --- Le haut : la série et le numéro --- */
+  .lame__haut {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 2cqw;
+    margin: 0 0 1.8cqw;
+    font-family: var(--font-texte);
+    font-size: 3cqw;
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .lame__serie {
+    display: flex;
+    align-items: center;
+    gap: 1.2cqw;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .lame__serie svg {
+    flex: none;
+    width: 4.2cqw;
+    height: 4.2cqw;
+    color: var(--vert);
+  }
+
+  .lame__numero {
+    flex: none;
+  }
+
+  /* --- Le bandeau du nom (aplat vert, filet noir mal repéré) --- */
+  .lame__bandeau {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-height: 13.6cqw;
+    padding: 2.2cqw 13.4cqw 2.3cqw 3.4cqw;
+    background: var(--vert);
+  }
+
+  .lame__bandeau::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border: 0.5cqw solid var(--encre);
+    transform: translate(0.32cqw, 0.22cqw);
+    pointer-events: none;
+  }
+
+  .lame__nom {
+    position: relative;
+    z-index: 1;
+    margin: 0;
+    font-family: var(--font-titre);
+    font-size: 8.4cqw;
+    font-weight: 600;
+    font-variation-settings:
+      "opsz" 144,
+      "SOFT" 100,
+      "WONK" 1;
+    line-height: 1;
+    letter-spacing: -0.012em;
+    color: var(--papier);
+    text-wrap: balance;
+  }
+
+  .lame__nom:focus {
+    outline: none;
+  }
+
+  .lame__nom:focus-visible {
+    outline: 0.6cqw solid var(--rose);
+    outline-offset: 1cqw;
+  }
+
+  .lame__article {
+    font-size: 0.6em;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    color: var(--rose);
+  }
+
+  /* La pastille de la famille : un rond rose cerclé de noir */
+  .lame__pastille {
+    position: absolute;
+    z-index: 1;
+    right: 2.4cqw;
+    top: 50%;
+    width: 9.4cqw;
+    height: 9.4cqw;
+    margin-top: -4.7cqw;
+    padding: 1.6cqw;
+    border-radius: 50%;
+    color: var(--encre);
+    /* le rose imprimé un peu à côté du noir (repérage), un liseré de papier */
+    background: radial-gradient(circle 4.7cqw at calc(50% + 0.45cqw) calc(50% + 0.35cqw), var(--rose) 99%, transparent)
+      var(--papier);
+    box-shadow: 0 0 0 0.55cqw var(--encre);
+  }
+
+  /* Le reflet holographique : une fine pellicule irisée qui glisse */
+  .lame__holo {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    overflow: hidden;
+    pointer-events: none;
+    mix-blend-mode: soft-light;
+  }
+
+  .lame__holo > span,
+  .lame__losanges i::after {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 260%;
+    background:
+      repeating-linear-gradient(
+        116deg,
+        transparent 0 0.55cqw,
+        rgba(255, 255, 255, 0.38) 0.75cqw,
+        transparent 0.95cqw 1.5cqw
+      ),
+      linear-gradient(
+        106deg,
+        transparent 18%,
+        rgba(255, 160, 203, 0.75) 27%,
+        rgba(170, 255, 226, 0.7) 33%,
+        rgba(201, 182, 255, 0.7) 39%,
+        rgba(255, 246, 216, 0.8) 44%,
+        transparent 52%
+      );
+    opacity: 0.45;
+    transform: translate3d(calc(var(--rx) * -61.5%), 0, 0);
+    transition: transform 0.25s linear;
+  }
+
+  /* --- La ligne de type --- */
+  .lame__type {
+    margin: 2.1cqw 0 1.8cqw;
+    font-family: var(--font-texte);
+    font-size: 3.05cqw;
+    font-weight: 500;
+    line-height: 1.25;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .lame__type strong {
+    font-weight: 700;
+    color: var(--vert);
+  }
+
+  /* --- La fenêtre de la gravure --- */
+  .lame__fenetre {
+    position: relative;
+    flex: 1 1 0;
+    min-height: 30cqw;
+    overflow: hidden;
+    background: var(--vert);
+    outline: 0.7cqw solid var(--encre);
+    outline-offset: 0;
+  }
+
+  .lame__fenetre img {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .lame__legende {
+    display: flex;
+    justify-content: space-between;
+    gap: 2cqw;
+    margin: 1.6cqw 0 2cqw;
+    font-family: var(--font-texte);
+    font-size: 2.65cqw;
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: 0.04em;
+  }
+
+  .lame__legende > span:first-child {
+    font-style: italic;
+  }
+
+  /* --- Les statistiques --- */
+  .lame__stats {
+    display: grid;
+    gap: 0.6cqw;
+    margin: 0;
+  }
+
+  .lame__stat {
+    display: flex;
+    align-items: baseline;
+    gap: 1.6cqw;
+    font-family: var(--font-texte);
+    font-size: 4.1cqw;
+    line-height: 1.3;
+  }
+
+  .lame__stat dt {
+    flex: 1;
+    display: flex;
+    align-items: baseline;
+    gap: 1.4cqw;
+    font-weight: 500;
+  }
+
+  /* Les points de conduite, comme sur une table des matières */
+  .lame__stat dt::after {
+    content: "";
+    flex: 1;
+    min-width: 3cqw;
+    height: 0.6cqw;
+    background: radial-gradient(circle, var(--encre) 0.28cqw, transparent 0.32cqw) 0 50% / 1.3cqw 0.6cqw repeat-x;
+    opacity: 0.6;
+  }
+
+  .lame__stat dd {
+    margin: 0;
+  }
+
+  .lame__points {
+    display: flex;
+    gap: 1cqw;
+  }
+
+  .lame__points i {
+    width: 3.1cqw;
+    height: 3.1cqw;
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 0.45cqw var(--encre);
+  }
+
+  .lame__points i.plein {
+    background: var(--vert);
+  }
+
+  /* --- La phrase en italique --- */
+  .lame__saveur {
+    margin: 2.2cqw 0 0;
+    padding-top: 1.9cqw;
+    border-top: 0.3cqw solid var(--encre);
+    font-family: "Fraunces Italique", var(--font-titre);
+    font-style: italic;
+    font-size: 4.25cqw;
+    line-height: 1.26;
+    color: var(--vert);
+    text-wrap: pretty;
+  }
+
+  /* --- Le pied : dates, site, rareté, numéro --- */
+  .lame__pied {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 2cqw;
+    margin: auto 0 0;
+    padding-top: 2cqw;
+    font-family: var(--font-texte);
+    font-size: 2.6cqw;
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: 0.03em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .lame__mentions {
+    display: grid;
+    white-space: nowrap;
+  }
+
+  .lame__rarete {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 1.1cqw;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .lame__losanges {
+    display: flex;
+    gap: 0.9cqw;
+    padding-inline: 0.4cqw;
+  }
+
+  .lame__losanges i {
+    position: relative;
+    overflow: hidden;
+    width: 2.5cqw;
+    height: 2.5cqw;
+    transform: rotate(45deg);
+    box-shadow: inset 0 0 0 0.4cqw var(--encre);
+  }
+
+  .lame__losanges i::after {
+    content: "";
+    width: 600%;
+    opacity: 0;
+    mix-blend-mode: soft-light;
+  }
+
+  .lame[data-rarete="1"] .lame__losanges i:nth-child(-n + 1),
+  .lame[data-rarete="2"] .lame__losanges i:nth-child(-n + 2),
+  .lame[data-rarete="3"] .lame__losanges i {
+    background: var(--or);
+  }
+
+  .lame[data-rarete="1"] .lame__losanges i:nth-child(-n + 1)::after,
+  .lame[data-rarete="2"] .lame__losanges i:nth-child(-n + 2)::after,
+  .lame[data-rarete="3"] .lame__losanges i::after {
+    opacity: 1;
+  }
+
+  .lame__total {
+    font-weight: 600;
+    letter-spacing: 0.04em;
+  }
+
+  /* --- Le verso : damier vert et crème, médaillon au logo --- */
+  .lame__verso {
+    display: grid;
+    place-items: center;
+    transform: rotateY(180deg);
+    color: var(--encre);
+    background: var(--papier);
+  }
+
+  .lame__damier {
+    position: absolute;
+    inset: 3.4cqw;
+    background: repeating-conic-gradient(var(--vert) 0 25%, var(--papier) 0 50%) 50% 50% / 14.4cqw 14.4cqw;
+  }
+
+  .lame__medaillon {
+    position: relative;
+    z-index: 1;
+    grid-area: 1 / 1;
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: 2.4cqw;
+    width: 72cqw;
+    aspect-ratio: 4 / 5;
+    border-radius: 50%;
+    background: var(--vert);
+    box-shadow:
+      0 0 0 1.2cqw var(--papier),
+      0 0 0 2cqw var(--encre);
+  }
+
+  .lame__medaillon img {
+    width: 54cqw;
+    height: auto;
+  }
+
+  .lame__medaillon span {
+    font-family: var(--font-texte);
+    font-size: 3.2cqw;
+    font-weight: 600;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--papier);
+  }
+
+  /* --- Sur un écran tactile, sans souris : le reflet glisse tout seul --- */
+  @media (hover: none) {
+    .lame__holo > span,
+    .lame__losanges i::after {
+      transition: none;
+      animation: carte-reflet 7s ease-in-out infinite alternate;
+    }
+  }
+
+  @keyframes carte-reflet {
+    from {
+      transform: translate3d(0, 0, 0);
+    }
+    to {
+      transform: translate3d(-61.5%, 0, 0);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .lame__tranche {
+      transition: none;
+    }
+
+    .lame__holo > span,
+    .lame__losanges i::after {
+      transition: none;
+      animation: none;
+      transform: translate3d(-30%, 0, 0);
+    }
+  }
+</style>
