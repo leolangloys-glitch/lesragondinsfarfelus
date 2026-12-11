@@ -184,22 +184,43 @@ depuis les gares : à l'étude »), jamais « à compléter ».
   (1080×1920, logo + dates). Texte et FAQ pour Google sous le meuble.
 - **Les six curiosités** (données `src/data/cabinet.ts`, gabarit commun
   `src/layouts/Curiosite.astro`, matières communes `src/styles/cabinet.css`,
-  outils `src/scripts/cabinet.ts`) : I jeu des gobelets, II boule de cristal
-  (l'horoscope du jour), III platine (vrais instruments, sons
-  synthétisés : aucun droit), IV grimoire (la légende, conte provisoire **à
-  relire par l'équipe**), V boutique enchantée (objets **sous le voile**,
-  **aucun prix ni achat** : « Être prévenu de l'ouverture »), VI miroir de
-  poche (quiz « Quel festivalier es-tu ? », seul ou entre amis, image story à
-  partager). Chaque page : scène interactive, **un seul court paragraphe** +
+  outils `src/scripts/cabinet.ts`), **dans cet ordre** (11/12/2026, choix de
+  Léo « musique et magie d'abord ») : I platine (vrais instruments), II tour
+  de cartes « La prédiction scellée », III miroir de poche (quiz « Quel
+  festivalier es-tu ? », seul ou entre amis, image story à partager),
+  IV boule de cristal (l'horoscope du jour), V grimoire (la légende, conte
+  provisoire **à relire par l'équipe**), VI boutique enchantée (objets **sous
+  le voile**, **aucun prix ni achat** : « Être prévenu de l'ouverture »).
+  Raison : les deux promesses du festival d'abord, le quiz (le plus partagé)
+  assez haut pour être vu sur téléphone, la boutique pas encore ouverte en
+  dernier. Chaque page : scène interactive, **un seul court paragraphe** +
   4 questions de FAQ structurée, autres vitrines, appel « La vraie magie,
   c'est en vrai » (billetterie, programmation). Fondu enchaîné entre la pièce
   et les pages (View Transitions). **Pas de dessin de ragondin** tant que la
   mascotte est en refonte. Ne jamais révéler le secret des tours.
 - Détails :
-  - **gobelets** : 3 manches (5, 8 puis 12 échanges, de plus en plus vite) ;
-    manches 1 et 2 honnêtes ; manche 3 : la balle a disparu, une boule à
-    facettes sort du gobelet choisi (point toujours accordé, score de 1 à 3) ;
-    répliques du bonimenteur **à relire par l'équipe** ; « Défier un ami » ;
+  - **tour de cartes « La prédiction scellée »** (11/12/2026,
+    `/cabinet/tour-de-cartes/`, vitrine II) : remplace le jeu des gobelets,
+    que Léo trouvait « un peu nul ». Adapté, à sa demande, de « La carte sous
+    votre doigt » du bureau d'Antoine Langloys (code et dessin à nous) ;
+    crédit et lien (nouvel onglet) sous le jeu, dans la FAQ et les données
+    structurées (`isBasedOn`) ; `antoineLangloys` dans `site.ts`, **pas
+    présenté comme artiste du festival**. 16 cartes, une enveloppe scellée
+    dès le départ ; on pose le doigt sur une carte, on se promène, les
+    cartes s'envolent en quatre vagues, la dernière brille, l'enveloppe
+    s'ouvre. 1re partie = **le 7 de cœur** (clin d'œil à l'association
+    7 DE COEUR), retenue dans le navigateur (`ragondins-tour-de-cartes`),
+    puis nouvelle donne et nouvelle prédiction. La page ne lit jamais le
+    doigt (aucun écouteur sur les cartes ; on avance avec le bouton, ou
+    Entrée/Espace/→ à la souris). Méthode : 4 déroulés × 8 orientations dans
+    `src/data/tour-de-cartes.ts`, **prouvée par un test exhaustif**
+    (258,7 millions de chemins, 0 erreur ; script dans les notes de session) :
+    pour changer un déroulé, refaire la preuve. **Ne jamais expliquer le
+    secret.** Cartes dessinées en code (`faceCarte`, `DOS_CARTE`) : carton
+    crème, encres vert, rose et or, rose légèrement décalé comme à
+    l'impression, trame sur les as ; grain `public/cabinet/cartes/grain.webp`.
+    Taille des cartes selon la hauteur de l'écran (cartes, consigne et bouton
+    tiennent sur un téléphone). Lighthouse téléphone 99 ;
   - **boule de cristal = l'horoscope du jour de la voyante** (10/12/2026,
     Léo : « c'est la même chose que le miroir », « plutôt lire l'avenir en
     mode horoscope ») : on choisit son signe (12 boutons) ou on donne jour et
@@ -313,7 +334,10 @@ depuis les gares : à l'étude »), jamais « à compléter ».
     cartes (≈ 8-9 px à 320 px) à juger sur un vrai téléphone.
   - Bandeau commun « Curiosité découverte : X sur 6 » :
     `src/components/cabinet/Decouverte.astro`. Événements comptés :
-    `cabinet-gobelets-partie`, `-fini`, `-partage`, etc.
+    `cabinet-tour-de-cartes-partie`, `-fini`, `-partage`, etc.
+  - **Le tiroir secret** (sous le meuble) : la récompense des 6 curiosités
+    découvertes, un fond d'écran de téléphone à télécharger, pour garder le
+    festival sous les yeux jusqu'en mai.
 - **Finitions du cabinet (10/12/2026)** : Lighthouse téléphone 97-98 sur les
   7 pages (mesuré avec un serveur qui compresse, comme GitHub Pages ; sans
   compression les notes sont trop basses), accessibilité, bonnes pratiques et
@@ -323,8 +347,9 @@ depuis les gares : à l'étude »), jamais « à compléter ».
   `titreSeo` : 40 caractères au plus (suffixe ajouté). `about` des données
   structurées = `{ "@id": SITE + "/#festival" }`.
 - **Retours de Léo sur l'aperçu (10/12/2026)**, appliqués :
-  - le tour de cartes (« nul ») est remplacé par **le jeu des gobelets**
-    (vitrine I, `/cabinet/gobelets/`) ;
+  - le premier tour de cartes (« nul ») est remplacé par le jeu des
+    gobelets, lui-même remplacé le 11/12/2026 par « La prédiction scellée »
+    (voir plus haut) ;
   - la boule de cristal ne devine plus de symbole : d'abord « Quel Ragondin
     es-tu ? » (3 questions), puis, le même jour, **l'horoscope du jour**
     (« la boule c'est la même chose que le miroir ») ;
@@ -920,8 +945,9 @@ depuis les gares : à l'étude »), jamais « à compléter ».
   `magiciens2026` dans `site.ts` + `NomMagicien.astro` (nouvel onglet,
   `sameAs` dans les données structurées). Mao la magicienne : son Instagram
   (pas de site trouvé) ; Antonio : **lien à fournir par l'équipe**. Antoine
-  et Laurent Langloys : liens à mettre seulement là où ils sont cités (pas
-  cités sur le site pour l'instant).
+  Langloys : cité et lié (nouvel onglet) seulement sur le tour de cartes du
+  cabinet, dont il a inspiré le principe (11/12/2026) ; Laurent Langloys :
+  pas cité pour l'instant.
 - `public/brouillon/` : visuels de la graphiste (logo, miroir, escalier, sol,
   image de partage). **La graphiste a donné son accord (novembre 2026)** : ils
   sont maintenant dans le dépôt et seront publiés avec le site.
