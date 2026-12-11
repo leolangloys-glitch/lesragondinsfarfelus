@@ -393,3 +393,14 @@ body > footer {
     border: 2px solid CanvasText;
   }
 }
+
+/* Sans JavaScript, les jeux ne peuvent pas marcher : leurs commandes sont
+   retirées (le message <noscript> de chaque page explique pourquoi), pour ne
+   laisser aucun bouton qui ne répond pas. Les trésors de la boutique restent
+   sur l'étagère, à regarder. */
+@media (scripting: none) {
+  .curiosite__scene :is(button:not(.tresor), input, .sequenceur, .tempo),
+  .piece :is([data-horloge], [data-ouvrir-tiroir]) {
+    display: none !important;
+  }
+}
