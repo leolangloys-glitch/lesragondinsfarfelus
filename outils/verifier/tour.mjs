@@ -85,6 +85,27 @@ export function tousLesChemins(valeurs, vagues, pas, derniere) {
 /** Dans la page : le journal de tout ce qui s'affiche (titre, annonce, bouton), pour vérifier qu'un appui ne fait qu'un pas. */
 const JOURNAL = () => {
   window.__journal = [];
+  // diagnostic : un lien touché pendant le tour est noté (il survit au changement de page)
+  document.addEventListener(
+    "click",
+    (e) => {
+      const a = e.target?.closest?.("a[href]");
+      if (!a) return;
+      const b = document.querySelector("[data-bouton]");
+      const x = {
+        lien: a.getAttribute("href"),
+        texte: a.textContent.replace(/\s+/g, " ").trim().slice(0, 40),
+        titre: document.querySelector("[data-titre]")?.textContent.replace(/\s+/g, " ").trim(),
+        bouton: b ? `${b.hidden ? "caché" : "visible"}${b.getAttribute("aria-disabled") === "true" ? ", inactif" : ""}` : "?",
+        confiance: e.isTrusted,
+        point: `${Math.round(e.clientX)},${Math.round(e.clientY)}`,
+      };
+      try {
+        sessionStorage.setItem("__liens", JSON.stringify([...JSON.parse(sessionStorage.getItem("__liens") || "[]"), x].slice(-3)));
+      } catch {}
+    },
+    true,
+  );
   const noter = () => {
     const t = document.querySelector("[data-titre]");
     if (!t) return;
@@ -348,11 +369,36 @@ export async function verifierTour({ navigateur, base, rapport, options = {} }) 
     await ctx.addInitScript(ESPION_CSP);
     await ctx.addInitScript(JOURNAL);
     await bloquerExterieur(ctx, base);
-    const page = await ctx.newPage();
-    const pb = surveiller(page, { base });
-    if (horloge) await page.clock.install();
-    await page.goto(base + URL_TOUR, { waitUntil: "load" });
-    if (horloge) await page.clock.runFor(1500);
+    const pb = [];
+    let page, plante, navigations;
+    /** Ouvre (ou rouvre, si l'onglet a planté ou quitté le tour) la page du tour. */
+    const ouvrir = async () => {
+      if (page && !page.isClosed() && !plante) {
+        await page.goto(base + URL_TOUR, { waitUntil: "load" });
+      } else {
+        if (page && !page.isClosed()) await page.close().catch(() => {});
+        page = await ctx.newPage();
+        plante = false;
+        navigations = [];
+        page.on("crash", () => (plante = true));
+        page.on("framenavigated", (f) => f === page.mainFrame() && navigations.push(f.url().replace(base, "")));
+        const p = surveiller(page, { base });
+        // les problèmes de chaque onglet sont regroupés
+        const pousser = p.push.bind(p);
+        p.push = (...x) => (pb.push(...x), pousser(...x));
+        if (horloge) await page.clock.install();
+        await page.goto(base + URL_TOUR, { waitUntil: "load" });
+      }
+      if (horloge) await page.clock.runFor(1500);
+    };
+    /** Où en était l'onglet au moment d'un échec (pour comprendre). */
+    let liens = "";
+    const etat = () => `adresse ${page.isClosed() ? "(onglet fermé)" : page.url().replace(base, "")}${plante ? ", onglet planté" : ""}, dernières navigations : ${navigations.slice(-3).join(" → ")}${liens ? `, liens touchés : ${liens}` : ""}`;
+    const lireLiens = async () => {
+      liens = await page.evaluate(() => sessionStorage.getItem("__liens") || "").catch(() => "");
+      await page.evaluate(() => sessionStorage.removeItem("__liens")).catch(() => {});
+    };
+    await ouvrir();
     // la première partie terminée sur cet appareil est toujours celle du 7 de cœur ;
     // « Recommencer » garde la même donne, « Rejouer » en tire une nouvelle
     const dejaJoue = () => page.evaluate(() => Number(localStorage.getItem("ragondins-tour-de-cartes")) > 0);
@@ -363,8 +409,7 @@ export async function verifierTour({ navigateur, base, rapport, options = {} }) 
       const appui = auHasard(taille.appuis);
       // de temps en temps : la page est rechargée (nouvelle donne au chargement)
       if (k > 0 && k % 23 === 0) {
-        await page.reload({ waitUntil: "load" });
-        if (horloge) await page.clock.runFor(1500);
+        await ouvrir();
         depuis = "debut";
         premiere = !(await dejaJoue());
       }
@@ -387,9 +432,8 @@ export async function verifierTour({ navigateur, base, rapport, options = {} }) 
           depuis = "deja";
         } catch (err) {
           echecs.push(`${taille.nom}, ${nom}, « Recommencer » : ${err.message}`);
-          r.echec(`${taille.nom} — ${nom} — « Recommencer »`, err.message);
-          await page.reload({ waitUntil: "load" });
-          if (horloge) await page.clock.runFor(1500);
+          r.echec(`${taille.nom} — ${nom} — « Recommencer »`, `${err.message} (${etat()})`);
+          await ouvrir();
           depuis = "debut";
           premiere = !(await dejaJoue());
           continue;
@@ -399,10 +443,10 @@ export async function verifierTour({ navigateur, base, rapport, options = {} }) 
         await partie(page, { horloge, appui, premiere: premiere && depuis !== "rejouer", depuis, taille: taille.nom, mouvement });
         jouees++;
       } catch (err) {
+        await lireLiens();
         echecs.push(`${taille.nom}, ${nom}, partie ${k + 1} (${appui}) : ${err.message}`);
-        r.echec(`${taille.nom} — ${nom} — partie ${k + 1} (${appui})`, err.message);
-        await page.reload({ waitUntil: "load" });
-        if (horloge) await page.clock.runFor(1500);
+        r.echec(`${taille.nom} — ${nom} — partie ${k + 1} (${appui})`, `${err.message} (${etat()})`);
+        await ouvrir();
         depuis = "debut";
         premiere = !(await dejaJoue());
         continue;

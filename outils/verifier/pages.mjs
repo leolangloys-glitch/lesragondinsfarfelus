@@ -3,7 +3,9 @@
 // (le réglage de l'appareil) : aucune erreur JavaScript ni de la console,
 // aucune violation de la politique de sécurité (CSP), aucune requête en
 // erreur, aucun service extérieur chargé sans clic, pas de défilement
-// horizontal, et axe (WCAG 2.2 AA + bonnes pratiques) sans violation.
+// horizontal, aucune image déformée (le logo et les visuels de la graphiste ne
+// doivent jamais l'être), et axe (WCAG 2.2 AA + bonnes pratiques) sans
+// violation. Une 4e largeur, 1920 px, vérifie les grands écrans.
 import { surveiller, ESPION_CSP, bloquerExterieur, axe, enParallele, attendre } from "./outils.mjs";
 
 export const LARGEURS = [
@@ -11,11 +13,35 @@ export const LARGEURS = [
   { l: 768, h: 1024, mobile: false, toucher: true },
   { l: 1280, h: 800, mobile: false },
 ];
+// les grands écrans : un seul mode (le normal), pour garder une durée raisonnable
+const GRAND_ECRAN = { l: 1920, h: 1080, mobile: false };
 const MODES = [
   { nom: "normal" },
   { nom: "animations réduites", stockage: { "ragondins-mouvement": "reduit" } },
   { nom: "contraste renforcé", contexte: { contrast: "more" } },
 ];
+
+/** Les images affichées déformées (proportions différentes de l'image), sauf
+ * celles recadrées exprès (object-fit) et les SVG (proportions libres). */
+export const DEFORMEES = () => {
+  const l = [];
+  for (const i of document.querySelectorAll("img")) {
+    const b = i.getBoundingClientRect();
+    if (b.width < 8 || b.height < 8 || !i.naturalWidth || !i.naturalHeight) continue;
+    if (/\.svg(\?|#|$)/i.test(i.currentSrc || i.src)) continue;
+    const s = getComputedStyle(i);
+    if (s.objectFit !== "fill" || s.visibility === "hidden") continue;
+    // taille de mise en page (une image tournée par transform garde ses proportions)
+    const w = i.offsetWidth, h = i.offsetHeight;
+    if (!w || !h) continue;
+    const ecart = Math.abs(w / h / (i.naturalWidth / i.naturalHeight) - 1);
+    if (ecart > 0.04) {
+      const nom = (i.currentSrc || i.src).replace(/^https?:\/\/[^/]+/, "");
+      l.push(`${nom} affichée en ${w}×${h} px au lieu des proportions ${i.naturalWidth}×${i.naturalHeight}`);
+    }
+  }
+  return l;
+};
 
 /** Ce qui dépasse à droite de l'écran (les 3 premiers éléments). */
 const DEBORDEMENT = () => {
@@ -89,6 +115,7 @@ export async function verifierPages(contexte) {
         if (chemin === "/#miroir" && mode.nom !== "normal") continue;
         travaux.push({ chemin, largeur, mode });
       }
+  for (const chemin of chemins) travaux.push({ chemin, largeur: GRAND_ECRAN, mode: MODES[0] });
   let axeTotal = 0;
   await enParallele(travaux, 3, async ({ chemin, largeur, mode }) => {
     const nom = `${chemin} à ${largeur.l} px (${mode.nom})`;
@@ -102,6 +129,7 @@ export async function verifierPages(contexte) {
       if (chemin !== "/#miroir") await parcourir(page);
       const deborde = await page.evaluate(DEBORDEMENT);
       if (deborde) pb.push("défilement horizontal : " + deborde);
+      for (const x of await page.evaluate(DEFORMEES)) pb.push("image déformée : " + x);
       const sansClic = exterieur.filter((x) => x.type !== "document" || true);
       if (sansClic.length) pb.push("service extérieur chargé sans clic : " + [...new Set(sansClic.map((x) => new URL(x.url).host))].join(", "));
       const violations = await axe(page, fichierAxe);
@@ -116,6 +144,6 @@ export async function verifierPages(contexte) {
       await o?.ctx.close();
     }
   });
-  r.info(`${travaux.length} affichages testés (${chemins.length} pages × 3 largeurs × 3 modes ; l'écran du miroir en mode normal) ; ${axeTotal} violation(s) axe.`);
+  r.info(`${travaux.length} affichages testés (${chemins.length} pages × 3 largeurs × 3 modes, plus 1920 px en mode normal ; l'écran du miroir en mode normal) ; ${axeTotal} violation(s) axe.`);
   r.terminer();
 }
