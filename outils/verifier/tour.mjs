@@ -207,6 +207,12 @@ export async function verifierTour({ navigateur, base, rapport, options = {} }) 
      * (caché, ou autre chose dessus), on ne tape pas à l'aveugle.
      */
     const rappuyer = async () => {
+      // En temps accéléré, l'horloge est figée : on la laisse avancer de 100 ms
+      // (l'écart d'un double appui humain) pour que la page ait traité l'appui
+      // précédent, comme en vrai. Sinon l'outil retape un bouton que la page
+      // allait déjà cacher (vérifié en temps réel : 0, 40, 90, 150 ms… sans
+      // aucun lien touché par erreur).
+      if (horloge) await page.clock.runFor(100);
       const point = await page.evaluate(() => {
         const b = document.querySelector("[data-bouton]");
         if (!b || b.hidden) return null;
