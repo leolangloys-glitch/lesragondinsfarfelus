@@ -143,13 +143,15 @@ export async function verifierCabinet({ navigateur, base, rapport }) {
     r.verifier("quiz seul : 7 questions, puis le portrait", fini);
     const carte = await page.evaluate(() => ({ lame: !!document.querySelector('[data-ecran="resultat"] .lame'), nom: document.querySelector('[data-ecran="resultat"] [data-focus]')?.textContent.trim() }));
     r.verifier("quiz seul : la carte à collectionner s'affiche", carte.lame && !!carte.nom, JSON.stringify(carte));
-    await fenetrePartage("quiz (partage de la carte)", '[data-ecran="resultat"] [data-partager-image]');
-    await visible(page, '[data-ecran="resultat"] [data-partager-lien]').tap();
+    await fenetrePartage("quiz (partage de la carte)", '[data-partage] [data-partager-image]');
+    await visible(page, '[data-partage] [data-partager-lien]').tap();
     await attendre(400);
     const lien = await pressePapiers();
     r.verifier("quiz : « Envoyer à un ami » copie un lien ?profil=", /\?profil=/.test(lien), lien.slice(0, 90));
     if (/\?profil=/.test(lien)) {
-      await page.goto(lien.replace(/^https?:\/\/[^/]+/, base).replace(/\s.*$/, ""), { waitUntil: "load" });
+      // le texte copié contient une phrase et le lien : on ne garde que le lien
+      const adresse = lien.match(/https?:\/\/\S+\?profil=[^\s»"]+/)[0];
+      await page.goto(adresse.replace(/^https?:\/\/[^/]+/, base), { waitUntil: "load" });
       await attendre(600);
       const ami = await page.evaluate(() => !document.querySelector("[data-ami]")?.hidden && document.querySelector("[data-ami-nom]")?.textContent.trim());
       r.verifier("quiz : le lien d'un ami affiche son profil", !!ami, String(ami));
@@ -181,7 +183,7 @@ export async function verifierCabinet({ navigateur, base, rapport }) {
     const fini = await page.waitForSelector('[data-ecran="resultat-groupe"]:not([hidden])', { timeout: 30000 }).then(() => true, () => false);
     const liste = await page.evaluate(() => [...document.querySelectorAll("[data-bande-liste] [data-prenom]")].map((p) => p.textContent.trim()));
     r.verifier("quiz entre amis : 3 joueurs, une carte chacun", fini && prenoms.every((p) => liste.includes(p)), JSON.stringify(liste));
-    await fenetrePartage("quiz entre amis (partage)", '[data-ecran="resultat-groupe"] [data-partager-image]');
+    await fenetrePartage("quiz entre amis (partage)", '[data-partage] [data-partager-image]');
   });
 
   // ---------- Boule de cristal : par signe, par date ----------
