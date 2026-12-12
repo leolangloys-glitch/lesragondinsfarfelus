@@ -160,7 +160,8 @@ body > footer {
     0 4px 10px rgba(0, 0, 0, 0.45);
 }
 
-.bouton-laiton[disabled] {
+.bouton-laiton[disabled],
+.bouton-laiton[aria-disabled="true"] {
   cursor: default;
   filter: grayscale(0.6) brightness(0.8);
   transform: none;

@@ -150,10 +150,12 @@ const jours = [
                largeur à l'écran : 60 % de l'affiche, soit 70vw en portrait
                étroit et 42vh ailleurs (même règle dans le préchargement). -->
           <picture>
-            <source type="image/avif" srcset="/brouillon/logo-480.avif 480w, /brouillon/logo-640.avif 640w, /brouillon/logo-840.avif 840w, /brouillon/logo-1200.avif 1200w" sizes="(max-aspect-ratio: 59/100) 70vw, 42vh" />
+            <!-- data-srcset / data-src : posés seulement si le miroir s'affiche
+                 (préchargé en tête de page), comme le cadre et le sol -->
+            <source type="image/avif" data-srcset="/brouillon/logo-480.avif 480w, /brouillon/logo-640.avif 640w, /brouillon/logo-840.avif 840w, /brouillon/logo-1200.avif 1200w" sizes="(max-aspect-ratio: 59/100) 70vw, 42vh" />
             <img
-              src="/brouillon/logo.webp"
-              srcset="/brouillon/logo-petit.webp 564w, /brouillon/logo-moyen.webp 840w, /brouillon/logo.webp 1200w"
+              data-src="/brouillon/logo.webp"
+              data-srcset="/brouillon/logo-petit.webp 564w, /brouillon/logo-moyen.webp 840w, /brouillon/logo.webp 1200w"
               sizes="(max-aspect-ratio: 59/100) 70vw, 42vh"
               alt=""
               width="1200"
@@ -178,11 +180,15 @@ const jours = [
   </div>
   <script is:inline>
     // Le miroir s'affiche : on charge ses images (déjà demandées en tête de page)
-    if (document.documentElement.classList.contains("avec-miroir"))
+    if (document.documentElement.classList.contains("avec-miroir")) {
+      document.querySelectorAll(".affiche source[data-srcset]").forEach(function (s) {
+        s.srcset = s.getAttribute("data-srcset");
+      });
       document.querySelectorAll(".affiche img[data-src]").forEach(function (i) {
         if (i.hasAttribute("data-srcset")) i.srcset = i.getAttribute("data-srcset");
         i.src = i.getAttribute("data-src");
       });
+    }
   </script>
 
   <!-- ===================== LE HAUT DE L'ACCUEIL (fond noir) ===================== -->

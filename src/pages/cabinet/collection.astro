@@ -637,10 +637,15 @@ const page = {
   }
 
   const messageAlbum = document.querySelector("[data-etat]")!;
+  // aria-disabled plutôt que disabled : le bouton garde le focus du clavier
+  // pendant que l'image se prépare (un bouton désactivé le perd)
+  let albumEnCours = false;
   boutonAlbum.addEventListener("click", async () => {
+    if (albumEnCours) return;
+    albumEnCours = true;
     const dire = direDans(messageAlbum);
     dire("L'image de votre collection se prépare…");
-    boutonAlbum.disabled = true;
+    boutonAlbum.setAttribute("aria-disabled", "true");
     try {
       const blob = await imageAlbum();
       compter("cabinet-collection-partage");
@@ -649,7 +654,8 @@ const page = {
     } catch {
       dire("L'image n'a pas pu être préparée : réessayez dans un instant.");
     } finally {
-      boutonAlbum.disabled = false;
+      albumEnCours = false;
+      boutonAlbum.removeAttribute("aria-disabled");
     }
   });
 

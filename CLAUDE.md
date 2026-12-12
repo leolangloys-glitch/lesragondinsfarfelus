@@ -133,6 +133,10 @@ n°2 pas encore commencée). Tout ce qui suit est provisoire.
 Menu principal : Programmation · Le Domaine · Édition 2026 · Curiosités · Infos ·
 Cashless · Bénévoles · Partenaires + bouton Billetterie (« Curiosités » = le
 cabinet de curiosités, décembre 2026 ; tient encore sur une ligne à 1100 px ;
+**le logo de la graphiste ne rétrécit jamais** (`.entete__logo { flex-shrink:
+0 }`, 12/12/2026 : avec « Curiosités », le menu l'écrasait et le déformait
+au-delà de 1100 px, jusqu'à 1,5 px de large à 1920 px ; menu resserré ;
+contrôlé par la batterie de vérifications, « images déformées ») ;
 Domaine et Édition 2026 ajoutés à
 la demande de l'équipe, novembre 2026, qui ne les retrouvait pas ; menu burger
 en dessous de 1100 px de large, sinon le menu ne tient pas sur une ligne ; sous
@@ -1140,6 +1144,30 @@ depuis les gares : à l'étude »), jamais « à compléter ».
 - Contenus éditables : collections Astro dans `src/content.config.ts`
   (artistes, lettres, presse) ; vidéos YouTube et lecteur Spotify chargés
   seulement au clic (RGPD) : `src/components/Video.astro`, `src/lib/medias.ts`.
+  Avant le clic, **aucune requête vers YouTube, pas même la miniature**
+  (12/12/2026 : fond aux couleurs du site avec le titre).
+- **Batterie de vérifications (12/12/2026, Léo : « teste tout… je ne veux
+  aucune erreur »)** : `npm run build` puis `node outils/verifier/tout.mjs`
+  (`--sans=lighthouse`, `--seulement=pages,clics,…`, `--parties=510`,
+  `--passages=3`), mode d'emploi dans `outils/verifier/LISEZMOI.md`. Elle
+  lance son propre serveur qui compresse, **n'envoie rien** (Brevo intercepté ;
+  pour les formulaires, on lit l'e-mail préparé) et écrit `verifier-rapport.md`
+  (ignoré par git). Huit parties : pages (390, 768, 1280 px × normal, réduire
+  les animations, contraste renforcé, + 1920 px : erreurs, CSP, 4xx/5xx,
+  défilement horizontal, **images déformées**, axe), liens et boutons,
+  formulaires et newsletter, les 8 cas du miroir, le cabinet de bout en bout
+  (rideaux, sons, partage), **le tour de cartes en boucle** (doigt simulé,
+  souris, clavier, doubles appuis, rafales ; preuve de tous les chemins ;
+  24 variantes), le référencement, Lighthouse (téléphone et ordinateur,
+  médiane de 3, cause de chaque note sous 100). **Lancer Lighthouse sur une
+  machine calme** (rien d'autre en parallèle : sous charge, les notes de
+  vitesse baissent de 5 à 8 points). Premier passage complet : 496 parties
+  du tour sans erreur, 0 violation axe, SEO et accessibilité 100. Ce qu'elle
+  ne peut pas tester : la vraie réception des e-mails (formulaires et
+  newsletter, à faire par l'équipe avec une vraie adresse), les vrais
+  téléphones, Safari et Firefox, Windows en contraste élevé, les lecteurs
+  d'écran. Le site ne peut pas lire la réponse de Brevo (envoi sans CORS) :
+  si Brevo refuse une adresse, « Merci » s'affiche quand même.
 - L'aperçu ignore l'administration et les versions e-mail des lettres (et
   retire la CSP, inutile dans l'aperçu).
 - **Sécurité (décembre 2026, demande de l'équipe)** :
@@ -1262,6 +1290,11 @@ depuis les gares : à l'étude »), jamais « à compléter ».
 
 ## Règles de travail
 
+- **Exigence de Léo (12/12/2026)** : « minimum 100/100 sur tout », le
+  référencement d'abord, une expérience parfaite, « je ne veux aucune
+  erreur ». Avant de montrer un changement : construire, lancer la batterie
+  de vérifications (`outils/verifier/tout.mjs`), et dire honnêtement chaque
+  note sous 100 et sa cause, et ce qui n'a pas pu être testé ici.
 - On s'inspire de la **structure** d'autres sites de festival, jamais de leur
   design, de leurs textes, de leurs images ni de leur code.
 - **Accessibilité** prioritaire (public du festival) : contrastes suffisants,
