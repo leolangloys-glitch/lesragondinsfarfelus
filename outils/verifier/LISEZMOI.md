@@ -34,7 +34,7 @@ vérifie que les liens externes répondent (simple requête, sans données).
 | `pages.mjs` | chaque page à 390, 768 et 1280 px, en mode normal, « réduire les animations » et « contraste renforcé » : aucune erreur, aucune violation de la politique de sécurité, aucun 4xx/5xx, pas de défilement horizontal, axe (WCAG 2.2 AA + bonnes pratiques) |
 | `clics.mjs` | liens internes et ancres, liens externes, tous les boutons visibles, menu, FAQ, visionneuse, vidéo au clic, réglages d'affichage, compte à rebours |
 | `formulaires.mjs` | bénévoles, partenaires, presse (erreurs, e-mail préparé, copie) et newsletter (succès, erreur, adresse invalide) |
-| `miroir.mjs` | les 8 cas d'arrivée sur l'accueil |
+| `miroir.mjs` | les 9 cas d'arrivée sur l'accueil (dont les robots des moteurs) |
 | `cabinet.mjs`, `sons.mjs` | le cabinet de bout en bout, les rideaux, le partage, les sons |
 | `tour.mjs` | le tour de cartes en boucle, avec un doigt simulé, et la preuve de tous les chemins possibles |
 | `referencement.mjs` | titres, descriptions, h1, images, canoniques, plan du site, robots.txt, llms.txt, versions Markdown, RSS, données structurées, FAQ, espaces autour des liens |

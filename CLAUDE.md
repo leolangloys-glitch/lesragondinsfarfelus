@@ -849,8 +849,17 @@ depuis les gares : à l'étude »), jamais « à compléter ».
   Copilot, Gemini, Mistral… : Google pénalise les écrans qui cachent le contenu,
   « interstitiels intrusifs »), et avec l'adresse `/#site`. **`/#miroir` force
   le miroir** (pour le montrer). Sans JavaScript : le site s'affiche
-  directement. Les 8 cas sont testés (`miroir-cas.cjs` dans les notes de
-  session).
+  directement. **Robots des moteurs et des assistants (12/12/2026)** :
+  Googlebot, Bingbot, DuckDuckBot, Applebot, Qwant, OAI-SearchBot, GPTBot,
+  PerplexityBot, ClaudeBot… (liste `robot` du script, reconnus à leur
+  `userAgent`) voient l'accueil **sans le miroir**, exactement comme un
+  visiteur venu de Google (même HTML, même texte : pas de « cloaking »).
+  Avant, Google ne voyait que le miroir, le reste de la page étant caché
+  (`content-visibility: hidden`) et inerte. Les visiteurs et Lighthouse
+  gardent le miroir (notes mesurées honnêtes). Un nom de téléphone qui
+  contient « bot » (CUBOT) garde le miroir : la liste ne contient que des
+  noms de robots complets. Les 9 cas sont testés (batterie, partie
+  « miroir »).
 - L'affiche est reproduite **au pixel près** : miroir doré, sol en damier,
   escalier, positions relevées sur l'affiche de 848 × 1200 (commentaires de
   `.affiche` dans `index.astro`). Dans le miroir, **seul le titre** (le logo),
@@ -1193,6 +1202,35 @@ depuis les gares : à l'étude »), jamais « à compléter ».
 - **Attention au nom** : un autre événement « Ragondin » existe (billetterie
   HelloAsso d'une autre association, août 2026). Toujours écrire le nom
   complet « Les Ragondins Farfelus » + « Loiret » / « Briquemault ».
+- **Référencement « au-delà de 100 » (12/12/2026, Léo : « fais un
+  référencement supérieur à 100 »)** : la note SEO de Lighthouse plafonne à
+  100 (atteinte partout) ; le travail porte sur ce qu'elle ne mesure pas :
+  - robots sans miroir sur l'accueil (voir « L'entrée par le miroir ») ;
+  - **festival en `EventSeries`** (`serieSchema()`, `#serie`, accueil et
+    À propos) : chaque édition (`#festival-2026`, `#festival`) a
+    `superEvent` ; aide Google et les assistants à relier 2026 et 2027 au
+    même festival ;
+  - **liens dans le contenu** (pas seulement menu et pied de page) vers les
+    pages qui n'en recevaient pas : « Le festival en bref » de l'accueil
+    (Domaine, week-end dans le Loiret, À propos, ligne « Organisé par »),
+    fiche de la Presse (Domaine, Programmation, 1re édition, À propos),
+    boutons en bas du Domaine (Comment venir, Que voir autour du domaine),
+    du Cashless (pass, Infos) et des Partenaires (Édition 2026), lien
+    « Revivre l'édition 2026 » chez les Bénévoles ;
+  - **constat (recherches du 12/12/2026)** : le site n'apparaît pas encore
+    dans un moteur de recherche testé, même sur son nom ; les assistants
+    citent surtout **la page festival du site du domaine**
+    (`domainedebriquemault.com/festival`), qui dit encore « deux jours »,
+    « été 2027 », « au profit de Handi'Chiens » et **ne renvoie pas vers
+    lesragondinsfarfelus.com** : texte de remplacement proposé à l'équipe
+    (le site du domaine n'est pas dans ce dépôt). Ensuite seulement,
+    ajouter cette page en `sameAs` de `#serie`. La fiche JDS 2026 (« Festival
+    de musique et de magie 2026 ») est aussi citée : à mettre à jour (kit
+    notoriété) ;
+  - **le plus gros gain reste la mise en ligne** : au 12/12/2026, 105
+    modifications de la branche (À propos, RSS, versions Markdown, photos
+    AVIF, robots sans miroir…) ne sont pas encore sur le site en ligne
+    (fusion seulement sur « mets en ligne »).
 - **Piège Astro** : un retour à la ligne entre un mot et un lien (ou un
   composant) en début de ligne suivante fait disparaître l'espace (« et<a »).
   Écrire `{" "}` en fin de ligne. Vérification : chercher dans `dist/` un
@@ -1211,7 +1249,7 @@ depuis les gares : à l'étude »), jamais « à compléter ».
   (ignoré par git). Huit parties : pages (390, 768, 1280 px × normal, réduire
   les animations, contraste renforcé, + 1920 px : erreurs, CSP, 4xx/5xx,
   défilement horizontal, **images déformées**, axe), liens et boutons,
-  formulaires et newsletter, les 8 cas du miroir, le cabinet de bout en bout
+  formulaires et newsletter, les 9 cas du miroir, le cabinet de bout en bout
   (rideaux, sons, partage), **le tour de cartes en boucle** (doigt simulé,
   souris, clavier, doubles appuis, rafales ; preuve de tous les chemins ;
   24 variantes), le référencement, Lighthouse (téléphone et ordinateur,

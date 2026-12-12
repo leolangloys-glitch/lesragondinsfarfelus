@@ -1,6 +1,6 @@
 ---
 import Base from "../layouts/Base.astro";
-import { evenementSchema, festival, liensExternes, pseudoInstagram } from "../data/site";
+import { evenementSchema, festival, liensExternes, pseudoInstagram, serieSchema } from "../data/site";
 import Phototheque from "../components/Phototheque.astro";
 import Artistes2026 from "../components/Artistes2026.astro";
 import ConcoursCostume from "../components/ConcoursCostume.astro";
@@ -70,7 +70,7 @@ const jours = [
   accueil
   titre="Les Ragondins Farfelus · Festival musique et magie, Loiret 2027"
   description="Festival de musique et de magie les 28, 29 et 30 mai 2027 au Domaine de Briquemault (Loiret), à 1 h 30 de Paris : concerts, DJ sets, magiciens, camping."
-  donneesStructurees={evenementSchema(undefined, await artistesPublies())}
+  donneesStructurees={[evenementSchema(undefined, await artistesPublies()), serieSchema()]}
 >
   <!--
     Le miroir s'affiche à chaque ouverture (ou rechargement) de l'accueil.
@@ -91,7 +91,11 @@ const jours = [
       } catch (e) {}
       var nav = (performance.getEntriesByType && performance.getEntriesByType("navigation")[0]) || {};
       var moteur = /^https?:\/\/([^/]*\.)?(google|bing|duckduckgo|qwant|ecosia|yahoo|yandex|brave|startpage|lilo|perplexity|chatgpt|openai|claude|copilot|gemini|mistral)\.[a-z.]+(\/|$)/i.test(r);
-      if (location.hash === "#miroir" || (location.hash !== "#site" && !interne && !moteur && nav.type !== "back_forward")) {
+      // Les robots des moteurs et des assistants voient l'accueil comme un
+      // visiteur venu de Google : la même page, sans le miroir par-dessus
+      // (sinon Google n'en voit que le miroir, le reste étant caché et inerte)
+      var robot = /googlebot|google-inspectiontool|googleother|storebot-google|bingbot|bingpreview|adidxbot|duckduckbot|yandexbot|applebot|qwantbot|qwantify|baiduspider|petalbot|seznambot|oai-searchbot|chatgpt-user|gptbot|perplexitybot|perplexity-user|claudebot|claude-user|claude-searchbot|amazonbot|mistralai-user|ccbot/i.test(navigator.userAgent);
+      if (location.hash === "#miroir" || (location.hash !== "#site" && !interne && !moteur && !robot && nav.type !== "back_forward")) {
         document.documentElement.classList.add("avec-miroir");
         // Le titre d'abord (c'est lui qu'on doit voir avant de toucher le miroir)
         var t = document.createElement("link");
@@ -261,10 +265,11 @@ const jours = [
         <dl>
           <div><dt>Quoi</dt><dd>Festival de musique (DJ sets, pop, rock, électro) et de magie (fun, impressionnante et pleine de surprises, sur scène et en close-up)</dd></div>
           <div><dt>Quand</dt><dd>Vendredi 28, samedi 29 et dimanche 30 mai 2027 · 2<sup>e</sup> édition</dd></div>
-          <div><dt>Où</dt><dd>{festival.lieu.nom}, {festival.lieu.codePostal} {festival.lieu.commune} (Loiret, Centre-Val de Loire)</dd></div>
+          <div><dt>Où</dt><dd><a href="/domaine/">{festival.lieu.nom}</a>, {festival.lieu.codePostal} {festival.lieu.commune} (Loiret, Centre-Val de Loire)</dd></div>
           <div><dt>À combien</dt><dd>1&nbsp;h&nbsp;30 de Paris, 1&nbsp;h&nbsp;15 d'Orléans, 25&nbsp;min de Montargis et de Gien · <a href="/venir/">Comment venir</a></dd></div>
           <div><dt>Pour qui</dt><dd>Vendredi et samedi&nbsp;: plutôt un public adulte. Dimanche&nbsp;: journée des familles, ouverte aux plus jeunes, avec des spectacles de magie pour les enfants. Entrée gratuite pour les moins de 11&nbsp;ans et les personnes en situation de handicap</dd></div>
-          <div><dt>Dormir</dt><dd>Camping sur place dès le vendredi après-midi</dd></div>
+          <div><dt>Dormir</dt><dd>Camping sur place dès le vendredi après-midi, possible avec tous les pass · <a href="/week-end-loiret/">Le week-end dans le Loiret</a></dd></div>
+          <div><dt>Organisé par</dt><dd>L'association {festival.editeur} · <a href="/a-propos/">À propos du festival</a></dd></div>
         </dl>
       </section>
 

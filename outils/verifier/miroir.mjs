@@ -1,4 +1,4 @@
-// 4. L'entrée par le miroir (accueil) : les 8 cas où le miroir s'affiche ou
+// 4. L'entrée par le miroir (accueil) : les 9 cas où le miroir s'affiche ou
 // non, l'entrée au doigt, à la souris et au clavier, l'eau, « réduire les
 // animations », et le site sans JavaScript.
 import { surveiller, ESPION_CSP, bloquerExterieur, attendre } from "./outils.mjs";
@@ -84,6 +84,27 @@ export async function verifierMiroir({ navigateur, base, rapport }) {
       return { total: l.length, affichees: l.filter((i) => i.complete && i.naturalWidth).length };
     });
     r.verifier(`${n} : les photos de la première section s'affichent`, photos.total > 0 && photos.affichees === photos.total, s(photos));
+    await ctx.close();
+  }
+
+  // 9. Robots des moteurs et des assistants : l'accueil sans le miroir, comme un
+  // visiteur venu de Google (un téléphone dont le nom contient « bot » garde le miroir)
+  const ROBOTS = [
+    ["Googlebot (téléphone)", "Mozilla/5.0 (Linux; Android 6.0.1; Nexus 5X Build/MMB29P) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)", false],
+    ["Bingbot", "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm) Chrome/131.0.0.0 Safari/537.36", false],
+    ["robot d'assistant (OAI-SearchBot)", "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; OAI-SearchBot/1.0; +https://openai.com/searchbot", false],
+    ["téléphone CUBOT (visiteur)", "Mozilla/5.0 (Linux; Android 13; CUBOT KingKong 9) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36", true],
+  ];
+  for (const [n, ua, attendu] of ROBOTS) {
+    ({ ctx, page } = await nouvelle({ ...tel, userAgent: ua }));
+    await page.goto(base + "/", { waitUntil: "load" });
+    e = await etat(page);
+    const libre = await page.evaluate(() => !document.querySelector("main[inert], #experience[inert], [inert] h1"));
+    r.verifier(
+      `cas 9 — ${n} : ${attendu ? "le miroir s'affiche" : "pas de miroir, toute la page est lisible"}`,
+      attendu ? e.miroir && e.entreeVisible : !e.miroir && !e.entreeVisible && e.sectionsCachees === "auto" && libre,
+      s(e)
+    );
     await ctx.close();
   }
 
