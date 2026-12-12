@@ -13,7 +13,8 @@ import {
   type IdProfil,
   type Profil,
 } from "../data/quiz";
-import { carteProfil } from "../data/cartes";
+import { carteFestivalier } from "../data/festivaliers";
+const carteProfil = (id: IdProfil, prenom?: string) => carteFestivalier({ famille: id, numero: 1, finition: "normale" }, prenom);
 import { idCarteProfil } from "../data/collection";
 import { obtenirCarte } from "./collection";
 import { enJpeg, espacement, fondCarte, H, L, lignesEquilibrees, logo, piedCarte, surtitre, TEXTE, TITRE, toileStory } from "./cabinet-story";

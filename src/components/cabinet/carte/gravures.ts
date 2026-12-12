@@ -18,7 +18,7 @@
 // gravure devient un fichier /cabinet/gravures/<id>.svg (pages/cabinet/gravures),
 // chargé avec le résultat, sur la page comme dans l'image à partager.
 
-import { ALT_PROFILS } from "../../../data/cartes";
+import { defFestivalier } from "../../../data/festivaliers";
 import { altSigne } from "../../../data/cartes-zodiaque";
 import type { IdProfil } from "../../../data/quiz";
 import { ALT_SECRETES, type IdSecrete } from "../../../data/cartes-secretes";
@@ -33,12 +33,12 @@ export const PAPIER = "#fff6d8";
 export const GRAVURE_L = 240;
 export const GRAVURE_H = 150;
 
-type Pt = [number, number];
+export type Pt = [number, number];
 
-const n = (v: number) => Math.round(v * 10) / 10;
+export const n = (v: number) => Math.round(v * 10) / 10;
 
 /** Suite pseudo-aléatoire fixe (le même dessin à chaque construction). */
-function alea(graine: number) {
+export function alea(graine: number) {
   let a = graine >>> 0;
   return () => {
     a = (a + 0x6d2b79f5) >>> 0;
@@ -50,7 +50,7 @@ function alea(graine: number) {
 }
 
 /** Une taille : un trait effilé aux deux bouts, de a à b, épais de w au milieu. */
-function taille(x1: number, y1: number, x2: number, y2: number, w: number) {
+export function taille(x1: number, y1: number, x2: number, y2: number, w: number) {
   const dx = x2 - x1;
   const dy = y2 - y1;
   const l = Math.hypot(dx, dy) || 1;
@@ -65,7 +65,7 @@ function taille(x1: number, y1: number, x2: number, y2: number, w: number) {
  * Hachures taillées dans un polygone convexe : traits parallèles (angle en
  * degrés, écart entre deux traits), aux bouts irréguliers comme à la main.
  */
-function hachures(poly: Pt[], angle: number, ecart: number, w: number, graine: number, irreg = 0.3) {
+export function hachures(poly: Pt[], angle: number, ecart: number, w: number, graine: number, irreg = 0.3) {
   const r = alea(graine);
   const a = (angle * Math.PI) / 180;
   const u: Pt = [Math.cos(a), Math.sin(a)];
@@ -100,11 +100,11 @@ function hachures(poly: Pt[], angle: number, ecart: number, w: number, graine: n
 }
 
 /** Un cercle en polygone (pour les hachures dans un disque). */
-const disque = (cx: number, cy: number, rr: number, k = 20): Pt[] =>
+export const disque = (cx: number, cy: number, rr: number, k = 20): Pt[] =>
   Array.from({ length: k }, (_, i) => [cx + rr * Math.cos((i / k) * 2 * Math.PI), cy + rr * Math.sin((i / k) * 2 * Math.PI)]);
 
 /** Des petits points (étoiles lointaines, pas d'éclats) dans une zone, hors d'un disque. */
-function poussiere(nb: number, x0: number, y0: number, x1: number, y1: number, graine: number, eviter?: [number, number, number]) {
+export function poussiere(nb: number, x0: number, y0: number, x1: number, y1: number, graine: number, eviter?: [number, number, number]) {
   const r = alea(graine);
   let d = "";
   let k = 0;
@@ -123,7 +123,7 @@ function poussiere(nb: number, x0: number, y0: number, x1: number, y1: number, g
  * Pierres d'une tour, taillées en clair du côté de la lumière (à gauche) et
  * de plus en plus fines vers l'ombre.
  */
-function maconnerie(x0: number, x1: number, y0: number, y1: number, pasY: number, w: number, graine: number) {
+export function maconnerie(x0: number, x1: number, y0: number, y1: number, pasY: number, w: number, graine: number) {
   const g = alea(graine);
   let d = "";
   for (let y = y0; y < y1; y += pasY) {
@@ -140,7 +140,7 @@ function maconnerie(x0: number, x1: number, y0: number, y1: number, pasY: number
 }
 
 /** Des vagues taillées dans l'eau noire des douves. */
-function vagues(y0: number, y1: number, pas: number, graine: number) {
+export function vagues(y0: number, y1: number, pas: number, graine: number) {
   const g = alea(graine);
   let d = "";
   for (let y = y0; y < y1; y += pas) {
@@ -158,23 +158,23 @@ function vagues(y0: number, y1: number, pas: number, graine: number) {
  * L'encre sur le papier : des bords légèrement irréguliers, comme une vraie
  * impression à la presse (le tracé vectoriel parfait fait « machine »).
  */
-const encre = (id: string, graine: number) =>
+export const encre = (id: string, graine: number) =>
   `<filter id="${id}" x="-80" y="-40" width="400" height="230" filterUnits="userSpaceOnUse"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="${graine}"/><feDisplacementMap in="SourceGraphic" scale="1.1" xChannelSelector="R" yChannelSelector="G"/></filter>`;
 
 /** Trame de points (motif) : couleur, rayon des points, pas, angle. */
-const trame = (id: string, couleur: string, rr: number, pas = 3.2, angle = 45) =>
+export const trame = (id: string, couleur: string, rr: number, pas = 3.2, angle = 45) =>
   `<pattern id="${id}" width="${pas}" height="${pas}" patternUnits="userSpaceOnUse" patternTransform="rotate(${angle})"><circle cx="${pas / 2}" cy="${pas / 2}" r="${rr}" fill="${couleur}"/></pattern>`;
 
-const chemin = (d: string, attrs: string) => `<path d="${d}" ${attrs}/>`;
-const trait = (d: string, couleur: string, w: number) =>
+export const chemin = (d: string, attrs: string) => `<path d="${d}" ${attrs}/>`;
+export const trait = (d: string, couleur: string, w: number) =>
   `<path d="${d}" fill="none" stroke="${couleur}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
 /** Un aplat de couleur, décalé du noir comme un repérage imparfait */
-const aplat = (d: string, couleur: string, dx = 1.1, dy = 0.7) =>
+export const aplat = (d: string, couleur: string, dx = 1.1, dy = 0.7) =>
   `<path d="${d}" fill="${couleur}" transform="translate(${dx} ${dy})"/>`;
 /** Le fond d'une gravure, qui déborde largement du cadrage */
-const fond = (couleur: string) => `<rect x="-220" y="-140" width="680" height="430" fill="${couleur}"/>`;
+export const fond = (couleur: string) => `<rect x="-220" y="-140" width="680" height="430" fill="${couleur}"/>`;
 
-const poly = (pts: Pt[]) => `M${pts.map((p) => `${n(p[0])} ${n(p[1])}`).join("L")}Z`;
+export const poly = (pts: Pt[]) => `M${pts.map((p) => `${n(p[0])} ${n(p[1])}`).join("L")}Z`;
 
 // ======================================================================
 // Les six profils du quiz
@@ -929,7 +929,7 @@ const CONSTELLATIONS: Record<string, Constellation> = {
 };
 
 /** Le décor commun : les tours du château fort, les peupliers, les douves. */
-function horizon(graine: number) {
+export function horizon(graine: number) {
   const peuplier = (x: number, h: number) =>
     `M${x} 128C${x - 5} ${128 - h * 0.45} ${x - 3.4} ${128 - h * 0.8} ${x} ${128 - h}C${x + 3.4} ${128 - h * 0.8} ${x + 5} ${128 - h * 0.45} ${x} 128Z`;
   const nervure = (x: number, h: number) => taille(x - 0.6, 128 - h * 0.12, x - 0.4, 128 - h * 0.78, 1);
@@ -1017,11 +1017,16 @@ function signe(id: string, trace: string, p: string) {
     `<rect x="-220" y="6" width="680" height="16" fill="url(#${p}-b)"/>`,
     `<rect x="-220" y="22" width="680" height="16" fill="url(#${p}-c)"/>`,
     chemin(poussiere(22, -60, -10, 300, 100, id.length * 7 + 3, [186, 46, 34]), `fill="${PAPIER}"`),
+    // Repères pour la couche du jour (scripts/carte.ts) : le ciel, la lune
+    // (remplacée par la vraie phase), le devant du décor, le porte-bonheur
+    "<!--ciel-->",
     // La lune rose, et le symbole du signe
+    "<!--lune-->",
     `<circle cx="187.1" cy="46.7" r="27" fill="${ROSE}"/>`,
     `<g clip-path="url(#${p}-l)"><path d="M194 6L230 6L230 90L176 90Z" fill="url(#${p}-t)"/></g>`,
     `<circle cx="186" cy="46" r="27" fill="none" stroke="${ENCRE}" stroke-width="2.2"/>`,
     `<circle cx="186" cy="46" r="23.4" fill="none" stroke="${ENCRE}" stroke-width=".6"/>`,
+    "<!--/lune-->",
     `<g transform="translate(${n(186 - 24 * s)} ${n(46 - 24 * s)}) scale(${s})">`,
     trait(trace, ENCRE, 5.6),
     trait(trace, PAPIER, 1.4),
@@ -1032,8 +1037,10 @@ function signe(id: string, trace: string, p: string) {
     anneaux,
     amas,
     horizon(id.length * 13 + 5),
+    "<!--devant-->",
     // La lune dans les douves
     chemin(taille(176, 138, 196, 138, 1.6) + taille(180, 144, 192, 144, 1.3) + taille(183, 150, 189, 150, 1), `fill="${ROSE}"`),
+    "<!--pb-->",
   ].join("");
   return { defs, contenu };
 }
@@ -1043,11 +1050,11 @@ function signe(id: string, trace: string, p: string) {
 // ======================================================================
 
 /** Un cœur (pointe en bas), centré en (x, y), de taille k. */
-const coeur = (x: number, y: number, k: number) =>
+export const coeur = (x: number, y: number, k: number) =>
   `M${n(x)} ${n(y + 9 * k)}C${n(x - 14 * k)} ${n(y)} ${n(x - 12 * k)} ${n(y - 11 * k)} ${n(x)} ${n(y - 5 * k)}C${n(x + 12 * k)} ${n(y - 11 * k)} ${n(x + 14 * k)} ${n(y)} ${n(x)} ${n(y + 9 * k)}Z`;
 
 /** Une petite étoile à quatre branches, taillée (éclat de magie). */
-const eclat = (x: number, y: number, r: number) => taille(x - r, y, x + r, y, r * 0.18) + taille(x, y - r, x, y + r, r * 0.18);
+export const eclat = (x: number, y: number, r: number) => taille(x - r, y, x + r, y, r * 0.18) + taille(x, y - r, x, y + r, r * 0.18);
 
 function septDeCoeur(p: string) {
   const defs = trame(`${p}-h`, OR, 0.62, 3, 20) + trame(`${p}-o`, ENCRE, 0.55, 2.8, 30);
@@ -1223,13 +1230,13 @@ const PROFILS: Record<IdProfil, (p: string) => { defs: string; contenu: string }
   gardien,
 };
 
-const enveloppe = (id: string, p: string, alt: string, defs: string, contenu: string) =>
+export const enveloppe = (id: string, p: string, alt: string, defs: string, contenu: string) =>
   `<svg xmlns="http://www.w3.org/2000/svg" class="gravure" data-gravure="${id}" viewBox="0 0 ${GRAVURE_L} ${GRAVURE_H}" preserveAspectRatio="xMidYMid meet" overflow="visible" role="img" aria-label="Gravure : ${alt}"><defs>${defs}${encre(`${p}-r`, id.length)}</defs><g filter="url(#${p}-r)">${contenu}</g></svg>`;
 
 /** La gravure d'un profil du quiz (SVG complet, autonome). */
 export function gravureProfil(id: IdProfil) {
   const { defs, contenu } = PROFILS[id](`gv-${id}`);
-  return enveloppe(id, `gv-${id}`, ALT_PROFILS[id], defs, contenu);
+  return enveloppe(id, `gv-${id}`, defFestivalier(id, 1).alt, defs, contenu);
 }
 
 /**
