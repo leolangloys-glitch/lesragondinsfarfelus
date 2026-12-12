@@ -109,9 +109,28 @@ n°2 pas encore commencée). Tout ce qui suit est provisoire.
   Tomorrowland, sans rien copier). Diagnostic : même modèle de section
   partout, pilules roses, étiquettes mignonnes, puces ✦, icônes dans des
   ronds, arches, Fraunces « livre de contes », petites photos, trop de texte.
-  Maquette « nuit de festival haut de gamme » en cours (accueil après le
-  miroir, Programmation, Billetterie, en-tête, pied de page), à valider avant
-  de l'étendre. Le cabinet garde son style (Léo l'aime).
+  Maquette « nuit de festival haut de gamme » faite (accueil après le
+  miroir, Programmation, Billetterie, en-tête, pied de page) sur la branche
+  **`claude/proposition-style`** (aperçu séparé, page privée « Proposition de
+  style »), **à valider par Léo** avant de l'étendre aux autres pages et de
+  la fusionner ici. Le cabinet garde son style (Léo l'aime).
+- **Maquette « nuit de festival » (12/12/2026, à valider par Léo)** : titres
+  en Archivo étroite (OFL, `public/polices/archivo-etroit.woff2`, capitales
+  serrées, `--font-affiche`), accents en Fraunces italique
+  (`fraunces-italique.woff2`, `--font-accent`, un mot par titre), polices
+  fabriquées par `python3 -I outils/polices-site.py` (depuis les paquets
+  `@fontsource-variable`). Fond noir `--noir` avec le vert en profondeur,
+  rose en néon, traits fins (`--trait`), boutons carrés, photos bord à bord ;
+  plus de pilules, d'arches, de puces ✦ ni d'icônes dans des ronds. Les
+  règles visent `:where(.site-festival)` (classe du `<body>` hors
+  `/cabinet`) : le cabinet garde son style. « Encore à révéler » = barres
+  masquées (`.barre`, pointillés pour les fourchettes) au lieu des arches ;
+  pass d'un jour en billets à talon. Pied de page : grande ligne
+  « 28 — 30 mai 2027 ». Le minifieur fond `animation-timeline` dans le
+  raccourci `animation` : toujours l'écrire dans une règle à part. Pour
+  étendre aux autres pages : une `photo` dans `EnTetePage`, retirer les
+  `var(--font-titre)`, coins arrondis et arches propres à chaque composant,
+  pastilles `a-completer` carrées.
 
 ## Décisions prises
 
