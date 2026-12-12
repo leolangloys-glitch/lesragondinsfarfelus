@@ -109,9 +109,11 @@ n°2 pas encore commencée). Tout ce qui suit est provisoire.
   Tomorrowland, sans rien copier). Diagnostic : même modèle de section
   partout, pilules roses, étiquettes mignonnes, puces ✦, icônes dans des
   ronds, arches, Fraunces « livre de contes », petites photos, trop de texte.
-  Maquette « nuit de festival haut de gamme » en cours (accueil après le
-  miroir, Programmation, Billetterie, en-tête, pied de page), à valider avant
-  de l'étendre. Le cabinet garde son style (Léo l'aime).
+  Maquette « nuit de festival haut de gamme » faite (accueil après le
+  miroir, Programmation, Billetterie, en-tête, pied de page) sur la branche
+  **`claude/proposition-style`** (aperçu séparé, page privée « Proposition de
+  style »), **à valider par Léo** avant de l'étendre aux autres pages et de
+  la fusionner ici. Le cabinet garde son style (Léo l'aime).
 
 ## Décisions prises
 
