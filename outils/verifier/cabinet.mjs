@@ -147,15 +147,22 @@ export async function verifierCabinet({ navigateur, base, rapport }) {
     await visible(page, '[data-partage] [data-partager-lien]').tap();
     await attendre(400);
     const lien = await pressePapiers();
-    r.verifier("quiz : « Envoyer à un ami » copie un lien ?profil=", /\?profil=/.test(lien), lien.slice(0, 90));
-    if (/\?profil=/.test(lien)) {
+    // depuis les 72 cartes (12/12/2026) : ?carte=<famille>-<n°>-<finition et tirage>
+    // (la carte exacte) ; les anciens liens ?profil= restent lus par la page
+    r.verifier("quiz : « Envoyer à un ami » copie un lien ?carte=", /\?carte=[a-z]+-\d\d-[a-z]\d+/.test(lien), lien.slice(0, 120));
+    if (/\?carte=/.test(lien)) {
       // le texte copié contient une phrase et le lien : on ne garde que le lien
-      const adresse = lien.match(/https?:\/\/\S+\?profil=[^\s»"]+/)[0];
+      const adresse = lien.match(/https?:\/\/\S+\?carte=[^\s»"]+/)[0];
       await page.goto(adresse.replace(/^https?:\/\/[^/]+/, base), { waitUntil: "load" });
       await attendre(600);
       const ami = await page.evaluate(() => !document.querySelector("[data-ami]")?.hidden && document.querySelector("[data-ami-nom]")?.textContent.trim());
-      r.verifier("quiz : le lien d'un ami affiche son profil", !!ami, String(ami));
+      r.verifier("quiz : le lien d'un ami affiche sa carte", !!ami, String(ami));
     }
+    // un ancien lien ?profil= (avant les 72 cartes) mène toujours à une carte
+    await page.goto(`${base}/cabinet/quel-festivalier-es-tu/?profil=noctambule`, { waitUntil: "load" });
+    await attendre(600);
+    const ancien = await page.evaluate(() => !document.querySelector("[data-ami]")?.hidden && document.querySelector("[data-ami-nom]")?.textContent.trim());
+    r.verifier("quiz : un ancien lien ?profil= affiche encore une carte", !!ancien, String(ancien));
   });
 
   // ---------- Quiz : entre amis ----------
