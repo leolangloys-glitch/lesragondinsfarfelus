@@ -655,7 +655,7 @@ export async function preparerCarte(ctx: CanvasRenderingContext2D, c: Carte, lar
       ctx.translate(lx, ly);
       ctx.rotate(Math.PI / 4);
       if (i < c.rarete.niveau) {
-        ctx.fillStyle = OR;
+        ctx.fillStyle = doree ? "#7a5418" : OR;
         ctx.fillRect(-1.25 * u, -1.25 * u, 2.5 * u, 2.5 * u);
       }
       ctx.lineWidth = 0.4 * u;

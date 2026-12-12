@@ -615,6 +615,11 @@ const police = `@font-face{font-family:"Fraunces Italique";font-style:italic;fon
     color: #5c4115;
   }
 
+  /* Sur le papier doré, les losanges gagnés passent au bronze (sinon on ne les voit plus) */
+  .lame[data-finition="doree"] .lame__losanges {
+    --or: #7a5418;
+  }
+
   .lame[data-finition="doree"] .lame__vernis {
     box-shadow:
       inset 0 0 0 1cqw var(--or),
