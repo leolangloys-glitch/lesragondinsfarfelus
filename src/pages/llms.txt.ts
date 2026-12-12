@@ -49,7 +49,7 @@ La 1re édition a eu lieu les 30 et 31 mai 2026 au Domaine de Briquemault : conc
 
 Avant le festival, le site propose un cabinet de curiosités : six expériences gratuites à vivre sur téléphone ou ordinateur, sans application ni compte (rien n'est envoyé : la progression reste dans le navigateur). ${SITE}/cabinet/
 ${curiosites.map((c) => `- [${c.nom}](${SITE}/cabinet/${c.slug}/) : ${c.description}`).join("\n")}
-- [Ma collection](${SITE}/cabinet/collection/) : l'album des ${TOTAL_CARTES} cartes à collectionner gagnées dans le cabinet (6 festivaliers du quiz, 12 arcanes du zodiaque de la boule de cristal, la carte du tour de cartes et une carte légendaire cachée dans le tiroir secret), gardé dans le navigateur et partageable en image.
+- [Ma collection](${SITE}/cabinet/collection/) : l'album des ${TOTAL_CARTES} cartes à collectionner gagnées dans le cabinet (72 festivaliers du quiz, en six familles de douze : les réponses choisissent la famille, la carte est tirée au sort, de commune à introuvable, en finition normale, brillante, holographique ou dorée ; 12 arcanes du zodiaque de la boule de cristal, dont la carte du jour change chaque jour avec la vraie phase de la lune, un décor du ciel et le porte-bonheur du jour ; la carte du tour de cartes et une carte légendaire cachée dans le tiroir secret), gardé dans le navigateur et partageable en image.
 
 Les résultats du quiz, de l'horoscope et du tour de cartes prennent la forme de cartes à collectionner, à partager en story. Quand on a découvert les six curiosités, un tiroir secret s'ouvre : il offre la carte légendaire et un fond d'écran de téléphone aux couleurs du festival.
 

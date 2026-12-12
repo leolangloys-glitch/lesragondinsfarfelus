@@ -588,11 +588,13 @@ export function demarrer() {
   ecouter(document, "pointerdown", vitrine);
   ecouter(document, "click", vitrine);
 
-  // Une carte gagnée : le carillon attend que la carte se retourne (1,3 s au plus)
+  // Une carte gagnée : le carillon attend que la carte se retourne (1,3 s au plus).
+  // Une carte en finition dorée (même déjà dans l'album) : l'arpège doré.
   ecouter(window, "cabinet:carte", (e) => {
-    const d = (e as CustomEvent<{ id: string; nouvelle: boolean }>).detail;
-    if (!d?.nouvelle) return;
-    const son: NomSon = d.id === "secret-passe-miroir" ? "legendaire" : "carillon";
+    const d = (e as CustomEvent<{ id: string; nouvelle: boolean; finition?: string | null }>).detail;
+    const doree = d?.finition === "doree";
+    if (!d?.nouvelle && !doree) return;
+    const son: NomSon = d.id === "secret-passe-miroir" || doree ? "legendaire" : "carillon";
     if (carteAttendue) clearTimeout(carteAttendue.minuterie);
     carteAttendue = {
       son,

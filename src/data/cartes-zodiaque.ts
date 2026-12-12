@@ -1,11 +1,19 @@
 // Les cartes « Arcanes du zodiaque » : l'horoscope du jour de la boule de
 // cristal en carte à collectionner (modèle commun et carte du quiz : cartes.ts).
+// La carte change chaque jour (à minuit, heure de Paris) : sur la gravure du
+// signe, la vraie phase de la lune, un décor du ciel, le porte-bonheur du
+// jour dans un médaillon et une finition (data/carte-du-jour.ts).
 
 import type { Carte } from "./cartes";
 import { signes, type Horoscope, type IdSigne } from "./horoscope";
+import { CIELS_DU_JOUR, coucheDuJour, finitionDuJour, nomPhase, type IdCiel } from "./carte-du-jour";
 
 export const altSigne = (de: string) =>
   `la constellation ${de} au-dessus des tours du château fort, et le symbole du signe sur une lune rose`;
+
+/** La gravure du jour : la même, avec la lune, le ciel et le porte-bonheur du jour */
+const altDuJour = (de: string, lune: number, ciel: string, porteBonheur: string) =>
+  `la constellation ${de} au-dessus des tours du château fort, le symbole du signe sur la lune (${nomPhase(lune)}), ${CIELS_DU_JOUR[ciel as IdCiel]} et, dans un médaillon, le porte-bonheur du jour : ${porteBonheur}`;
 
 const ELEMENTS_NOMS = { feu: "Feu", terre: "Terre", air: "Air", eau: "Eau" };
 
@@ -34,9 +42,10 @@ export function carteSigne(h: Horoscope): Carte {
   const s = h.signe;
   const rang = signes.indexOf(s);
   const element = ELEMENTS[s.id];
+  const jour = coucheDuJour(h.numero, rang, h.porteBonheur);
   return {
     gravure: s.id,
-    alt: altSigne(s.de),
+    alt: altDuJour(s.de, jour.lune, jour.ciel, h.porteBonheur.replace(/\u00a0/g, " ")),
     serie: "Arcanes du zodiaque",
     symboleSerie: "boule",
     numero: ROMAINS[rang],
@@ -52,5 +61,7 @@ export function carteSigne(h: Horoscope): Carte {
     rarete: { nom: "Arcane", niveau: 1 },
     pied: s.periode,
     verso: "Arcanes du zodiaque",
+    finition: finitionDuJour(h.numero, rang, h.moment === "festival"),
+    jour,
   };
 }

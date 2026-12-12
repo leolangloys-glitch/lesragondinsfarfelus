@@ -1,6 +1,13 @@
 // Le miroir de poche : « Quel festivalier es-tu ? ». Seul ou entre amis (on se
 // passe le téléphone), puis un portrait et une image à partager en story.
 // Les réponses et les prénoms restent dans la page : rien n'est envoyé.
+//
+// Les réponses décident de la famille (six profils) ; la carte est ensuite
+// tirée au sort parmi les douze de la famille (data/festivaliers.ts), en
+// évitant celles déjà dans l'album, avec une finition et un numéro de tirage.
+// Entre amis, jamais deux fois la même carte dans la bande. Le lien
+// « Défier un ami » (?carte=…) montre exactement la carte tirée ; les anciens
+// liens ?profil=… montrent la n° 1 de la famille.
 
 import { attendre, compter, decouvertes, marquerDecouverte, moinsDAnimations, partagerImage } from "./cabinet";
 import {
@@ -13,10 +20,9 @@ import {
   type IdProfil,
   type Profil,
 } from "../data/quiz";
-import { carteFestivalier } from "../data/festivaliers";
-const carteProfil = (id: IdProfil, prenom?: string) => carteFestivalier({ famille: id, numero: 1, finition: "normale" }, prenom);
-import { idCarteProfil } from "../data/collection";
-import { obtenirCarte } from "./collection";
+import { NOMS_FINITIONS, type Carte } from "../data/cartes";
+import { carteFestivalier, codeCarte, idCarteFestivalier, lireCodeCarte, tirerFestivalier, type Tirage } from "../data/festivaliers";
+import { numerosPossedes, obtenirCarte } from "./collection";
 import { enJpeg, espacement, fondCarte, H, L, lignesEquilibrees, logo, piedCarte, surtitre, TEXTE, TITRE, toileStory } from "./cabinet-story";
 import { chargerPolicesCarte, preparerCarte, remplirCarte, retourner, urlGravure } from "./carte";
 
@@ -24,6 +30,22 @@ const SLUG = "quel-festivalier-es-tu";
 const MAX_JOUEURS = 6;
 
 type Joueur = { nom: string; reponses: number[] };
+
+/** « L'Oiseau de nuit », « La Lune en hamac » */
+const nomCarte = (c: Carte) => `${c.article}${c.article.endsWith("'") ? "" : " "}${c.nom}`;
+/** « l'Oiseau de nuit », « la Lune en hamac » (dans une phrase) */
+const nomDansPhrase = (c: Carte) => nomCarte(c).replace(/^\S/, (l) => l.toLowerCase());
+const enFinition = (t: Tirage) => (t.finition === "normale" ? "" : `, finition ${NOMS_FINITIONS[t.finition]}`);
+
+/** Les cartes de la bande : une par personne, tirée dans sa famille, jamais deux fois la même */
+function tirerCartes(familles: IdProfil[]) {
+  const tirages: Tirage[] = [];
+  for (const famille of familles) {
+    const exclues = tirages.filter((t) => t.famille === famille).map((t) => t.numero);
+    tirages.push(tirerFestivalier(famille, { possedees: numerosPossedes(famille), exclues }));
+  }
+  return tirages;
+}
 
 export function demarrerQuiz() {
   const racine = document.querySelector<HTMLElement>("[data-quiz]");
@@ -60,12 +82,20 @@ export function demarrerQuiz() {
     }
   };
 
-  // ---------- Lien d'un ami (?profil=…) ----------
-  const profilAmi = new URLSearchParams(location.search).get("profil") as IdProfil | null;
-  if (profilAmi && profilAmi in profils) {
-    const p = profils[profilAmi];
-    $("[data-ami-nom]").textContent = nomComplet(p);
-    $<HTMLImageElement>("[data-ami-gravure]").src = urlGravure(profilAmi);
+  // ---------- Lien d'un ami (?carte=… ; anciens liens ?profil=…) ----------
+  const params = new URLSearchParams(location.search);
+  const ancienProfil = params.get("profil") as IdProfil | null;
+  const tirageAmi: Tirage | null =
+    lireCodeCarte(params.get("carte")) ??
+    (ancienProfil && ancienProfil in profils ? { famille: ancienProfil, numero: 1, finition: "normale" } : null);
+  if (tirageAmi) {
+    const c = carteFestivalier(tirageAmi);
+    const exacte = Boolean(tirageAmi.tirage);
+    $("[data-ami-avant]").textContent = exacte ? "Votre ami a tiré la carte" : "Votre ami est";
+    $("[data-ami-nom]").textContent = exacte ? nomCarte(c) : nomComplet(profils[tirageAmi.famille]);
+    $("[data-ami-detail]").textContent = exacte ? ` (${c.nomFamille}${enFinition(tirageAmi)})` : "";
+    $<HTMLImageElement>("[data-ami-gravure]").src = urlGravure(c.gravure);
+    remplirCarte($("[data-ami-carte] [data-carte]"), c);
     $("[data-ami]").hidden = false;
     $("[data-libelle-solo]").textContent = "Faire le quiz";
   }
@@ -231,14 +261,15 @@ export function demarrerQuiz() {
     const texte = $(".revelation__texte");
     texte.textContent = mode === "groupe" ? "Le miroir se trouble… il vous regarde tous. Ça risque d'être long." : "Le miroir se trouble… il réfléchit (c'est son métier).";
     const resultats = joueurs.map((j) => profilGagnant(j.reponses));
+    const tirages = tirerCartes(resultats);
     // L'image se prépare pendant que le miroir se trouble
-    const preparation = mode === "groupe" ? preparerImageGroupe(resultats) : preparerImageSolo(resultats[0]);
+    const preparation = mode === "groupe" ? preparerImageGroupe(resultats, tirages) : preparerImageSolo(tirages[0]);
     await attendre(1900);
     $("[data-libelle-image]").textContent = mode === "groupe" ? "Partager nos cartes" : "Partager ma carte";
-    if (mode === "groupe") montrerBande(resultats);
-    else montrerPortrait(resultats[0]);
+    if (mode === "groupe") montrerBande(tirages);
+    else montrerPortrait(tirages[0]);
     // Les cartes rejoignent l'album (entre amis : toutes celles distribuées sur ce téléphone)
-    [...new Set(resultats)].forEach((id) => obtenirCarte(idCarteProfil(id), carteProfil(id)));
+    tirages.forEach((t) => obtenirCarte(idCarteFestivalier(t.famille, t.numero), carteFestivalier(t)));
     marquerDecouverte(SLUG);
     compter(`quiz-${mode === "groupe" ? "bande" : resultats[0]}`);
     try {
@@ -248,15 +279,18 @@ export function demarrerQuiz() {
     }
   };
 
-  const montrerPortrait = (id: IdProfil) => {
+  const montrerPortrait = (t: Tirage) => {
+    const id = t.famille;
     const p = profils[id];
+    $("[data-resultat-sur]").textContent =
+      t.numero === 1 ? "Le miroir a parlé : vous êtes" : `Le miroir a parlé : vous êtes ${nomComplet(p)}. Votre carte :`;
     $("[data-resultat-texte]").textContent = p.texte;
     $("[data-resultat-pourquoi]").textContent = p.pourquoi;
     $("[data-resultat-jour]").textContent = p.jour;
     $("[data-resultat-allie]").textContent = nomComplet(profils[p.allie]);
     const carte = $("[data-resultat-carte] [data-carte]");
-    remplirCarte(carte, carteProfil(id));
-    lienPartage = `${location.origin}${location.pathname}?profil=${id}`;
+    remplirCarte(carte, carteFestivalier(t));
+    lienPartage = `${location.origin}${location.pathname}?carte=${codeCarte(t)}`;
     carte.dataset.face = "verso";
     afficher("resultat");
     void retourner(carte, 260);
@@ -278,8 +312,8 @@ export function demarrerQuiz() {
     };
   };
 
-  const montrerBande = (resultats: IdProfil[]) => {
-    const a = analyseBande(resultats);
+  const montrerBande = (tirages: Tirage[]) => {
+    const a = analyseBande(tirages.map((t) => t.famille));
     $("[data-bande-nom]").textContent = a.nom.charAt(0).toUpperCase() + a.nom.slice(1);
     $("[data-bande-texte]").textContent = a.texte;
     $("[data-bande-jour]").textContent = a.jour;
@@ -291,7 +325,7 @@ export function demarrerQuiz() {
         const li = gabaritCarte!.content.firstElementChild!.cloneNode(true) as HTMLElement;
         li.querySelector("[data-prenom]")!.textContent = j.nom;
         const carte = li.querySelector<HTMLElement>("[data-carte]")!;
-        remplirCarte(carte, carteProfil(resultats[i], j.nom));
+        remplirCarte(carte, carteFestivalier(tirages[i], j.nom));
         carte.dataset.face = "verso";
         cartes.push(carte);
         return li;
@@ -310,27 +344,32 @@ export function demarrerQuiz() {
     apercu.src = urlApercu;
   };
 
-  const preparerImageSolo = async (id: IdProfil) => {
+  const preparerImageSolo = async (t: Tirage) => {
     image = null;
     apercu.removeAttribute("src");
-    const p = profils[id];
-    apercu.alt = `Aperçu de l'image à partager : ${nomTitre(p)}`;
-    const blob = await dessinerSolo(id);
+    const p = profils[t.famille];
+    const c = carteFestivalier(t);
+    apercu.alt = `Aperçu de l'image à partager : ${t.numero === 1 ? nomTitre(p) : nomCarte(c)}`;
+    const blob = await dessinerSolo(t);
+    const fin = t.finition === "normale" ? "" : ` (finition ${NOMS_FINITIONS[t.finition]})`;
     image = {
       blob,
-      nom: `ragondins-farfelus-${id}.jpg`,
-      texte: `Le miroir a parlé : je suis ${nomComplet(p)}. Et toi, quel festivalier es-tu ?`,
+      nom: `ragondins-farfelus-${codeCarte(t)}.jpg`,
+      texte:
+        t.numero === 1
+          ? `Le miroir a parlé : je suis ${nomComplet(p)}${fin}. Et toi, quel festivalier es-tu ?`
+          : `Le miroir a parlé : je suis ${nomComplet(p)}, et ma carte, c'est ${nomDansPhrase(c)}${fin}. Et toi, quel festivalier es-tu ?`,
     };
     majApercu(blob);
   };
 
-  const preparerImageGroupe = async (resultats: IdProfil[]) => {
+  const preparerImageGroupe = async (resultats: IdProfil[], tirages: Tirage[]) => {
     image = null;
     apercu.removeAttribute("src");
     const a = analyseBande(resultats);
     apercu.alt = `Aperçu de l'image à partager : ${a.nom}`;
     const blob = await dessinerBande(
-      joueurs.map((j, i) => ({ nom: j.nom, profil: resultats[i] })),
+      joueurs.map((j, i) => ({ nom: j.nom, tirage: tirages[i] })),
       a.nom,
       a.jour,
     );
@@ -397,10 +436,10 @@ export function demarrerQuiz() {
 // posée à la main, sur le fond étoilé et le damier de la graphiste.
 // ======================================================================
 
-async function dessinerSolo(id: IdProfil): Promise<Blob> {
+async function dessinerSolo(t: Tirage): Promise<Blob> {
   const { toile, ctx } = toileStory();
   await chargerPolicesCarte();
-  const [, , dessiner] = await Promise.all([fondCarte(ctx), Promise.resolve(), preparerCarte(ctx, carteProfil(id), 720)]);
+  const [, , dessiner] = await Promise.all([fondCarte(ctx), Promise.resolve(), preparerCarte(ctx, carteFestivalier(t), 720)]);
   await logo(ctx, 84, 480);
   surtitre(ctx, "Le miroir de poche m'a donné ma carte", 478);
   dessiner(L / 2, 1060, -0.042);
@@ -408,7 +447,7 @@ async function dessinerSolo(id: IdProfil): Promise<Blob> {
   return enJpeg(toile);
 }
 
-async function dessinerBande(membres: { nom: string; profil: IdProfil }[], nomBande: string, jour: string): Promise<Blob> {
+async function dessinerBande(membres: { nom: string; tirage: Tirage }[], nomBande: string, jour: string): Promise<Blob> {
   const { toile, ctx } = toileStory();
   await chargerPolicesCarte();
   const n = membres.length;
@@ -417,7 +456,7 @@ async function dessinerBande(membres: { nom: string; profil: IdProfil }[], nomBa
   const largeur = n <= 2 ? 450 : n === 3 ? 380 : 330;
   const [, dessins] = await Promise.all([
     fondCarte(ctx),
-    Promise.all(membres.map((m) => preparerCarte(ctx, carteProfil(m.profil, m.nom), largeur))),
+    Promise.all(membres.map((m) => preparerCarte(ctx, carteFestivalier(m.tirage, m.nom), largeur))),
   ]);
   await logo(ctx, 70, 360);
 

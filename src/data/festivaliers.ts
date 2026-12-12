@@ -11,19 +11,11 @@
 
 import { ordreProfils, profils, type IdProfil } from "./quiz";
 import { PIED, type Carte, type IdFinition } from "./cartes";
+import { CARTES_PAR_FAMILLE, NOMS_FAMILLES, idCarteFestivalier } from "./collection";
 
-export const TAILLE_FAMILLE = 12;
+export const TAILLE_FAMILLE = CARTES_PAR_FAMILLE;
 export const TOTAL_FESTIVALIERS = ordreProfils.length * TAILLE_FAMILLE;
-
-/** Les familles, au pluriel (« Famille : Noctambules ») */
-export const NOMS_FAMILLES: Record<IdProfil, string> = {
-  noctambule: "Noctambules",
-  illusionniste: "Illusionnistes",
-  rockeur: "Rockeurs",
-  costume: "Costumés",
-  explorateur: "Explorateurs",
-  gardien: "Gardiens",
-};
+export { NOMS_FAMILLES, idCarteFestivalier };
 
 /** Le symbole de la pastille (musique, magie, nature) */
 export const SYMBOLES_FAMILLES: Record<IdProfil, "musique" | "magie" | "nature"> = {
@@ -947,9 +939,6 @@ export function defFestivalier(famille: IdProfil, numero: number): Def {
 
 /** Le fichier de la gravure : l'ancienne pour la n° 1, « noctambule-07 » ensuite */
 export const gravureFestivalier = (famille: IdProfil, numero: number) => (numero === 1 ? famille : `${famille}-${deux(numero)}`);
-
-/** Identifiant dans l'album */
-export const idCarteFestivalier = (famille: IdProfil, numero: number) => `profil-${famille}-${deux(numero)}`;
 
 /** Le numéro de la carte dans la collection (1 à 72) */
 export const rangCollection = (famille: IdProfil, numero: number) => ordreProfils.indexOf(famille) * TAILLE_FAMILLE + numero;

@@ -6,14 +6,21 @@
 // (scripts/carte.ts). Tout le texte est du vrai texte HTML.
 //
 // Sans `carte`, la carte est vide : le script la remplit (remplirCarte).
-import type { Carte } from "../../../data/cartes";
+//
+// Finitions (data-finition) : normale, brillante (un reflet blanc glisse sur
+// la gravure), holographique (pellicule irisée sur la gravure et le bandeau),
+// dorée (papier doré, filet d'or autour de la gravure). Nommées dans la
+// légende (« Finition holographique »), effacées en contraste élevé, figées
+// avec « réduire les animations ». Rareté : 0 à 4 losanges dorés (le
+// quatrième n'apparaît que pour « Introuvable »).
+import { NOMS_FINITIONS, type Carte } from "../../../data/cartes";
 import { CADRE, totalLu, traceSymbole } from "./symboles";
 import italique from "@fontsource-variable/fraunces/files/fraunces-latin-wght-italic.woff2?url";
 
 interface Props {
   carte?: Carte;
   /** Balise du nom de la carte */
-  titre?: "h2" | "h3" | "p";
+  titre?: "h2" | "h3" | "h4" | "p";
   /** Le nom reçoit le focus quand la carte apparaît (data-focus) */
   focus?: boolean;
   /** Identifiant du nom (pour aria-labelledby) */
@@ -25,12 +32,13 @@ interface Props {
 
 const { carte: c, titre: Titre = "h2", focus = false, id, avant, class: classe = "" } = Astro.props;
 const points = (note: number) => Array.from({ length: 5 }, (_, i) => i < note);
+const legende = c?.finition ? `Finition ${NOMS_FINITIONS[c.finition]}` : "Gravure du cabinet";
 // La police italique n'est chargée que si une carte s'affiche (phrase du bas).
 const police = `@font-face{font-family:"Fraunces Italique";font-style:italic;font-weight:100 900;font-display:swap;src:url(${italique}) format("woff2")}`;
 ---
 
 <style is:inline set:html={police}></style>
-<div class:list={["lame", classe]} data-carte data-face="recto" data-rarete={c?.rarete.niveau ?? 1}>
+<div class:list={["lame", classe]} data-carte data-face="recto" data-rarete={c?.rarete.niveau ?? 1} data-finition={c?.finition}>
   <div class="lame__tranche">
     <div class="lame__recto">
       <svg class="lame__cadre" viewBox="0 0 500 700" aria-hidden="true" focusable="false">
@@ -61,9 +69,10 @@ const police = `@font-face{font-family:"Fraunces Italique";font-style:italic;fon
 
       <div class="lame__fenetre">
         <img data-c="gravure" src={c ? `/cabinet/gravures/${c.gravure}.svg` : undefined} alt={c ? `Gravure : ${c.alt}` : ""} width="240" height="150" decoding="async" />
+        <span class="lame__vernis" aria-hidden="true"><span></span></span>
       </div>
       <p class="lame__legende">
-        <span>Gravure du cabinet<span class="sr-only">. </span></span>
+        <span><span data-c="legende">{legende}</span><span class="sr-only">. </span></span>
         <span><span data-c="libelle-famille">{c?.libelleFamille ?? "Famille"}</span>&nbsp;: <span data-c="famille">{c?.nomFamille}</span></span>
       </p>
 
@@ -91,7 +100,7 @@ const police = `@font-face{font-family:"Fraunces Italique";font-style:italic;fon
         <span class="lame__mentions"><span data-c="pied">{c?.pied}</span><span class="sr-only">, </span><span>lesragondinsfarfelus.com</span></span>
         <span class="lame__rarete">
           <span class="sr-only">. Rareté : </span>
-          <span class="lame__losanges" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="lame__losanges" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
           <span data-c="rarete">{c?.rarete.nom}</span>
           <span class="lame__total" data-c="total" aria-hidden="true">{c?.total}</span>
           <span class="sr-only" data-c="total-lu">{c ? totalLu(c.total) : ""}</span>
@@ -495,21 +504,133 @@ const police = `@font-face{font-family:"Fraunces Italique";font-style:italic;fon
     mix-blend-mode: soft-light;
   }
 
+  /* Le quatrième losange : seulement pour les cartes « Introuvable » */
+  .lame__losanges i:nth-child(4) {
+    display: none;
+  }
+
+  .lame[data-rarete="4"] .lame__losanges i:nth-child(4) {
+    display: block;
+  }
+
   .lame[data-rarete="1"] .lame__losanges i:nth-child(-n + 1),
   .lame[data-rarete="2"] .lame__losanges i:nth-child(-n + 2),
-  .lame[data-rarete="3"] .lame__losanges i {
+  .lame[data-rarete="3"] .lame__losanges i,
+  .lame[data-rarete="4"] .lame__losanges i {
     background: var(--or);
   }
 
   .lame[data-rarete="1"] .lame__losanges i:nth-child(-n + 1)::after,
   .lame[data-rarete="2"] .lame__losanges i:nth-child(-n + 2)::after,
-  .lame[data-rarete="3"] .lame__losanges i::after {
+  .lame[data-rarete="3"] .lame__losanges i::after,
+  .lame[data-rarete="4"] .lame__losanges i::after {
     opacity: 1;
   }
 
   .lame__total {
     font-weight: 600;
     letter-spacing: 0.04em;
+  }
+
+  /* --- Les finitions : un vernis sur la gravure --- */
+  .lame__vernis {
+    position: absolute;
+    inset: 0;
+    display: none;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .lame__vernis > span {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 260%;
+    transform: translate3d(calc(var(--rx) * -61.5%), 0, 0);
+    transition: transform 0.25s linear;
+  }
+
+  .lame[data-finition="brillante"] .lame__vernis,
+  .lame[data-finition="holographique"] .lame__vernis,
+  .lame[data-finition="doree"] .lame__vernis {
+    display: block;
+  }
+
+  /* Brillante : deux reflets blancs, comme une carte vernie sous la lampe */
+  .lame[data-finition="brillante"] .lame__vernis {
+    mix-blend-mode: screen;
+  }
+
+  .lame[data-finition="brillante"] .lame__vernis > span {
+    background: linear-gradient(
+      112deg,
+      transparent 24%,
+      rgba(255, 255, 255, 0.55) 31%,
+      rgba(255, 255, 255, 0.16) 35%,
+      transparent 39%,
+      transparent 43%,
+      rgba(255, 255, 255, 0.4) 45%,
+      transparent 48%
+    );
+  }
+
+  /* Holographique : une pellicule irisée en bandes, qui suit la lumière */
+  .lame[data-finition="holographique"] .lame__vernis {
+    mix-blend-mode: overlay;
+  }
+
+  .lame[data-finition="holographique"] .lame__vernis > span {
+    background:
+      repeating-linear-gradient(112deg, transparent 0 0.7cqw, rgba(255, 255, 255, 0.5) 0.9cqw, transparent 1.1cqw 2.2cqw),
+      repeating-linear-gradient(
+        112deg,
+        #ff7fc0 0,
+        #ffe08a 6cqw,
+        #8affd8 12cqw,
+        #9ab8ff 18cqw,
+        #d79cff 24cqw,
+        #ff7fc0 30cqw
+      );
+    opacity: 0.85;
+  }
+
+  .lame[data-finition="holographique"] .lame__holo > span {
+    opacity: 0.9;
+  }
+
+  /* Dorée : papier doré, filet d'or et reflet chaud sur la gravure */
+  .lame[data-finition="doree"] .lame__recto {
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .32 0 0 0 0 .25 0 0 0 0 .14 0 0 0 .14 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23g)'/%3E%3C/svg%3E"),
+      linear-gradient(
+        125deg,
+        #f6e3a8 0%,
+        #e5c47f 28%,
+        #fbefc4 46%,
+        #dcb56e 64%,
+        #f3dc9c 100%
+      );
+  }
+
+  .lame[data-finition="doree"] .lame__cadre {
+    color: #5c4115;
+  }
+
+  .lame[data-finition="doree"] .lame__vernis {
+    box-shadow:
+      inset 0 0 0 1cqw var(--or),
+      inset 0 0 0 1.3cqw var(--encre);
+  }
+
+  .lame[data-finition="doree"] .lame__vernis > span {
+    mix-blend-mode: soft-light;
+    background: linear-gradient(
+      112deg,
+      transparent 22%,
+      rgba(255, 214, 120, 0.9) 32%,
+      rgba(255, 246, 216, 0.95) 37%,
+      rgba(255, 214, 120, 0.9) 42%,
+      transparent 52%
+    );
   }
 
   /* --- Le verso : damier vert et crème, médaillon au logo --- */
@@ -647,14 +768,25 @@ const police = `@font-face{font-family:"Fraunces Italique";font-style:italic;fon
     .lame .lame__points i.plein,
     .lame[data-rarete="1"] .lame__losanges i:nth-child(-n + 1),
     .lame[data-rarete="2"] .lame__losanges i:nth-child(-n + 2),
-    .lame[data-rarete="3"] .lame__losanges i {
+    .lame[data-rarete="3"] .lame__losanges i,
+    .lame[data-rarete="4"] .lame__losanges i {
       background: CanvasText;
+    }
+
+    /* Les vernis sont des effets de couleur : effacés (la finition reste écrite) */
+    .lame .lame__vernis {
+      display: none;
+    }
+
+    .lame[data-finition="doree"] .lame__recto {
+      background: Canvas;
     }
   }
 
   /* --- Sur un écran tactile, sans souris : le reflet glisse tout seul --- */
   @media (hover: none) {
     .lame__holo > span,
+    .lame__vernis > span,
     .lame__losanges i::after {
       transition: none;
       animation: carte-reflet 7s ease-in-out infinite alternate;
@@ -676,6 +808,7 @@ const police = `@font-face{font-family:"Fraunces Italique";font-style:italic;fon
     }
 
     .lame__holo > span,
+    .lame__vernis > span,
     .lame__losanges i::after {
       transition: none;
       animation: none;
