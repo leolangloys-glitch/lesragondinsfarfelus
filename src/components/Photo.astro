@@ -1,0 +1,36 @@
+---
+// Une photo de /medias/ en versions allégées : AVIF pour les navigateurs qui
+// le lisent (presque tous), WebP sinon. Le navigateur prend la plus petite
+// version suffisante pour la taille affichée (`sizes`).
+// <picture> est en `display: contents` (global.css) : la mise en page et les
+// styles de la page s'appliquent à l'<img> comme avant. Les attributs en plus
+// (class, style, loading, fetchpriority, data-…) vont sur l'<img>.
+// Une image hors /medias/ (logo de partenaire, visuel de la graphiste) est
+// rendue telle quelle.
+import type { HTMLAttributes } from "astro/types";
+import { srcsetPhoto, vignette, type LargeurVignette } from "../lib/medias";
+
+interface Props extends Omit<HTMLAttributes<"img">, "src" | "srcset"> {
+  src: string;
+  /** largeur de la version donnée aux navigateurs qui ignorent srcset */
+  largeur?: LargeurVignette;
+  largeurs?: LargeurVignette[];
+  sizes: string;
+  alt: string;
+}
+
+const { src, largeur = 960, largeurs = [480, 720, 960], sizes, ...img } = Astro.props;
+const webp = srcsetPhoto(src, largeurs, "webp");
+const avif = srcsetPhoto(src, largeurs, "avif");
+---
+
+{
+  avif ? (
+    <picture class="photo">
+      <source type="image/avif" srcset={avif} sizes={sizes} />
+      <img src={vignette(src, largeur)} srcset={webp} sizes={sizes} {...img} />
+    </picture>
+  ) : (
+    <img src={src} {...img} />
+  )
+}

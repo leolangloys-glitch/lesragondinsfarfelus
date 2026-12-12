@@ -2,7 +2,7 @@
 import Base from "../layouts/Base.astro";
 import EnTetePage from "../components/EnTetePage.astro";
 import { festival, liensExternes, lieuSchema, SITE } from "../data/site";
-import { srcsetPhoto, vignette } from "../lib/medias";
+import Photo from "../components/Photo.astro";
 
 // Les lieux du domaine (photos : Domaine de Briquemault, reprises de son site
 // à la demande de l'équipe, novembre 2026). Textes écrits pour le festival.
@@ -105,9 +105,10 @@ const schemaDomaine = {
   </EnTetePage>
 
   <figure class="panorama">
-    <img
-      src={vignette("/medias/domaine/panorama.webp", 1600)}
-      srcset={srcsetPhoto("/medias/domaine/panorama.webp", [480, 720, 960, 1600])}
+    <Photo
+      src="/medias/domaine/panorama.webp"
+      largeur={1600}
+      largeurs={[480, 720, 960, 1600]}
       sizes="100vw"
       alt="Vue d'ensemble du domaine : la prairie, le manoir et ses dépendances sous les arbres"
       width="2000"
@@ -122,9 +123,8 @@ const schemaDomaine = {
         <span class="surtitre">Huit siècles d'histoire</span>
         <h2 id="titre-histoire">Une forteresse devenue terre de fête</h2>
         <figure class="histoire__photo">
-          <img
-            src={vignette("/medias/domaine/forteresse-jour.webp", 960)}
-            srcset={srcsetPhoto("/medias/domaine/forteresse-jour.webp")}
+          <Photo
+            src="/medias/domaine/forteresse-jour.webp"
             sizes="(max-width: 24rem) 92vw, 352px"
             alt="Les deux tours rondes du château fort se reflètent dans les douves"
             width="900"
@@ -176,9 +176,8 @@ const schemaDomaine = {
         {
           lieux.map((l) => (
             <li class:list={["lieu", { "lieu--nouveau": l.nouveau }]}>
-              <img
-                src={vignette(l.photo, 960)}
-                srcset={srcsetPhoto(l.photo)}
+              <Photo
+                src={l.photo}
                 sizes={l.nouveau ? "(max-width: 48rem) 92vw, 680px" : "(max-width: 36rem) 92vw, 300px"}
                 alt={l.alt}
                 loading="lazy"

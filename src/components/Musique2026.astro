@@ -8,7 +8,7 @@
 // personne ne pense que la programmation sera la même.
 import Phototheque from "./Phototheque.astro";
 import souvenirs from "../data/souvenirs.json";
-import { srcsetPhoto, vignette } from "../lib/medias";
+import Photo from "./Photo.astro";
 
 const musique: {
   parrain?: string;
@@ -71,9 +71,9 @@ const photos = souvenirs.photosMusique ?? [];
       coeur && (
         <article class="musique-2026__coeur">
           {coeur.photo && (
-            <img
-              src={vignette(coeur.photo, 960)}
-              srcset={srcsetPhoto(coeur.photo, [480, 720, 960, 1600])}
+            <Photo
+              src={coeur.photo}
+              largeurs={[480, 720, 960, 1600]}
               sizes="(max-width: 52rem) 92vw, 640px"
               alt={`${coeur.nom} et son groupe sur la scène du festival en 2026`}
               width="1600"

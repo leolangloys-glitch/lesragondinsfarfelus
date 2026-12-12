@@ -29,18 +29,25 @@ export function nomPlateforme(lien: string): string {
 
 /**
  * Version allégée d'une photo de /medias/ (fabriquée à chaque construction du
- * site par outils/vignettes.mjs : largeurs 480, 720, 960 et 1600 px). Les autres
+ * site par outils/vignettes.mjs : largeurs 480, 720, 960 et 1600 px, en WebP et en
+ * AVIF ; dans les pages, passer par Photo.astro, qui propose les deux). Les autres
  * images (logos des partenaires, visuels de la graphiste) sont rendues telles quelles.
  */
 export type LargeurVignette = 480 | 720 | 960 | 1600;
 
-export function vignette(src: string, largeur: LargeurVignette = 960): string {
+export type FormatVignette = "webp" | "avif";
+
+export function vignette(src: string, largeur: LargeurVignette = 960, format: FormatVignette = "webp"): string {
   if (!/^\/medias\/(?!partenaires\/).+\.(webp|jpe?g|png)$/i.test(src)) return src;
-  return src.replace(/\.(webp|jpe?g|png)$/i, `-${largeur}.webp`);
+  return src.replace(/\.(webp|jpe?g|png)$/i, `-${largeur}.${format}`);
 }
 
 /** Liste srcset des versions allégées (le navigateur choisit la plus petite suffisante). */
-export function srcsetPhoto(src: string, largeurs: LargeurVignette[] = [480, 720, 960]): string | undefined {
+export function srcsetPhoto(
+  src: string,
+  largeurs: LargeurVignette[] = [480, 720, 960],
+  format: FormatVignette = "webp",
+): string | undefined {
   if (vignette(src) === src) return undefined;
-  return largeurs.map((l) => `${vignette(src, l)} ${l}w`).join(", ");
+  return largeurs.map((l) => `${vignette(src, l, format)} ${l}w`).join(", ");
 }

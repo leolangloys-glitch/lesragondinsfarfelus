@@ -6,7 +6,7 @@ import ProchaineRevelation from "../components/ProchaineRevelation.astro";
 import { getCollection } from "astro:content";
 import Faq, { type Question } from "../components/Faq.astro";
 import { evenementSchema, faqSchema, liensExternes, restezInformes, SITE } from "../data/site";
-import { srcsetPhoto, vignette } from "../lib/medias";
+import Photo from "../components/Photo.astro";
 import { dimensions } from "../lib/dimensions";
 import souvenirs from "../data/souvenirs.json";
 
@@ -188,7 +188,7 @@ const questions: Question[] = [
                 <li class:list={["artiste", "artiste--reel", { "artiste--magie": a.data.plateau === "magie" }]}>
                   <a href={`/artistes/${a.id}/`}>
                     {a.data.photo ? (
-                      <img class="artiste__photo" src={vignette(a.data.photo, 480)} srcset={srcsetPhoto(a.data.photo)} sizes="(max-width: 40rem) 46vw, 220px" alt="" {...taillesPhotos.get(a.id)} loading="lazy" decoding="async" />
+                      <Photo class="artiste__photo" src={a.data.photo} largeur={480} sizes="(max-width: 40rem) 46vw, 220px" alt="" {...taillesPhotos.get(a.id)} loading="lazy" decoding="async" />
                     ) : (
                       <span class="artiste__mystere" aria-hidden="true">✦</span>
                     )}

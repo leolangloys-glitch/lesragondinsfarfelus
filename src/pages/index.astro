@@ -6,7 +6,7 @@ import Artistes2026 from "../components/Artistes2026.astro";
 import ConcoursCostume from "../components/ConcoursCostume.astro";
 import TeaserCabinet from "../components/cabinet/Teaser.astro";
 import souvenirs from "../data/souvenirs.json";
-import { srcsetPhoto, vignette } from "../lib/medias";
+import Photo from "../components/Photo.astro";
 import { artistesPublies } from "../lib/artistes";
 
 // Textes provisoires : à relire et valider par l'équipe avant la mise en ligne.
@@ -272,10 +272,10 @@ const jours = [
         {
           univers.map((u) => (
             <li class="arche">
-              <img
+              <Photo
                 class="arche__photo"
-                src={vignette(u.photo, 480)}
-                srcset={srcsetPhoto(u.photo)}
+                src={u.photo}
+                largeur={480}
                 sizes="(max-width: 40rem) 92vw, 360px"
                 alt={u.alt}
                 width="480"

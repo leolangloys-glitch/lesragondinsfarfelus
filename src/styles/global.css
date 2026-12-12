@@ -189,6 +189,17 @@ img {
   display: block;
 }
 
+/* Photo.astro : <picture> ne compte pas dans la mise en page, l'<img> se place
+   comme si elle était seule (grilles, flex, styles des pages inchangés) */
+picture.photo {
+  display: contents;
+}
+
+/* sinon <source> devient une case vide de la grille et pousse la photo */
+picture.photo > source {
+  display: none;
+}
+
 a {
   color: var(--rose);
   text-underline-offset: 0.2em;
