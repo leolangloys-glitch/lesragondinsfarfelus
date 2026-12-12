@@ -40,11 +40,16 @@ export const RARETES_FESTIVALIERS = [
 ] as const;
 export const NIVEAUX: (0 | 1 | 2 | 3 | 4)[] = [0, 0, 0, 0, 0, 1, 1, 1, 2, 2, 3, 4];
 
-/** Les finitions, et leur poids au tirage */
+/**
+ * Les finitions, et leur poids au tirage. Réglés pour que deux inconnus
+ * tombent sur la même carte avec la même finition moins d'une fois sur 150
+ * (1 sur 169 au calcul exact), et deux personnes qui répondent pareil moins
+ * d'une fois sur 25 (1 sur 30). Simulation : outil de session (simulation.mts).
+ */
 export const FINITIONS: { id: IdFinition; lettre: string; poids: number }[] = [
-  { id: "normale", lettre: "n", poids: 45 },
-  { id: "brillante", lettre: "b", poids: 33 },
-  { id: "holographique", lettre: "h", poids: 19 },
+  { id: "normale", lettre: "n", poids: 40 },
+  { id: "brillante", lettre: "b", poids: 35 },
+  { id: "holographique", lettre: "h", poids: 22 },
   { id: "doree", lettre: "d", poids: 3 },
 ];
 
