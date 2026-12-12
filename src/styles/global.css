@@ -279,8 +279,10 @@ p {
    plus tôt sur téléphone, et leurs photos ne se téléchargent plus avant lui
    (Domaine : 91 → 96 sur Lighthouse téléphone, 12/12/2026). Le contenu reste
    dans la page (lecteurs d'écran, recherche dans la page, ancres). Attention :
-   rien ne doit déborder d'une section (dessin coupé à son bord). */
-main:has(> .ouverture-page) > .section:not(:first-of-type) {
+   rien ne doit déborder d'une section (dessin coupé à son bord). Sur une
+   ancre, au rechargement et au retour, tout est dessiné (« tout-dessiner »,
+   posé dans la tête de page par Base.astro) pour tomber au bon endroit. */
+html:not(.tout-dessiner) main:has(> .ouverture-page) > .section:not(:first-of-type) {
   content-visibility: auto;
   contain-intrinsic-size: auto 900px;
 }

@@ -123,6 +123,30 @@ const altImage =
         if (localStorage.getItem("ragondins-mouvement") === "reduit") document.documentElement.dataset.mouvement = "reduit";
         if (localStorage.getItem("ragondins-contraste") === "renforce") document.documentElement.dataset.contraste = "renforce";
       } catch (e) {}
+      // Pages intérieures : les sections du bas ne sont dessinées qu'à leur
+      // approche (content-visibility, global.css), avec une hauteur estimée.
+      // Pour arriver au bon endroit, toute la page est dessinée tout de suite
+      // quand on vise une ancre (/infos/#contact, lien dans la page), au
+      // rechargement et au retour (le navigateur remet la position du défilement).
+      (function (h) {
+        try {
+          var n = performance.getEntriesByType("navigation")[0];
+          if (location.hash.length > 1 || (n && n.type !== "navigate")) h.classList.add("tout-dessiner");
+        } catch (e) {
+          h.classList.add("tout-dessiner");
+        }
+        addEventListener(
+          "click",
+          function (e) {
+            var a = e.target && e.target.closest && e.target.closest("a[href*='#']");
+            if (a && a.pathname === location.pathname && a.hash.length > 1) h.classList.add("tout-dessiner");
+          },
+          true,
+        );
+        addEventListener("hashchange", function () {
+          h.classList.add("tout-dessiner");
+        });
+      })(document.documentElement);
     </script>
     <link rel="preload" href={policeTexte} as="font" type="font/woff2" crossorigin />
     {
