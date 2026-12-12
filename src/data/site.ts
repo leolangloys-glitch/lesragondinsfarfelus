@@ -133,7 +133,7 @@ export const politiqueSecurite = [
   "default-src 'self'",
   "script-src 'self' 'unsafe-inline'",
   "style-src 'self' 'unsafe-inline'",
-  `img-src 'self' data: blob: https://i.ytimg.com ${origines(mesureAudience)}`,
+  `img-src 'self' data: blob: ${origines(mesureAudience)}`,
   "font-src 'self' data:",
   "media-src 'self' blob:",
   `connect-src 'self' blob: ${origines(reglages.newsletter, mesureAudience)}`,
