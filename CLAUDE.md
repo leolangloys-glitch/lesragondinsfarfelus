@@ -351,7 +351,7 @@ depuis les gares : à l'étude »), jamais « à compléter ».
     IA… comme un graphiste… cartes Pokémon »)** : le résultat du quiz et de
     la boule est une vraie carte imprimée (`src/components/cabinet/Carte.astro`,
     classe `.lame`, données `src/data/cartes.ts` et `cartes-zodiaque.ts`) :
-    séries « Collection 2027 » (quiz, 6 cartes) et « Arcanes du zodiaque »
+    séries « Collection 2027 » (quiz, 72 cartes depuis le 12/12/2026) et « Arcanes du zodiaque »
     (boule, 12), gravures en SVG fabriquées à la construction
     (`/cabinet/gravures/<id>.svg`, `gravures.ts`, `symboles.ts`), statistiques,
     rareté, devise en Fraunces italique ; elle se retourne (0,65 s) avec un
@@ -367,9 +367,9 @@ depuis les gares : à l'étude »), jamais « à compléter ».
     découvertes, un fond d'écran de téléphone à télécharger, pour garder le
     festival sous les yeux jusqu'en mai.
   - **« Ma collection » (11/12/2026, Léo : « 17 c'est nul », esprit cartes
-    Pokémon)** : `/cabinet/collection/` (`collection.astro`), album de 20
-    cartes gardé dans le navigateur seulement (`ragondins-collection`,
-    `src/scripts/collection.ts`, `src/data/collection.ts`) : 6 festivaliers
+    Pokémon)** : `/cabinet/collection/` (`collection.astro`), album de 86
+    cartes (20 au départ) gardé dans le navigateur seulement (`ragondins-collection`,
+    `src/scripts/collection.ts`, `src/data/collection.ts`) : 72 festivaliers
     (quiz ; entre amis, toutes les cartes tirées sur le téléphone),
     12 arcanes (boule, lien d'un ami compris), « Secrets du cabinet »
     (`src/data/cartes-secretes.ts`) : le Sept de cœur (tour de cartes) et
@@ -378,13 +378,44 @@ depuis les gares : à l'étude »), jamais « à compléter ».
     `scripts/carte-legendaire.ts`). Silhouettes avec indice, loupe, partage
     d'une carte ou de l'album (story 1080×1920), FAQ + `CollectionPage`,
     image `public/partage/cabinet-collection.jpg`. Accès : ligne « Ma
-    collection de cartes X/20 » de la pièce, bandeau de fin, tiroir, FAQ du
+    collection de cartes X/86 » de la pièce, bandeau de fin, tiroir, FAQ du
     cabinet, `llms.txt`. **À décider par l'équipe : une surprise au festival
     pour qui montre la carte légendaire ?** (le site ne promet rien) ;
+  - **Beaucoup plus de cartes (12/12/2026, Léo : « très rare de tomber 2 fois
+    sur la même », « la carte du jour change chaque jour, sinon ça fonctionne
+    pas »)** : « Collection 2027 » = **72 cartes** (6 familles × 12 ; n° 1 =
+    l'ancienne carte du profil), données `src/data/festivaliers.ts`, gravures
+    `gravures-festivaliers.ts` + `motifs.ts` (en code, sans ragondin ni
+    visage). Raretés par famille : 5 Communes, 3 Peu communes, 2 Rares,
+    1 Très rare, 1 Introuvable (poids 8 / 6 / 3,5 / 1,5 / 0,6) ; finitions
+    normale 40 %, brillante 35 %, holographique 22 %, **dorée 3 %**
+    (`FINITIONS`), nommées sur la carte et sur l'image story, n° de tirage
+    imprimé. Tirage pondéré qui évite les cartes déjà dans l'album ; entre
+    amis, jamais deux fois la même carte. Preuve (simulation.mts, notes de
+    session) : mêmes réponses → même carte et même finition 1 fois sur 30 ;
+    deux inconnus 1 sur 169 (exigé : < 1/25 et < 1/150) : **en changeant un
+    poids, refaire la simulation**. Partage `?carte=noctambule-07-h0427`
+    (carte exacte de l'ami) ; anciens liens `?profil=` = carte n° 1 normale.
+    Album à **86 cartes** (72 + 12 + 2) ; l'ancienne clé `profil-<famille>`
+    devient `profil-<famille>-01` ; l'album garde la plus belle finition.
+    Carte dorée : son « légendaire » (cabinet-sons.ts).
+  - **Carte du jour de la boule** (`src/data/carte-du-jour.ts`) : même signe
+    + même jour = même carte, elle change à minuit (heure de Paris) : vraie
+    phase de la lune, un des 14 décors du ciel (deux jours qui se suivent
+    n'ont jamais le même), le porte-bonheur du jour gravé dans un médaillon
+    (36 dessins), finition du jour (62 % normale, 24 % brillante, 11 %
+    holographique, 3 % dorée ; **dorée les trois jours du festival**). Les
+    morceaux sont des SVG fabriqués à la construction
+    (`/cabinet/gravures/ciel-<id>.svg`, `pb-<id>.svg`) et assemblés dans le
+    navigateur (`svgGravure`, `carte.ts`). Un nouveau porte-bonheur dans
+    `horoscope.ts` doit avoir un dessin (`dessinPorteBonheur`), sinon la
+    construction échoue. Test : 12 signes × 60 jours rendus, chaque jour
+    différent de la veille (jours60.mts + jours60-pixels.cjs, notes de
+    session) ;
   - **bandeau de fin** (`Decouverte.astro`) : « Nouvelle carte dans votre
     collection », « Vitrine suivante : … » (prochaine vitrine fermée dans
     l'ordre du meuble, puis « Ouvrir le tiroir secret » → `/cabinet/#tiroir`),
-    « Ma collection (n/20) ». Son script n'importe rien (liens dans un
+    « Ma collection (n/86) ». Son script n'importe rien (liens dans un
     `<template>`) pour rester écrit dans la page ;
   - vibration très courte (Android, `vibrer()`) : prédiction du tour, carte
     gagnée ; jamais avec « réduire les animations » ;
@@ -423,7 +454,7 @@ depuis les gares : à l'étude »), jamais « à compléter ».
     vrai bouton, à l'heure de Paris) : chaque tour l'avance d'une heure avec
     une réplique ; au 7e (`TOURS_AVANT_CARILLON`), elle sonne midi,
     étincelles et vague de lumière sur les six vitrines. **Pas de carte en
-    plus** (collection à 20) ;
+    plus** (collection à 86) ;
   - **Relecture des textes (11/12/2026)** : tous les textes du cabinet relus
     (pages, FAQ, données structurées, scripts, images à partager,
     `llms.txt`), 23 corrections. Règles : textes des scripts sans accord qui
