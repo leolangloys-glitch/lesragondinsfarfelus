@@ -247,7 +247,12 @@ depuis les gares : à l'étude »), jamais « à compléter ».
     bilan (12/12/2026 : la page réagit dès que le doigt se lève ; si le
     bouton disparaissait, « Retour au cabinet » remontait sous le doigt et un
     second appui faisait quitter le jeu, vu 5 fois en 77 parties sur tablette
-    par la batterie). Lighthouse téléphone 99 ;
+    par la batterie). Et le « click » que le navigateur envoie après un
+    toucher du bouton est **annulé** (`touchend` + `preventDefault`) : la
+    page a déjà agi au lever du doigt, et ce clic tombait parfois sur le lien
+    venu sous le doigt (« Vitrine suivante »). Preuve : 360 parties, dont 100
+    sur tablette en temps accéléré, sans échec (avant : 6 sur 77).
+    Lighthouse téléphone 99 ;
   - **boule de cristal = l'horoscope du jour de la voyante** (10/12/2026,
     Léo : « c'est la même chose que le miroir », « plutôt lire l'avenir en
     mode horoscope ») : on choisit son signe (12 boutons) ou on donne jour et
