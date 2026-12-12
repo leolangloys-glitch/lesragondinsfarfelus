@@ -61,7 +61,14 @@ import { curiosites } from "../../data/cabinet";
     }
   }
 
+  /* L'invitation garde l'écriture du cabinet (le reste de l'accueil est en
+     capitales étroites) : c'est une porte vers un autre monde */
   .teaser-cabinet h2 {
+    font-family: var(--font-titre);
+    font-weight: 600;
+    font-variation-settings: "SOFT" 100, "WONK" 1;
+    text-transform: none;
+    letter-spacing: normal;
     font-size: clamp(2rem, 5.5vw, 3rem);
     line-height: 1.05;
     margin: 0.3rem 0 1rem;

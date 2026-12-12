@@ -101,6 +101,9 @@ const pageWeb =
 const tout = [...communes, ...(pageWeb ? [pageWeb] : []), ...propres];
 const jsonLd = tout.length ? JSON.stringify(tout) : null;
 const { latitude, longitude } = festival.lieu;
+// Maquette « nuit de festival » : toutes les pages sauf le cabinet de
+// curiosités, qui garde exactement son style (classe site-festival du <body>)
+const cabinet = Astro.url.pathname.startsWith("/cabinet");
 // L'affiche (accueil) ou l'image de la page (photo + titre de la page)
 const altImage =
   imageAlt ??
@@ -128,9 +131,11 @@ const altImage =
     {
       /* Sur l'accueil, rien de visible sur le miroir n'utilise la police des
          titres : elle est chargée pendant qu'on le regarde (voir index.astro).
-         Même chose derrière les rideaux du cabinet (voir cabinet/index.astro). */
-      !accueil && !sansPrechargerTitres && <link rel="preload" href={policeTitres} as="font" type="font/woff2" crossorigin />
+         Même chose derrière les rideaux du cabinet (voir cabinet/index.astro).
+         Hors du cabinet, les titres sont en Archivo étroit (32 Ko). */
+      !accueil && !sansPrechargerTitres && cabinet && <link rel="preload" href={policeTitres} as="font" type="font/woff2" crossorigin />
     }
+    {!accueil && !cabinet && <link rel="preload" href="/polices/archivo-etroit.woff2" as="font" type="font/woff2" crossorigin />}
     <title>{titreComplet}</title>
     {
       /* Sécurité : seulement en ligne (le serveur de développement a besoin de plus) */
@@ -154,7 +159,7 @@ const altImage =
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
-    <meta name="theme-color" content="#083d3d" />
+    <meta name="theme-color" content={cabinet ? "#083d3d" : "#020605"} />
     {verification.google && <meta name="google-site-verification" content={verification.google} />}
     {verification.bing && <meta name="msvalidate.01" content={verification.bing} />}
     <link rel="alternate" type="text/plain" title="Résumé du festival pour les assistants IA" href="/llms.txt" />
@@ -191,7 +196,7 @@ const altImage =
     {jsonLd && <script type="application/ld+json" set:html={jsonLd} />}
     <slot name="tete" />
   </head>
-  <body class:list={{ epure }}>
+  <body class:list={{ epure, "site-festival": !cabinet }}>
     {!epure && <a class="lien-evitement" href="#contenu">Aller au contenu</a>}
     {!epure && <Entete />}
     <main id="contenu">

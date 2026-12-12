@@ -107,20 +107,23 @@ const estActif = (href: string) => cheminActuel === normaliser(href);
 </script>
 
 <style>
+  /* Maquette « nuit de festival » : barre noire translucide, rubriques en
+     petites capitales espacées, billetterie en rectangle rose. Ces styles
+     valent partout, cabinet compris (en-tête commun). */
   .entete {
     position: fixed;
     inset: 0 0 auto;
     padding-top: env(safe-area-inset-top, 0px);
     z-index: 50;
-    background: rgba(5, 40, 40, 0.78);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    border-bottom: 1px solid rgba(243, 226, 176, 0.15);
+    background: rgba(2, 6, 5, 0.78);
+    backdrop-filter: blur(14px) saturate(1.2);
+    -webkit-backdrop-filter: blur(14px) saturate(1.2);
+    border-bottom: 1px solid rgba(255, 246, 216, 0.1);
     transition: transform 0.6s ease, opacity 0.6s ease;
   }
 
   .entete__barre {
-    max-width: var(--largeur-max);
+    max-width: 1320px;
     margin: 0 auto;
     height: var(--hauteur-entete);
     padding: 0 var(--marge);
@@ -140,28 +143,46 @@ const estActif = (href: string) => cheminActuel === normaliser(href);
     margin: 0;
     padding: 0;
     display: flex;
-    gap: 0.25rem;
+    gap: 0.1rem;
   }
 
   .entete__nav ul a {
+    position: relative;
     display: block;
-    padding: 0.5rem clamp(0.6rem, 0.75vw, 0.85rem);
+    padding: 0.6rem clamp(0.5rem, 0.7vw, 0.8rem);
     white-space: nowrap;
     color: var(--creme);
     text-decoration: none;
+    font-size: 0.75rem;
     font-weight: 500;
-    border-radius: 999px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+
+  .entete__nav ul a::after {
+    content: "";
+    position: absolute;
+    left: clamp(0.5rem, 0.7vw, 0.8rem);
+    right: calc(clamp(0.5rem, 0.7vw, 0.8rem) + 0.16em);
+    bottom: 0.25rem;
+    height: 1px;
+    background: var(--rose);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.3s ease;
   }
 
   .entete__nav ul a:hover {
     color: var(--rose);
   }
 
+  .entete__nav ul a:hover::after,
+  .entete__nav ul a[aria-current="page"]::after {
+    transform: scaleX(1);
+  }
+
   .entete__nav ul a[aria-current="page"] {
     color: var(--rose);
-    text-decoration: underline;
-    text-decoration-thickness: 2px;
-    text-underline-offset: 0.45em;
   }
 
   .entete__nav {
@@ -170,8 +191,30 @@ const estActif = (href: string) => cheminActuel === normaliser(href);
     gap: 1rem;
   }
 
+  /* Le bouton Billetterie : même dessin sur toutes les pages, cabinet compris */
+  .entete__billetterie,
+  .entete__billetterie-mobile {
+    border-radius: 0;
+    border: 1px solid var(--rose);
+    background: var(--rose);
+    color: var(--noir);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    transition: box-shadow 0.25s ease;
+  }
+
+  .entete__billetterie:hover,
+  .entete__billetterie-mobile:hover {
+    transform: none;
+    background: var(--rose);
+    color: var(--noir);
+    box-shadow: 0 0 1.5rem rgba(255, 160, 203, 0.55);
+  }
+
   .entete__billetterie {
-    min-height: 2.6rem;
+    min-height: 2.75rem;
     padding: 0.5rem 1.3rem;
   }
 
@@ -196,8 +239,8 @@ const estActif = (href: string) => cheminActuel === normaliser(href);
       display: inline-flex;
       margin-left: auto;
       min-height: 2.75rem;
-      padding: 0.45rem 1.1rem;
-      font-size: 0.95rem;
+      padding: 0.45rem 1rem;
+      font-size: 0.7rem;
     }
 
     .entete__burger {
@@ -216,9 +259,8 @@ const estActif = (href: string) => cheminActuel === normaliser(href);
     .entete__burger-trait::after {
       display: block;
       width: 1.6rem;
-      height: 2px;
+      height: 1px;
       background: currentColor;
-      border-radius: 2px;
       transition: transform 0.25s ease, opacity 0.25s ease;
     }
 
@@ -234,11 +276,11 @@ const estActif = (href: string) => cheminActuel === normaliser(href);
     }
 
     .entete__burger-trait::before {
-      top: -0.5rem;
+      top: -0.45rem;
     }
 
     .entete__burger-trait::after {
-      top: 0.5rem;
+      top: 0.45rem;
     }
 
     .entete--ouvert .entete__burger-trait {
@@ -246,25 +288,26 @@ const estActif = (href: string) => cheminActuel === normaliser(href);
     }
 
     .entete--ouvert .entete__burger-trait::before {
-      transform: translateY(0.5rem) rotate(45deg);
+      transform: translateY(0.45rem) rotate(45deg);
     }
 
     .entete--ouvert .entete__burger-trait::after {
-      transform: translateY(-0.5rem) rotate(-45deg);
+      transform: translateY(-0.45rem) rotate(-45deg);
     }
 
+    /* Le menu ouvert : tout l'écran, en grandes capitales étroites */
     .entete__nav {
       position: absolute;
       top: calc(var(--hauteur-entete) + env(safe-area-inset-top, 0px));
       inset-inline: 0;
       flex-direction: column;
       align-items: stretch;
-      gap: 1.25rem;
-      padding: 1.5rem var(--marge) 2rem;
-      background: var(--vert-nuit);
-      border-bottom: 1px solid rgba(243, 226, 176, 0.2);
+      gap: 1.5rem;
+      padding: 1rem var(--marge) 2.5rem;
+      background: var(--noir);
+      border-bottom: 1px solid rgba(255, 246, 216, 0.12);
       display: none;
-      max-height: calc(100svh - var(--hauteur-entete));
+      height: calc(100svh - var(--hauteur-entete) - env(safe-area-inset-top, 0px));
       overflow-y: auto;
     }
 
@@ -275,22 +318,52 @@ const estActif = (href: string) => cheminActuel === normaliser(href);
     .entete__instagram {
       display: block;
       color: var(--creme-doux);
-      font-weight: 600;
+      font-size: 0.875rem;
+      font-weight: 500;
+      letter-spacing: 0.04em;
     }
 
     .entete__nav ul {
       flex-direction: column;
+      gap: 0;
+    }
+
+    .entete__nav ul li {
+      border-bottom: 1px solid rgba(255, 246, 216, 0.1);
     }
 
     .entete__nav ul a {
-      font-family: var(--font-titre);
-      font-size: 1.6rem;
-      padding: 0.5rem 0;
+      font-family: var(--font-affiche);
+      font-size: clamp(2rem, 8.5vw, 2.6rem);
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: 0.01em;
+      padding: 0.7rem 0;
+    }
+
+    .entete__nav ul a::after {
+      display: none;
     }
 
     .entete__billetterie {
-      align-self: flex-start;
-      min-height: 3rem;
+      align-self: stretch;
+      justify-content: center;
+      min-height: 3.25rem;
+      font-size: 0.8125rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .entete__nav ul a::after {
+      transition: none;
+    }
+  }
+
+  @media (prefers-contrast: more) {
+    .entete__nav ul a[aria-current="page"] {
+      text-decoration: underline;
+      text-decoration-thickness: 2px;
+      text-underline-offset: 0.45em;
     }
   }
 
@@ -298,7 +371,7 @@ const estActif = (href: string) => cheminActuel === normaliser(href);
      plus dessous) et traits du menu dessinés dans la couleur des boutons */
   @media (forced-colors: active) {
     .entete {
-      background: var(--vert-nuit);
+      background: Canvas;
       backdrop-filter: none;
       -webkit-backdrop-filter: none;
       border-bottom: 1px solid CanvasText;
@@ -313,6 +386,14 @@ const estActif = (href: string) => cheminActuel === normaliser(href);
 
     .entete--ouvert .entete__burger-trait {
       background: transparent;
+    }
+
+    .entete__nav ul a[aria-current="page"] {
+      text-decoration: underline;
+    }
+
+    .entete__nav ul a::after {
+      display: none;
     }
   }
 </style>

@@ -15,8 +15,7 @@ const univers = [
     titre: "La musique",
     texte:
       "DJ sets, pop, rock et électro jusqu'au bout de la nuit, sur les scènes nichées dans le domaine.",
-    icone: "musique",
-    // Photos des arches : aucune n'est déjà ailleurs sur l'accueil
+    // Photos des trois univers : aucune n'est déjà ailleurs sur l'accueil
     photo: "/medias/souvenirs/2026-concert-guitare.webp",
     alt: "Un guitariste sur la grande scène du festival en 2026, sous les projecteurs violets",
     cadrage: "60% 40%",
@@ -25,7 +24,6 @@ const univers = [
     titre: "La magie",
     texte:
       "Une magie fun, impressionnante et pleine de surprises, sur scène et en close-up au milieu du public, à quelques centimètres de vous. Et le dimanche, de la magie pour les enfants.",
-    icone: "magie",
     photo: "/medias/souvenirs/2026-magie-scene.webp",
     alt: "Un magicien sur scène pendant l'édition 2026",
     cadrage: "68% 35%",
@@ -34,7 +32,6 @@ const univers = [
     titre: "La nature",
     texte:
       "Dix hectares de nature préservée au bord du Loing, transformés le temps d'un week-end en monde onirique.",
-    icone: "nature",
     photo: "/medias/domaine/cascade.webp",
     alt: "La cascade du Loing dans le parc du domaine, entre les arbres",
     cadrage: "50% 50%",
@@ -48,6 +45,8 @@ const jours = [
     titre: "L'éveil",
     texte: "La soirée d'ouverture : premiers concerts et premiers tours de magie en fin d'après-midi, puis DJ sets jusque tard dans la nuit. Des surprises dès le premier soir.",
     chiffres: "6 groupes, artistes et DJ · 3 à 4 magiciens",
+    musique: 6,
+    magie: [3, 4],
   },
   {
     jour: "Samedi",
@@ -55,6 +54,8 @@ const jours = [
     titre: "La grande nuit",
     texte: "Concerts toute la journée, magiciens sur scène et en close-up, puis la grande soirée avec nos têtes d'affiche. Et quelques secrets bien gardés.",
     chiffres: "13 groupes, artistes et DJ · 5 à 6 magiciens",
+    musique: 13,
+    magie: [5, 6],
   },
   {
     jour: "Dimanche",
@@ -62,8 +63,16 @@ const jours = [
     titre: "Le grand final",
     texte: "Un dernier tour de musique et de magie, des surprises jusqu'à la dernière minute et des spectacles pour les enfants. Entre amis ou en famille.",
     chiffres: "5 groupes, artistes et DJ · 5 magiciens",
+    musique: 5,
+    magie: [5, 5],
   },
 ];
+// L'affiche des trois jours : une barre masquée par artiste attendu (aucun nom
+// tant que l'équipe ne l'a pas confirmé), de longueurs variées comme des noms
+const LONGUEURS = [7.5, 5, 9, 6, 8, 4.5, 10, 6.5, 5.5, 8.5, 7, 4, 9.5];
+const barres = (n: number, depart: number) => Array.from({ length: n }, (_, i) => LONGUEURS[(i * 5 + depart) % LONGUEURS.length]);
+// Le bandeau qui défile sous le haut de l'accueil (décor : tout est déjà écrit au-dessus)
+const bandeau = ["Musique", "Magie", "28 — 30 mai 2027", "Domaine de Briquemault", "DJ sets", "Pop · Rock · Électro", "Close-up", "Loiret"];
 ---
 
 <Base
@@ -187,14 +196,14 @@ const jours = [
 
   <!-- ===================== LE HAUT DE L'ACCUEIL (fond noir) ===================== -->
   <section class="haut" aria-labelledby="titre-festival">
-    <div class="portail">
-      <h1 id="titre-festival" class="portail__logo" tabindex="-1">
+    <div class="haut__scene">
+      <h1 id="titre-festival" class="haut__logo" tabindex="-1">
         <picture>
-          <source type="image/avif" srcset="/brouillon/logo-480.avif 480w, /brouillon/logo-640.avif 640w, /brouillon/logo-840.avif 840w, /brouillon/logo-1200.avif 1200w" sizes="(max-width: 700px) 70vw, 500px" />
+          <source type="image/avif" srcset="/brouillon/logo-480.avif 480w, /brouillon/logo-640.avif 640w, /brouillon/logo-840.avif 840w, /brouillon/logo-1200.avif 1200w" sizes="(max-width: 700px) 70vw, 460px" />
           <img
             src="/brouillon/logo.webp"
             srcset="/brouillon/logo-petit.webp 564w, /brouillon/logo-moyen.webp 840w, /brouillon/logo.webp 1200w"
-            sizes="(max-width: 700px) 70vw, 500px"
+            sizes="(max-width: 700px) 70vw, 460px"
             alt="Les Ragondins Farfelus, festival de musique et de magie dans le Loiret"
             width="1200"
             height="717"
@@ -202,30 +211,27 @@ const jours = [
           />
         </picture>
       </h1>
-      <p class="portail__badge">Festival de musique et de magie</p>
-      <div class="portail__infos">
-        <p class="portail__lieu">
-          Domaine de Briquemault
-          <!-- coupé seulement à « Sainte-Geneviève- / des-Bois », jamais avant « Bois » -->
-          <span><span class="sans-coupure">Sainte-Geneviève-</span><span class="sans-coupure">des-Bois</span> <span class="sans-coupure">(Loiret)</span></span>
-        </p>
-        <p class="portail__dates">
-          <span><time datetime="2027-05-28">28</time>-29-<time datetime="2027-05-30">30</time></span>
-          <span>mai 2027</span>
-        </p>
-      </div>
-      <p class="portail__genres">Magie · DJ sets · Pop, rock et électro</p>
-      <p class="portail__affiche">Têtes d'affiche dévoilées très bientôt</p>
+      <p class="haut__badge">Festival de musique et de magie</p>
+      <p class="haut__dates">
+        <span class="haut__jours"><time datetime="2027-05-28">28</time><span class="haut__tiret">—</span><time datetime="2027-05-30">30</time></span>
+        <span class="haut__mois">mai<br />2027</span>
+      </p>
+      <p class="haut__lieu">
+        Domaine de Briquemault
+        <!-- coupé seulement à « Sainte-Geneviève- / des-Bois », jamais avant « Bois » -->
+        <span><span class="sans-coupure">Sainte-Geneviève-</span><span class="sans-coupure">des-Bois</span> <span class="sans-coupure">(Loiret)</span></span>
+      </p>
+      <p class="haut__genres">Magie · DJ sets · Pop, rock et électro <span>Têtes d'affiche dévoilées très bientôt</span></p>
     </div>
 
     <div class="haut__actions">
       <a class="bouton bouton--rose" href="/billetterie/" data-goatcounter-click="clic-billetterie-accueil">Billetterie</a>
-      <a class="bouton bouton--contour" href="/programmation/">Découvrir la programmation</a>
+      <a class="bouton bouton--contour" href="/programmation/">La programmation</a>
     </div>
     {
       liensExternes.instagram && (
         <p class="haut__instagram">
-          Suivez toutes les annonces sur Instagram&nbsp;:{" "}
+          Toutes les annonces sur Instagram&nbsp;:{" "}
           <a href={liensExternes.instagram} rel="noopener" data-goatcounter-click="clic-instagram-accueil">
             {pseudoInstagram}
           </a>
@@ -238,18 +244,63 @@ const jours = [
     </a>
   </section>
 
+  <!-- Bandeau qui défile (décor : tout est déjà écrit dans la page) -->
+  <div class="bandeau" aria-hidden="true">
+    <div class="bandeau__piste">
+      {
+        [0, 1].map(() => (
+          <ul>
+            {bandeau.map((mot) => (
+              <li>{mot}</li>
+            ))}
+          </ul>
+        ))
+      }
+    </div>
+  </div>
+
   <!-- ===================== L'EXPÉRIENCE ===================== -->
   <section class="section experience" id="experience" aria-labelledby="titre-experience">
-    <div class="contenu">
-      <span class="surtitre">Le festival</span>
-      <h2 id="titre-experience">Là où la musique rencontre l'illusion</h2>
-      <p class="intro">
+    <div class="contenu experience__grille">
+      <div class="experience__tete">
+        <span class="surtitre">Le festival</span>
+        <h2 id="titre-experience">Là où la musique rencontre <span class="accent">l'illusion</span></h2>
+      </div>
+      <p class="intro experience__intro">
         <strong>Les Ragondins Farfelus</strong> est un festival de musique et de magie qui se tient les
         28, 29 et 30 mai 2027 au Domaine de Briquemault, à Sainte-Geneviève-des-Bois, dans le Loiret,
         à 1&nbsp;h&nbsp;30 de Paris. Un monde mystérieux, onirique et hors du temps qui s'éveille une
         fois par an&nbsp;: trois jours d'expérience immersive entre nature, musique puissante et magie.
       </p>
+    </div>
 
+    <ul class="univers">
+      {
+        univers.map((u, i) => (
+          <li class="univers__panneau">
+            <img
+              class="univers__photo"
+              src={vignette(u.photo, 960)}
+              srcset={srcsetPhoto(u.photo)}
+              sizes="(max-width: 48rem) 100vw, 34vw"
+              alt={u.alt}
+              width="960"
+              height="720"
+              loading="lazy"
+              decoding="async"
+              style={`object-position: ${u.cadrage}`}
+            />
+            <div class="univers__texte">
+              <span class="univers__num" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
+              <h3>{u.titre}</h3>
+              <p>{u.texte}</p>
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+
+    <div class="contenu">
       <section class="en-bref" aria-labelledby="titre-en-bref">
         <h3 id="titre-en-bref">Le festival en bref</h3>
         <dl>
@@ -261,80 +312,53 @@ const jours = [
           <div><dt>Dormir</dt><dd>Camping sur place dès le vendredi après-midi</dd></div>
         </dl>
       </section>
-
-      <ul class="arches">
-        {
-          univers.map((u) => (
-            <li class="arche">
-              <img
-                class="arche__photo"
-                src={vignette(u.photo, 480)}
-                srcset={srcsetPhoto(u.photo)}
-                sizes="(max-width: 40rem) 92vw, 360px"
-                alt={u.alt}
-                width="480"
-                height="360"
-                loading="lazy"
-                decoding="async"
-                style={`object-position: ${u.cadrage}`}
-              />
-              <span class="arche__icone" aria-hidden="true">
-                {u.icone === "musique" && (
-                  <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M18 36V10l20-4v26" />
-                    <circle cx="13" cy="36" r="5" />
-                    <circle cx="33" cy="32" r="5" />
-                  </svg>
-                )}
-                {u.icone === "magie" && (
-                  <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M24 4c1.5 9 4 11.5 13 13-9 1.5-11.5 4-13 13-1.5-9-4-11.5-13-13 9-1.5 11.5-4 13-13Z" />
-                    <path d="M38 30c.7 4 1.8 5.2 6 6-4.2.8-5.3 2-6 6-.7-4-1.8-5.2-6-6 4.2-.8 5.3-2 6-6Z" />
-                  </svg>
-                )}
-                {u.icone === "nature" && (
-                  <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M10 40C10 20 22 8 40 8c0 18-12 30-30 32Z" />
-                    <path d="M10 40 30 18" />
-                  </svg>
-                )}
-              </span>
-              <h3>{u.titre}</h3>
-              <p>{u.texte}</p>
-            </li>
-          ))
-        }
-      </ul>
     </div>
   </section>
 
-  <!-- ===================== PROGRAMME ===================== -->
+  <!-- ===================== PROGRAMME : L'AFFICHE DES TROIS JOURS ===================== -->
   <section class="section programme" id="programme" aria-labelledby="titre-programme">
     <div class="contenu">
-      <span class="surtitre">Programmation</span>
-      <h2 id="titre-programme">Trois jours, trois ambiances</h2>
-      <p class="intro">Les artistes seront dévoilés au fil des semaines. Restez à l'affût&nbsp;!</p>
+      <div class="programme__tete">
+        <div>
+          <span class="surtitre">Programmation 2027</span>
+          <h2 id="titre-programme">Trois jours, trois ambiances</h2>
+        </div>
+        <p class="intro">Les artistes sont dévoilés au fil des semaines. Les noms restent masqués jusqu'à leur révélation.</p>
+      </div>
 
-      <ol class="jours">
+      <ol class="affiche-jours">
         {
-          jours.map((j) => (
-            <li class="jour">
-              <p class="jour__date">
-                <span class="jour__nom">{j.jour}</span>
-                <span class="texte-or">{j.date}</span>
+          jours.map((j, i) => (
+            <li class="affiche-jour apparait">
+              <p class="affiche-jour__date">
+                <span class="affiche-jour__nom">{j.jour}</span>
+                <span class="affiche-jour__num">{j.date}</span>
               </p>
-              <h3>{j.titre}</h3>
-              <p>{j.texte}</p>
-              <p class="jour__chiffres">{j.chiffres}</p>
-              <p class="jour__lien">
-                <a href={`/programmation/#${j.jour.toLowerCase()}`}>
-                  Le programme du {j.jour.toLowerCase()} <span aria-hidden="true">→</span>
-                </a>
-              </p>
+              <div class="affiche-jour__texte">
+                <h3 class="accent">
+                  <a href={`/programmation/#${j.jour.toLowerCase()}`}>{j.titre}</a>
+                </h3>
+                <p>{j.texte}</p>
+              </div>
+              <div class="affiche-jour__lineup">
+                <span class="affiche-jour__barres" aria-hidden="true">
+                  {barres(j.musique, i * 3).map((l) => (
+                    <span class="barre" style={`--l: ${l}em`} />
+                  ))}
+                  {barres(j.magie[1], i * 3 + 7).map((l, n) => (
+                    <span class:list={["barre", "barre--magie", { "barre--peut-etre": n >= j.magie[0] }]} style={`--l: ${l}em`} />
+                  ))}
+                </span>
+                <p class="affiche-jour__chiffres">{j.chiffres}</p>
+              </div>
+              <span class="affiche-jour__fleche" aria-hidden="true">→</span>
             </li>
           ))
         }
       </ol>
+      <p class="programme__legende" aria-hidden="true">
+        <span class="barre barre--legende" /> Musique <span class="barre barre--magie barre--legende" /> Magie
+      </p>
       <div class="boutons">
         <a class="bouton bouton--contour" href="/programmation/">Toute la programmation</a>
       </div>
@@ -346,22 +370,26 @@ const jours = [
 
   <!-- ===================== BILLETTERIE ===================== -->
   <section class="section billetterie" aria-labelledby="titre-billetterie">
-    <div class="contenu billetterie__carte">
-      <div>
+    <div class="contenu billetterie__grille">
+      <div class="billetterie__titre">
         <span class="surtitre">Billetterie</span>
-        <h2 id="titre-billetterie">Ouverture prochaine</h2>
-        <p>
-          Pass 1, 2 ou 3 jours, camping possible avec tous les pass&nbsp;: disponibles très
-          prochainement.
-        </p>
-        <div class="boutons">
-          <a class="bouton bouton--rose" href="/billetterie/">Voir les formules</a>
-        </div>
+        <h2 id="titre-billetterie">Ouverture <span class="billetterie__neon">prochaine</span></h2>
       </div>
-      <p class="billetterie__gratuit">
-        <strong>Entrée gratuite</strong> pour les moins de 11&nbsp;ans et les personnes en situation
-        de handicap.
-      </p>
+      <div class="billetterie__offre">
+        <ul class="billetterie__pass">
+          <li><strong>1 jour</strong> <span>Vendredi, samedi ou dimanche</span></li>
+          <li><strong>2 jours</strong> <span>Au choix</span></li>
+          <li><strong>3 jours</strong> <span>Avec camping</span></li>
+        </ul>
+        <p>Camping possible avec tous les pass. Disponibles très prochainement.</p>
+        <div class="boutons">
+          <a class="bouton bouton--rose" href="/billetterie/">Voir les pass</a>
+        </div>
+        <p class="billetterie__gratuit">
+          <strong>Entrée gratuite</strong> pour les moins de 11&nbsp;ans et les personnes en situation
+          de handicap.
+        </p>
+      </div>
     </div>
   </section>
 
@@ -371,26 +399,39 @@ const jours = [
   <!-- ===================== RETOUR SUR 2026 ===================== -->
   <section class="section retour" aria-labelledby="titre-retour">
     <div class="contenu">
-      <div class="titre-section">
-        <span class="surtitre">Retour sur 2026</span>
-        <h2 id="titre-retour">La première fois que le portail s'est ouvert</h2>
+      <div class="retour__tete">
+        <div>
+          <span class="surtitre">Retour sur 2026</span>
+          <h2 id="titre-retour">La première fois que le portail s'est ouvert</h2>
+        </div>
         <p class="intro">
           Les 30 et 31 mai 2026, le Domaine de Briquemault accueillait la toute première édition des
-          Ragondins Farfelus. Vous avez été nombreux&nbsp;: merci encore&nbsp;! L'aftermovie arrive
-          bientôt.
+          Ragondins Farfelus. Vous avez été nombreux&nbsp;: merci encore. L'aftermovie arrive bientôt.
         </p>
       </div>
-      <Artistes2026 />
+    </div>
+    <div class="retour__photos">
       <Phototheque photos={souvenirs.photos} vides={4} limite={4} />
-      <div class="boutons">
-        <a class="bouton bouton--contour" href="/edition-2026/">Revivre l'édition 2026</a>
-      </div>
+    </div>
+    <div class="contenu">
+      <Artistes2026 />
     </div>
   </section>
 
   <!-- ===================== LE LIEU ===================== -->
-  <section class="section lieu" aria-labelledby="titre-lieu">
-    <div class="contenu">
+  <section class="lieu" aria-labelledby="titre-lieu">
+    <img
+      class="lieu__photo"
+      src={vignette("/medias/domaine/forteresse-nuit.webp", 960)}
+      srcset={srcsetPhoto("/medias/domaine/forteresse-nuit.webp")}
+      sizes="100vw"
+      alt="Les tours du château fort du domaine, illuminées la nuit"
+      width="960"
+      height="540"
+      loading="lazy"
+      decoding="async"
+    />
+    <div class="contenu lieu__contenu">
       <span class="surtitre">Le lieu</span>
       <h2 id="titre-lieu">Le Domaine de Briquemault</h2>
       <p class="intro">
@@ -403,15 +444,15 @@ const jours = [
       <dl class="chiffres">
         <div>
           <dt>Hectares de nature</dt>
-          <dd class="texte-or">10</dd>
+          <dd>10</dd>
         </div>
         <div>
           <dt>De Paris</dt>
-          <dd class="texte-or">1 h 30</dd>
+          <dd>1 h 30</dd>
         </div>
         <div>
           <dt>Jours de festival</dt>
-          <dd class="texte-or">3</dd>
+          <dd>3</dd>
         </div>
       </dl>
 
@@ -423,19 +464,23 @@ const jours = [
   </section>
 
   <!-- ===================== REJOINDRE L'AVENTURE ===================== -->
-  <section class="rejoindre" aria-labelledby="titre-rejoindre">
-    <div class="contenu rejoindre__contenu">
-      <div>
+  <section class="section rejoindre" aria-labelledby="titre-rejoindre">
+    <div class="contenu">
+      <div class="rejoindre__tete">
         <h2 id="titre-rejoindre">Rejoignez l'aventure</h2>
-        <p>
-          Bénévoles, entreprises, médias : il y a mille façons de faire partie du monde des
-          Ragondins.
-        </p>
+        <p>Bénévoles, entreprises, médias&nbsp;: il y a mille façons de faire partie du monde des Ragondins.</p>
       </div>
-      <div class="rejoindre__boutons">
-        <a class="bouton bouton--vert" href="/benevoles/">Devenir bénévole</a>
-        <a class="bouton bouton--vert" href="/partenaires/">Devenir partenaire</a>
-      </div>
+      <ul class="rejoindre__liens">
+        <li>
+          <a href="/benevoles/"><span>Devenir bénévole</span> <span aria-hidden="true">→</span></a>
+        </li>
+        <li>
+          <a href="/partenaires/"><span>Devenir partenaire</span> <span aria-hidden="true">→</span></a>
+        </li>
+        <li>
+          <a href="/presse/"><span>Espace presse</span> <span aria-hidden="true">→</span></a>
+        </li>
+      </ul>
     </div>
   </section>
 </Base>
@@ -607,6 +652,8 @@ const jours = [
       declencheurs.forEach((n) => window.removeEventListener(n, surGeste, true));
       // La police des titres, pour qu'elle soit prête de l'autre côté du miroir
       document.fonts?.load('600 1em "Fraunces Variable"').catch(() => {});
+      document.fonts?.load('800 1em "Archivo Etroit"').catch(() => {});
+      document.fonts?.load('italic 400 1em "Fraunces Italique"').catch(() => {});
       lancerEau();
     }
     const surGeste = () => auBonMoment("geste");
@@ -644,6 +691,7 @@ const jours = [
      l'écran : l'affiche du miroir et le haut de l'accueil s'affichent plus vite.
      Le contenu reste dans la page (Google, lecteurs d'écran, recherche). */
   main > section:not(.haut),
+  main > .bandeau,
   body > section,
   body > footer {
     content-visibility: auto;
@@ -655,12 +703,20 @@ const jours = [
      demandée (rien de ce qui est visible ne l'utilise) : ni ses photos ni cette
      police ne passent avant l'affiche. Tout reste dans la page, s'affiche quand
      on entre, et la police est chargée pendant qu'on regarde le miroir. */
-  html.avec-miroir main > section:not(.haut) {
+  html.avec-miroir main > section:not(.haut),
+  html.avec-miroir main > .bandeau {
     content-visibility: hidden;
   }
 
   html.avec-miroir {
     --font-titre: "Fraunces secours Georgia", "Fraunces secours Noto", "Fraunces secours Times", Georgia, serif;
+    --font-affiche: "Archivo Etroit secours", "Arial Narrow", sans-serif;
+    --font-accent: "Fraunces secours Georgia", "Fraunces secours Noto", "Fraunces secours Times", Georgia, serif;
+  }
+
+  /* Le bandeau ne défile pas sous le miroir */
+  html.avec-miroir .bandeau__piste {
+    animation-play-state: paused;
   }
 
   /* Pendant l'entrée par le miroir, la page ne défile pas */
@@ -983,181 +1039,189 @@ const jours = [
     }
   }
 
-  /* ---------- Le haut de l'accueil : le titre et les infos, sur fond noir ---------- */
+  /* ---------- Le haut de l'accueil : le logo et les dates, sur fond noir ---------- */
   .haut {
     position: relative;
     min-height: 100svh;
-    padding: calc(var(--hauteur-entete) + 1.5rem) var(--marge) 5rem;
+    padding: calc(var(--hauteur-entete) + 2rem) var(--marge) 6.5rem;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    background: #000;
+    /* le noir de l'autre côté du miroir, avec le vert de la graphiste au loin */
+    background:
+      radial-gradient(ellipse 70% 45% at 50% 108%, rgba(8, 61, 61, 0.85), transparent 70%),
+      radial-gradient(ellipse 40% 30% at 50% 100%, rgba(44, 122, 111, 0.25), transparent 70%),
+      #000;
     text-align: center;
+    overflow: hidden;
   }
 
-  .haut .portail {
-    width: min(92vw, 640px);
-    container-type: inline-size;
+  .haut__scene {
+    width: min(92vw, 46rem);
     display: flex;
     flex-direction: column;
     align-items: center;
   }
 
-  .haut .portail__logo {
+  .haut__logo {
     margin: 0;
-    width: 78cqw;
+    width: min(70vw, 460px);
     outline: none;
   }
 
-  .haut .portail__logo img {
+  .haut__logo picture {
+    display: contents;
+  }
+
+  .haut__logo img {
     display: block;
     width: 100%;
     height: auto;
   }
 
-  .portail__badge {
-    margin: 5cqw 0 0;
-    padding: 0.35em 1.1em;
-    border: 1.5px solid var(--creme);
-    border-radius: 999px;
-    font-size: clamp(0.72rem, 3.1cqw, 1rem);
+  .haut__badge {
+    margin: clamp(1.25rem, 3vh, 2rem) 0 0;
+    font-size: 0.75rem;
     font-weight: 600;
-    letter-spacing: 0.06em;
+    letter-spacing: 0.34em;
     text-transform: uppercase;
-    white-space: nowrap;
+    color: var(--or-clair);
   }
 
-  .portail__infos {
-    margin-top: 5.5cqw;
-    display: grid;
-    grid-template-columns: 1fr auto 1fr;
+  /* Les dates, en très grand : « 28—30 », puis « mai 2027 » sur deux lignes */
+  .haut__dates {
+    display: flex;
     align-items: center;
-    gap: 4cqw;
-    width: 100%;
-  }
-
-  .portail__infos::before {
-    content: "";
-    grid-column: 2;
-    grid-row: 1;
-    width: 1.5px;
-    height: 100%;
-    background: var(--creme);
-    opacity: 0.8;
-  }
-
-  .portail__lieu,
-  .portail__dates {
-    margin: 0;
-    grid-row: 1;
-    line-height: 1.05;
-    font-weight: 700;
+    gap: 0.9rem;
+    margin: clamp(0.75rem, 2vh, 1.25rem) 0 0;
+    font-family: var(--font-affiche);
+    font-weight: 800;
     text-transform: uppercase;
-    text-align: center;
+    line-height: 0.82;
+    color: var(--creme);
   }
 
-  .portail__lieu {
-    grid-column: 1;
-    font-size: clamp(0.8rem, 4.1cqw, 1.35rem);
+  .haut__jours {
+    display: flex;
+    align-items: center;
+    font-size: clamp(4.75rem, 21vw, 9.5rem);
+    letter-spacing: -0.02em;
   }
 
-  .portail__lieu .sans-coupure {
-    white-space: nowrap;
-  }
-
-  .portail__lieu > span {
-    display: block;
-    margin-top: 0.45em;
-    font-size: max(0.6rem, 0.5em);
+  .haut__tiret {
+    margin: 0 0.06em;
     font-weight: 500;
-    letter-spacing: 0.03em;
-  }
-
-  .portail__dates {
-    grid-column: 3;
-  }
-
-  .portail__dates span:first-child {
-    display: block;
-    font-size: clamp(1.3rem, 8cqw, 2.7rem);
-    letter-spacing: 0.02em;
-  }
-
-  .portail__dates span:last-child {
-    font-size: clamp(0.85rem, 4.6cqw, 1.5rem);
-  }
-
-  .portail__genres {
-    margin: 5cqw 0 0;
-    text-wrap: balance;
-    font-size: clamp(0.72rem, 3.2cqw, 1rem);
-    font-weight: 600;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
     color: var(--rose);
   }
 
-  .portail__affiche {
-    margin: 3.5cqw 0 0;
-    font-size: clamp(0.8rem, 3.6cqw, 1.15rem);
-    font-weight: 700;
-    letter-spacing: 0.04em;
+  .haut__mois {
+    text-align: left;
+    font-size: clamp(1.9rem, 8.4vw, 3.8rem);
+    line-height: 0.88;
+    letter-spacing: 0.01em;
+  }
+
+  .haut__lieu {
+    margin: clamp(1rem, 2.5vh, 1.5rem) 0 0;
+    font-size: clamp(0.85rem, 2.6vw, 1rem);
+    font-weight: 600;
+    letter-spacing: 0.22em;
     text-transform: uppercase;
-    color: var(--creme);
+    line-height: 1.5;
+  }
+
+  .haut__lieu > span {
+    display: block;
+    font-size: 0.8em;
+    font-weight: 400;
+    letter-spacing: 0.14em;
+    color: var(--creme-doux);
+  }
+
+  .haut__lieu .sans-coupure {
+    white-space: nowrap;
+  }
+
+  .haut__genres {
+    margin: 1rem 0 0;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--rose);
+    text-wrap: balance;
+  }
+
+  .haut__genres span {
+    display: block;
+    margin-top: 0.35rem;
+    color: var(--creme-doux);
   }
 
   .haut__actions {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
-    gap: 0.75rem 1rem;
-    margin-top: 2.25rem;
+    gap: 0.75rem;
+    margin-top: clamp(1.5rem, 4vh, 2.5rem);
   }
 
   .haut__instagram {
-    margin: 1.25rem 0 0;
-    text-align: center;
-    font-size: 0.95rem;
+    margin: 1.1rem 0 0;
+    font-size: 0.875rem;
     color: var(--creme-doux);
   }
 
   .haut__instagram a {
     display: inline-block;
     padding: 0.3rem 0;
-    color: var(--rose);
-    font-weight: 600;
+    color: var(--creme);
+    text-decoration-color: var(--rose);
   }
 
-  .haut__actions .bouton--contour {
-    background: rgba(255, 255, 255, 0.04);
-  }
-
+  /* Invitation à descendre : un trait fin où glisse une lueur */
   .haut__suite {
     position: absolute;
     bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
     left: 50%;
     width: 2.75rem;
-    height: 2.75rem;
+    height: 3.25rem;
     margin-left: -1.375rem;
-    border-radius: 50%;
-    border: 1.5px solid rgba(243, 226, 176, 0.6);
-    animation: flotter 2.4s ease-in-out infinite;
+    display: grid;
+    place-items: center;
   }
 
   .haut__suite span {
-    position: absolute;
-    left: 50%;
-    top: 42%;
-    width: 0.7rem;
-    height: 0.7rem;
-    border-right: 2px solid var(--creme);
-    border-bottom: 2px solid var(--creme);
-    transform: translate(-50%, -50%) rotate(45deg);
+    position: relative;
+    width: 1px;
+    height: 100%;
+    background: rgba(255, 246, 216, 0.25);
+    overflow: hidden;
   }
 
-  /* En sortant du miroir, le titre puis les infos apparaissent dans le noir */
-  :global(html.vient-d-entrer) .haut .portail {
+  .haut__suite span::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1px;
+    height: 40%;
+    background: var(--rose);
+    animation: glisser 2.2s ease-in-out infinite;
+  }
+
+  @keyframes glisser {
+    from {
+      transform: translateY(-100%);
+    }
+    to {
+      transform: translateY(260%);
+    }
+  }
+
+  /* En sortant du miroir, le logo puis les infos apparaissent dans le noir */
+  :global(html.vient-d-entrer) .haut__scene {
     animation: apparition 1.4s ease-out both;
   }
 
@@ -1180,322 +1244,644 @@ const jours = [
     }
   }
 
-  @keyframes flotter {
-    50% {
-      transform: translateY(0.4rem);
+  /* ---------- Le festival : le manifeste, trois univers en photo, l'essentiel ---------- */
+  .experience {
+    padding-bottom: 0;
+  }
+
+  .experience__grille {
+    display: grid;
+    gap: 2rem 4rem;
+    align-items: end;
+    margin-bottom: clamp(3rem, 7vw, 5rem);
+  }
+
+  @media (min-width: 60rem) {
+    .experience__grille {
+      grid-template-columns: 1.35fr 1fr;
     }
   }
 
-  /* ---------- L'expérience : trois arches ---------- */
+  .experience h2 {
+    margin: 0;
+    font-size: clamp(2.9rem, 9vw, 6.25rem);
+  }
+
+  .experience h2 .accent {
+    display: inline-block;
+    color: var(--rose);
+    font-size: 1.04em;
+  }
+
+  .experience__intro {
+    margin: 0;
+  }
+
+  .experience__intro strong {
+    font-weight: 600;
+    color: var(--creme);
+  }
+
+  /* Trois panneaux photo bord à bord */
+  .univers {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 2px;
+  }
+
+  @media (min-width: 48rem) {
+    .univers {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  .univers__panneau {
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: 4 / 5;
+    max-height: 82svh;
+    background: var(--noir-vert);
+    isolation: isolate;
+  }
+
+  @media (max-width: 47.99rem) {
+    .univers__panneau {
+      aspect-ratio: 4 / 3.6;
+    }
+  }
+
+  .univers__photo {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: -2;
+    transition: transform 1.2s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .univers__panneau::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(180deg, rgba(2, 6, 5, 0.05) 30%, rgba(2, 6, 5, 0.6) 62%, rgba(2, 6, 5, 0.94));
+  }
+
+  .univers__panneau:hover .univers__photo {
+    transform: scale(1.05);
+  }
+
+  .univers__texte {
+    position: absolute;
+    inset: auto 0 0;
+    padding: clamp(1.5rem, 3vw, 2.25rem);
+  }
+
+  .univers__num {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-family: var(--font-affiche);
+    font-size: 0.95rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    color: var(--rose);
+  }
+
+  .univers h3 {
+    margin: 0 0 0.6rem;
+    font-size: clamp(2.4rem, 4.6vw, 3.6rem);
+    font-weight: 800;
+    line-height: 0.9;
+  }
+
+  .univers p {
+    margin: 0;
+    max-width: 26rem;
+    font-size: 0.975rem;
+    line-height: 1.5;
+    color: var(--creme-doux);
+  }
+
+  /* Le festival en bref : un bandeau d'informations, compact */
   .en-bref {
-    margin: 2.5rem auto 0;
-    max-width: 52rem;
-    padding: 1.5rem clamp(1.25rem, 4vw, 2rem);
-    border: 1px solid rgba(243, 226, 176, 0.25);
-    border-radius: 1.25rem;
-    background: rgba(8, 61, 61, 0.45);
-    text-align: left;
+    margin-top: clamp(3rem, 7vw, 5rem);
+    padding-bottom: clamp(4rem, 9vw, 7rem);
   }
 
   .en-bref h3 {
-    margin: 0 0 1rem;
-    font-size: 1.15rem;
+    margin: 0 0 1.25rem;
+    font-family: var(--font-texte);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.3em;
+    color: var(--or-clair);
   }
 
   .en-bref dl {
     margin: 0;
     display: grid;
-    gap: 0.6rem;
+    border-top: 1px solid var(--trait);
   }
 
-  .en-bref div {
-    display: grid;
-    grid-template-columns: minmax(7rem, 9rem) 1fr;
-    gap: 0.25rem 1rem;
+  @media (min-width: 44rem) {
+    .en-bref dl {
+      grid-template-columns: repeat(2, 1fr);
+      column-gap: 2.5rem;
+    }
+  }
+
+  @media (min-width: 68rem) {
+    .en-bref dl {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  .en-bref dl > div {
+    padding: 1.1rem 0 1.25rem;
+    border-bottom: 1px solid var(--trait);
   }
 
   .en-bref dt {
+    margin-bottom: 0.35rem;
+    font-family: var(--font-affiche);
+    font-size: 1.05rem;
     font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
     color: var(--rose);
   }
 
   .en-bref dd {
     margin: 0;
+    font-size: 0.925rem;
+    line-height: 1.55;
     color: var(--creme-doux);
   }
 
-  @media (max-width: 34rem) {
-    .en-bref div {
-      grid-template-columns: 1fr;
+  .en-bref sup {
+    line-height: 0;
+  }
+
+  /* ---------- Programme : l'affiche des trois jours ---------- */
+  .programme {
+    background:
+      radial-gradient(ellipse 60% 50% at 100% 0%, rgba(8, 61, 61, 0.9), transparent 70%),
+      var(--noir-vert);
+    border-top: 1px solid var(--trait);
+  }
+
+  .programme__tete {
+    display: grid;
+    gap: 1.5rem 4rem;
+    align-items: end;
+    margin-bottom: clamp(2.5rem, 6vw, 4rem);
+  }
+
+  @media (min-width: 60rem) {
+    .programme__tete {
+      grid-template-columns: 1.4fr 1fr;
     }
   }
 
-  .experience {
-    background: var(--vert-nuit);
-  }
-
-  .arches {
-    list-style: none;
-    margin: 3.5rem 0 0;
-    padding: 0;
-    display: grid;
-    gap: 1.5rem;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
-  }
-
-  /* Chaque arche s'ouvre sur une photo (le haut arrondi de l'arche la découpe) */
-  .arche {
-    overflow: hidden;
-    padding: 0 1.75rem 2rem;
-    text-align: center;
-    border: 1.5px solid rgba(243, 226, 176, 0.45);
-    border-radius: 999px 999px var(--rayon) var(--rayon);
-    background: linear-gradient(180deg, rgba(44, 122, 111, 0.28), rgba(8, 61, 61, 0.4));
-  }
-
-  .arche__photo {
-    width: calc(100% + 3.5rem);
-    max-width: none;
-    margin: 0 -1.75rem;
-    aspect-ratio: 4 / 3;
-    object-fit: cover;
-    border-bottom: 1.5px solid rgba(243, 226, 176, 0.45);
-  }
-
-  .arche__icone {
-    position: relative;
-    display: inline-grid;
-    place-items: center;
-    width: 4rem;
-    height: 4rem;
-    margin: -2rem 0 1rem;
-    padding: 0.8rem;
-    border-radius: 50%;
-    background: var(--vert-nuit);
-    border: 1.5px solid rgba(243, 226, 176, 0.6);
-    color: var(--or-clair);
-  }
-
-  .arche__icone svg {
-    width: 100%;
-    height: 100%;
-  }
-
-  .arche p {
-    color: var(--creme-doux);
+  .programme__tete h2,
+  .programme__tete .intro {
     margin: 0;
   }
 
-  /* ---------- Programme ---------- */
-  .programme {
-    background: var(--vert);
-  }
-
-  .jours {
+  .affiche-jours {
     list-style: none;
-    margin: 3rem 0 0;
+    margin: 0;
     padding: 0;
-    display: grid;
-    gap: 1.5rem;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    border-top: 1px solid var(--trait-fort);
   }
 
-  .jour {
+  .affiche-jour {
     position: relative;
-    padding: 2rem 1.75rem;
-    border-radius: var(--rayon);
-    background: var(--vert-surface);
-    border-top: 4px solid var(--rose);
-    transition: transform 0.2s ease;
+    display: grid;
+    gap: 0.75rem 2.5rem;
+    padding: clamp(1.75rem, 4vw, 2.5rem) 0;
+    border-bottom: 1px solid var(--trait-fort);
+    transition: background-color 0.3s ease;
   }
 
-  .jour:hover {
-    transform: translateY(-3px);
-  }
-
-  /* Toute la carte mène au programme du jour */
-  .jour__lien a {
-    font-weight: 600;
-    text-decoration: none;
-  }
-
-  .jour__lien a::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: var(--rayon);
-  }
-
-  .jour__lien a:focus-visible {
-    outline: none;
-  }
-
-  .jour__lien a:focus-visible::after {
-    outline: 3px solid var(--rose);
-    outline-offset: 3px;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .jour {
-      transition: none;
-    }
-
-    .jour:hover {
-      transform: none;
+  @media (min-width: 60rem) {
+    .affiche-jour {
+      grid-template-columns: 15rem minmax(0, 1fr) minmax(0, 1.05fr) 2.5rem;
+      align-items: center;
+      padding-inline: 1rem;
+      margin-inline: -1rem;
     }
   }
 
-  .jour__date {
+  .affiche-jour:hover,
+  .affiche-jour:focus-within {
+    background: rgba(255, 246, 216, 0.035);
+  }
+
+  .affiche-jour__date {
+    margin: 0;
     display: flex;
     align-items: baseline;
-    gap: 0.6rem;
-    margin-bottom: 1rem;
-    font-family: var(--font-titre);
-    font-size: 1.9rem;
-    font-weight: 600;
-  }
-
-  .jour__nom {
-    font-family: var(--font-texte);
-    font-size: 0.85rem;
-    font-weight: 600;
-    letter-spacing: 0.14em;
+    flex-wrap: wrap;
+    gap: 0 0.75rem;
+    font-family: var(--font-affiche);
     text-transform: uppercase;
-    color: var(--rose);
+    line-height: 0.9;
   }
 
-  .jour__chiffres {
-    margin-top: 0.75rem;
-    font-size: 0.9rem;
+  .affiche-jour__nom {
+    font-size: clamp(2.6rem, 7vw, 3.4rem);
+    font-weight: 800;
+  }
+
+  .affiche-jour__num {
+    font-size: clamp(1.3rem, 3vw, 1.5rem);
     font-weight: 600;
+    letter-spacing: 0.06em;
     color: var(--or-clair);
   }
 
-  .jour p.jour__lien {
-    margin: 1rem 0 0;
+  .affiche-jour h3 {
+    margin: 0 0 0.4rem;
+    font-size: clamp(1.9rem, 3.4vw, 2.4rem);
+    line-height: 1;
+    color: var(--rose);
+  }
+
+  /* Toute la ligne mène au programme du jour */
+  .affiche-jour h3 a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .affiche-jour h3 a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+
+  .affiche-jour h3 a:focus-visible {
+    outline: none;
+  }
+
+  .affiche-jour h3 a:focus-visible::after {
+    outline: 3px solid var(--rose);
+    outline-offset: -3px;
+  }
+
+  .affiche-jour__texte p {
+    margin: 0;
+    font-size: 0.925rem;
+    line-height: 1.5;
+    color: var(--creme-doux);
+  }
+
+  .affiche-jour__barres {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem 0.5rem;
+  }
+
+  .affiche-jour__chiffres {
+    margin: 0.85rem 0 0;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--or-clair);
+  }
+
+  .affiche-jour__fleche {
+    display: none;
+    font-size: 1.6rem;
+    color: var(--creme);
+    transition: transform 0.3s ease, color 0.3s ease;
+  }
+
+  @media (min-width: 60rem) {
+    .affiche-jour__fleche {
+      display: block;
+      justify-self: end;
+    }
+  }
+
+  .affiche-jour:hover .affiche-jour__fleche {
+    transform: translateX(0.4rem);
+    color: var(--rose);
+  }
+
+  .programme__legende {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin: 1.25rem 0 0;
+    font-size: 0.75rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--creme-doux);
+  }
+
+  .programme__legende .barre--magie {
+    margin-left: 1rem;
   }
 
   /* ---------- Billetterie ---------- */
   .billetterie {
-    background: var(--vert);
-    padding-top: 0;
+    background: var(--noir);
+    border-top: 1px solid var(--trait);
   }
 
-  .billetterie__carte {
+  .billetterie__grille {
     display: grid;
-    gap: 2rem;
-    align-items: center;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
-    padding: clamp(2rem, 5vw, 3.5rem);
-    border-radius: var(--rayon);
-    border: 1.5px solid var(--or);
-    background: radial-gradient(ellipse at top left, rgba(44, 122, 111, 0.45), transparent 60%),
-      var(--vert-nuit);
+    gap: 2.5rem 5rem;
+    align-items: end;
   }
 
-  .billetterie__carte p {
+  @media (min-width: 60rem) {
+    .billetterie__grille {
+      grid-template-columns: 1.2fr 1fr;
+    }
+  }
+
+  .billetterie h2 {
+    margin: 0;
+    font-size: clamp(3.2rem, 11vw, 7.5rem);
+  }
+
+  .billetterie__neon {
+    display: block;
+    color: var(--rose);
+    text-shadow: 0 0 1.5rem rgba(255, 160, 203, 0.45);
+  }
+
+  .billetterie__pass {
+    list-style: none;
+    margin: 0 0 1.25rem;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    border-top: 1px solid var(--trait-fort);
+    border-bottom: 1px solid var(--trait-fort);
+  }
+
+  .billetterie__pass li {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 1rem 0.75rem 1rem 0;
+  }
+
+  .billetterie__pass li + li {
+    padding-left: 0.9rem;
+    border-left: 1px solid var(--trait);
+  }
+
+  .billetterie__pass strong {
+    font-family: var(--font-affiche);
+    font-size: clamp(1.6rem, 4vw, 2.1rem);
+    font-weight: 800;
+    line-height: 1;
+    text-transform: uppercase;
+  }
+
+  .billetterie__pass span {
+    font-size: 0.8125rem;
+    line-height: 1.35;
+    color: var(--creme-doux);
+  }
+
+  .billetterie__offre > p {
     margin: 0;
     color: var(--creme-doux);
   }
 
+  .billetterie__offre .boutons {
+    margin-top: 1.5rem;
+  }
+
   .billetterie__gratuit {
-    padding: 1.5rem;
-    border-radius: var(--rayon);
-    background: rgba(255, 160, 203, 0.12);
-    border: 1px solid rgba(255, 160, 203, 0.5);
-    font-size: 1.1rem;
+    margin-top: 1.5rem !important;
+    font-size: 0.875rem;
   }
 
   .billetterie__gratuit strong {
     color: var(--rose);
   }
 
-  /* ---------- Retour sur 2026 ---------- */
+  /* ---------- Retour sur 2026 : les photos bord à bord ---------- */
   .retour {
-    background: var(--vert-nuit);
+    background: var(--noir);
+  }
+
+  .retour__tete {
+    display: grid;
+    gap: 1.5rem 4rem;
+    align-items: end;
+    margin-bottom: clamp(2.5rem, 6vw, 4rem);
+  }
+
+  @media (min-width: 60rem) {
+    .retour__tete {
+      grid-template-columns: 1.4fr 1fr;
+    }
+  }
+
+  .retour__tete h2,
+  .retour__tete .intro {
+    margin: 0;
   }
 
   .retour__photos {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: grid;
-    gap: 1rem;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    margin-bottom: clamp(2.5rem, 6vw, 4rem);
   }
 
-  .retour__photos li {
-    display: grid;
-    place-items: center;
-    aspect-ratio: 4 / 5;
-    border-radius: 999px 999px var(--rayon) var(--rayon);
-    border: 1.5px dashed rgba(243, 226, 176, 0.4);
-    background: radial-gradient(ellipse at 50% 30%, rgba(44, 122, 111, 0.45), rgba(8, 61, 61, 0.2));
-    color: var(--creme-doux);
-    font-size: 0.9rem;
+  .retour__photos :global(.phototheque) {
+    gap: 2px;
+    grid-template-columns: repeat(2, 1fr);
   }
 
-  /* ---------- Le lieu ---------- */
+  @media (min-width: 48rem) {
+    .retour__photos :global(.phototheque) {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+
+  .retour__photos :global(.phototheque__photo),
+  .retour__photos :global(.phototheque__photo img) {
+    border-radius: 0;
+    border: 0;
+  }
+
+  .retour__photos :global(.phototheque__photo img) {
+    aspect-ratio: 3 / 4;
+  }
+
+  /* ---------- Le lieu : une photo de nuit, bord à bord ---------- */
   .lieu {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    padding: clamp(6rem, 16vw, 11rem) var(--marge) clamp(4.5rem, 10vw, 7rem);
+    background: var(--noir);
+  }
+
+  .lieu__photo {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 40%;
+  }
+
+  .lieu::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
     background:
-      radial-gradient(ellipse 60% 70% at 85% 30%, rgba(44, 122, 111, 0.5), transparent 70%),
-      var(--vert-nuit);
+      linear-gradient(90deg, rgba(2, 6, 5, 0.92) 0%, rgba(2, 6, 5, 0.72) 45%, rgba(2, 6, 5, 0.25) 100%),
+      linear-gradient(0deg, rgba(2, 6, 5, 0.95) 0%, transparent 45%);
+  }
+
+  @media (max-width: 47.99rem) {
+    .lieu::after {
+      background: linear-gradient(0deg, rgba(2, 6, 5, 0.97) 35%, rgba(2, 6, 5, 0.55) 100%);
+    }
+  }
+
+  .lieu h2 {
+    font-size: clamp(2.8rem, 8.5vw, 6rem);
+    max-width: 11em;
+  }
+
+  .lieu .intro {
+    color: var(--creme);
   }
 
   .chiffres {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
-    gap: 1.5rem;
-    margin: 3rem 0 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem clamp(2rem, 6vw, 4.5rem);
+    margin: 2.5rem 0 0;
   }
 
   .chiffres div {
     display: flex;
     flex-direction: column-reverse;
-    border-left: 2px solid var(--rose);
-    padding-left: 1.25rem;
-  }
-
-  .chiffres dt {
-    color: var(--creme-doux);
   }
 
   .chiffres dd {
     margin: 0;
-    font-family: var(--font-titre);
-    font-size: clamp(2.6rem, 6vw, 3.8rem);
+    font-family: var(--font-affiche);
+    font-size: clamp(3.4rem, 9vw, 5.5rem);
+    font-weight: 800;
+    line-height: 0.9;
+    text-transform: uppercase;
+    color: var(--creme);
+  }
+
+  .chiffres dt {
+    margin-top: 0.4rem;
+    font-size: 0.75rem;
     font-weight: 600;
-    line-height: 1.1;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--or-clair);
   }
 
-  /* ---------- Rejoindre ---------- */
+  /* ---------- Rejoindre l'aventure : trois grandes lignes ---------- */
   .rejoindre {
-    background: var(--rose);
-    color: var(--vert);
-    padding: clamp(3.5rem, 8vw, 5.5rem) var(--marge);
+    background: var(--noir);
+    border-top: 1px solid var(--trait);
   }
 
-  .rejoindre__contenu {
+  .rejoindre__tete {
+    display: grid;
+    gap: 1rem 4rem;
+    align-items: end;
+    margin-bottom: clamp(2rem, 5vw, 3rem);
+  }
+
+  @media (min-width: 60rem) {
+    .rejoindre__tete {
+      grid-template-columns: 1.4fr 1fr;
+    }
+  }
+
+  .rejoindre__tete h2 {
+    margin: 0;
+  }
+
+  .rejoindre__tete p {
+    margin: 0;
+    color: var(--creme-doux);
+  }
+
+  .rejoindre__liens {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--trait-fort);
+  }
+
+  .rejoindre__liens a {
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 1.5rem 3rem;
+    gap: 1rem;
+    padding: clamp(1.1rem, 3vw, 1.6rem) 0;
+    border-bottom: 1px solid var(--trait-fort);
+    font-family: var(--font-affiche);
+    font-size: clamp(1.9rem, 6vw, 3.6rem);
+    font-weight: 800;
+    line-height: 1;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: var(--creme);
+    transition: color 0.25s ease, padding 0.35s ease;
   }
 
-  .rejoindre h2 {
-    margin-bottom: 0.25em;
+  .rejoindre__liens a:hover {
+    color: var(--rose);
+    padding-left: 0.75rem;
   }
 
-  .rejoindre p {
-    margin: 0;
-    max-width: 36rem;
-    font-size: 1.15rem;
+  .rejoindre__liens a span:last-child {
+    font-weight: 500;
   }
 
-  .rejoindre__boutons {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem;
+  /* ---------- Réduire les animations ---------- */
+  @media (prefers-reduced-motion: reduce) {
+    .haut__suite span::after {
+      animation: none;
+      transform: translateY(60%);
+    }
+
+    .univers__photo,
+    .rejoindre__liens a {
+      transition: none;
+    }
+
+    .univers__panneau:hover .univers__photo {
+      transform: none;
+    }
+  }
+
+  /* ---------- Contraste élevé de Windows : les traits dessinés en fond ---------- */
+  @media (forced-colors: active) {
+    .haut__suite span,
+    .haut__suite span::after {
+      forced-color-adjust: none;
+      background: CanvasText;
+    }
+
+    .univers__texte {
+      background: Canvas;
+    }
   }
 </style>

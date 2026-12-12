@@ -119,14 +119,32 @@ const questions = [
   <EnTetePage
     surtitre="Billetterie du festival 2027"
     titre="Votre billet pour l'autre monde"
-    intro="Trois jours, trois ambiances, des surprises à chaque coin du domaine. Pass 1, 2 ou 3 jours, et le camping possible avec tous les pass."
+    intro="Trois jours, trois ambiances, des surprises à chaque coin du domaine. Pass 1, 2 ou 3 jours, camping possible avec tous les pass."
+    photo="/medias/souvenirs/2026-concert-nuit.webp"
+    cadrage="50% 40%"
   />
+
+  <div class="bandeau" aria-hidden="true">
+    <div class="bandeau__piste">
+      {
+        [0, 1].map(() => (
+          <ul>
+            {["Pass 1 jour", "Pass 2 jours", "Pass 3 jours + camping", "Vendredi · L'éveil", "Samedi · La grande nuit", "Dimanche · Le grand final"].map((mot) => (
+              <li>{mot}</li>
+            ))}
+          </ul>
+        ))
+      }
+    </div>
+  </div>
 
   <section class="section fond-nuit" aria-labelledby="titre-formules">
     <div class="contenu">
-      <div class="titre-section">
-        <span class="surtitre">Les formules</span>
-        <h2 id="titre-formules">Choisissez votre passage</h2>
+      <div class="titre-section formules__tete">
+        <div>
+          <span class="surtitre">Les formules</span>
+          <h2 id="titre-formules">Choisissez votre passage</h2>
+        </div>
         <p class="intro">
           Chaque jour a son ambiance, ses artistes et ses surprises. Impossible de choisir&nbsp;?
           Prenez les trois. Tarifs dévoilés très bientôt&nbsp;: {restezInformes} pour être prévenu en
@@ -136,8 +154,8 @@ const questions = [
 
       <!-- Le pass 3 jours, mis en avant -->
       <article class="pass3" aria-labelledby="titre-pass3">
-        <span class="pass3__ruban">Le plus magique</span>
         <div class="pass3__texte">
+          <p class="pass3__ruban">Le plus magique</p>
           <p class="pass3__date">Du vendredi 28 au dimanche 30 mai</p>
           <h3 id="titre-pass3">Pass 3 jours <span class="pass3__plus">+ camping</span></h3>
           <p class="pass3__accroche">
@@ -157,28 +175,32 @@ const questions = [
         </div>
       </article>
 
-      <!-- Les pass jour -->
+      <!-- Les pass jour : trois billets -->
       <ul class="formules">
         {
           jours.map((j) => (
             <li class:list={["formule", `formule--${j.id}`]}>
-              {j.ruban && <span class="formule__ruban">{j.ruban}</span>}
               <div class="formule__haut">
-                <p class="formule__jour">{j.date}</p>
+                {j.ruban !== j.ambiance && <p class="formule__ruban">{j.ruban}</p>}
+                <p class="formule__jour">
+                  <span>{j.date.split(" ")[0]}</span> {j.date.split(" ").slice(1).join(" ")}
+                </p>
                 <h3>{j.nom}</h3>
-                <p class="formule__ambiance">{j.ambiance}</p>
+                <p class="formule__ambiance accent">{j.ambiance}</p>
+                <p class="formule__accroche">{j.accroche}</p>
+                <ul class="formule__points">
+                  {j.points.map((p) => (
+                    <li>{p}</li>
+                  ))}
+                </ul>
               </div>
-              <p class="formule__accroche">{j.accroche}</p>
-              <ul class="formule__points">
-                {j.points.map((p) => (
-                  <li>{p}</li>
-                ))}
-              </ul>
-              <p class="formule__pourqui">{j.pourQui}</p>
-              <p class="formule__prix">Tarif à venir</p>
-              <a class="bouton bouton--contour formule__bouton" href={lienBouton} rel={billetterieOuverte ? "noopener" : undefined} data-goatcounter-click={`clic-pass-${j.id}`}>
-                {texteBouton}
-              </a>
+              <div class="formule__talon">
+                <p class="formule__pourqui">{j.pourQui}</p>
+                <p class="formule__prix">Tarif à venir</p>
+                <a class="bouton bouton--contour formule__bouton" href={lienBouton} rel={billetterieOuverte ? "noopener" : undefined} data-goatcounter-click={`clic-pass-${j.id}`}>
+                  {texteBouton}
+                </a>
+              </div>
             </li>
           ))
         }
@@ -193,8 +215,11 @@ const questions = [
         <h3 class="inclus__titre">Dans tous les pass</h3>
         <ul>
           {
-            inclus.map((i) => (
+            inclus.map((i, n) => (
               <li>
+                <span class="inclus__num" aria-hidden="true">
+                  {String(n + 1).padStart(2, "0")}
+                </span>
                 <strong>{i.titre}</strong>
                 <span>{i.texte}</span>
               </li>
@@ -203,12 +228,10 @@ const questions = [
         </ul>
       </div>
 
-      <div class="encart gratuit">
-        <p>
-          <strong>Entrée gratuite</strong> pour les enfants de moins de 11&nbsp;ans et pour les
-          personnes en situation de handicap.
-        </p>
-      </div>
+      <p class="gratuit">
+        <strong>Entrée gratuite</strong> pour les enfants de moins de 11&nbsp;ans et pour les
+        personnes en situation de handicap.
+      </p>
     </div>
   </section>
 
@@ -241,35 +264,38 @@ const questions = [
 </Base>
 
 <style>
-  /* ----- Le pass 3 jours ----- */
+  /* Maquette « nuit de festival » */
+  .formules__tete {
+    display: grid;
+    gap: 1.5rem 4rem;
+    align-items: end;
+  }
+
+  @media (min-width: 60rem) {
+    .formules__tete {
+      grid-template-columns: 1.3fr 1fr;
+    }
+  }
+
+  .formules__tete h2,
+  .formules__tete .intro {
+    margin: 0;
+  }
+
+  /* ----- Le pass 3 jours : un grand billet, liseré rose ----- */
   .pass3 {
     position: relative;
     display: grid;
-    gap: 1.5rem clamp(2rem, 5vw, 3.5rem);
+    gap: 2rem clamp(2rem, 5vw, 4rem);
     grid-template-areas: "texte" "points" "achat";
-    margin: 0 0 2.5rem;
-    padding: clamp(2.25rem, 5vw, 3rem) clamp(1.5rem, 4vw, 3rem);
-    border-radius: var(--rayon);
-    border: 2px solid var(--rose);
+    margin: 0 0 clamp(2.5rem, 6vw, 4rem);
+    padding: clamp(1.75rem, 5vw, 3.5rem);
+    border: 1px solid var(--rose);
     background:
-      radial-gradient(ellipse 60% 90% at 0% 0%, rgba(255, 160, 203, 0.22), transparent 70%),
-      radial-gradient(ellipse 50% 80% at 100% 100%, rgba(243, 226, 176, 0.14), transparent 70%),
-      var(--vert-surface);
-    box-shadow: 0 0 3.5rem rgba(255, 160, 203, 0.14);
-  }
-
-  .pass3__ruban,
-  .formule__ruban {
-    position: absolute;
-    top: -0.9rem;
-    left: 1.5rem;
-    padding: 0.25rem 0.9rem;
-    border-radius: 999px;
-    background: var(--rose);
-    color: var(--vert);
-    font-size: 0.82rem;
-    font-weight: 700;
-    letter-spacing: 0.02em;
+      radial-gradient(ellipse 60% 90% at 0% 0%, rgba(255, 160, 203, 0.16), transparent 70%),
+      radial-gradient(ellipse 50% 80% at 100% 100%, rgba(8, 61, 61, 0.9), transparent 70%),
+      var(--noir-vert);
+    box-shadow: 0 0 4rem rgba(255, 160, 203, 0.1);
   }
 
   .pass3__texte {
@@ -287,37 +313,50 @@ const questions = [
   /* Sur grand écran : le texte et le bouton à gauche, les avantages à droite */
   @media (min-width: 52rem) {
     .pass3 {
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: 1.15fr 1fr;
       grid-template-areas: "texte points" "achat points";
       align-items: center;
     }
   }
 
+  .pass3__ruban,
+  .formule__ruban {
+    display: inline-block;
+    margin: 0 0 1.25rem;
+    padding: 0.3rem 0.7rem;
+    background: var(--rose);
+    color: var(--noir);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+
   .pass3__date {
-    margin: 0 0 0.4rem;
-    color: var(--rose);
+    margin: 0 0 0.75rem;
+    font-size: 0.75rem;
     font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--or-clair);
   }
 
   .pass3 h3 {
-    margin: 0 0 0.9rem;
-    font-size: clamp(2rem, 5vw, 2.9rem);
+    margin: 0 0 1rem;
+    font-size: clamp(3rem, 9vw, 6rem);
+    font-weight: 800;
+    line-height: 0.88;
   }
 
   .pass3__plus {
-    background: linear-gradient(180deg, var(--or-clair), var(--or));
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
+    display: block;
+    color: var(--rose);
   }
 
   .pass3__accroche {
     margin: 0;
-    font-size: 1.1rem;
-  }
-
-  .pass3 .formule__prix {
-    margin-bottom: 1.25rem;
+    font-size: 1.05rem;
+    color: var(--creme-doux);
   }
 
   .pass3__points,
@@ -325,41 +364,30 @@ const questions = [
     list-style: none;
     margin: 0;
     padding: 0;
-    display: grid;
-    gap: 0.7rem;
   }
 
-  .pass3__points li,
-  .formule__points li {
-    position: relative;
-    padding-left: 1.75rem;
-  }
-
-  /* Petite étoile dorée devant chaque point */
-  .pass3__points li::before,
-  .formule__points li::before {
-    content: "✦";
-    position: absolute;
-    left: 0;
-    top: 0;
-    background: linear-gradient(180deg, var(--or-clair), var(--or-fonce));
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
+  .pass3__points {
+    border-top: 1px solid var(--trait-fort);
   }
 
   .pass3__points li {
-    font-size: 1.05rem;
+    padding: 0.9rem 0;
+    border-bottom: 1px solid var(--trait);
+    font-size: 1.02rem;
   }
 
-  /* ----- Les pass jour (en arche, comme le miroir) ----- */
+  .pass3 .formule__prix {
+    margin-bottom: 1.25rem;
+  }
+
+  /* ----- Les pass jour : trois billets avec leur talon ----- */
   .formules {
     list-style: none;
     margin: 0 0 2.5rem;
     padding: 0;
     display: grid;
-    gap: 2.5rem 1.25rem;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+    gap: 1.25rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
   }
 
   .formule {
@@ -367,24 +395,18 @@ const questions = [
     position: relative;
     display: flex;
     flex-direction: column;
-    gap: 1rem;
-    padding: 2.25rem 1.5rem 1.75rem;
-    border-radius: 12rem 12rem var(--rayon) var(--rayon);
-    border: 1.5px solid color-mix(in srgb, var(--accent) 55%, transparent);
-    background:
-      radial-gradient(ellipse 80% 45% at 50% 0%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 75%),
-      var(--vert-surface);
+    border: 1px solid var(--trait-fort);
+    border-top: 3px solid var(--accent);
+    background: linear-gradient(180deg, rgba(255, 246, 216, 0.04), rgba(255, 246, 216, 0.01));
+    transition: border-color 0.3s ease, transform 0.3s ease;
+  }
+
+  .formule:hover {
+    border-color: var(--accent);
   }
 
   .formule--samedi {
     --accent: var(--or-clair);
-  }
-
-  .formule .formule__ruban {
-    left: 50%;
-    transform: translateX(-50%);
-    white-space: nowrap;
-    background: var(--accent);
   }
 
   .formule--dimanche {
@@ -392,71 +414,125 @@ const questions = [
   }
 
   .formule__haut {
-    text-align: center;
-    padding-top: 0.75rem;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 1.5rem 1.5rem 1.75rem;
+  }
+
+  .formule .formule__ruban {
+    align-self: flex-start;
+    background: var(--accent);
   }
 
   .formule__jour {
-    margin: 0 0 0.35rem;
-    color: var(--accent);
-    font-size: 0.85rem;
+    display: flex;
+    align-items: baseline;
+    gap: 0.6rem;
+    margin: 0 0 0.25rem;
+    font-size: 0.8125rem;
     font-weight: 600;
-    letter-spacing: 0.12em;
+    letter-spacing: 0.16em;
     text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  .formule__jour span {
+    font-family: var(--font-affiche);
+    font-size: 1.5rem;
+    font-weight: 800;
+    letter-spacing: 0.02em;
   }
 
   .formule h3 {
     margin: 0;
-    font-size: clamp(1.6rem, 3.2vw, 1.9rem);
+    font-size: clamp(2.4rem, 5vw, 3.1rem);
+    font-weight: 800;
+    line-height: 0.9;
   }
 
   .formule__ambiance {
-    margin: 0.3rem 0 0;
-    font-family: var(--font-titre);
-    font-style: italic;
-    font-size: 1.15rem;
+    margin: 0.4rem 0 1rem;
+    font-size: 1.5rem;
+    line-height: 1.1;
     color: var(--accent);
   }
 
   .formule__accroche {
-    margin: 0;
+    margin: 0 0 1.25rem;
+    font-size: 0.95rem;
     color: var(--creme-doux);
   }
 
   .formule__points {
-    flex: 1;
-    align-content: start;
+    border-top: 1px solid var(--trait);
+  }
+
+  .formule__points li {
+    padding: 0.6rem 0;
+    border-bottom: 1px solid var(--trait);
+    font-size: 0.925rem;
+  }
+
+  /* Le talon du billet, séparé par une ligne de découpe */
+  .formule__talon {
+    position: relative;
+    display: grid;
+    gap: 0.75rem;
+    padding: 1.5rem;
+    border-top: 1px dashed rgba(255, 246, 216, 0.35);
+  }
+
+  .formule__talon::before,
+  .formule__talon::after {
+    content: "";
+    position: absolute;
+    top: -0.65rem;
+    width: 1.3rem;
+    height: 1.3rem;
+    border-radius: 50%;
+    background: var(--noir);
+    border: 1px solid var(--trait-fort);
+  }
+
+  .formule__talon::before {
+    left: -0.7rem;
+    clip-path: inset(0 0 0 50%);
+  }
+
+  .formule__talon::after {
+    right: -0.7rem;
+    clip-path: inset(0 50% 0 0);
   }
 
   .formule__pourqui {
     margin: 0;
-    align-self: flex-start;
-    padding: 0.3rem 0.85rem;
-    border-radius: 999px;
-    border: 1px solid color-mix(in srgb, var(--accent) 50%, transparent);
-    color: var(--accent);
-    font-size: 0.85rem;
+    font-size: 0.75rem;
     font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--creme-doux);
   }
 
   .formule__prix {
     margin: 0;
-    padding-top: 1rem;
-    border-top: 1px solid rgba(243, 226, 176, 0.18);
-    font-family: var(--font-titre);
-    font-size: 1.3rem;
-    color: var(--or-clair);
+    font-family: var(--font-affiche);
+    font-size: 1.9rem;
+    font-weight: 800;
+    line-height: 1;
+    text-transform: uppercase;
+    color: var(--creme);
   }
 
   .formule__bouton {
-    align-self: stretch;
     justify-content: center;
+    padding-inline: 1rem;
     text-align: center;
+    letter-spacing: 0.12em;
   }
 
   .autres-formules {
-    margin: 0 0 2rem;
-    text-align: center;
+    margin: 0 0 clamp(2.5rem, 6vw, 4rem);
     color: var(--creme-doux);
   }
 
@@ -466,15 +542,16 @@ const questions = [
 
   /* ----- Inclus dans tous les pass ----- */
   .inclus {
-    margin: 0 0 2rem;
-    padding: 1.5rem clamp(1.25rem, 3vw, 2rem);
-    border-radius: var(--rayon);
-    border: 1px dashed rgba(243, 226, 176, 0.35);
+    margin: 0 0 2.5rem;
   }
 
   .inclus__titre {
     margin: 0 0 1rem;
-    font-size: 1.25rem;
+    font-family: var(--font-texte);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.3em;
+    color: var(--or-clair);
   }
 
   .inclus ul {
@@ -482,22 +559,61 @@ const questions = [
     margin: 0;
     padding: 0;
     display: grid;
-    gap: 1rem 1.5rem;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    border-top: 1px solid var(--trait-fort);
+  }
+
+  .inclus li {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    padding: 1.25rem 1.25rem 1.25rem 0;
+    border-bottom: 1px solid var(--trait);
+  }
+
+  .inclus__num {
+    font-family: var(--font-affiche);
+    font-size: 1.1rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: var(--rose);
   }
 
   .inclus strong {
-    display: block;
+    font-family: var(--font-affiche);
+    font-size: 1.5rem;
+    font-weight: 800;
+    line-height: 1;
+    text-transform: uppercase;
     color: var(--creme);
   }
 
-  .inclus span {
-    font-size: 0.92rem;
+  .inclus li > span:last-child {
+    font-size: 0.925rem;
     color: var(--creme-doux);
   }
 
-  .gratuit p {
+  .gratuit {
     margin: 0;
-    font-size: 1.1rem;
+    padding: 1.25rem 0 0;
+    border-top: 1px solid var(--trait-fort);
+    font-size: 1.05rem;
+  }
+
+  .gratuit strong {
+    color: var(--rose);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .formule {
+      transition: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .formule__talon::before,
+    .formule__talon::after {
+      display: none;
+    }
   }
 </style>

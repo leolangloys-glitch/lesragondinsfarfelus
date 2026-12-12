@@ -101,16 +101,15 @@ const liste = await Promise.all(
     margin: 0;
     padding: 0;
     display: grid;
-    gap: 1rem;
+    gap: 4px;
     grid-template-columns: repeat(auto-fill, minmax(min(46%, 14rem), 1fr));
   }
 
+  /* Maquette « nuit de festival » : des tirages bord à bord, angles droits */
   .phototheque li {
     aspect-ratio: 4 / 5;
-    border-radius: 999px 999px var(--rayon) var(--rayon);
-    border: 1.5px solid rgba(243, 226, 176, 0.45);
     overflow: hidden;
-    background: radial-gradient(ellipse at 50% 30%, rgba(44, 122, 111, 0.55), rgba(5, 40, 40, 0.7));
+    background: var(--noir-vert);
   }
 
   /* Sur téléphone (2 colonnes), une photo seule sur sa ligne est centrée */
@@ -118,7 +117,7 @@ const liste = await Promise.all(
     .phototheque li:last-child:nth-child(odd) {
       grid-column: 1 / -1;
       justify-self: center;
-      width: calc(50% - 0.5rem);
+      width: calc(50% - 2px);
     }
   }
 
@@ -136,7 +135,7 @@ const liste = await Promise.all(
     width: 100%;
     height: 100%;
     object-fit: cover;
-    transition: transform 0.4s ease;
+    transition: transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
   }
 
   .phototheque__photo:hover img,
@@ -145,6 +144,7 @@ const liste = await Promise.all(
   }
 
   .phototheque--vide li {
+    border: 1px solid var(--trait);
     display: grid;
     place-items: center;
     color: var(--creme-doux);
@@ -155,9 +155,8 @@ const liste = await Promise.all(
     max-width: min(92vw, 1100px);
     max-height: 92vh;
     padding: 0;
-    border: 1.5px solid var(--or);
-    border-radius: var(--rayon);
-    background: var(--vert-nuit);
+    border: 1px solid var(--trait-fort);
+    background: var(--noir);
     color: var(--creme);
   }
 
@@ -188,10 +187,9 @@ const liste = await Promise.all(
     right: 0.5rem;
     width: 2.5rem;
     height: 2.5rem;
-    border-radius: 50%;
     border: 0;
     background: var(--creme);
-    color: var(--vert);
+    color: var(--noir);
     font-size: 1.5rem;
     line-height: 1;
     cursor: pointer;

@@ -1,15 +1,39 @@
 ---
 // Bandeau d'ouverture des pages intérieures (toutes sauf l'accueil).
+// Maquette « nuit de festival » : un grand titre en capitales étroites sur le
+// noir, le vert de la graphiste en profondeur et, si on la donne, une photo
+// bord à bord, assombrie pour que le texte reste lisible.
+import { srcsetPhoto, vignette } from "../lib/medias";
+
 interface Props {
   surtitre: string;
   titre: string;
   intro?: string;
+  /** Photo de fond (chemin dans public/medias/), facultative */
+  photo?: string;
+  /** Cadrage de la photo (object-position), par exemple « 50% 30% » */
+  cadrage?: string;
 }
 
-const { surtitre, titre, intro } = Astro.props;
+const { surtitre, titre, intro, photo, cadrage = "50% 50%" } = Astro.props;
 ---
 
-<header class="ouverture-page">
+<header class:list={["ouverture-page", { "ouverture-page--photo": photo }]}>
+  {
+    photo && (
+      <img
+        class="ouverture-page__photo"
+        src={vignette(photo, 960)}
+        srcset={srcsetPhoto(photo, [480, 960, 1600])}
+        sizes="100vw"
+        alt=""
+        width="960"
+        height="640"
+        fetchpriority="high"
+        style={`object-position: ${cadrage}`}
+      />
+    )
+  }
   <div class="ouverture-page__contenu">
     <h1>
       <span class="surtitre">{surtitre}</span><span class="sr-only"> : </span>
@@ -18,88 +42,73 @@ const { surtitre, titre, intro } = Astro.props;
     {intro && <p class="intro">{intro}</p>}
     <slot />
   </div>
-  <!-- Cadre doré de décor, très transparent (16 % sur téléphone) : une version
-       légère suffit, d'où un « sizes » volontairement petit sur téléphone. -->
-  <img
-    class="ouverture-page__cadre"
-    src="/brouillon/cadre-or-840.webp"
-    srcset="/brouillon/cadre-or-500.webp 500w, /brouillon/cadre-or-840.webp 840w, /brouillon/cadre-or.webp 1007w"
-    sizes="(max-width: 640px) 160px, 490px"
-    alt=""
-    width="1007"
-    height="1292"
-    aria-hidden="true"
-  />
 </header>
 
 <style>
   .ouverture-page {
     position: relative;
+    isolation: isolate;
     overflow: hidden;
-    padding: calc(var(--hauteur-entete) + clamp(3rem, 9vw, 6rem)) var(--marge)
-      clamp(3rem, 8vw, 5.5rem);
+    padding: calc(var(--hauteur-entete) + clamp(3.5rem, 10vw, 7rem)) var(--marge) clamp(3rem, 8vw, 5.5rem);
     background:
-      radial-gradient(ellipse 55% 80% at 82% 40%, rgba(44, 122, 111, 0.85), transparent 70%),
-      radial-gradient(ellipse 40% 50% at 10% 100%, rgba(255, 160, 203, 0.12), transparent 70%),
-      var(--vert);
-    border-bottom: 1px solid rgba(243, 226, 176, 0.15);
+      radial-gradient(ellipse 60% 80% at 88% 10%, rgba(8, 61, 61, 0.95), transparent 70%),
+      radial-gradient(ellipse 45% 60% at 0% 100%, rgba(44, 122, 111, 0.16), transparent 70%),
+      var(--noir);
+    border-bottom: 1px solid var(--trait);
+  }
+
+  .ouverture-page--photo {
+    padding-top: calc(var(--hauteur-entete) + clamp(7rem, 22vw, 13rem));
+  }
+
+  /* La photo, assombrie vers le bas et vers la gauche (là où est le texte) */
+  .ouverture-page__photo {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .ouverture-page--photo::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      linear-gradient(0deg, var(--noir) 0%, rgba(2, 6, 5, 0.82) 38%, rgba(2, 6, 5, 0.35) 100%),
+      linear-gradient(90deg, rgba(2, 6, 5, 0.6), transparent 70%);
   }
 
   .ouverture-page__contenu {
     position: relative;
-    z-index: 1;
     max-width: var(--largeur-max);
     margin: 0 auto;
   }
 
-  /* Largeur du titre : 14ch de Fraunces. Sur téléphone et sur grand écran,
-     où la taille du titre est fixe, on l'écrit en em (même valeur au pixel
-     près) : la police de secours, affichée le temps que Fraunces arrive, coupe
-     alors les lignes au même endroit et la page ne saute pas. */
+  /* Le titre en très grand, coupé proprement (text-wrap: balance). Largeur en
+     em (et non en ch) : la police de secours, réglée à la largeur d'Archivo
+     étroit, coupe les lignes au même endroit et rien ne saute à son arrivée. */
   h1 {
-    font-size: clamp(2.6rem, 8vw, 5rem);
-    max-width: 9.3225em;
+    margin: 0 0 1.5rem;
+    max-width: 7.5em;
+    font-size: clamp(3.1rem, 12vw, 8rem);
     text-wrap: balance;
-  }
-
-  @media (min-width: 32.5em) {
-    h1 {
-      max-width: 14ch;
-    }
-  }
-
-  @media (min-width: 62.5em) {
-    h1 {
-      max-width: 8.8479em;
-    }
   }
 
   /* Le surtitre est dans le h1 (bon pour Google), mais garde son style */
   h1 .surtitre {
-    display: block;
+    display: flex;
     width: max-content;
     max-width: 90vw;
+    margin-bottom: 1.5rem;
+    line-height: 1.5;
     text-wrap: wrap;
   }
 
   .intro {
     margin: 0;
-  }
-
-  .ouverture-page__cadre {
-    position: absolute;
-    right: max(-6rem, -10vw);
-    top: 50%;
-    width: clamp(14rem, 34vw, 26rem);
-    transform: translateY(-42%) rotate(8deg);
-    opacity: 0.32;
-    pointer-events: none;
-  }
-
-  @media (max-width: 640px) {
-    .ouverture-page__cadre {
-      opacity: 0.16;
-      right: -7rem;
-    }
+    color: var(--creme);
   }
 </style>
