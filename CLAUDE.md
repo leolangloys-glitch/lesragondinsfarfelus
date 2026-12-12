@@ -1044,9 +1044,20 @@ depuis les gares : à l'étude »), jamais « à compléter ».
   tombait au mauvais endroit. À l'impression, tout est dessiné. Vidéos des
   bénévoles (`Clips.astro`) : l'image d'attente n'est posée qu'à l'approche
   (un `poster` se télécharge tout de suite). Lighthouse téléphone, machine
-  calme : Domaine 91 → 96, Bénévoles 93 → 95. Ce qui reste sous 100 : la
-  police des titres (Fraunces entière, 118 Ko, préchargée) et les photos
-  proches du haut ; à revoir avec la typographie de la maquette de style.
+  calme : Domaine 91 → 96, Bénévoles 93 → 95.
+- **Police des titres sur les pages intérieures (12/12/2026)** : comme dans
+  le cabinet, le premier écran s'écrit avec un petit morceau de Fraunces
+  (seulement ses lettres, 27 à 44 Ko au lieu de 118 ;
+  `public/polices/premier-ecran/<page>.woff2`, OFL, `LICENCES.txt`), repris
+  tout seul par `Base.astro` quand le fichier de la page existe ; la police
+  entière suit au premier geste (`scripts/titres.ts`, sorti de `cabinet.ts`,
+  appelé par `EnTetePage.astro`) et elle est retenue sur l'appareil
+  (`ragondins-titres`). Programmation et Newsletters : tout l'alphabet (leur
+  premier écran peut montrer un texte de l'administration : « Prochaine
+  révélation », titres des lettres). **Après avoir changé le titre ou le haut
+  d'une page intérieure** : `npm run build`, `node outils/polices-cabinet.mjs`
+  (qui fait aussi le cabinet), puis reconstruire. Lighthouse téléphone :
+  Bénévoles 95 → 99, Édition 2026 97 → 99, Programmation 100.
 - **Audit du site en ligne (01/12/2026, Lighthouse téléphone)** : SEO 100 et
   accessibilité 100 partout ; performance 94 à 99 sur les pages intérieures,
   75 sur l'accueil (98 depuis le 10/12/2026, voir « Vitesse ») (l'eau du miroir en WebGL : en test, sans carte graphique,
