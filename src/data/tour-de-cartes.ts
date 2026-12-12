@@ -1,7 +1,7 @@
-// Le tour de cartes de la vitrine II du cabinet de curiosités, d'après « l'expérience d'origine », une expérience du bureau d'un mentaliste,
-// mentaliste. Seize cartes en 4 × 4, une prédiction scellée ; la page ne lit
-// jamais la position du doigt. Ce fichier ne touche pas au navigateur : il
-// sert à la page (première donne, dessin des cartes) et au script du tour.
+// Le tour de cartes de la vitrine II du cabinet de curiosités. Seize cartes en
+// 4 × 4, une prédiction scellée ; la page ne lit jamais la position du doigt.
+// Ce fichier ne touche pas au navigateur : il sert à la page (première donne,
+// dessin des cartes) et au script du tour.
 
 export type Enseigne = "coeur" | "carreau" | "trefle" | "pique";
 

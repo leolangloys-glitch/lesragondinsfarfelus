@@ -1,12 +1,12 @@
 ---
 // Vitrine II : le tour de cartes. Seize cartes, une prédiction scellée dans
-// une enveloppe, le doigt du visiteur qui se promène où il veut. D'après « l'expérience d'origine », une expérience du bureau d'un mentaliste,
-// mentaliste. La page ne lit jamais la position du doigt : aucun écouteur sur
-// les cartes, on avance avec le bouton ou le clavier.
+// une enveloppe, le doigt du visiteur qui se promène où il veut. La page ne
+// lit jamais la position du doigt : aucun écouteur sur les cartes, on avance
+// avec le bouton ou le clavier.
 import Curiosite from "../../layouts/Curiosite.astro";
 import Decouverte from "../../components/cabinet/Decouverte.astro";
 import type { Question } from "../../components/Faq.astro";
-import { SITE, auteurTour, festival, organisationRef } from "../../data/site";
+import { SITE, festival, organisationRef } from "../../data/site";
 import { trouverCuriosite } from "../../data/cabinet";
 import { DOS_CARTE, PREMIERE, faceCarte, libelleCarte } from "../../data/tour-de-cartes";
 
@@ -19,8 +19,8 @@ const questions: Question[] = [
     r: "Non. Les cartes ne réagissent ni au toucher ni à la souris&nbsp;: la page ne sait jamais où vous êtes, et rien n'est enregistré ni envoyé. Vous pouvez même faire le tour en suivant les cartes dans votre tête.",
   },
   {
-    q: "Qui a imaginé ce tour ?",
-    r: `Il est adapté de « l'expérience d'origine », l'une des six expériences d'${auteurTour.nom}, ${auteurTour.metier}, à découvrir dans <a href="${auteurTour.bureau}" target="_blank" rel="noopener">son bureau en ligne</a> (nouvel onglet). Les cartes et la mise en scène ont été dessinées pour le festival.`,
+    q: "Peut-on rejouer le tour ?",
+    r: "Oui, autant de fois que vous voulez&nbsp;: «&nbsp;Rejouer&nbsp;» redistribue les cartes et scelle une nouvelle prédiction dans l'enveloppe. Promenez votre doigt autrement à chaque fois&nbsp;: l'enveloppe a toujours le dernier mot.",
   },
   {
     q: "Peut-on voir des tours de cartes au festival ?",
@@ -45,12 +45,6 @@ const tour = {
   isAccessibleForFree: true,
   interactivityType: "active",
   genre: ["Magie", "Mentalisme", "Tour de cartes"],
-  isBasedOn: {
-    "@type": "CreativeWork",
-    name: "L'expérience d'origine",
-    url: auteurTour.experience,
-    creator: { "@type": "Person", name: auteurTour.nom, jobTitle: "Mentaliste", url: auteurTour.site },
-  },
   about: { "@id": `${SITE}/#festival` },
   isPartOf: { "@id": `${SITE}/cabinet/#cabinet` },
   publisher: organisationRef(),
@@ -188,11 +182,6 @@ const lignes = [0, 1, 2, 3];
         </div>
       </div>
     </div>
-
-    <p class="tc__credit">
-      D'après « l'expérience d'origine », une expérience du{" "}
-      <a href={auteurTour.bureau} target="_blank" rel="noopener">bureau d'{auteurTour.nom}<span class="sr-only"> (nouvel onglet)</span></a>, {auteurTour.metier}.
-    </p>
 
     <Decouverte />
 
@@ -612,18 +601,6 @@ const lignes = [0, 1, 2, 3];
 
   .tc__statut:empty {
     display: none;
-  }
-
-  .tc__credit {
-    margin: 0;
-    text-align: center;
-    color: var(--creme-doux);
-    font-size: 0.86rem;
-    opacity: 0.85;
-  }
-
-  .tc__credit a {
-    color: var(--or-clair);
   }
 
   .tc__sans-js {

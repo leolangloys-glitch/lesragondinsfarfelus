@@ -115,17 +115,6 @@ export const magiciens2026 = {
   mao: { nom: "Mao la magicienne", lien: "https://www.instagram.com/maolamagicienne/" },
 };
 
-// un mentaliste, mentaliste : le tour de cartes du cabinet (vitrine II) est
-// adapté d'une expérience de son « bureau ». Il n'est pas présenté comme un
-// artiste du festival.
-export const auteurTour = {
-  nom: "un mentaliste",
-  metier: "mentaliste",
-  site: "https://example.invalid/",
-  bureau: "https://example.invalid/",
-  experience: "https://example.invalid/",
-};
-
 // Politique de sécurité du contenu (CSP), écrite dans chaque page : le
 // navigateur refuse tout script, cadre ou envoi de données vers un site qui
 // n'est pas listé ici (protection contre l'injection de code). Les services
