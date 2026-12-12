@@ -372,7 +372,7 @@ async function verifierElements({ navigateur, base }, r) {
         const rep = await route.fetch();
         let html = await rep.text();
         const date = new Date(Date.now() + decalage).toISOString();
-        html = html.replace(/<section class="revelation"([^>]*?)( data-date="[^"]*")?([^>]*)>/, `<section class="revelation"$1 data-date="${date}"$3>`);
+        html = html.replace(/<section class="(revelation(?: [^"]*)?)"([^>]*?)( data-date="[^"]*")?([^>]*)>/, `<section class="$1"$2 data-date="${date}"$4>`);
         route.fulfill({ response: rep, body: html, headers: { ...rep.headers(), "content-encoding": "identity" } });
       });
     }
