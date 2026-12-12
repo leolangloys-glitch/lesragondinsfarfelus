@@ -208,7 +208,11 @@ export function tourDeCartes(racine: HTMLElement) {
     racine.classList.add("tc--revele");
     recommencer.hidden = true;
     astuce.hidden = true;
-    bouton.hidden = true;
+    // Le bouton garde sa place, invisible et inactif, jusqu'au bilan : rien ne
+    // remonte sous le doigt si l'on appuie deux fois (sinon « Retour au
+    // cabinet » pouvait venir se placer là où était le bouton)
+    bouton.setAttribute("aria-disabled", "true");
+    bouton.classList.add("tc__bouton--reserve");
     afficher({ etape: "La prédiction", titre: "Ouverture de l'enveloppe…", texte: "" });
     enveloppe.scrollIntoView({ block: "center", behavior: moinsDAnimations() ? "auto" : "smooth" });
     facePrediction.innerHTML = faceCarte(p.prediction);
@@ -239,6 +243,9 @@ export function tourDeCartes(racine: HTMLElement) {
         : `Exactement la carte qui est sous votre doigt. Toujours pas convaincu&nbsp;? Rejouez&nbsp;: nouvelle donne, nouvelle prédiction.`,
       annonce: `L'enveloppe est ouverte\u00a0: la prédiction est ${nom}, la carte qui restait sous votre doigt.`,
     });
+    bouton.hidden = true;
+    bouton.classList.remove("tc__bouton--reserve");
+    bouton.removeAttribute("aria-disabled");
     bilan.hidden = false;
     titre.focus({ preventScroll: true });
     noterPartie();
@@ -329,6 +336,8 @@ export function tourDeCartes(racine: HTMLElement) {
     recommencer.hidden = true;
     astuce.hidden = true;
     bouton.hidden = false;
+    bouton.classList.remove("tc__bouton--reserve");
+    bouton.removeAttribute("aria-disabled");
     bilan.hidden = true;
     statut.textContent = "";
     fermerEnveloppe();
