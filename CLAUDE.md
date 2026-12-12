@@ -242,7 +242,12 @@ depuis les gares : à l'étude »), jamais « à compléter ».
     crème, encres vert, rose et or, rose légèrement décalé comme à
     l'impression, trame sur les as ; grain `public/cabinet/cartes/grain.webp`.
     Taille des cartes selon la hauteur de l'écran (cartes, consigne et bouton
-    tiennent sur un téléphone). Lighthouse téléphone 99 ;
+    tiennent sur un téléphone). Pendant l'ouverture de l'enveloppe, le bouton
+    **garde sa place, invisible et inactif** (`tc__bouton--reserve`), jusqu'au
+    bilan (12/12/2026 : la page réagit dès que le doigt se lève ; si le
+    bouton disparaissait, « Retour au cabinet » remontait sous le doigt et un
+    second appui faisait quitter le jeu, vu 5 fois en 77 parties sur tablette
+    par la batterie). Lighthouse téléphone 99 ;
   - **boule de cristal = l'horoscope du jour de la voyante** (10/12/2026,
     Léo : « c'est la même chose que le miroir », « plutôt lire l'avenir en
     mode horoscope ») : on choisit son signe (12 boutons) ou on donne jour et
@@ -1026,9 +1031,20 @@ depuis les gares : à l'étude »), jamais « à compléter ».
   `public/medias/` (sauf `partenaires/`) des versions WebP de 480, 720, 960
   et 1600 px (720 depuis le 12/12/2026 : la bonne taille pour une photo de
   300 à 380 px sur téléphone ; `photo-480.webp`…, dans `dist/` seulement ; en
-  `npm run dev`, à la demande). Dans les pages : `vignette(src, largeur)` et `srcsetPhoto(src)`
-  (`src/lib/medias.ts`) avec un `sizes` adapté ; la visionneuse garde
-  l'originale ; le plan du site cite l'originale. Logo de l'accueil en trois
+  `npm run dev`, à la demande). **En AVIF aussi depuis le 12/12/2026**
+  (`photo-480.avif`…, qualité 50, effort 3 : à l'œil la même photo, 30 à
+  50 % plus légère ; toutes les photos 8,4 → 5,6 Mo ; panorama du Domaine
+  82 → 46 Ko). Les versions sont gardées dans `node_modules/.cache/vignettes`
+  (repérées par le contenu de la photo) et fabriquées 4 à la fois : une
+  construction complète prend ≈ 15 s de plus la première fois, rien
+  ensuite. **Dans les pages, toujours `Photo.astro`** (`<picture>` : AVIF,
+  sinon WebP), jamais un `<img>` avec `vignette()` à la main ; `<picture>`
+  est en `display: contents` et `<source>` en `display: none` (global.css),
+  donc la mise en page et les styles de la page restent ceux de l'`<img>`
+  (vérifié : 222 photos à la même place à 390, 1280 et 1920 px). Outils :
+  `vignette(src, largeur, format)` et `srcsetPhoto(src, largeurs, format)`
+  (`src/lib/medias.ts`) ; la visionneuse garde l'originale ; le plan du
+  site cite l'originale. Logo de l'accueil en trois
   tailles (`logo-petit` 564, `logo-moyen` 840, `logo` 1200). Poids d'une page
   entièrement parcourue sur téléphone : accueil 1,6 → 0,85 Mo, Édition 2026
   1,6 → 0,8 Mo, Bénévoles 4,1 → 1,8 Mo, Domaine 1,9 → 1,4 Mo.
