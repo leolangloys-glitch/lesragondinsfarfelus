@@ -60,11 +60,11 @@ const PAGES_SITE = {
   domaine: {},
   "edition-2026": {},
   infos: {},
-  lettres: { lettres: ALPHABET },
+  lettres: { lettres: ALPHABET }, // titres des newsletters (administration)
   "mentions-legales": {},
   partenaires: {},
   presse: {},
-  programmation: {},
+  programmation: { lettres: ALPHABET }, // « Prochaine révélation » (administration)
   venir: {},
   "week-end-loiret": {},
 };
