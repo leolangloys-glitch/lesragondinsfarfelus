@@ -15,6 +15,9 @@ for dossier in ("brouillon", "medias", "monde", "photos", "sons", "grimoire", "c
 (sortie / "polices").mkdir(parents=True, exist_ok=True)
 for police in (dist / "_astro").glob("*.woff2"):
     shutil.copy(police, sortie / "polices" / police.name)
+# Polices hébergées dans public/polices (Archivo étroite, Fraunces italique) : même dossier
+for police in (dist / "polices").glob("*.woff2") if (dist / "polices").exists() else []:
+    shutil.copy(police, sortie / "polices" / police.name)
 for glb in (sortie / "monde").glob("*.glb") if (sortie / "monde").exists() else []:
     glb.rename(glb.with_name(glb.name + ".wasm"))
 
@@ -99,7 +102,7 @@ def reecrire(html, principale):
     html = re.sub(r'<script type="module" src="([^"]+)"></script>', lambda m: js_integre(m.group(1)), html)
     html = html.replace("/brouillon/", "brouillon/").replace("/photos/", "photos/").replace('"/medias/', '"medias/').replace('href="/favicon.svg"', 'href="data:,"')
     # Fichiers du site en chemins relatifs, partout (attributs, srcset, url(), scripts)
-    html = re.sub(r"(?<=[\s\"'`(,])/(medias|sons|grimoire|cabinet/rideaux|cabinet/gravures|cabinet/cartes|cabinet/polices)/", r"\1/", html)
+    html = re.sub(r"(?<=[\s\"'`(,])/(medias|sons|grimoire|polices|cabinet/rideaux|cabinet/gravures|cabinet/cartes|cabinet/polices)/", r"\1/", html)
     # Le service d'aperçu ne sert pas les .glb : on les publie en .glb.wasm (données binaires brutes)
     html = html.replace(".glb`", ".glb.wasm`")
     html = html.replace('"/monde"', '"monde"').replace('`/monde`', '`monde`').replace("/monde/", "monde/")
