@@ -133,6 +133,11 @@ const estActif = (href: string) => cheminActuel === normaliser(href);
     gap: 1.5rem;
   }
 
+  /* Le logo de la graphiste ne rétrécit jamais (pas de déformation) */
+  .entete__logo {
+    flex-shrink: 0;
+  }
+
   .entete__logo img {
     height: 2.9rem;
     width: auto;
@@ -221,6 +226,32 @@ const estActif = (href: string) => cheminActuel === normaliser(href);
   .entete__burger,
   .entete__billetterie-mobile {
     display: none;
+  }
+
+  /* Entre 1100 et 1279 px, la ligne est juste : lettres un peu moins espacées */
+  @media (min-width: 1100px) and (max-width: 1279px) {
+    .entete__barre {
+      gap: 1rem;
+    }
+
+    .entete__nav {
+      gap: 0.6rem;
+    }
+
+    .entete__nav ul a {
+      padding-inline: 0.45rem;
+      letter-spacing: 0.1em;
+    }
+
+    .entete__nav ul a::after {
+      left: 0.45rem;
+      right: calc(0.45rem + 0.1em);
+    }
+
+    .entete__billetterie {
+      padding-inline: 1rem;
+      letter-spacing: 0.14em;
+    }
   }
 
   /* Lien Instagram : seulement dans le menu du téléphone (place limitée sur ordinateur) */

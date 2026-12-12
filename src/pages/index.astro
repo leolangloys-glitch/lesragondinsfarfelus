@@ -221,7 +221,8 @@ const bandeau = ["Musique", "Magie", "28 — 30 mai 2027", "Domaine de Briquemau
         <!-- coupé seulement à « Sainte-Geneviève- / des-Bois », jamais avant « Bois » -->
         <span><span class="sans-coupure">Sainte-Geneviève-</span><span class="sans-coupure">des-Bois</span> <span class="sans-coupure">(Loiret)</span></span>
       </p>
-      <p class="haut__genres">Magie · DJ sets · Pop, rock et électro <span>Têtes d'affiche dévoilées très bientôt</span></p>
+      <p class="haut__genres">Magie · DJ sets · Pop, rock et électro</p>
+      <p class="haut__affiche">Têtes d'affiche dévoilées très bientôt</p>
     </div>
 
     <div class="haut__actions">
@@ -1109,13 +1110,26 @@ const bandeau = ["Musique", "Magie", "28 — 30 mai 2027", "Domaine de Briquemau
     letter-spacing: -0.02em;
   }
 
+  /* Largeurs fixes (mesurées sur Archivo) : la ligne ne bouge pas quand la
+     police arrive après la police de secours (pas de décalage, CLS 0). */
+  .haut__jours > time {
+    flex: none;
+    width: 0.82em;
+    text-align: center;
+  }
+
   .haut__tiret {
+    flex: none;
+    width: 0.6em;
     margin: 0 0.06em;
+    text-align: center;
     font-weight: 500;
     color: var(--rose);
   }
 
   .haut__mois {
+    flex: none;
+    width: 1.7em;
     text-align: left;
     font-size: clamp(1.9rem, 8.4vw, 3.8rem);
     line-height: 0.88;
@@ -1153,10 +1167,14 @@ const bandeau = ["Musique", "Magie", "28 — 30 mai 2027", "Domaine de Briquemau
     text-wrap: balance;
   }
 
-  .haut__genres span {
-    display: block;
-    margin-top: 0.35rem;
+  .haut__affiche {
+    margin: 0.35rem 0 0;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
     color: var(--creme-doux);
+    text-wrap: balance;
   }
 
   .haut__actions {

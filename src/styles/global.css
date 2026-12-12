@@ -1048,6 +1048,11 @@ p {
 @supports (animation-timeline: view()) {
   :where(.site-festival) .apparait {
     animation: apparait linear both;
+  }
+
+  /* Règle à part : le minifieur fondrait sinon la ligne de temps dans le
+     raccourci « animation », ce que les navigateurs refusent (plus d'animation). */
+  :where(.site-festival) .apparait:where(*) {
     animation-timeline: view();
     animation-range: entry 0% entry 70%;
   }
