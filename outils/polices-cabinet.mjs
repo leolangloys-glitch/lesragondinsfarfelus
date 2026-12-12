@@ -1,4 +1,5 @@
-// Petits morceaux de la police des titres pour le premier écran du cabinet.
+// Petits morceaux de la police des titres pour le premier écran du cabinet
+// et des pages intérieures du site (depuis le 12/12/2026).
 //
 // Sur chaque page du cabinet, le premier écran (titre, scène) s'écrit d'abord
 // avec un morceau de Fraunces qui ne contient que ses lettres (≈ 30 Ko au lieu
@@ -44,6 +45,30 @@ const PAGES = {
 };
 // Toujours : chiffres, espaces et ponctuation courante
 const COMMUNES = "0123456789   :?'’-";
+// Pages intérieures du site (l'en-tête de page et ce qui suit sur grand
+// écran) : public/polices/premier-ecran/<page>.woff2, repris tout seul par
+// Base.astro. `alphabet` : un texte modifiable dans l'administration peut
+// apparaître dans le premier écran, toutes les lettres y sont.
+const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzàâäçéèêëîïôöùûüÿœæÀÂÄÇÉÈÊËÎÏÔÖÙÛÜŸŒÆ.,;!«»()&";
+const PAGES_SITE = {
+  "a-propos": {},
+  accessibilite: {},
+  benevoles: {},
+  billetterie: {},
+  cashless: {},
+  confidentialite: {},
+  domaine: {},
+  "edition-2026": {},
+  infos: {},
+  lettres: { lettres: ALPHABET },
+  "mentions-legales": {},
+  partenaires: {},
+  presse: {},
+  programmation: {},
+  venir: {},
+  "week-end-loiret": {},
+};
+const SORTIE_SITE = join(RACINE, "public/polices/premier-ecran");
 const ECRANS = [
   [320, 568], [360, 740], [375, 667], [390, 844], [412, 915], [844, 390],
   [768, 1024], [1024, 768], [1280, 800], [1440, 900], [1920, 1080], [2560, 1440],
@@ -69,12 +94,17 @@ const base = `http://127.0.0.1:${serveur.address().port}`;
 
 const navigateur = await chromium.launch();
 mkdirSync(SORTIE, { recursive: true });
-for (const [page, { lettres: plus = "", selecteur }] of Object.entries(PAGES)) {
+mkdirSync(SORTIE_SITE, { recursive: true });
+const TOUTES = [
+  ...Object.entries(PAGES).map(([page, o]) => [page, o, `/cabinet/${page}/`, SORTIE]),
+  ...Object.entries(PAGES_SITE).map(([page, o]) => [page, o, `/${page}/`, SORTIE_SITE]),
+];
+for (const [page, { lettres: plus = "", selecteur }, adresse, dossier] of TOUTES) {
   const lettres = new Set([...COMMUNES, ...plus]);
   for (const [largeur, hauteur] of ECRANS) {
     const contexte = await navigateur.newContext({ viewport: { width: largeur, height: hauteur }, isMobile: largeur < 900, hasTouch: largeur < 900 });
     const onglet = await contexte.newPage();
-    await onglet.goto(`${base}/cabinet/${page}/`, { waitUntil: "load" });
+    await onglet.goto(`${base}${adresse}`, { waitUntil: "load" });
     await onglet.waitForTimeout(400);
     const textes = await onglet.evaluate((selecteur) => {
       const fraunces = (s) => /^"?Fraunces (premier écran|Variable)/.test(s.fontFamily);
@@ -108,7 +138,7 @@ for (const [page, { lettres: plus = "", selecteur }] of Object.entries(PAGES)) {
     await contexte.close();
   }
   const texte = [...lettres].filter((c) => c.trim() || /[ \u00a0\u202f]/.test(c)).sort().join("");
-  const cible = join(SORTIE, `${page}.woff2`);
+  const cible = join(dossier, `${page}.woff2`);
   execFileSync("python3", ["-I", "-m", "fontTools.subset", FRAUNCES, `--text=${texte}`, "--layout-features=*", "--name-IDs=*", "--flavor=woff2", `--output-file=${cible}`]);
   console.log(`${page.padEnd(24)} ${String(lettres.size).padStart(3)} lettres ${String(Math.round(statSync(cible).size / 1024)).padStart(3)} Ko  ${texte.trim()}`);
 }

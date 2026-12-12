@@ -9,6 +9,9 @@ import policeTexte from "@fontsource-variable/outfit/files/outfit-latin-wght-nor
 import policeTitres from "@fontsource-variable/fraunces/files/fraunces-latin-full-normal.woff2?url";
 import Entete from "../components/Entete.astro";
 import PiedDePage from "../components/PiedDePage.astro";
+import PolicePremierEcran from "../components/cabinet/PolicePremierEcran.astro";
+import { existsSync } from "node:fs";
+import { join } from "node:path";
 import { dateDePage } from "../../outils/dates-pages.mjs";
 import {
   SITE,
@@ -61,6 +64,18 @@ const {
 } = Astro.props;
 
 const titreComplet = accueil ? titre : `${titre} · ${festival.nom}`;
+// Pages intérieures : le premier écran s'écrit avec un petit morceau de la
+// police des titres (seulement ses lettres, ≈ 25 Ko au lieu de 118) s'il a
+// été fabriqué (node outils/polices-cabinet.mjs, après npm run build), comme
+// dans le cabinet ; la police entière suit au premier geste (EnTetePage.astro)
+const nomPage = Astro.url.pathname.replace(/^\/|\/$/g, "");
+const morceauTitres =
+  !accueil &&
+  !sansPrechargerTitres &&
+  /^[a-z0-9-]+$/.test(nomPage) &&
+  existsSync(join(process.cwd(), "public/polices/premier-ecran", `${nomPage}.woff2`))
+    ? nomPage
+    : null;
 const canonique = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
 const imageAbsolue = Astro.site ? new URL(image, Astro.site).href : image;
 const propres = donneesStructurees ? (Array.isArray(donneesStructurees) ? donneesStructurees : [donneesStructurees]) : [];
@@ -153,8 +168,9 @@ const altImage =
       /* Sur l'accueil, rien de visible sur le miroir n'utilise la police des
          titres : elle est chargée pendant qu'on le regarde (voir index.astro).
          Même chose derrière les rideaux du cabinet (voir cabinet/index.astro). */
-      !accueil && !sansPrechargerTitres && <link rel="preload" href={policeTitres} as="font" type="font/woff2" crossorigin />
+      !accueil && !sansPrechargerTitres && !morceauTitres && <link rel="preload" href={policeTitres} as="font" type="font/woff2" crossorigin />
     }
+    {morceauTitres && <PolicePremierEcran page={morceauTitres} dossier="/polices/premier-ecran" />}
     <title>{titreComplet}</title>
     {
       /* Sécurité : seulement en ligne (le serveur de développement a besoin de plus) */

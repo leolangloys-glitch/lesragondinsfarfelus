@@ -267,6 +267,15 @@ p {
   top: 1rem;
 }
 
+/* Premier écran (cabinet et pages intérieures) : le petit morceau de la
+   police des titres (seulement ses lettres), jusqu'à l'arrivée de la police
+   entière, qui a les mêmes dessins (PolicePremierEcran.astro,
+   titresApresAffichage dans scripts/titres.ts) */
+html.titres-differes:not(.titres-prets) {
+  --font-titre: "Fraunces premier écran", "Fraunces secours Georgia", "Fraunces secours Noto", "Fraunces secours Times",
+    Georgia, "Times New Roman", serif;
+}
+
 /* ---------- Blocs communs ---------- */
 
 .section {
