@@ -274,6 +274,23 @@ p {
   padding: clamp(4.5rem, 10vw, 8rem) var(--marge);
 }
 
+/* Pages intérieures (avec l'en-tête de page) : les sections du bas ne sont
+   mises en page et dessinées qu'à leur approche. Le haut de la page s'affiche
+   plus tôt sur téléphone, et leurs photos ne se téléchargent plus avant lui
+   (Domaine : 91 → 96 sur Lighthouse téléphone, 12/12/2026). Le contenu reste
+   dans la page (lecteurs d'écran, recherche dans la page, ancres). Attention :
+   rien ne doit déborder d'une section (dessin coupé à son bord). */
+main:has(> .ouverture-page) > .section:not(:first-of-type) {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 900px;
+}
+
+@media print {
+  main:has(> .ouverture-page) > .section:not(:first-of-type) {
+    content-visibility: visible;
+  }
+}
+
 .contenu {
   max-width: var(--largeur-max);
   margin: 0 auto;

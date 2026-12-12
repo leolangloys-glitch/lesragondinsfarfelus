@@ -73,7 +73,7 @@ const photos = souvenirs.photosMusique ?? [];
           {coeur.photo && (
             <img
               src={vignette(coeur.photo, 960)}
-              srcset={srcsetPhoto(coeur.photo, [480, 960, 1600])}
+              srcset={srcsetPhoto(coeur.photo, [480, 720, 960, 1600])}
               sizes="(max-width: 52rem) 92vw, 640px"
               alt={`${coeur.nom} et son groupe sur la scène du festival en 2026`}
               width="1600"

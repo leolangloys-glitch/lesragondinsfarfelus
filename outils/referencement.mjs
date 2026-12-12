@@ -181,7 +181,7 @@ export default function referencement() {
             const alt = attribut(balise, "alt");
             if (src && alt && /^\/(medias|partage)\//.test(src)) {
               // version allégée (outils/vignettes.mjs) -> photo originale
-              const m = src.match(/^(.*)-(480|960|1600)\.webp$/);
+              const m = src.match(/^(.*)-(480|720|960|1600)\.webp$/);
               const original = m ? [".webp", ".jpg", ".jpeg", ".png"].map((e) => m[1] + e).find((f) => existsSync(path.join(dist, f))) : src;
               images.add(`${site}${original ?? src}`);
             }

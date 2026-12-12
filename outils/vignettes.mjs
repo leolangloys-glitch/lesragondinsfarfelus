@@ -4,7 +4,9 @@
 // 2000 px de large, mais s'affichent souvent en petit (photothèque, cartes).
 // À chaque construction du site, on fabrique pour chacune trois versions WebP
 // plus légères, à côté de l'originale :
-//   /medias/souvenirs/photo.webp  ->  photo-480.webp, photo-960.webp, photo-1600.webp
+//   /medias/souvenirs/photo.webp  ->  photo-480.webp, photo-720.webp, photo-960.webp, photo-1600.webp
+// (720 depuis le 12/12/2026 : la bonne taille pour une photo de 300 à 380 px
+// sur un téléphone ; avant, il prenait la 960, souvent deux fois plus lourde)
 // Les pages les proposent au navigateur (srcset), qui prend la plus petite
 // suffisante ; la photo originale reste pour l'agrandissement (visionneuse).
 // En développement (npm run dev), les versions sont fabriquées à la demande.
@@ -15,9 +17,9 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
 
-export const LARGEURS = [480, 960, 1600];
+export const LARGEURS = [480, 720, 960, 1600];
 const EXTENSIONS = [".webp", ".jpg", ".jpeg", ".png"];
-const VARIANTE = /-(480|960|1600)\.webp$/;
+const VARIANTE = /-(480|720|960|1600)\.webp$/;
 const QUALITE = 72;
 
 const fabriquer = (source, largeur) =>
@@ -46,7 +48,7 @@ export default function vignettes() {
       "astro:server:setup": ({ server }) => {
         server.middlewares.use(async (req, res, next) => {
           const chemin = decodeURIComponent((req.url ?? "").split("?")[0]);
-          const m = chemin.match(/^(\/medias\/(?!partenaires\/).+)-(480|960|1600)\.webp$/);
+          const m = chemin.match(/^(\/medias\/(?!partenaires\/).+)-(480|720|960|1600)\.webp$/);
           if (!m) return next();
           const base = path.join(dossierPublic, m[1]);
           const source = EXTENSIONS.map((e) => base + e).find((f) => existsSync(f));
