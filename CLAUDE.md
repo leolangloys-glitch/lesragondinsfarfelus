@@ -98,6 +98,20 @@ n°2 pas encore commencée). Tout ce qui suit est provisoire.
   énigmatique). L'ancienne illustration faite par IA n'est plus utilisée.
 - Ton : magique, onirique, premium, avec une pointe d'humour. Inspiration
   « monde merveilleux », sans copier un univers existant.
+- **Règle de Léo (12/12/2026)** : « le titre, le logo, tout ce que la
+  graphiste a fait, je ne veux pas que tu modifies. Mais tout le reste, tu
+  peux modifier pour que ça fasse moins enfantin. » Ses éléments (logo, titre,
+  miroir et cadre doré, damier, escalier, étoiles, grain, couleurs) : jamais
+  redessinés, recolorés ni déformés ; on choisit seulement où et à quelle
+  taille les placer.
+- **Style des pages hors cabinet (12/12/2026)** : Léo les trouve « trop
+  enfantin, pas assez festival haut de gamme » (référence de niveau :
+  Tomorrowland, sans rien copier). Diagnostic : même modèle de section
+  partout, pilules roses, étiquettes mignonnes, puces ✦, icônes dans des
+  ronds, arches, Fraunces « livre de contes », petites photos, trop de texte.
+  Maquette « nuit de festival haut de gamme » en cours (accueil après le
+  miroir, Programmation, Billetterie, en-tête, pied de page), à valider avant
+  de l'étendre. Le cabinet garde son style (Léo l'aime).
 
 ## Décisions prises
 
