@@ -1073,12 +1073,21 @@ depuis les gares : à l'étude »), jamais « à compléter ».
   tout seul par `Base.astro` quand le fichier de la page existe ; la police
   entière suit au premier geste (`scripts/titres.ts`, sorti de `cabinet.ts`,
   appelé par `EnTetePage.astro`) et elle est retenue sur l'appareil
-  (`ragondins-titres`). Programmation et Newsletters : tout l'alphabet (leur
-  premier écran peut montrer un texte de l'administration : « Prochaine
-  révélation », titres des lettres). **Après avoir changé le titre ou le haut
-  d'une page intérieure** : `npm run build`, `node outils/polices-cabinet.mjs`
-  (qui fait aussi le cabinet), puis reconstruire. Lighthouse téléphone :
-  Bénévoles 95 → 99, Édition 2026 97 → 99, Programmation 100.
+  (`ragondins-titres`). Chaque morceau déclare ses lettres
+  (`unicode-range`, liste écrite par l'outil dans
+  `src/data/polices-premier-ecran.json`). Newsletters : tout l'alphabet (74 Ko ;
+  les titres des lettres, écrits dans l'administration, sont en haut).
+  Programmation : seulement ses lettres (30 Ko) ; le bloc « Prochaine
+  révélation » a la classe **`texte-administration`** (global.css) : une
+  lettre absente du morceau y fait charger la police entière, pour lui
+  seulement. **Ne jamais mettre « Fraunces Variable » dans la pile générale
+  du premier écran** (essayé le 12/12/2026 : les titres plus bas dans la page
+  la faisaient charger tout de suite sur 20 pages). **Après avoir changé le
+  titre ou le haut d'une page intérieure** : `npm run build`,
+  `node outils/polices-cabinet.mjs` (qui fait aussi le cabinet), puis
+  reconstruire. Lighthouse téléphone : Bénévoles 95 → 99, Édition 2026
+  97 → 99, Programmation 99-100 (morceau 74 → 30 Ko, le titre s'affiche à
+  1,7-1,8 s au lieu de 2,1).
 - **Audit du site en ligne (01/12/2026, Lighthouse téléphone)** : SEO 100 et
   accessibilité 100 partout ; performance 94 à 99 sur les pages intérieures,
   75 sur l'accueil (98 depuis le 10/12/2026, voir « Vitesse ») (l'eau du miroir en WebGL : en test, sans carte graphique,
