@@ -154,6 +154,15 @@ export function tourDeCartes(racine: HTMLElement) {
     agir();
   });
   bouton.addEventListener("pointercancel", () => (appuiCommence = false));
+  // Au doigt, la page a déjà agi au lever du doigt (pointerup ci-dessus). Le
+  // navigateur enverrait ensuite un « click » au même endroit, mais la page a
+  // pu bouger entre-temps (consigne plus courte, bouton qui s'efface) : ce
+  // clic tomberait sur ce qui est maintenant sous le doigt (« Vitrine
+  // suivante », « Retour au cabinet »…). On l'annule. (Un toucher qui fait
+  // défiler la page n'est pas annulable : rien ne change pour lui.)
+  bouton.addEventListener("touchend", (e) => {
+    if (e.cancelable) e.preventDefault();
+  });
   bouton.addEventListener("click", () => {
     if (performance.now() - dernierAppui < 900) return;
     agir();

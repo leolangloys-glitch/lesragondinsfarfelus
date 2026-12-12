@@ -85,6 +85,16 @@ export function tousLesChemins(valeurs, vagues, pas, derniere) {
 /** Dans la page : le journal de tout ce qui s'affiche (titre, annonce, bouton), pour vérifier qu'un appui ne fait qu'un pas. */
 const JOURNAL = () => {
   window.__journal = [];
+  // diagnostic : où le dernier toucher a commencé (un clic qui suit un toucher
+  // commencé sur le bouton, mais qui arrive sur un lien, est un clic « fantôme »)
+  let toucher = null;
+  document.addEventListener(
+    "touchstart",
+    (e) => {
+      toucher = { surBouton: !!e.target?.closest?.("[data-bouton]"), t: performance.now() };
+    },
+    true,
+  );
   // diagnostic : un lien touché pendant le tour est noté (il survit au changement de page)
   document.addEventListener(
     "click",
@@ -99,6 +109,7 @@ const JOURNAL = () => {
         bouton: b ? `${b.hidden ? "caché" : "visible"}${b.getAttribute("aria-disabled") === "true" ? ", inactif" : ""}` : "?",
         confiance: e.isTrusted,
         point: `${Math.round(e.clientX)},${Math.round(e.clientY)}`,
+        toucher: toucher ? `commencé ${toucher.surBouton ? "sur le bouton" : "ailleurs"}, il y a ${Math.round(performance.now() - toucher.t)} ms` : "aucun",
       };
       try {
         sessionStorage.setItem("__liens", JSON.stringify([...JSON.parse(sessionStorage.getItem("__liens") || "[]"), x].slice(-3)));
