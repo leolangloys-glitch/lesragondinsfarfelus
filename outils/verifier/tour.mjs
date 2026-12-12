@@ -89,11 +89,11 @@ const JOURNAL = () => {
   document.addEventListener(
     "click",
     (e) => {
-      const a = e.target?.closest?.("a[href]");
-      if (!a) return;
+      const a = e.target?.closest?.("a[href], button");
+      if (!a || a.matches("[data-bouton]")) return;
       const b = document.querySelector("[data-bouton]");
       const x = {
-        lien: a.getAttribute("href"),
+        lien: a.getAttribute("href") || [...a.attributes].map((t) => t.name).filter((n) => n.startsWith("data-")).join(" ") || a.tagName,
         texte: a.textContent.replace(/\s+/g, " ").trim().slice(0, 40),
         titre: document.querySelector("[data-titre]")?.textContent.replace(/\s+/g, " ").trim(),
         bouton: b ? `${b.hidden ? "caché" : "visible"}${b.getAttribute("aria-disabled") === "true" ? ", inactif" : ""}` : "?",
@@ -187,7 +187,41 @@ export async function verifierTour({ navigateur, base, rapport, options = {} }) 
       }
       throw new Error("la page ne rend pas la main (bouton inactif)");
     };
+    /**
+     * Comme un humain, on attend que la page ne défile plus (la page fait
+     * défiler le plateau en douceur au départ et à la fin) avant de toucher :
+     * personne ne vise un bouton qui glisse encore sous le doigt.
+     */
+    const calme = async () => {
+      let avant = -1;
+      for (let k = 0; k < 40; k++) {
+        const y = await page.evaluate(() => scrollY);
+        if (y === avant) return;
+        avant = y;
+        await attendre(60);
+      }
+    };
+    /**
+     * Rappuyer tout de suite sur le bouton, là où il est affiché (même
+     * inactif) : un doigt pressé tape où il voit le bouton. S'il n'est plus là
+     * (caché, ou autre chose dessus), on ne tape pas à l'aveugle.
+     */
+    const rappuyer = async () => {
+      const point = await page.evaluate(() => {
+        const b = document.querySelector("[data-bouton]");
+        if (!b || b.hidden) return null;
+        const r = b.getBoundingClientRect();
+        const x = r.left + r.width / 2, y = r.top + r.height / 2;
+        if (y < 0 || y > innerHeight || !b.contains(document.elementFromPoint(x, y))) return null;
+        return { x, y };
+      });
+      if (!point) return false;
+      if (appui === "toucher") await page.touchscreen.tap(point.x, point.y);
+      else await page.mouse.click(point.x, point.y);
+      return true;
+    };
     const survolerDoigt = async () => {
+      await calme();
       const boite = await page.locator(`[data-place="${doigt}"]`).boundingBox();
       if (boite) await page.mouse.move(boite.x + boite.width / 2, boite.y + boite.height / 2);
       return boite;
@@ -204,6 +238,7 @@ export async function verifierTour({ navigateur, base, rapport, options = {} }) 
       const x = perturber ? Math.random() : 1;
       const double = x < 0.18;
       const rafale = !double && x < 0.28;
+      await calme();
       if (appui === "clavier" && !surBouton && Math.random() < 0.75) {
         // le curseur reste sur la carte : un clic dessus (rien ne se passe), puis une touche
         await survolerDoigt();
@@ -219,23 +254,19 @@ export async function verifierTour({ navigateur, base, rapport, options = {} }) 
         if (double || rafale) await page.keyboard.press("Enter");
       } else if (appui === "toucher") {
         await bouton.tap();
-        if (double) await bouton.tap({ force: true });
-        if (rafale) for (let k = 0; k < 3; k++) await bouton.tap({ force: true });
+        if (double) await rappuyer();
+        if (rafale) for (let k = 0; k < 3; k++) await rappuyer();
       } else {
         if (double) await bouton.dblclick();
         else await bouton.click();
-        if (rafale) for (let k = 0; k < 3; k++) await bouton.click({ force: true, delay: 0 });
+        if (rafale) for (let k = 0; k < 3; k++) await rappuyer();
       }
       if (double) stats.doubles++;
       if (rafale) stats.rapides++;
       // un participant impatient appuie pendant que les cartes s'envolent : rien ne doit se passer
       if (perturber && !mouvement && Math.random() < 0.3) {
         const enAttente = await bouton.getAttribute("aria-disabled");
-        if (enAttente === "true") {
-          stats.pendantVague++;
-          if (appui === "toucher") await bouton.tap({ force: true });
-          else await bouton.click({ force: true });
-        }
+        if (enAttente === "true" && (await rappuyer())) stats.pendantVague++;
       }
       // la page doit d'abord réagir, puis rendre la main
       let vu = [];
@@ -265,6 +296,7 @@ export async function verifierTour({ navigateur, base, rapport, options = {} }) 
     } else if (depuis === "rejouer") {
       if (!e.bilan) throw new Error("pas de bouton Rejouer");
       await ecoule(620);
+      await calme();
       if (appui === "toucher") await page.locator("[data-rejouer]").tap();
       else await page.locator("[data-rejouer]").click();
       await pret();
@@ -368,6 +400,25 @@ export async function verifierTour({ navigateur, base, rapport, options = {} }) 
     const ctx = await navigateur.newContext({ ...taille.ctx, reducedMotion: mouvement ? "reduce" : "no-preference" });
     await ctx.addInitScript(ESPION_CSP);
     await ctx.addInitScript(JOURNAL);
+    // En temps accéléré, l'horloge de la page est figée entre deux avancées :
+    // un défilement en douceur resterait à mi-course et l'outil viserait le
+    // bouton à une place qu'il n'a plus. Les défilements y sont donc instantanés
+    // (en temps réel, ils restent en douceur, et l'outil attend qu'ils finissent).
+    if (horloge)
+      await ctx.addInitScript(() => {
+        const instantane = (o) => (o && typeof o === "object" ? { ...o, behavior: "instant" } : o);
+        const si = Element.prototype.scrollIntoView;
+        Element.prototype.scrollIntoView = function (o) {
+          return si.call(this, instantane(o));
+        };
+        for (const nom of ["scrollTo", "scrollBy"]) {
+          const f = window[nom];
+          window[nom] = function (a, b) {
+            return typeof a === "object" ? f.call(this, instantane(a)) : f.call(this, a, b);
+          };
+        }
+        document.addEventListener("DOMContentLoaded", () => document.documentElement.style.setProperty("scroll-behavior", "auto", "important"));
+      });
     await bloquerExterieur(ctx, base);
     const pb = [];
     let page, plante, navigations;

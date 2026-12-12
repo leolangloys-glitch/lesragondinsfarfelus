@@ -27,7 +27,8 @@ export const DEFORMEES = () => {
   const l = [];
   for (const i of document.querySelectorAll("img")) {
     const b = i.getBoundingClientRect();
-    if (b.width < 8 || b.height < 8 || !i.naturalWidth || !i.naturalHeight) continue;
+    // invisible ou sans image : rien à juger (une image écrasée à 2 px de large, elle, compte)
+    if (b.width === 0 || b.height === 0 || !i.naturalWidth || !i.naturalHeight) continue;
     if (/\.svg(\?|#|$)/i.test(i.currentSrc || i.src)) continue;
     const s = getComputedStyle(i);
     if (s.objectFit !== "fill" || s.visibility === "hidden") continue;
