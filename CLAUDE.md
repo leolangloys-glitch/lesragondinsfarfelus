@@ -1023,15 +1023,30 @@ depuis les gares : à l'étude »), jamais « à compléter ».
 - Poids : environ 1,3 Mo en tout (plus de 3D ni de Three.js).
 - **Photos allégées** (décembre 2026) : à chaque construction,
   `outils/vignettes.mjs` (bibliothèque `sharp`) fabrique pour chaque photo de
-  `public/medias/` (sauf `partenaires/`) des versions WebP de 480, 960 et
-  1600 px (`photo-480.webp`…, dans `dist/` seulement ; en `npm run dev`, à la
-  demande). Dans les pages : `vignette(src, largeur)` et `srcsetPhoto(src)`
+  `public/medias/` (sauf `partenaires/`) des versions WebP de 480, 720, 960
+  et 1600 px (720 depuis le 12/12/2026 : la bonne taille pour une photo de
+  300 à 380 px sur téléphone ; `photo-480.webp`…, dans `dist/` seulement ; en
+  `npm run dev`, à la demande). Dans les pages : `vignette(src, largeur)` et `srcsetPhoto(src)`
   (`src/lib/medias.ts`) avec un `sizes` adapté ; la visionneuse garde
   l'originale ; le plan du site cite l'originale. Logo de l'accueil en trois
   tailles (`logo-petit` 564, `logo-moyen` 840, `logo` 1200). Poids d'une page
   entièrement parcourue sur téléphone : accueil 1,6 → 0,85 Mo, Édition 2026
   1,6 → 0,8 Mo, Bénévoles 4,1 → 1,8 Mo, Domaine 1,9 → 1,4 Mo.
 - Liens du pied de page : zone de toucher d'au moins 32 px de haut.
+- **Pages intérieures plus rapides sur téléphone (12/12/2026)** : les
+  sections après la première (`main:has(> .ouverture-page) > .section`) sont
+  en `content-visibility: auto` (global.css) : le haut s'affiche plus tôt et
+  les photos du bas ne passent plus avant lui. **Rien ne doit déborder d'une
+  section** (dessin coupé à son bord). Les hauteurs étant estimées, la tête
+  de page (Base.astro) pose `html.tout-dessiner` (tout est dessiné tout de
+  suite) sur une ancre à l'arrivée (`/infos/#contact`), un clic sur un lien
+  de la même page, `hashchange`, un rechargement et un retour : sinon on
+  tombait au mauvais endroit. À l'impression, tout est dessiné. Vidéos des
+  bénévoles (`Clips.astro`) : l'image d'attente n'est posée qu'à l'approche
+  (un `poster` se télécharge tout de suite). Lighthouse téléphone, machine
+  calme : Domaine 91 → 96, Bénévoles 93 → 95. Ce qui reste sous 100 : la
+  police des titres (Fraunces entière, 118 Ko, préchargée) et les photos
+  proches du haut ; à revoir avec la typographie de la maquette de style.
 - **Audit du site en ligne (01/12/2026, Lighthouse téléphone)** : SEO 100 et
   accessibilité 100 partout ; performance 94 à 99 sur les pages intérieures,
   75 sur l'accueil (98 depuis le 10/12/2026, voir « Vitesse ») (l'eau du miroir en WebGL : en test, sans carte graphique,
