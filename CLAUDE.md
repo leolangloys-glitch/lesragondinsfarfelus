@@ -182,9 +182,8 @@ depuis les gares : à l'étude »), jamais « à compléter ».
 
 ## Le cabinet de curiosités (`/cabinet/`, décembre 2026)
 
-- **Demande de l'équipe** : une expérience « de dingue », entièrement codée,
-  comme « Le bureau » du site d'un mentaliste (example.invalid :
-  six expériences de mentalisme derrière une porte). Choix : un **cabinet de
+- **Demande de l'équipe** : une expérience « de dingue », entièrement codée
+  (plusieurs expériences de magie derrière une porte). Choix : un **cabinet de
   curiosités « de dessin animé, mais haut de gamme »** caché derrière le
   miroir, avec la boutique enchantée, la légende et le quiz à partager (seul
   ou à plusieurs).
@@ -218,10 +217,11 @@ depuis les gares : à l'étude »), jamais « à compléter ».
   - **tour de cartes « La prédiction scellée »** (11/12/2026,
     `/cabinet/tour-de-cartes/`, vitrine II) : remplace le jeu des gobelets,
     que Léo trouvait « un peu nul ». Adapté, à sa demande, d'une expérience
-    du bureau d'un mentaliste (code et dessin à nous). **Plus aucune
-    mention de lui sur le site depuis le 12/12/2026** (Léo : « j'ai son
-    accord pour ne pas le citer ») : ni crédit sous le jeu, ni FAQ, ni
-    données structurées, ni `llms.txt` ; ne pas en remettre. 16 cartes, une enveloppe scellée
+    de mentalisme en ligne (code et dessin à nous). **Son auteur n'est cité
+    nulle part, ni sur le site ni dans le dépôt** (12/12/2026, Léo : « j'ai
+    son accord pour ne pas le citer ») : pas de crédit, de FAQ, de données
+    structurées ni de commentaire ; ne pas en remettre. 16 cartes, une
+    enveloppe scellée
     dès le départ ; on pose le doigt sur une carte, on se promène, les
     cartes s'envolent en quatre vagues, la dernière brille, l'enveloppe
     s'ouvre. 1re partie = **le 7 de cœur** (clin d'œil à l'association
@@ -1129,8 +1129,8 @@ depuis les gares : à l'étude »), jamais « à compléter ».
 - **Liens vers les magiciens cités** (demande de l'équipe, décembre 2026) :
   `magiciens2026` dans `site.ts` + `NomMagicien.astro` (nouvel onglet,
   `sameAs` dans les données structurées). Mao la magicienne : son Instagram
-  (pas de site trouvé) ; Antonio : **lien à fournir par l'équipe**. un mentaliste : **plus cité nulle part sur le site** (12/12/2026, avec son
-  accord) ; Laurent Langloys : pas cité pour l'instant.
+  (pas de site trouvé) ; Antonio : **lien à fournir par l'équipe** ;
+  Laurent Langloys : pas cité pour l'instant.
 - `public/brouillon/` : visuels de la graphiste (logo, miroir, escalier, sol,
   image de partage). **La graphiste a donné son accord (novembre 2026)** : ils
   sont maintenant dans le dépôt et seront publiés avec le site.
