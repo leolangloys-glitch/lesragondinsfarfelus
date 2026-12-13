@@ -615,6 +615,30 @@ export function demarrer() {
   // Un son demandé directement (l'horloge du Conservateur)
   ecouter(window, "cabinet:son", (e) => jouer((e as CustomEvent<NomSon>).detail));
 
+  // La chaîne de sortie (écho de la salle, souffle) se calcule au repos dès
+  // que le contexte audio existe (il naît au premier geste) : jamais pendant
+  // la réponse à un geste, où elle retardait l'image suivante.
+  let prechauffe = 0;
+  const prechauffer = () => {
+    const ctx = contexte();
+    if (prechauffe || !ctx || ctx.state === "closed" || chaines.has(ctx)) return;
+    const faire = () => {
+      prechauffe = 0;
+      const c = contexte();
+      if (enMarche && c && c.state !== "closed") preparer(c);
+    };
+    prechauffe =
+      "requestIdleCallback" in window ? requestIdleCallback(faire, { timeout: 1500 }) : window.setTimeout(faire, 300);
+  };
+  for (const g of ["pointerup", "keyup"]) ecouter(window, g, prechauffer, { passive: true });
+  prechauffer();
+  nettoyages.push(() => {
+    if (!prechauffe) return;
+    if ("cancelIdleCallback" in window) cancelIdleCallback(prechauffe);
+    else clearTimeout(prechauffe);
+    prechauffe = 0;
+  });
+
   // Onglet caché : le son se met en pause, et reprend au retour
   ecouter(document, "visibilitychange", () => {
     const ctx = contexte();

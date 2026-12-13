@@ -713,6 +713,12 @@ import Decouverte from "../../components/cabinet/Decouverte.astro";
     transform-style: preserve-3d;
   }
 
+  /* La feuille de la page suivante, préparée d'avance : mise en page, mais
+     invisible (rien n'est dessiné) jusqu'au tour */
+  .feuille:global(.feuille--reserve) {
+    opacity: 0;
+  }
+
   .fige > :global(*),
   .feuille :global(.bande__contenu) > :global(*) {
     position: absolute;

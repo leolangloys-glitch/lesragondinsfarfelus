@@ -387,6 +387,7 @@ const collection = {
 
 <script>
   import {
+    apresAffichage,
     decouvertes,
     moinsDAnimations,
     nombreCartes,
@@ -415,24 +416,32 @@ const collection = {
     // et remplace sa doublure derrière les rideaux, avant leur ouverture.
     const chargerTitres = titresApresAffichage();
     const spectacle = creerRideaux(rideaux);
-    // WebGL se prépare au premier geste du visiteur (jamais pendant le chargement)
+    // WebGL se prépare au premier geste du visiteur (jamais pendant le
+    // chargement), juste après l'image qui répond à ce geste : sur téléphone,
+    // le premier geste est souvent le toucher du bouton lui-même.
+    const preparerApres = () => void apresAffichage().then(spectacle.preparer);
     for (const geste of ["pointermove", "pointerdown", "touchstart", "keydown", "wheel"]) {
-      addEventListener(geste, spectacle.preparer, { once: true, passive: true });
+      addEventListener(geste, preparerApres, { once: true, passive: true });
     }
     let ouverts = false;
     const ouvrirRideaux = async () => {
       if (ouverts) return;
       ouverts = true;
-      racine.classList.add("titres-prets");
-      chargerTitres();
+      // Tout de suite : la plaque s'efface (la réponse au geste). Le reste
+      // (police des titres, animations de la pièce, velours en WebGL) suit à
+      // l'image d'après : le geste répond sans attendre, même sur un petit
+      // téléphone. La première image du velours est identique à l'image fixe.
       racine.classList.add("rideaux-ouverts");
+      await apresAffichage();
+      racine.classList.add("titres-prets", "piece-eveillee");
+      chargerTitres();
       caches.forEach((e) => e.removeAttribute("inert"));
       if (!moinsDAnimations()) {
         // la poussière d'or se lève avec les rideaux (inutile derrière le velours)
-        requestAnimationFrame(lancerPoussiere);
+        void apresAffichage().then(lancerPoussiere);
         await spectacle.ouvrir();
       } else lancerPoussiere();
-      racine.classList.remove("rideaux-fermes", "rideaux-ouverts");
+      racine.classList.remove("rideaux-fermes", "rideaux-ouverts", "piece-eveillee");
       rideaux.remove();
       if (location.hash === "#tiroir") allerAuTiroir();
       else document.getElementById("titre-cabinet")?.focus({ preventScroll: true });
@@ -517,6 +526,8 @@ const collection = {
   };
   document.querySelector("[data-partager-legendaire]")?.addEventListener("click", async () => {
     let blob: Blob;
+    // L'image se dessine après l'affichage qui suit le geste
+    await apresAffichage();
     try {
       blob = await (await legendaire()).imageLegendaire();
     } catch {
@@ -584,6 +595,7 @@ const collection = {
   }
 
   document.querySelector("[data-telecharger-fond]")?.addEventListener("click", async () => {
+    await apresAffichage();
     const grand = document.createElement("canvas");
     grand.width = 1080;
     grand.height = 1920;
@@ -1324,10 +1336,12 @@ const collection = {
   }
 
   /* Derrière le velours, la pièce attend, immobile : ses objets et ses
-     flammes s'animent quand les rideaux s'ouvrent (rien à recalculer avant) */
-  :global(html.rideaux-fermes:not(.rideaux-ouverts)) .piece :global(*),
-  :global(html.rideaux-fermes:not(.rideaux-ouverts)) .piece :global(*::before),
-  :global(html.rideaux-fermes:not(.rideaux-ouverts)) .piece :global(*::after) {
+     flammes s'animent quand les rideaux s'ouvrent (rien à recalculer avant),
+     à l'image qui suit le geste (« piece-eveillee ») : celle du geste ne fait
+     qu'effacer la plaque */
+  :global(html.rideaux-fermes:not(.piece-eveillee)) .piece :global(*),
+  :global(html.rideaux-fermes:not(.piece-eveillee)) .piece :global(*::before),
+  :global(html.rideaux-fermes:not(.piece-eveillee)) .piece :global(*::after) {
     animation-play-state: paused !important;
   }
 

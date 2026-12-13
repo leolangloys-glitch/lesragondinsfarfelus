@@ -36,8 +36,14 @@ function installerTitres(): () => void {
     document.fonts.load(TITRES).then(
       () => {
         if (!document.fonts.check(TITRES)) return;
-        racine.classList.add("titres-prets");
-        retenir();
+        // Le relais (les titres se recomposent) attend que l'image en cours
+        // soit affichée : jamais dans la réponse au geste qui l'a demandé.
+        requestAnimationFrame(() =>
+          setTimeout(() => {
+            racine.classList.add("titres-prets");
+            retenir();
+          }, 0),
+        );
       },
       () => {},
     );
