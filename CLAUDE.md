@@ -277,6 +277,26 @@ n°2 pas encore commencée). Tout ce qui suit est provisoire.
       `.contenu:has(> .titre-section + .faq)` : garder cette structure) ;
       Venir : l'Yonne et le Cher rejoignent la section Loiret (« Le Loiret
       et ses voisins », ancre `#yonne` gardée) ;
+    - **deuxième relecture visuelle** : ordinaux en exposant (« 1ʳᵉ »,
+      « XIXᵉ », posés par `typographie.mjs` dans le texte, jamais dans un
+      conteneur flex) ; Programmation : jours en petits billets sur
+      téléphone (jour en capitales, date en Fraunces : **refaire les
+      morceaux de police** si on change les dates), « Sous vos yeux » aligné
+      sur les chiffres ; accueil : « Le festival en bref » en deux colonnes
+      et « L'expérience » titre à gauche, intro à droite sur ordinateur,
+      boutons crème remplacés par des boutons roses (le bouton laiton du
+      cabinet reste) ; en-têtes en photo sur très grand écran (≥ 80rem) :
+      photo à droite, fondue vers le titre ; Infos : une seule note
+      « Horaires dévoilés » sous la grille, cartes de contact entièrement
+      cliquables ; Billetterie : une seule étiquette par pass (« Vendredi
+      28 mai · La soirée d'ouverture », coupure seulement au « · ») ;
+      « Prochaine révélation » sans date : un bandeau compact
+      (`revelation--attente`) ; formulaires : cases, boutons radio et listes
+      dessinés aux couleurs du site (retour aux contrôles du système en
+      contraste élevé) ; Bénévoles : avantages sans numéros ; vidéo pas
+      encore lancée : losange doré dans un cercle pointillé ; Roabee : photo
+      bord à bord ; Domaine : panorama juste avant « Toute l'année », lieux en
+      rangée qui défile sur téléphone (carte suivante visible) ;
   Les règles visent `:where(.site-festival)` (classe du `<body>` hors
   `/cabinet`), ou `:global(.site-festival)` dans les composants partagés ;
   le cabinet garde son style. Le minifieur fond `animation-timeline` dans le

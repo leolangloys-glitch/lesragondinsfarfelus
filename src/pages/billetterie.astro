@@ -39,7 +39,7 @@ const jours = [
       "La grande soirée têtes d'affiche",
       "Des surprises qu'on ne dévoile pas ici",
     ],
-    pourQui: "Pour la nuit la plus folle",
+    pourQui: "Pour ne rien manquer de la grande soirée",
   },
   {
     id: "dimanche",
@@ -185,8 +185,16 @@ const questions = [
           jours.map((j) => (
             <li class:list={["formule", `formule--${j.id}`]}>
               <div class="formule__haut">
-                {j.ruban !== j.ambiance && <p class="formule__ruban">{j.ruban}</p>}
-                <p class="formule__jour">{j.date}</p>
+                <p class="formule__ruban">
+                  <span
+                    ><span class="formule__morceau">{j.date}</span
+                    >{j.ruban !== j.ambiance && (
+                      <>
+                        {" · "}<span class="formule__morceau">{j.ruban}</span>
+                      </>
+                    )}</span
+                  >
+                </p>
                 <h3>{j.nom}</h3>
                 <p class="formule__ambiance">{j.ambiance}</p>
                 <p class="formule__accroche">{j.accroche}</p>
@@ -477,17 +485,22 @@ const questions = [
     padding: 1.5rem 1.5rem 1.75rem;
   }
 
+  /* Une seule ligne au-dessus du titre : la date et le nom de la soirée */
   .formule .formule__ruban {
     align-self: flex-start;
+    align-items: baseline;
+    letter-spacing: 0.18em;
+    text-wrap: balance;
   }
 
-  .formule__jour {
-    margin: 0 0 0.6rem;
-    font-size: 0.6875rem;
-    font-weight: 500;
-    letter-spacing: 0.28em;
-    text-transform: uppercase;
-    color: var(--creme-doux);
+  .formule .formule__ruban::before {
+    transform: translateY(-0.1em) rotate(45deg);
+  }
+
+  /* Le retour à la ligne se fait au « · », jamais au milieu
+     de « La soirée d'ouverture ». */
+  .formule__morceau {
+    display: inline-block;
   }
 
   .formule h3 {

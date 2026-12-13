@@ -40,7 +40,7 @@ const unites = [
 ];
 ---
 
-<section class="revelation texte-administration" aria-labelledby="titre-revelation" data-date={valide ? date.toISOString() : undefined}>
+<section class:list={["revelation texte-administration", { "revelation--attente": !aVenir }]} aria-labelledby="titre-revelation" data-date={valide ? date.toISOString() : undefined}>
   <div class="contenu">
     <div class="revelation__carte">
       <h2 class="surtitre revelation__surtitre" id="titre-revelation">Prochaine révélation</h2>
@@ -110,6 +110,7 @@ const unites = [
         avenir.hidden = true;
         maintenant.hidden = reste < -24 * 3600 * 1000;
         bientot.hidden = !maintenant.hidden;
+        bloc.classList.add("revelation--attente");
         clearInterval(minuteur);
         return;
       }
@@ -121,6 +122,7 @@ const unites = [
       avenir.hidden = false;
       compte.hidden = false;
       bientot.hidden = true;
+      bloc.classList.remove("revelation--attente");
     };
     // « Réduire les animations » : plus de secondes qui défilent, une mise à
     // jour par minute (WCAG 2.2.2)
@@ -246,6 +248,25 @@ const unites = [
     margin: 0;
     font-size: 0.95rem;
     color: var(--creme-doux);
+  }
+
+  /* Sans date à venir : une bande plus courte, sur une ligne sur ordinateur
+     (« Prochaine révélation — Très bientôt… — suivez @… ») */
+  .revelation--attente {
+    padding-block: clamp(1.75rem, 4vw, 2.5rem);
+  }
+
+  .revelation--attente .revelation__bientot {
+    font-size: clamp(1.75rem, 5vw, 2.25rem);
+  }
+
+  @media (min-width: 56rem) {
+    .revelation--attente .revelation__carte {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 0.5rem 2.5rem;
+    }
   }
 
   .revelation__suivre a {
