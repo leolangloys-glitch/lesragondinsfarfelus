@@ -1929,6 +1929,11 @@ depuis les gares : à l'étude »), jamais « à compléter ».
   IndexNow répond 202). Si le certificat rebloque un jour plus de 24 h : Remove
   puis Save dans Settings > Pages. Le job `signaler` échoue (sans gêner la mise
   en ligne) si le certificat n'est pas valide.
+- **Publication bloquée (13/12/2026, `leolangloys-glitch/lesragondinsfarfelus#19`)** :
+  le job `publier` est resté « deployment_queued » 10 min puis « Deployment
+  failed, try again later » ; les relances du même run échouent aussi (même
+  identifiant de publication = même commit). Remède essayé : une nouvelle
+  demande de fusion (nouveau commit, donc nouvel identifiant).
 - **Google Search Console** : propriété « Domaine » validée par TXT chez OVH
   (16/11/2026). **Bing Webmaster Tools** : site importé depuis Search Console
   (16/11/2026). Plan du site : dans une propriété « Domaine », Search Console
