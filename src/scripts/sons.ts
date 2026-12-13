@@ -90,10 +90,12 @@ export function choisirSons(oui: boolean) {
   if (oui) {
     deverrouiller();
     ecouterGestes(true);
+    // Le petit son de confirmation part juste après l'image qui suit le clic
+    // (le bouton change d'abord d'aspect, puis l'audio se prépare)
     void charger()
       .then((m) => {
         m.demarrer();
-        m.jouer("active");
+        requestAnimationFrame(() => setTimeout(() => m.jouer("active"), 0));
       })
       .catch(() => {});
   } else {

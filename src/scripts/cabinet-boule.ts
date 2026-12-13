@@ -5,13 +5,14 @@
 // est retenu par le navigateur, pour accueillir le visiteur la fois suivante ;
 // le jour de naissance n'est ni envoyé ni gardé.
 
-import { attendre, compter, marquerDecouverte, moinsDAnimations, partagerImage, poussiereDOr } from "./cabinet";
+import { apresAffichage, attendre, compter, marquerDecouverte, moinsDAnimations, partagerImage, poussiereDOr } from "./cabinet";
 import { enJpeg, fondCarte, L, logo, piedCarte, surtitre, toileStory } from "./cabinet-story";
 import { chargerPolicesCarte, preparerCarte, remplirCarte, retourner } from "./carte";
 import { carteSigne } from "../data/cartes-zodiaque";
 import { idCarteSigne } from "../data/collection";
 import { obtenirCarte } from "./collection";
 import {
+  dateEnLettres,
   fine,
   horoscopeDuJour,
   jourDeParis,
@@ -93,6 +94,11 @@ export function bouleDeCristal(racine: HTMLElement) {
   let retenu = lireSigne();
 
   racine.classList.add("voyance--pret");
+  // Les calendriers du navigateur (heure de Paris, date en toutes lettres) se
+  // préparent au repos : leur première utilisation coûte cher, et elle
+  // tombait dans la réponse au choix du signe.
+  const auRepos = (f: () => void) => ("requestIdleCallback" in window ? requestIdleCallback(f, { timeout: 2000 }) : setTimeout(f, 300));
+  auRepos(() => void dateEnLettres(jourDeParis()));
   const telephone = () => window.matchMedia("(max-width: 55.99rem)").matches;
   const defiler = (el: Element, block: ScrollLogicalPosition = "start") =>
     el.scrollIntoView({ behavior: moinsDAnimations() ? "auto" : "smooth", block });
@@ -156,8 +162,9 @@ export function bouleDeCristal(racine: HTMLElement) {
     const h = horoscopeDuJour(s, jourDeParis(), debut, fin);
     actuel = h;
     image = null;
-    // L'image à partager se prépare pendant la transe
-    preparation = preparerImage(h);
+    // L'image à partager se prépare pendant la transe (après l'affichage qui
+    // suit le geste : la boule réagit d'abord)
+    preparation = apresAffichage().then(() => preparerImage(h));
     statut.textContent = "";
     attendreLaBoule();
     carte.hidden = true;

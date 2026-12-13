@@ -106,22 +106,38 @@ export function poussiereDOr(canvas: HTMLCanvasElement, densite = 0.00009) {
     m.fill();
   }
 
+  const nouveauGrain = (): Grain => ({
+    x: Math.random() * largeur,
+    y: Math.random() * hauteur,
+    r: 0.4 + Math.random() * 1.5,
+    vx: (Math.random() - 0.5) * 0.12,
+    vy: -0.05 - Math.random() * 0.18,
+    phase: Math.random() * Math.PI * 2,
+  });
   const mesurer = () => {
-    largeur = canvas.clientWidth;
-    hauteur = canvas.clientHeight;
+    const l = canvas.clientWidth;
+    const h = canvas.clientHeight;
+    if (l === largeur && h === hauteur && grains.length) return;
+    largeur = l;
+    hauteur = h;
     canvas.width = Math.round(largeur * ratio);
     canvas.height = Math.round(hauteur * ratio);
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
     ctx.imageSmoothingQuality = "high"; // grain modèle réduit sans crénelage
     const n = Math.min(140, Math.round(largeur * hauteur * densite));
-    grains = Array.from({ length: n }, () => ({
-      x: Math.random() * largeur,
-      y: Math.random() * hauteur,
-      r: 0.4 + Math.random() * 1.5,
-      vx: (Math.random() - 0.5) * 0.12,
-      vy: -0.05 - Math.random() * 0.18,
-      phase: Math.random() * Math.PI * 2,
-    }));
+    // Les grains déjà en vol restent où ils sont (la poussière ne saute pas
+    // quand la pièce change de hauteur) ; on en ajoute ou en retire seulement.
+    grains = grains.filter((g) => g.x <= largeur + 4 && g.y <= hauteur + 4).slice(0, n);
+    while (grains.length < n) grains.push(nouveauGrain());
+  };
+  // Quand la pièce change de taille (tiroir, réplique de l'horloge…), la toile
+  // suit un peu après : jamais pendant l'image qui répond au geste du visiteur
+  // (une toile de la hauteur de la pièce coûte cher à refaire). En attendant,
+  // le navigateur étire l'ancienne image : invisible sur de la poussière.
+  let minuteurTaille = 0;
+  const mesurerPlusTard = () => {
+    clearTimeout(minuteurTaille);
+    minuteurTaille = window.setTimeout(mesurer, 180);
   };
 
   const image = (t: number) => {
@@ -147,7 +163,7 @@ export function poussiereDOr(canvas: HTMLCanvasElement, densite = 0.00009) {
   };
 
   mesurer();
-  new ResizeObserver(mesurer).observe(canvas);
+  new ResizeObserver(mesurerPlusTard).observe(canvas);
   new IntersectionObserver(([e]) => {
     visible = e.isIntersecting;
     relancer();

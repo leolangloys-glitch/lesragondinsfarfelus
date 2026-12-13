@@ -341,7 +341,7 @@ const page = {
 </Base>
 
 <script>
-  import { compter, decouvertes, partagerImage } from "../../scripts/cabinet";
+  import { apresAffichage, compter, decouvertes, partagerImage } from "../../scripts/cabinet";
   import { lireAlbum, marquerVues, type Obtenue } from "../../scripts/collection";
   import { chargerPolicesCarte, preparerCarte, remplirCarte, retourner } from "../../scripts/carte";
   import { enJpeg, espacement, fondCarte, logo, piedCarte, surtitre, texteOr, toileStory, L, TEXTE, TITRE } from "../../scripts/cabinet-story";
@@ -436,6 +436,14 @@ const page = {
   const messageLoupe = loupe.querySelector("[data-loupe-message]")!;
   let enGrand: Obtenue | null = null;
   let declencheur: HTMLElement | null = null;
+  // « Gagnée le 12 décembre 2026 » : le calendrier du navigateur se prépare
+  // au repos (sa première utilisation coûte cher, elle tombait dans
+  // l'ouverture de la loupe)
+  let calendrier: Intl.DateTimeFormat | null = null;
+  const dateGagnee = () =>
+    (calendrier ??= new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Paris" }));
+  if ("requestIdleCallback" in window) requestIdleCallback(() => void dateGagnee(), { timeout: 3000 });
+  else setTimeout(dateGagnee, 500);
 
   function ouvrirLoupe(o: Obtenue, depuis: HTMLElement) {
     enGrand = o;
@@ -444,7 +452,7 @@ const page = {
     const le = new Date(o.le);
     dateLoupe.textContent = Number.isNaN(le.getTime())
       ? ""
-      : `Gagnée le ${le.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Paris" })}`;
+      : `Gagnée le ${dateGagnee().format(le)}`;
     messageLoupe.textContent = "";
     loupe.showModal();
     loupe.querySelector<HTMLElement>("[data-focus]")?.focus();
@@ -490,6 +498,8 @@ const page = {
     if (!enGrand) return;
     const dire = direDans(messageLoupe);
     dire("L'image se prépare…");
+    // Le message s'affiche d'abord ; l'image se dessine ensuite
+    await apresAffichage();
     try {
       const blob = await imageCarte(enGrand.carte);
       compter("cabinet-collection-partage-carte");
@@ -646,6 +656,7 @@ const page = {
     const dire = direDans(messageAlbum);
     dire("L'image de votre collection se prépare…");
     boutonAlbum.setAttribute("aria-disabled", "true");
+    await apresAffichage();
     try {
       const blob = await imageAlbum();
       compter("cabinet-collection-partage");

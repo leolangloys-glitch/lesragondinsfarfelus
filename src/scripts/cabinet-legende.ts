@@ -114,6 +114,41 @@ function initialiser(g: HTMLElement) {
   activer(0, false);
 
   // ----- Ouverture : le fermoir saute, le livre se redresse, le plat pivote -----
+  /** Les copies de la première page et de l'intérieur du plat, pour l'ouverture. */
+  const copierCouverture = () => {
+    const large = grandEcran();
+    if (large)
+      return {
+        large,
+        premiere: copie(chapitres[0].querySelector("[data-page-droite]")),
+        dedans: copie(chapitres[0].querySelector("[data-page-gauche]")),
+      };
+    const garde = document.createElement("div");
+    garde.className = "garde";
+    return { large, premiere: copie(chapitres[0]), dedans: garde };
+  };
+  const poserCouverture = (c: ReturnType<typeof copierCouverture>) => {
+    premiere.replaceChildren(c.premiere);
+    dedans.replaceChildren(c.dedans);
+  };
+  const montrerCouverture = () => {
+    premiere.style.removeProperty("opacity");
+    dedans.style.removeProperty("opacity");
+  };
+  // Posées d'avance dans le livre fermé, quand le navigateur n'a rien d'autre
+  // à faire, mais invisibles (opacité nulle : rien n'est dessiné) : le clic
+  // n'a plus qu'à les montrer (copier une page, illustration comprise, et la
+  // mettre en page prend du temps sur un petit téléphone).
+  let couverturePrete: boolean | null = null; // grand écran ou non
+  const preparerCouverture = () => {
+    if (g.dataset.etat !== "ferme" || couverturePrete !== null || moinsDAnimations()) return;
+    premiere.style.opacity = "0";
+    dedans.style.opacity = "0";
+    const c = copierCouverture();
+    poserCouverture(c);
+    couverturePrete = c.large;
+  };
+
   couverture.addEventListener("click", () => {
     if (g.dataset.etat !== "ferme") return;
     compter("cabinet-legende-ouverture");
@@ -123,25 +158,21 @@ function initialiser(g: HTMLElement) {
       coin.hidden = courant === dernier;
       premiere.replaceChildren();
       dedans.replaceChildren();
+      montrerCouverture();
       viser(chapitres[courant]);
       const haut = g.getBoundingClientRect().top;
       const doux = moinsDAnimations() ? "auto" : "smooth";
       if (haut < 0 || haut > window.innerHeight * 0.5) g.scrollIntoView({ behavior: doux, block: "start" });
       else if (grandEcran()) commandes.scrollIntoView({ behavior: doux, block: "nearest" });
-      plusTard(preparerGravures);
+      plusTard(() => void regraver().then(planifierReserve));
     };
     if (moinsDAnimations()) return fin();
 
     // La première page sous le plat, et ce qu'on voit à l'intérieur du plat
-    if (grandEcran()) {
-      premiere.replaceChildren(copie(chapitres[0].querySelector("[data-page-droite]")));
-      dedans.replaceChildren(copie(chapitres[0].querySelector("[data-page-gauche]")));
-    } else {
-      premiere.replaceChildren(copie(chapitres[0]));
-      const garde = document.createElement("div");
-      garde.className = "garde";
-      dedans.replaceChildren(garde);
-    }
+    // (copies préparées d'avance, pendant que le livre attend)
+    if (couverturePrete !== grandEcran()) poserCouverture(copierCouverture());
+    couverturePrete = null;
+    montrerCouverture();
     g.dataset.etat = "ouverture";
     const ep = g.querySelector<HTMLElement>(".couverture__dos")?.offsetWidth ?? 24;
     const carton = 3;
@@ -285,6 +316,7 @@ function initialiser(g: HTMLElement) {
   let observateur: IntersectionObserver | null = null;
   toutLire.addEventListener("click", () => {
     toutAffiche = !toutAffiche;
+    annulerReserve();
     g.classList.toggle("grimoire--anime", !toutAffiche);
     couverture.hidden = toutAffiche;
     commandes.hidden = toutAffiche || g.dataset.etat !== "ouvert";
@@ -311,6 +343,7 @@ function initialiser(g: HTMLElement) {
       commandes.hidden = false;
       coin.hidden = courant === dernier;
       activer(courant, false);
+      planifierReserve();
     }
   });
 
@@ -357,6 +390,24 @@ function initialiser(g: HTMLElement) {
     animer(t, 1, grandEcran() ? 1050 : 850, douce, () => terminer(t, true));
   }
 
+  /** Les deux faces de la feuille qui tourne (copies décoratives). */
+  function faces(sens: Sens, vers: number, large: boolean) {
+    const de = chapitres[courant];
+    const a = chapitres[vers];
+    if (large) {
+      const gauche = (c: HTMLElement) => c.querySelector("[data-page-gauche]");
+      const droite = (c: HTMLElement) => c.querySelector("[data-page-droite]");
+      // La feuille : recto = une page de droite, verso = la page de gauche suivante
+      return { recto: copie(sens > 0 ? droite(de) : droite(a)), verso: copie(sens > 0 ? gauche(a) : gauche(de)) };
+    }
+    // Une page à la fois : au dos, le vélin où l'on devine l'encre à l'envers
+    const pageQuiTourne = sens > 0 ? de : a;
+    const verso = copie(pageQuiTourne);
+    verso.classList.add("dos-page");
+    verso.querySelectorAll<HTMLElement>(".page__gravure").forEach((n) => (n.style.visibility = "hidden"));
+    return { recto: copie(pageQuiTourne), verso };
+  }
+
   /** Prépare la feuille qui tourne, la page figée et la page d'en dessous. */
   function preparer(sens: Sens, vers: number): Tour {
     const large = grandEcran();
@@ -364,33 +415,26 @@ function initialiser(g: HTMLElement) {
     const largeur = large ? r.width / 2 : r.width;
     const de = chapitres[courant];
     const a = chapitres[vers];
-    let recto: Element | null;
-    let verso: Element;
     let dessous = a;
+    // La feuille préparée d'avance (page suivante), si elle convient
+    const pret = reprendreReserve(sens, vers, large, largeur);
     fige.replaceChildren();
     fige.hidden = true;
     if (large) {
-      const gauche = (c: HTMLElement) => c.querySelector("[data-page-gauche]");
-      const droite = (c: HTMLElement) => c.querySelector("[data-page-droite]");
-      // La feuille : recto = une page de droite, verso = la page de gauche suivante
-      recto = sens > 0 ? droite(de) : droite(a);
-      verso = copie(sens > 0 ? gauche(a) : gauche(de));
-      fige.replaceChildren(copie(sens > 0 ? gauche(de) : droite(de)));
+      fige.replaceChildren(copie(de.querySelector(sens > 0 ? "[data-page-gauche]" : "[data-page-droite]")));
       pages.style.setProperty("--fige-x", sens > 0 ? "0px" : `${largeur}px`);
       fige.hidden = false;
-    } else {
-      // Une page à la fois : au dos, le vélin où l'on devine l'encre à l'envers
-      const pageQuiTourne = sens > 0 ? de : a;
-      recto = pageQuiTourne;
-      verso = copie(pageQuiTourne);
-      verso.classList.add("dos-page");
-      verso.querySelectorAll<HTMLElement>(".page__gravure").forEach((n) => (n.style.visibility = "hidden"));
-      if (sens < 0) dessous = de;
-    }
+    } else if (sens < 0) dessous = de;
     pages.style.setProperty("--lp", `${largeur}px`);
-    const n = large ? 18 : 14;
-    const t: Tour = { sens, vers, n, largeur, bandes: [], lumRecto: [], lumVerso: [], q: 0 };
-    construireBandes(t, copie(recto), verso);
+    let t: Tour;
+    if (pret) t = pret;
+    else {
+      const n = large ? 18 : 14;
+      t = { sens, vers, n, largeur, bandes: [], lumRecto: [], lumVerso: [], q: 0 };
+      const { recto, verso } = faces(sens, vers, large);
+      feuille.replaceChildren();
+      for (let i = 0; i < n; i++) ajouterBande(t, i, recto, verso);
+    }
     de.classList.remove("chapitre--active");
     if (de !== dessous) de.classList.add("chapitre--partant");
     dessous.classList.add("chapitre--dessous");
@@ -399,7 +443,8 @@ function initialiser(g: HTMLElement) {
     return t;
   }
 
-  function construireBandes(t: Tour, recto: Element, verso: Element) {
+  /** Ajoute la bande i de la feuille (recto et verso), dans la bande précédente. */
+  function ajouterBande(t: Tour, i: number, recto: Element, verso: Element) {
     const w = t.largeur / t.n;
     const face = (cote: "recto" | "verso", modele: Element, decalage: number) => {
       const f = document.createElement("div");
@@ -415,17 +460,100 @@ function initialiser(g: HTMLElement) {
       (cote === "recto" ? t.lumRecto : t.lumVerso).push(lumiere);
       return f;
     };
-    let parent: HTMLElement = feuille;
-    feuille.replaceChildren();
-    for (let i = 0; i < t.n; i++) {
-      const bande = document.createElement("div");
-      bande.className = "bande";
-      bande.style.width = `${w}px`;
-      bande.append(face("recto", recto, -i * w), face("verso", verso, (i + 1) * w + 1 - t.largeur));
-      parent.append(bande);
-      t.bandes.push(bande);
-      parent = bande;
+    const bande = document.createElement("div");
+    bande.className = "bande";
+    bande.style.width = `${w}px`;
+    bande.append(face("recto", recto, -i * w), face("verso", verso, (i + 1) * w + 1 - t.largeur));
+    (i === 0 ? feuille : t.bandes[i - 1]).append(bande);
+    t.bandes.push(bande);
+  }
+
+  // ----- La feuille suivante, préparée d'avance -----
+  // Une feuille qui tourne, ce sont 14 à 18 bandes, chacune avec deux copies
+  // de page : les construire et les mettre en page au moment du clic retardait
+  // le début du tour (plus d'une demi-seconde sur un petit téléphone). La
+  // feuille de la page suivante se prépare donc pendant que l'on lit, une
+  // bande à la fois quand le navigateur n'a rien d'autre à faire, invisible
+  // (opacité nulle : rien n'est dessiné). Au clic, il ne reste qu'à la montrer.
+  interface Reserve {
+    sens: Sens;
+    vers: number;
+    large: boolean;
+    t: Tour;
+    recto: Element;
+    verso: Element;
+  }
+  let reserve: Reserve | null = null;
+  let etapeReserve = 0;
+  let gravuresPretes: Promise<void> = Promise.resolve();
+
+  function annulerReserve() {
+    annulerPlusTard(etapeReserve);
+    etapeReserve = 0;
+    if (!reserve) return;
+    reserve = null;
+    feuille.classList.remove("feuille--reserve");
+    if (!tour) {
+      feuille.replaceChildren();
+      feuille.hidden = true;
     }
+  }
+
+  function planifierReserve() {
+    annulerReserve();
+    if (toutAffiche || g.dataset.etat !== "ouvert" || courant >= dernier || moinsDAnimations()) return;
+    void gravuresPretes.then(() => {
+      if (!reserve && !etapeReserve) etapeReserve = plusTard(avancerReserve);
+    });
+  }
+
+  function avancerReserve() {
+    etapeReserve = 0;
+    if (toutAffiche || g.dataset.etat !== "ouvert" || moinsDAnimations()) return;
+    if (tour || geste) {
+      // un tour est en cours : on reprendra après
+      etapeReserve = plusTard(avancerReserve);
+      return;
+    }
+    if (!reserve) {
+      const vers = courant + 1;
+      if (vers > dernier) return;
+      const large = grandEcran();
+      const r = pages.getBoundingClientRect();
+      const largeur = large ? r.width / 2 : r.width;
+      const n = large ? 18 : 14;
+      reserve = {
+        sens: 1,
+        vers,
+        large,
+        t: { sens: 1, vers, n, largeur, bandes: [], lumRecto: [], lumVerso: [], q: 0 },
+        ...faces(1, vers, large),
+      };
+      pages.style.setProperty("--lp", `${largeur}px`);
+      feuille.replaceChildren();
+      feuille.classList.add("feuille--reserve");
+      feuille.hidden = false;
+    }
+    const { t } = reserve;
+    ajouterBande(t, t.bandes.length, reserve.recto, reserve.verso);
+    // mise en page tout de suite, dans ce temps libre (pas dans l'image suivante)
+    void feuille.offsetWidth;
+    if (t.bandes.length < t.n) etapeReserve = plusTard(avancerReserve);
+  }
+
+  /** La feuille d'avance, terminée, si elle correspond au tour demandé (sinon null). */
+  function reprendreReserve(sens: Sens, vers: number, large: boolean, largeur: number): Tour | null {
+    const r = reserve;
+    if (!r || r.sens !== sens || r.vers !== vers || r.large !== large || Math.abs(r.t.largeur - largeur) > 0.5) {
+      annulerReserve();
+      return null;
+    }
+    annulerPlusTard(etapeReserve);
+    etapeReserve = 0;
+    while (r.t.bandes.length < r.t.n) ajouterBande(r.t, r.t.bandes.length, r.recto, r.verso);
+    reserve = null;
+    feuille.classList.remove("feuille--reserve");
+    return r.t;
   }
 
   /** Courbe la feuille pour l'avancée q, l'éclaire et pose son ombre. */
@@ -518,7 +646,7 @@ function initialiser(g: HTMLElement) {
       const s = suite;
       suite = null;
       aller(s);
-    }
+    } else planifierReserve();
   }
 
   // ----- Gravures en image, pour les feuilles qui tournent -----
@@ -528,18 +656,30 @@ function initialiser(g: HTMLElement) {
   const gravures = new Map<Element, { w: number; h: number; url: string; image: HTMLImageElement }>();
   let gravuresEnCours = false;
   const plusTard = (f: () => void) =>
-    "requestIdleCallback" in window ? requestIdleCallback(f, { timeout: 1500 }) : setTimeout(f, 300);
+    "requestIdleCallback" in window ? requestIdleCallback(f, { timeout: 1500 }) : window.setTimeout(f, 300);
+  const annulerPlusTard = (id: number) =>
+    "cancelIdleCallback" in window ? cancelIdleCallback(id) : clearTimeout(id);
   let minuteurTaille = 0;
   window.addEventListener("resize", () => {
     clearTimeout(minuteurTaille);
-    minuteurTaille = window.setTimeout(() => g.dataset.etat === "ouvert" && plusTard(preparerGravures), 400);
+    if (!tour) annulerReserve();
+    minuteurTaille = window.setTimeout(() => g.dataset.etat === "ouvert" && plusTard(() => void regraver().then(planifierReserve)), 400);
   });
+  /** Prépare les gravures en image ; la feuille d'avance les attend. */
+  function regraver() {
+    gravuresPretes = preparerGravures();
+    return gravuresPretes;
+  }
 
   // Le vélin des pages ne sert qu'une fois le livre ouvert : on le charge après la page,
   // ou dès que la main s'approche de la couverture
   const velin = () => g.classList.add("grimoire--velin");
-  if (document.readyState === "complete") plusTard(velin);
-  else window.addEventListener("load", () => plusTard(velin), { once: true });
+  const auRepos = () => {
+    plusTard(velin);
+    plusTard(preparerCouverture);
+  };
+  if (document.readyState === "complete") auRepos();
+  else window.addEventListener("load", auRepos, { once: true });
   for (const evt of ["pointerenter", "pointerdown", "focus"]) couverture.addEventListener(evt, velin, { once: true });
 
   async function preparerGravures() {
