@@ -247,7 +247,7 @@ const billetterieOuverte = Boolean(liensExternes.billetterie);
       </p>
       <p class="haut__compte" data-compte>Ouverture du portail le vendredi 28 mai</p>
       <p class="haut__lieu">
-        Domaine de Briquemault
+        Domaine de Briquemault<span class="sr-only">, </span>
         <!-- coupé seulement à « Sainte-Geneviève- / des-Bois », jamais avant « Bois » -->
         <span><span class="sans-coupure">Sainte-Geneviève-</span><span class="sans-coupure">des-Bois</span> <span class="sans-coupure">(Loiret)</span></span>
       </p>
@@ -1242,7 +1242,7 @@ const billetterieOuverte = Boolean(liensExternes.billetterie);
     text-wrap: balance;
   }
 
-  .haut__lieu > span {
+  .haut__lieu > span:not(.sr-only) {
     display: block;
     color: var(--creme-doux);
   }
