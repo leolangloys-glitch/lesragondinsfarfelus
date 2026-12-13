@@ -4,6 +4,122 @@
    Pour changer une couleur sur tout le site, modifier uniquement ces variables.
    ========================================================================== */
 
+/*
+  Polices de secours aux mesures de Fraunces et d'Outfit : le temps que la vraie
+  police arrive, le texte prend déjà la même place, et rien ne saute quand elle
+  la remplace. Ce sont des polices de l'appareil (Georgia, Noto Serif, Times ou
+  Liberation Serif ; Arial ou Liberation Sans, Roboto), agrandies ou réduites :
+  size-adjust = largeur de la vraie police ÷ celle du secours (mesurée sur les
+  textes du site, en normal et en gras), ascent / descent = hauteurs de la
+  vraie police ÷ size-adjust (Fraunces : 1956 et 510 sur 2000 ; Outfit : 1000
+  et 260 sur 1000). Un jeu de valeurs pour le texte normal, un pour le gras :
+  le gras est déclaré de 501 à 599 pour que le navigateur épaississe lui-même
+  la police (il ne le fait que si la police déclarée est plus fine que 600).
+*/
+@font-face {
+  font-family: "Fraunces secours Georgia";
+  src: local("Georgia");
+  font-weight: 100 500;
+  size-adjust: 102.16%;
+  ascent-override: 95.73%;
+  descent-override: 24.96%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Fraunces secours Georgia";
+  src: local("Georgia");
+  font-weight: 501 599;
+  size-adjust: 104.76%;
+  ascent-override: 93.36%;
+  descent-override: 24.34%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Fraunces secours Noto";
+  src: local("Noto Serif"), local("NotoSerif-Regular");
+  font-weight: 100 500;
+  size-adjust: 94.69%;
+  ascent-override: 103.29%;
+  descent-override: 26.93%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Fraunces secours Noto";
+  src: local("Noto Serif"), local("NotoSerif-Regular");
+  font-weight: 501 599;
+  size-adjust: 97.09%;
+  ascent-override: 100.73%;
+  descent-override: 26.26%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Fraunces secours Times";
+  src: local("Times New Roman"), local("TimesNewRomanPSMT"), local("Liberation Serif"), local("LiberationSerif"),
+    local("Tinos");
+  font-weight: 100 500;
+  size-adjust: 112.11%;
+  ascent-override: 87.24%;
+  descent-override: 22.75%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Fraunces secours Times";
+  src: local("Times New Roman"), local("TimesNewRomanPSMT"), local("Liberation Serif"), local("LiberationSerif"),
+    local("Tinos");
+  font-weight: 501 599;
+  size-adjust: 114.96%;
+  ascent-override: 85.08%;
+  descent-override: 22.18%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Outfit secours Arial";
+  src: local("Arial"), local("ArialMT"), local("Helvetica"), local("Liberation Sans"), local("LiberationSans"),
+    local("Arimo");
+  font-weight: 100 500;
+  size-adjust: 97.75%;
+  ascent-override: 102.3%;
+  descent-override: 26.6%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Outfit secours Arial";
+  src: local("Arial"), local("ArialMT"), local("Helvetica"), local("Liberation Sans"), local("LiberationSans"),
+    local("Arimo");
+  font-weight: 501 599;
+  size-adjust: 100.2%;
+  ascent-override: 99.8%;
+  descent-override: 25.95%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Outfit secours Roboto";
+  src: local("Roboto"), local("Roboto-Regular");
+  font-weight: 100 500;
+  size-adjust: 97.97%;
+  ascent-override: 102.08%;
+  descent-override: 26.54%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Outfit secours Roboto";
+  src: local("Roboto"), local("Roboto-Regular");
+  font-weight: 501 599;
+  size-adjust: 100.42%;
+  ascent-override: 99.58%;
+  descent-override: 25.89%;
+  line-gap-override: 0%;
+}
+
 :root {
   /* Couleurs de la marque */
   --vert-nuit: #052828;
@@ -18,9 +134,24 @@
   --or: #c9a15f;
   --or-fonce: #a87c45;
 
-  /* Typographies (provisoires, en attendant la charte de la graphiste) */
-  --font-titre: "Fraunces Variable", Georgia, "Times New Roman", serif;
-  --font-texte: "Outfit Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* Typographies (provisoires, en attendant la charte de la graphiste).
+     Les « secours » (plus bas) remplacent la police le temps qu'elle arrive. */
+  --font-titre: "Fraunces Variable", "Fraunces secours Georgia", "Fraunces secours Noto", "Fraunces secours Times",
+    Georgia, "Times New Roman", serif;
+  --font-texte: "Outfit Variable", "Outfit secours Arial", "Outfit secours Roboto", system-ui, -apple-system,
+    "Segoe UI", sans-serif;
+  /* Maquette « nuit de festival » v2 (décembre 2026) : un noir profond, des
+     surfaces à peine plus claires et des traits très fins */
+  --noir: #050807;
+  --noir-vert: #06100e;
+  --surface: #0d1312;
+  --surface-claire: #141c1a;
+  --trait: rgba(255, 246, 216, 0.1);
+  --trait-fort: rgba(255, 246, 216, 0.26);
+  --rayon-carte: 0.875rem;
+  /* L'écriture du cabinet (Fraunces), gardée pour sa porte sur l'accueil */
+  --font-grimoire: "Fraunces Variable", "Fraunces secours Georgia", "Fraunces secours Noto", "Fraunces secours Times",
+    Georgia, "Times New Roman", serif;
 
   /* Mise en page */
   --largeur-max: 1120px;
@@ -29,6 +160,14 @@
   --rayon: 1.25rem;
 
   color-scheme: dark;
+}
+
+/* Très grands écrans : une colonne un peu plus large (sinon 400 px de noir
+   de chaque côté à 1920 px) */
+@media (min-width: 100rem) {
+  :root {
+    --largeur-max: 1240px;
+  }
 }
 
 *,
@@ -70,6 +209,17 @@ img {
   display: block;
 }
 
+/* Photo.astro : <picture> ne compte pas dans la mise en page, l'<img> se place
+   comme si elle était seule (grilles, flex, styles des pages inchangés) */
+picture.photo {
+  display: contents;
+}
+
+/* sinon <source> devient une case vide de la grille et pousse la photo */
+picture.photo > source {
+  display: none;
+}
+
 a {
   color: var(--rose);
   text-underline-offset: 0.2em;
@@ -77,6 +227,17 @@ a {
 
 a:hover {
   color: var(--rose-pale);
+}
+
+/* Zone de toucher des liens dans le texte : au moins 24 px de haut (WCAG 2.5.8),
+   sans changer l'interligne (le remplissage d'un élément en ligne ne pousse rien) */
+main a:not([class]) {
+  padding-block: 0.15em;
+}
+
+/* Les longues adresses e-mail passent à la ligne sur les petits téléphones */
+a[href^="mailto:"] {
+  overflow-wrap: anywhere;
 }
 
 :focus-visible {
@@ -93,6 +254,8 @@ h3 {
   line-height: 1.1;
   margin: 0 0 0.5em;
   font-variation-settings: "SOFT" 100, "WONK" 1;
+  /* Un mot trop long pour l'écran (zoom à 400 %, texte espacé) passe à la ligne */
+  overflow-wrap: break-word;
 }
 
 h2 {
@@ -105,6 +268,24 @@ h3 {
 
 p {
   margin: 0 0 1em;
+}
+
+/* Ordinaux en exposant (« 2<sup>e</sup> », posés par outils/typographie.mjs)
+   sans écarter les lignes */
+sup {
+  position: relative;
+  top: -0.45em;
+  font-size: 0.68em;
+  line-height: 0;
+  vertical-align: baseline;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+/* Mot court à trait d'union protégé par outils/typographie.mjs (« close-up »,
+   « e-mail ») : il ne se coupe pas en fin de ligne */
+.insecable {
+  white-space: nowrap;
 }
 
 .sr-only {
@@ -135,11 +316,63 @@ p {
   top: 1rem;
 }
 
+.lien-evitement--mouvement {
+  border: 0;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.lien-evitement--mouvement[aria-pressed="true"]::after {
+  content: " ✓";
+  content: " ✓" / "";
+}
+
+/* Premier écran (cabinet et pages intérieures) : le petit morceau de la
+   police des titres (seulement ses lettres), jusqu'à l'arrivée de la police
+   entière, qui a les mêmes dessins (PolicePremierEcran.astro,
+   titresApresAffichage dans scripts/titres.ts). Une lettre absente du
+   morceau (son unicode-range) s'écrit dans la police de secours aux mêmes
+   mesures jusqu'à l'arrivée de la police entière : c'est le cas des titres
+   plus bas dans la page (la police entière n'est pas chargée pour eux). */
+html.titres-differes:not(.titres-prets) {
+  --font-titre: "Fraunces premier écran", "Fraunces secours Georgia", "Fraunces secours Noto", "Fraunces secours Times",
+    Georgia, "Times New Roman", serif;
+}
+
+/* Textes du premier écran écrits dans l'administration (« Prochaine
+   révélation ») : leurs lettres peuvent changer sans que le morceau soit
+   refait ; une lettre absente s'écrit alors avec la police entière, chargée
+   pour elle seulement (jamais avec la police de secours) */
+html.titres-differes:not(.titres-prets) .texte-administration {
+  --font-titre: "Fraunces premier écran", "Fraunces Variable", "Fraunces secours Georgia", "Fraunces secours Noto",
+    "Fraunces secours Times", Georgia, "Times New Roman", serif;
+}
+
 /* ---------- Blocs communs ---------- */
 
 .section {
   position: relative;
   padding: clamp(4.5rem, 10vw, 8rem) var(--marge);
+}
+
+/* Pages intérieures (avec l'en-tête de page) : les sections du bas ne sont
+   mises en page et dessinées qu'à leur approche. Le haut de la page s'affiche
+   plus tôt sur téléphone, et leurs photos ne se téléchargent plus avant lui
+   (Domaine : 91 → 96 sur Lighthouse téléphone, 12/12/2026). Le contenu reste
+   dans la page (lecteurs d'écran, recherche dans la page, ancres). Attention :
+   rien ne doit déborder d'une section (dessin coupé à son bord). Sur une
+   ancre, au rechargement et au retour, tout est dessiné (« tout-dessiner »,
+   posé dans la tête de page par Base.astro) pour tomber au bon endroit. */
+html:not(.tout-dessiner) main:has(> .ouverture-page) > .section:not(:first-of-type) {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 900px;
+}
+
+@media print {
+  main:has(> .ouverture-page) > .section:not(:first-of-type) {
+    content-visibility: visible;
+  }
 }
 
 .contenu {
@@ -238,6 +471,114 @@ p {
   }
 }
 
+/* ---------- Contraste renforcé ----------
+   Réglage de l'appareil (prefers-contrast: more) ou bouton « Contraste
+   renforcé » du pied de page (recopié pour html[data-contraste="renforce"],
+   voir outils/preferences-css.mjs). Mêmes couleurs, en plus clair sur le
+   vert : tous les textes passent au niveau AAA (7:1), plus de grain, des
+   bordures et des soulignements nets. */
+@media (prefers-contrast: more) {
+  :root {
+    --rose: #ffc8e0;
+    --rose-pale: #ffe6f1;
+    --creme-doux: #fff6d8;
+    --or: #e6c88c;
+    --or-clair: #fff3d0;
+    --or-fonce: #c9a066;
+  }
+
+  body::before {
+    display: none;
+  }
+
+  main a:not([class]),
+  .pied a {
+    text-decoration: underline;
+  }
+
+  :focus-visible {
+    outline-width: 4px;
+  }
+
+  .bouton--contour,
+  .carte,
+  .carte--arche,
+  .encart,
+  .a-completer {
+    border-color: var(--or-clair);
+  }
+}
+
+/* ---------- Contraste élevé de Windows (couleurs forcées) ----------
+   Le système impose ses couleurs et retire dégradés et ombres : beaucoup de
+   boutons du site (pilules, cases de la platine, boutons en laiton) n'auraient
+   plus de contour. On leur en redonne un, et chaque état (allumé, choisi,
+   page en cours) prend la couleur de sélection du système. */
+@media (forced-colors: active) {
+  .bouton,
+  .bouton-laiton,
+  .carte,
+  .encart,
+  .etapes li {
+    border: 2px solid CanvasText;
+  }
+
+  .bouton,
+  .bouton-laiton {
+    border-color: ButtonText;
+  }
+
+  /* Boutons sans bordure (le contour est dessiné à l'intérieur : la mise en
+     page ne bouge pas) */
+  button:not(.bouton, .bouton-laiton),
+  [role="button"],
+  summary,
+  select,
+  input:not([type="checkbox"], [type="radio"], [type="range"]),
+  textarea {
+    outline: 2px solid ButtonText;
+    outline-offset: -2px;
+  }
+
+  /* États : allumé, choisi, coché */
+  [aria-pressed="true"],
+  [aria-checked="true"],
+  [aria-selected="true"] {
+    forced-color-adjust: none;
+    background: Highlight !important;
+    color: HighlightText !important;
+    outline: 2px solid Highlight;
+  }
+
+  :is([aria-pressed="true"], [aria-checked="true"], [aria-selected="true"]) :not(img, image, svg, svg *) {
+    color: HighlightText !important;
+  }
+
+  :is([aria-pressed="true"], [aria-checked="true"], [aria-selected="true"]) svg:not([data-couleurs]) {
+    fill: HighlightText;
+    color: HighlightText;
+  }
+
+  .etapes li::before {
+    border: 2px solid CanvasText;
+  }
+
+  /* Les puces dorées sont des dégradés, effacés par le contraste élevé */
+  .liste li::before {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+
+  .texte-or {
+    color: CanvasText;
+  }
+
+  :focus-visible {
+    outline: 3px solid Highlight !important;
+    outline-offset: 2px !important;
+  }
+}
+
 /* ---------- Éléments réutilisables des pages ---------- */
 
 .grille {
@@ -248,6 +589,55 @@ p {
 
 .grille--large {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+}
+
+/* Des rangées toujours complètes selon le nombre de cartes (sinon 3 + 1 ou
+   2 + 1 à certaines largeurs). :where() : une page qui dispose sa grille
+   autrement garde la main. */
+@media (min-width: 40rem) {
+  .grille:where(:has(> :last-child:nth-child(2)), :has(> :last-child:nth-child(4)), :has(> :last-child:nth-child(6)), :has(> :last-child:nth-child(8))) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .grille:where(:has(> :last-child:nth-child(3))) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (min-width: 56rem) {
+  .grille:where(:has(> :last-child:nth-child(3)), :has(> :last-child:nth-child(6))) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 64rem) {
+  .grille:where(:has(> :last-child:nth-child(4)), :has(> :last-child:nth-child(8))) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* Même chose pour une grille propre à une page : ajouter la classe
+   « equilibre » (elle passe devant les colonnes de la page) */
+@media (min-width: 40rem) {
+  .equilibre.equilibre:is(:has(> :last-child:nth-child(2)), :has(> :last-child:nth-child(4)), :has(> :last-child:nth-child(6)), :has(> :last-child:nth-child(8))) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .equilibre.equilibre:has(> :last-child:nth-child(3)) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (min-width: 56rem) {
+  .equilibre.equilibre:is(:has(> :last-child:nth-child(3)), :has(> :last-child:nth-child(6)), :has(> :last-child:nth-child(9))) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 64rem) {
+  .equilibre.equilibre:is(:has(> :last-child:nth-child(4)), :has(> :last-child:nth-child(8))) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 }
 
 .carte {
@@ -314,14 +704,22 @@ p {
   color: var(--rose);
 }
 
+/* Information encore à venir : une étiquette discrète pour les visiteurs
+   (l'équipe retrouve ces endroits en cherchant « a-completer » dans src/) */
 .a-completer {
   display: inline-block;
-  padding: 0.1rem 0.6rem;
+  padding: 0.1rem 0.7rem;
   border-radius: 999px;
-  border: 1px dashed var(--or);
+  border: 1px solid rgba(243, 226, 176, 0.45);
+  background: rgba(243, 226, 176, 0.06);
   color: var(--or-clair);
   font-size: 0.85em;
   font-style: normal;
+}
+
+.a-completer::before {
+  content: "✦ ";
+  color: var(--or);
 }
 
 .etapes {
@@ -396,7 +794,30 @@ p {
   margin-top: 2rem;
 }
 
+/* Sur téléphone, les boutons d'un groupe s'empilent et prennent tous la même
+   largeur : plus d'« escalier » de boutons de largeurs différentes (hors
+   cabinet, qui garde son style) */
+@media (max-width: 30rem) {
+  :where(.site-festival) .boutons {
+    display: grid;
+  }
+
+  :where(.site-festival) .boutons > .bouton {
+    justify-content: center;
+  }
+}
+
+/* Textes longs (mentions, confidentialité…) : colonne étroite, mais calée
+   sur le même bord gauche que le titre de la page (et non centrée) */
 .texte-long {
+  max-width: 46rem;
+}
+
+.contenu.texte-long {
+  max-width: var(--largeur-max);
+}
+
+.contenu.texte-long > * {
   max-width: 46rem;
 }
 
@@ -411,5 +832,1308 @@ p {
 
 .texte-long p,
 .texte-long li {
+  max-width: 52ch;
   color: var(--creme-doux);
+}
+
+/* Une carte qui finit par une petite note (« Navettes : à l'étude ») : la
+   note se cale en bas, à la même hauteur dans toutes les cartes d'une rangée */
+:where(.site-festival) .carte:has(> p:last-child > .a-completer:only-child) {
+  display: flex;
+  flex-direction: column;
+}
+
+:where(.site-festival) .carte > p:last-child:has(> .a-completer:only-child) {
+  margin-top: auto;
+  margin-bottom: 0;
+  padding-top: 0.5rem;
+}
+
+/* Un paragraphe qui suit une liste ne s'y colle pas */
+.texte-long :is(ul, ol) + p {
+  margin-top: 1.25rem;
+}
+
+/* Listes écrites dans l'administration (Markdown, sans classe) : puces et
+   numéros en or, un peu d'air entre les lignes */
+:where(.site-festival) .texte-long :is(ul, ol):not([class]) {
+  padding-left: 1.25rem;
+}
+
+:where(.site-festival) .texte-long :is(ul, ol):not([class]) > li {
+  padding-left: 0.35rem;
+  margin-bottom: 0.5rem;
+}
+
+:where(.site-festival) .texte-long :is(ul, ol):not([class]) > li::marker {
+  color: var(--or);
+}
+
+/* ==========================================================================
+   Style « Minuit au domaine » v3 (13/12/2026, retours de Léo sur la v2 :
+   « rends-le plus beau, ça manque de vie », « la typo d'avant je préfère »,
+   « fais ton propre style avec toute la DA », « un style qui plaît aux
+   25-30 ans »). Notre propre style, tiré de la direction artistique :
+   - titres en Fraunces (la police d'avant), fine et contrastée, comme un
+     magazine de soirée ; un mot en italique rose (.accent) ; infos en Outfit ;
+   - la nuit verte de l'affiche (dégradés radiaux et grain), le rose en néon,
+     le violet mystique en lueur, le doré en dégradé pour les grands chiffres ;
+   - de la vie : les étoiles de la graphiste qui scintillent, des lumières qui
+     dérivent, des lucioles, un ruban de mots qui défile, des cartes qui
+     s'éclairent au survol, des blocs qui glissent en place au défilement.
+   Sur toutes les pages sauf le cabinet de curiosités (classe site-festival du
+   <body>, posée par Base.astro) : le cabinet garde exactement son style.
+   :where() garde la force des règles d'origine (les styles des composants
+   passent toujours devant). Le logo et les visuels de la graphiste ne sont
+   jamais redessinés, recolorés ni déformés : on choisit seulement où et à
+   quelle taille les placer (étoiles, damier).
+   Tout mouvement s'arrête avec « réduire les animations ».
+   ========================================================================== */
+
+:root {
+  /* La nuit de l'affiche : un vert si profond qu'il paraît noir */
+  --nuit: #040b0a;
+  /* « violet mystique » du brief couleurs de l'équipe, en lueur seulement */
+  --violet: #3d1d63;
+  --neon: rgba(255, 160, 203, 0.55);
+  --or-degrade: linear-gradient(100deg, var(--or-fonce) 0%, var(--or-clair) 38%, var(--or) 62%, var(--or-clair) 100%);
+}
+
+/* Fondu enchaîné d'une page à l'autre (navigateurs récents ; le cabinet a le
+   sien, cabinet.css). Coupé avec « réduire les animations » (ici pour le
+   réglage de l'appareil, dans Base.astro pour le bouton du site). */
+@view-transition {
+  navigation: auto;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.4s;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* L'en-tête ne clignote pas : il reste en place pendant le fondu. */
+:where(.site-festival) .entete {
+  view-transition-name: entete;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
+  }
+}
+
+/* (body.site-festival : plus fort que la règle « body » du haut du fichier) */
+body.site-festival {
+  background: var(--nuit);
+}
+
+/* Barre de défilement sombre, aux couleurs de la nuit (ordinateur) */
+html:has(> body.site-festival) {
+  scrollbar-color: rgba(255, 246, 216, 0.28) var(--nuit);
+}
+
+/* Paragraphes sans mot orphelin en dernière ligne (navigateurs récents) */
+:where(.site-festival) :is(p, li, dd, figcaption) {
+  text-wrap: pretty;
+}
+
+/* Texte sélectionné : rose de la graphiste */
+:where(.site-festival) ::selection {
+  background: rgba(255, 160, 203, 0.38);
+  color: var(--creme);
+}
+
+/* Curseur des champs : rose */
+:where(.site-festival) :is(input, textarea) {
+  caret-color: var(--rose);
+}
+
+/* ---------- Typographie : la typo d'avant (choix de Léo, 13/12/2026) :
+   Fraunces grasse et arrondie pour les titres et les chiffres, comme sur le
+   site en ligne ; Outfit pour le reste ---------- */
+
+/* les formes arrondies de Fraunces partout (hérité : les chiffres, les
+   liens en Fraunces… ; sans effet sur Outfit, qui n'a pas ces axes) */
+:where(.site-festival) {
+  font-variation-settings: "SOFT" 100, "WONK" 1;
+}
+
+:where(.site-festival) :is(h1, h2) {
+  font-family: var(--font-titre);
+  font-weight: 600;
+  font-variation-settings: "SOFT" 100, "WONK" 1;
+  letter-spacing: normal;
+  line-height: 1.08;
+  text-transform: none;
+  text-wrap: balance;
+}
+
+:where(.site-festival) :is(h3, h4, .surtitre) {
+  text-wrap: balance;
+}
+
+:where(.site-festival) h2 {
+  font-size: clamp(2.1rem, 5.5vw, 3.6rem);
+}
+
+:where(.site-festival) :is(h3, h4) {
+  font-family: var(--font-titre);
+  font-weight: 600;
+  font-variation-settings: "SOFT" 100, "WONK" 1;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+:where(.site-festival) h3 {
+  font-size: clamp(1.35rem, 2.3vw, 1.7rem);
+  line-height: 1.15;
+}
+
+/* Un mot mis en valeur : la même Fraunces que le titre, en rose néon
+   (plus d'italique fine : Léo préfère la typo d'avant, 13/12/2026) */
+:where(.site-festival) .accent {
+  font-family: inherit;
+  font-style: normal;
+  font-weight: inherit;
+  color: var(--rose);
+  -webkit-text-fill-color: currentColor;
+  background: none;
+}
+
+/* Étiquette au-dessus d'un titre : petites capitales espacées */
+:where(.site-festival) .surtitre {
+  position: relative;
+  display: block;
+  padding-left: 2.45rem;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.28em;
+  color: var(--creme-doux);
+  margin-bottom: 1.1rem;
+}
+
+/* un petit filet doré devant, comme sur les cartons d'invitation ; posé dans
+   la marge, il reste à gauche de la première ligne, et une deuxième ligne
+   s'aligne sur la première au lieu de repasser dessous */
+:where(.site-festival) .surtitre::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.8em;
+  top: calc(0.5lh - 0.5px);
+  width: 1.6rem;
+  height: 1px;
+  background: linear-gradient(90deg, var(--or-fonce), var(--or-clair));
+}
+
+/* Liste de liens à filets (fin de page) : plus calme qu'une pile de boutons ;
+   chaque ligne entière se touche, chevron doré à droite */
+:where(.site-festival) .liens-filets {
+  list-style: none;
+  max-width: 34rem;
+  margin: 1.75rem 0 0;
+  padding: 0;
+  border-top: 1px solid var(--trait-fort);
+}
+
+:where(.site-festival) .liens-filets__lien {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 3.5rem;
+  padding: 0.85rem 2.25rem 0.85rem 0;
+  border-bottom: 1px solid var(--trait);
+  color: var(--creme);
+  text-decoration: none;
+  font-family: var(--font-titre);
+  font-size: clamp(1.2rem, 4vw, 1.4rem);
+  font-weight: 600;
+  line-height: 1.25;
+  transition: color 0.2s ease;
+}
+
+:where(.site-festival) .liens-filets__lien::after {
+  content: "";
+  position: absolute;
+  right: 0.4rem;
+  top: 50%;
+  width: 0.5rem;
+  height: 0.5rem;
+  border: solid var(--or);
+  border-width: 1.5px 1.5px 0 0;
+  transform: translateY(-50%) rotate(45deg);
+  transition: transform 0.25s ease;
+}
+
+:where(.site-festival) .liens-filets__lien:hover {
+  color: var(--rose);
+}
+
+:where(.site-festival) .liens-filets__lien:hover::after {
+  transform: translate(0.25rem, -50%) rotate(45deg);
+}
+
+:where(.site-festival) .liens-filets__lien:focus-visible {
+  outline: 3px solid var(--rose);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :where(.site-festival) .liens-filets__lien::after {
+    transition: none;
+  }
+
+  :where(.site-festival) .liens-filets__lien:hover::after {
+    transform: translateY(-50%) rotate(45deg);
+  }
+}
+
+@media (prefers-contrast: more) {
+  :where(.site-festival) .liens-filets__lien {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+}
+
+@media (forced-colors: active) {
+  :where(.site-festival) .liens-filets__lien::after {
+    border-color: LinkText;
+  }
+}
+
+:where(.site-festival) .intro {
+  font-size: clamp(1.05rem, 1.7vw, 1.2rem);
+  font-weight: 300;
+  line-height: 1.6;
+  max-width: 40rem;
+}
+
+/* Liens dans le texte : crème, soulignés finement, rose au survol */
+:where(.site-festival) main a:not([class]) {
+  color: var(--creme);
+  text-decoration-color: rgba(255, 160, 203, 0.55);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+:where(.site-festival) main a:not([class]):hover {
+  color: var(--rose);
+  text-decoration-color: var(--rose);
+}
+
+/* ---------- Fonds : une nuit continue, la nuit verte de l'affiche ---------- */
+
+:where(.site-festival) .section {
+  position: relative;
+  isolation: isolate;
+  /* (resserré au tour 4 : sur la nuit continue, 270 à 400 px entre deux
+     contenus se lisaient comme des trous ; puis à la 4e relecture : encore
+     288 px sur ordinateur, les pages paraissaient minces) */
+  padding-block: clamp(3.5rem, 6.5vw, 5.5rem);
+}
+
+/* Le haut et le bas de chaque section se fondent dans la même nuit : plus
+   aucune cassure d'une section à l'autre, quelles que soient ses lumières
+   (voile posé sur le fond de la section, sous son contenu). Un seul grain
+   sur tout le site : celui de body::before. */
+:where(.site-festival) .section::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(
+    var(--nuit),
+    rgba(4, 11, 10, 0) min(9rem, 24%),
+    rgba(4, 11, 10, 0) calc(100% - min(9rem, 24%)),
+    var(--nuit)
+  );
+}
+
+:where(.site-festival) .fond-nuit {
+  background:
+    radial-gradient(ellipse 55% 40% at 92% 38%, rgba(13, 90, 82, 0.26), transparent 70%),
+    var(--nuit);
+}
+
+/* Le vert de la graphiste en grand dégradé radial, une lueur violette au
+   loin : larges et douces (des taches plus serrées et plus fortes salissaient
+   les bords des grands écrans, section après section) */
+:where(.site-festival) .fond-vert {
+  background:
+    radial-gradient(ellipse 95% 65% at 78% 35%, rgba(13, 90, 82, 0.5), transparent 72%),
+    radial-gradient(ellipse 70% 55% at 0% 80%, rgba(61, 29, 99, 0.26), transparent 72%),
+    var(--nuit);
+}
+
+/* ---------- En-tête de section : titre, une ligne, et le bouton à droite ---------- */
+
+:where(.site-festival) .titre-section {
+  margin-bottom: clamp(2rem, 5vw, 3.25rem);
+}
+
+:where(.site-festival) .titre-section h2 {
+  margin-bottom: 0.4em;
+}
+
+:where(.site-festival) .titre-section .intro {
+  color: var(--creme-doux);
+}
+
+/* Questions fréquentes sur ordinateur : le titre à gauche, qui reste en vue,
+   les questions à droite (au lieu d'une colonne étroite et d'un grand vide) */
+@media (min-width: 64rem) {
+  :where(.site-festival) .contenu:has(> .titre-section + .faq) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+    column-gap: clamp(3rem, 6vw, 6.5rem);
+    align-items: start;
+  }
+
+  :where(.site-festival) .contenu:has(> .titre-section + .faq) > .titre-section {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    position: sticky;
+    top: calc(var(--hauteur-entete) + 2.5rem);
+    margin-bottom: 0;
+  }
+
+  :where(.site-festival) .contenu:has(> .titre-section + .faq) > :not(.titre-section) {
+    grid-column: 2;
+    max-width: none;
+  }
+
+  /* titre de la colonne étroite : lignes équilibrées, un peu moins grand
+     (« Le / programme / en questions » laissait « Le » seul en haut) */
+  :where(.site-festival) .contenu:has(> .titre-section + .faq) > .titre-section h2 {
+    font-size: clamp(2.25rem, 3.2vw, 3rem);
+    text-wrap: balance;
+  }
+}
+
+.tete-section {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.25rem 2rem;
+  margin-bottom: clamp(1.75rem, 4vw, 2.75rem);
+}
+
+.tete-section > div {
+  max-width: 46rem;
+}
+
+.tete-section h2 {
+  margin: 0 0 0.4em;
+}
+
+.tete-section p {
+  max-width: 52ch;
+  margin: 0;
+  color: var(--creme-doux);
+}
+
+.tete-section .bouton {
+  flex: none;
+}
+
+/* ---------- Boutons : pilules, capitales espacées, un chevron ---------- */
+
+:where(.site-festival) .bouton {
+  min-height: 2.875rem;
+  padding: 0.7rem 1.45rem;
+  border-radius: 999px;
+  border-width: 1px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  line-height: 1.3;
+  text-transform: uppercase;
+  text-align: center;
+  transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease, box-shadow 0.35s ease,
+    transform 0.25s ease;
+}
+
+/* Très petits écrans (320 px) : un peu moins d'espace entre les lettres, pour
+   que les boutons restent sur une ligne */
+@media (max-width: 21rem) {
+  :where(.site-festival) .bouton {
+    padding-inline: 1.15rem;
+    letter-spacing: 0.13em;
+  }
+}
+
+/* Le chevron des liens-boutons (pas des boutons d'envoi) */
+:where(.site-festival) a.bouton::after {
+  content: "";
+  flex: none;
+  width: 0.42em;
+  height: 0.42em;
+  margin-left: 0.2em;
+  border: solid currentColor;
+  border-width: 1.5px 1.5px 0 0;
+  transform: rotate(45deg);
+  transition: transform 0.25s ease;
+}
+
+:where(.site-festival) a.bouton:hover::after {
+  transform: translateX(0.2em) rotate(45deg);
+}
+
+:where(.site-festival) .bouton:hover {
+  transform: translateY(-1px);
+}
+
+/* Le rose de la graphiste : l'action principale, qui s'allume comme un néon */
+:where(.site-festival) .bouton--rose {
+  background: var(--rose);
+  border-color: var(--rose);
+  color: var(--nuit);
+  box-shadow: 0 0 0 0 transparent;
+}
+
+:where(.site-festival) .bouton--rose:hover {
+  background: var(--rose-pale);
+  border-color: var(--rose-pale);
+  color: var(--nuit);
+  box-shadow: 0 0 1.6rem var(--neon), 0 0 0.35rem rgba(255, 160, 203, 0.7);
+}
+
+/* Crème plein : les autres actions mises en avant */
+:where(.site-festival) .bouton--vert {
+  background: var(--creme);
+  border-color: var(--creme);
+  color: var(--nuit);
+}
+
+:where(.site-festival) .bouton--vert:hover {
+  background: #fff;
+  border-color: #fff;
+  color: var(--nuit);
+  box-shadow: 0 0 1.4rem rgba(255, 246, 216, 0.35);
+}
+
+:where(.site-festival) .bouton--contour {
+  background: rgba(255, 246, 216, 0.02);
+  border-color: var(--trait-fort);
+  color: var(--creme);
+}
+
+:where(.site-festival) .bouton--contour:hover {
+  background: rgba(243, 226, 176, 0.08);
+  border-color: var(--or-clair);
+  color: var(--creme);
+}
+
+/* ---------- Cartes, listes, encarts : verre sombre qui s'éclaire au survol ---------- */
+
+:where(.site-festival) .carte,
+:where(.site-festival) .carte--arche {
+  position: relative;
+  padding: clamp(1.5rem, 3vw, 2rem);
+  border-radius: var(--rayon-carte);
+  border: 1px solid var(--trait);
+  background:
+    radial-gradient(120% 90% at 0% 0%, rgba(13, 90, 82, 0.22), transparent 60%),
+    linear-gradient(180deg, var(--surface-claire), var(--surface));
+  text-align: left;
+  transition: border-color 0.35s ease, transform 0.35s ease, box-shadow 0.35s ease;
+}
+
+:where(.site-festival) .carte:hover {
+  border-color: rgba(243, 226, 176, 0.32);
+  box-shadow: 0 1.5rem 3rem -1.5rem rgba(0, 0, 0, 0.8), 0 0 2.5rem -1rem rgba(13, 90, 82, 0.8);
+}
+
+/* une carte où rien ne se clique ne se soulève pas au survol (elle aurait
+   l'air d'un lien) */
+:where(.site-festival) .carte:not(:has(a, button)):hover {
+  border-color: var(--trait);
+  box-shadow: none;
+}
+
+/* ---------- Colonnes à filets : les informations où rien ne se clique ----------
+   Sans cadre ni fond : un filet clair qui commence par un trait doré, puis le
+   titre et le texte (comme « Toute l'année » sur la page du Domaine). Les
+   cartes encadrées restent pour les pass et ce qui se clique. */
+:where(.site-festival) .grille--filets {
+  gap: 2.5rem clamp(1.5rem, 3vw, 2.75rem);
+}
+
+:where(.site-festival) .grille--filets > .carte {
+  padding: 1.35rem 0 0;
+  border: 0;
+  border-top: 1px solid var(--trait-fort);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+:where(.site-festival) .grille--filets > .carte::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 0;
+  width: 2.5rem;
+  height: 1px;
+  background: var(--or);
+}
+
+:where(.site-festival) .grille--filets > .carte::after {
+  display: none;
+}
+
+:where(.site-festival) .grille--filets > .carte:hover {
+  border-color: var(--trait-fort);
+  box-shadow: none;
+}
+
+/* La même chose pour un encart seul (« Dans votre sac », les taux du
+   mécénat) */
+:where(.site-festival) .carte.carte--filet {
+  padding: 1.35rem 0 0;
+  border: 0;
+  border-top: 1px solid var(--trait-fort);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+:where(.site-festival) .carte.carte--filet::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 0;
+  width: 2.5rem;
+  height: 1px;
+  background: var(--or);
+}
+
+:where(.site-festival) .carte.carte--filet:hover {
+  border-color: var(--trait-fort);
+  box-shadow: none;
+}
+
+/* Côte à côte, les titres et les textes commencent à la même hauteur dans
+   toutes les colonnes, même quand un titre tient sur deux lignes (chaque
+   carte reprend les rangées de la grille : subgrid) */
+@media (min-width: 40rem) {
+  :where(.site-festival) .grille--filets > .carte {
+    display: grid;
+    grid-template-rows: subgrid;
+    grid-row: span 2;
+    row-gap: 0.6rem;
+    align-content: start;
+  }
+
+  :where(.site-festival) .grille--filets > .carte:has(> :nth-child(3)) {
+    grid-row: span 3;
+  }
+
+  :where(.site-festival) .grille--filets > .carte:has(> :nth-child(4)) {
+    grid-row: span 4;
+  }
+
+  :where(.site-festival) .grille--filets > .carte > * {
+    margin: 0;
+  }
+}
+
+:where(.site-festival) .grille {
+  gap: 1rem;
+}
+
+:where(.site-festival) .liste {
+  gap: 0.6rem;
+}
+
+:where(.site-festival) .liste li {
+  padding-left: 1.4rem;
+}
+
+:where(.site-festival) .liste li::before {
+  top: 0.78em;
+  width: 0.6rem;
+  height: 1px;
+  border-radius: 0;
+  background: var(--rose);
+}
+
+:where(.site-festival) .encart {
+  border-radius: var(--rayon-carte);
+  border: 1px solid rgba(255, 160, 203, 0.28);
+  background: rgba(255, 160, 203, 0.05);
+}
+
+/* Information à venir : une simple note en italique dorée (plus d'étiquette
+   à bordure : sept pastilles « … » donnaient au site un air de chantier) */
+:where(.site-festival) .a-completer {
+  display: inline;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  font-family: var(--font-texte);
+  font-style: normal;
+  font-size: 1em;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--or-clair);
+}
+
+:where(.site-festival) .a-completer::before {
+  content: none;
+}
+
+/* Étapes numérotées : un grand numéro fin en doré, en colonnes à filets
+   (rien ne s'y clique : plus de cadre, comme les autres informations) ;
+   quatre étapes : 1, 2 puis 4 colonnes, jamais 3 + 1 */
+:where(.site-festival) .etapes {
+  gap: 2.5rem clamp(1.5rem, 3vw, 2.75rem);
+}
+
+@media (min-width: 40rem) {
+  :where(.site-festival) .etapes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 64rem) {
+  :where(.site-festival) .etapes:has(> li:nth-child(4):last-child) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+:where(.site-festival) .etapes li {
+  border-radius: 0;
+  border: 0;
+  border-top: 1px solid var(--trait-fort);
+  /* le petit trait doré au début du filet */
+  background: linear-gradient(var(--or), var(--or)) 0 0 / 2.5rem 1px no-repeat border-box;
+  padding: 1.35rem 0 0;
+}
+
+:where(.site-festival) .etapes li::before {
+  content: counter(etape, decimal-leading-zero);
+  display: block;
+  width: auto;
+  height: auto;
+  margin-bottom: 1.1rem;
+  border-radius: 0;
+  background: var(--or-degrade);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font-family: var(--font-titre);
+  font-size: 2.4rem;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: normal;
+}
+
+:where(.site-festival) .etapes h3 {
+  font-size: 1.3rem;
+}
+
+/* ---------- Les étoiles de la graphiste et les lumières qui dérivent ----------
+   Calques de décor des grands haut de page (accueil, pages intérieures, pied
+   de page). Les étoiles sont celles de son fond étoilé (ciel-etoiles.webp),
+   à leur taille, jamais redessinées : elles scintillent doucement. */
+.ciel-nuit {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.ciel-nuit__etoiles {
+  position: absolute;
+  inset: 0;
+  background: url("/brouillon/ciel-etoiles.webp") 50% 0 / max(100%, 1916px) auto repeat;
+  opacity: 0.9;
+  animation: scintiller 6s ease-in-out infinite alternate;
+}
+
+/* deuxième couche, décalée, qui scintille à contretemps */
+.ciel-nuit__etoiles + .ciel-nuit__etoiles {
+  background-position: 30% 40%;
+  background-size: max(130%, 2490px) auto;
+  opacity: 0.45;
+  animation-duration: 9s;
+  animation-delay: -4s;
+}
+
+@keyframes scintiller {
+  to {
+    opacity: 0.35;
+  }
+}
+
+/* Lumières qui dérivent (aurore) : vert, rose néon et violet de la DA */
+.ciel-nuit__lueur {
+  position: absolute;
+  width: 70vmax;
+  height: 70vmax;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--c, rgba(13, 90, 82, 0.55)), transparent 62%);
+  animation: deriver var(--d, 22s) ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+.ciel-nuit__lueur--1 {
+  top: -35vmax;
+  right: -25vmax;
+  --c: rgba(13, 90, 82, 0.7);
+}
+
+.ciel-nuit__lueur--2 {
+  bottom: -45vmax;
+  left: -30vmax;
+  --c: rgba(61, 29, 99, 0.55);
+  --d: 28s;
+  animation-direction: alternate-reverse;
+}
+
+.ciel-nuit__lueur--3 {
+  top: 15%;
+  left: 35%;
+  width: 40vmax;
+  height: 40vmax;
+  --c: rgba(255, 120, 185, 0.14);
+  --d: 18s;
+}
+
+@keyframes deriver {
+  to {
+    transform: translate3d(-8vmax, 6vmax, 0) scale(1.12);
+  }
+}
+
+/* Lucioles (inspiration de l'équipe) : de petits points de lumière qui montent */
+.lucioles {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.lucioles i {
+  position: absolute;
+  left: var(--x);
+  bottom: -2%;
+  width: var(--t, 4px);
+  height: var(--t, 4px);
+  border-radius: 50%;
+  background: #fff7d6;
+  box-shadow: 0 0 6px 2px rgba(243, 226, 176, 0.8), 0 0 18px 4px rgba(255, 160, 203, 0.35);
+  opacity: 0;
+  animation: luciole var(--d, 14s) linear var(--r, 0s) infinite;
+}
+
+@keyframes luciole {
+  10% {
+    opacity: 0.9;
+  }
+
+  50% {
+    transform: translate3d(var(--dx, 2rem), -45vh, 0);
+    opacity: 0.35;
+  }
+
+  80% {
+    opacity: 0.85;
+  }
+
+  to {
+    transform: translate3d(calc(var(--dx, 2rem) * -0.5), -95vh, 0);
+    opacity: 0;
+  }
+}
+
+/* ---------- Lueur qui suit la souris sur les cartes (ordinateur) ----------
+   La position vient de scripts/lueur-souris.ts (--mx, --my). Ces cartes
+   n'utilisent pas leur ::after par ailleurs. */
+@media (hover: hover) and (pointer: fine) {
+  :where(.site-festival) :is(.carte, .jour, .carte-photo, .rejoindre__liens a, .formule, .pass3, .plateau) {
+    position: relative;
+  }
+
+  :where(.site-festival) :is(.carte, .jour, .carte-photo, .rejoindre__liens a, .formule, .pass3, .plateau)::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: radial-gradient(circle 15rem at var(--mx, 50%) var(--my, 30%), rgba(255, 246, 216, 0.075), transparent 70%);
+    opacity: 0;
+    transition: opacity 0.4s ease;
+    pointer-events: none;
+  }
+
+  :where(.site-festival) :is(.carte, .jour, .carte-photo, .rejoindre__liens a, .formule, .pass3, .plateau):hover::after {
+    opacity: 1;
+  }
+}
+
+/* ---------- Ruban de mots qui défile (accueil) ---------- */
+.defile {
+  position: relative;
+  overflow: hidden;
+  border-block: 1px solid var(--trait);
+  background: rgba(255, 246, 216, 0.012);
+  padding-block: clamp(0.9rem, 2.5vw, 1.4rem);
+  /* les mots s'effacent sur les bords */
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+
+.defile__piste {
+  display: flex;
+  width: max-content;
+  animation: defiler 40s linear infinite;
+}
+
+/* Le ruban s'arrête sous la souris ou le focus (on peut le lire) */
+.defile:hover .defile__piste,
+.defile:focus-within .defile__piste {
+  animation-play-state: paused;
+}
+
+.defile__piste > span {
+  display: flex;
+  align-items: center;
+  gap: clamp(1.25rem, 3vw, 2.25rem);
+  padding-right: clamp(1.25rem, 3vw, 2.25rem);
+  white-space: nowrap;
+  font-family: var(--font-titre);
+  font-size: clamp(1.6rem, 4.5vw, 3rem);
+  font-weight: 600;
+  font-variation-settings: "SOFT" 100, "WONK" 1;
+  letter-spacing: normal;
+  color: var(--creme);
+}
+
+.defile__piste em {
+  font-style: normal;
+  color: var(--rose);
+}
+
+/* séparateur : un petit losange doré */
+.defile__piste b {
+  flex: none;
+  width: 0.4rem;
+  height: 0.4rem;
+  background: var(--or-degrade);
+  transform: rotate(45deg);
+}
+
+@keyframes defiler {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* ---------- Grands chiffres en doré (dates, compteurs, taux) ---------- */
+.chiffre-or {
+  font-family: var(--font-titre);
+  font-weight: 600;
+  font-variation-settings: "SOFT" 100, "WONK" 1;
+  font-variant-numeric: lining-nums;
+  letter-spacing: normal;
+  background: var(--or-degrade);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* ---------- Carrousel : une rangée de cartes qui défile au doigt ----------
+   Carrousel.astro : la piste défile (doigt, molette, clavier une fois
+   sélectionnée), les flèches et la barre de progression n'apparaissent que si
+   tout ne tient pas à l'écran. Sur grand écran, les cartes tiennent souvent
+   sur une ligne : c'est alors une simple grille. */
+.carrousel {
+  --carte-l: min(80vw, 21rem);
+  position: relative;
+}
+
+.carrousel__piste {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  /* la rangée va jusqu'au bord de l'écran sur téléphone (les sections ont une
+     marge de var(--marge)) ; on voit qu'une carte suivante attend */
+  margin-inline: calc(-1 * var(--marge));
+  padding-inline: var(--marge);
+  scroll-padding-inline: var(--marge);
+  outline-offset: -3px;
+}
+
+.carrousel__piste::-webkit-scrollbar {
+  display: none;
+}
+
+.carrousel__liste {
+  display: flex;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Les cartes prennent toute la largeur quand elles tiennent toutes */
+.carrousel__liste > li {
+  flex: 1 0 var(--carte-l);
+  min-width: 0;
+  display: flex;
+  scroll-snap-align: start;
+}
+
+/* Tablette : un peu moins de la moitié de l'écran par carte, pour que la
+   suivante dépasse toujours (à 768 px, deux cartes tenaient pile et rien ne
+   montrait qu'il y en avait une troisième) */
+@media (min-width: 40rem) and (max-width: 63.99rem) {
+  .carrousel__liste > li {
+    flex-basis: calc((100vw - 2 * var(--marge)) * 0.44);
+  }
+}
+
+/* Rangée « empilée » sur téléphone (les trois jours de l'accueil) : les
+   cartes l'une sous l'autre, toutes visibles ; elle défile de côté ensuite */
+@media (max-width: 39.99rem) {
+  .carrousel--empile .carrousel__piste {
+    overflow: visible;
+    margin-inline: 0;
+    padding-inline: 0;
+    scroll-snap-type: none;
+  }
+
+  .carrousel--empile .carrousel__liste {
+    display: grid;
+    gap: 0.75rem;
+  }
+}
+
+/* Trois cartes (accueil) : sur ordinateur, elles tiennent toujours sur une
+   ligne (à 1024 px, la troisième était coupée et les flèches apparaissaient
+   pour 100 px) ; elles s'élargissent ensuite pour remplir la rangée */
+@media (min-width: 64rem) {
+  .carrousel--trois {
+    --carte-l: 17rem !important;
+  }
+}
+
+/* La dernière carte ne colle pas au bord de l'écran en fin de défilement */
+.carrousel--deborde .carrousel__liste > li:last-child {
+  margin-inline-end: var(--marge);
+}
+
+.carrousel__liste > li > * {
+  flex: 1;
+  min-width: 0;
+}
+
+.carrousel__commandes {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  margin-top: 1.5rem;
+}
+
+.carrousel__commandes[hidden] {
+  display: none;
+}
+
+.carrousel__fleche {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  border: 1px solid var(--trait-fort);
+  background: transparent;
+  color: var(--creme);
+  cursor: pointer;
+  transition: border-color 0.25s ease, background-color 0.25s ease, opacity 0.25s ease;
+}
+
+.carrousel__fleche::before {
+  content: "";
+  width: 0.5rem;
+  height: 0.5rem;
+  border: solid currentColor;
+  border-width: 1.5px 1.5px 0 0;
+  transform: translateX(-0.1rem) rotate(45deg);
+}
+
+.carrousel__fleche--avant::before {
+  transform: translateX(0.1rem) rotate(-135deg);
+}
+
+.carrousel__fleche:hover:not([aria-disabled="true"]) {
+  border-color: var(--creme);
+  background: rgba(255, 246, 216, 0.08);
+}
+
+.carrousel__fleche[aria-disabled="true"] {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.carrousel__progres {
+  position: relative;
+  flex: 1;
+  max-width: 18rem;
+  height: 2px;
+  border-radius: 2px;
+  background: rgba(255, 246, 216, 0.16);
+  overflow: hidden;
+}
+
+.carrousel__progres span {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(var(--part, 1) * 100%);
+  border-radius: 2px;
+  background: var(--creme);
+  transform: translateX(calc(var(--avance, 0) * (1 / var(--part, 1) - 1) * 100%));
+}
+
+/* ---------- Carte photo : grande image qui se fond dans la carte ---------- */
+.carte-photo {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: var(--rayon-carte);
+  border: 1px solid var(--trait);
+  background: var(--surface);
+  color: var(--creme);
+  text-decoration: none;
+}
+
+/* la photo prend la place libre quand une carte voisine a plus de texte :
+   le texte reste en bas, sans vide dessous */
+.carte-photo__image {
+  position: relative;
+  flex-grow: 1;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+}
+
+.carte-photo__image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+/* la photo s'éteint doucement dans la carte */
+.carte-photo__image::after {
+  content: "";
+  position: absolute;
+  inset: 40% 0 0;
+  background: linear-gradient(180deg, transparent, var(--surface));
+}
+
+.carte-photo__texte {
+  position: relative;
+  margin-top: -4.5rem;
+  padding: 0 1.4rem 1.5rem;
+}
+
+.carte-photo__texte .surtitre {
+  margin-bottom: 0.6rem;
+}
+
+.carte-photo__texte h3 {
+  margin: 0 0 0.5rem;
+}
+
+.carte-photo__texte p {
+  margin: 0;
+  font-size: 0.9375rem;
+  color: var(--creme-doux);
+}
+
+a.carte-photo:hover .carte-photo__image img {
+  transform: scale(1.04);
+}
+
+a.carte-photo {
+  transition: border-color 0.35s ease, box-shadow 0.35s ease, transform 0.35s ease;
+}
+
+a.carte-photo:hover {
+  border-color: rgba(255, 160, 203, 0.45);
+  box-shadow: 0 1.75rem 3rem -1.75rem rgba(0, 0, 0, 0.9), 0 0 2.5rem -0.75rem rgba(255, 160, 203, 0.3);
+  transform: translateY(-3px);
+}
+
+a.carte-photo:hover h3 {
+  color: var(--rose);
+}
+
+/* ---------- Apparition au défilement (navigateurs récents, sans script) ----------
+   Le bloc glisse en place, sans transparence : le texte garde toujours son
+   contraste (vérifié par axe), même à moitié arrivé. */
+@supports (animation-timeline: view()) {
+  /* les en-têtes de section, les cartes des grilles et les étapes aussi
+     (jamais dans un carrousel, qui défile de côté) */
+  :where(.site-festival) :is(.apparait, .titre-section, .grille > *, .etapes > li) {
+    animation: apparait linear both;
+  }
+
+  /* Règle à part : le minifieur fondrait sinon la ligne de temps dans le
+     raccourci « animation », ce que les navigateurs refusent (plus d'animation). */
+  :where(.site-festival) :is(.apparait, .titre-section, .grille > *, .etapes > li):where(*) {
+    animation-timeline: view();
+    animation-range: entry 0% entry 55%;
+  }
+
+  @keyframes apparait {
+    from {
+      transform: translateY(2.75rem) scale(0.985);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :where(.site-festival) :is(.apparait, .titre-section, .grille > *, .etapes > li),
+  .ciel-nuit__etoiles,
+  .ciel-nuit__lueur,
+  .defile__piste {
+    animation: none;
+  }
+
+  .lucioles,
+  :where(.site-festival) :is(.carte, .jour, .carte-photo, .rejoindre__liens a, .formule, .pass3, .plateau)::after {
+    display: none;
+  }
+
+  /* le ruban s'arrête : une seule série de mots, centrée, sur plusieurs lignes */
+  .defile__piste {
+    width: auto;
+    justify-content: center;
+  }
+
+  .defile {
+    mask-image: none;
+  }
+
+  .defile__piste > span {
+    flex-wrap: wrap;
+    justify-content: center;
+    row-gap: 0.4rem;
+    padding-inline: var(--marge);
+    white-space: normal;
+    font-size: clamp(1.3rem, 3.5vw, 2rem);
+  }
+
+  .defile__piste > span + span {
+    display: none;
+  }
+
+  .carte-photo__image img,
+  a.carte-photo,
+  :where(.site-festival) .carte,
+  :where(.site-festival) .bouton {
+    transition: none;
+  }
+
+  a.carte-photo:hover,
+  :where(.site-festival) .bouton:hover,
+  a.carte-photo:hover .carte-photo__image img {
+    transform: none;
+  }
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --trait: rgba(255, 246, 216, 0.45);
+    --trait-fort: rgba(255, 246, 216, 0.75);
+  }
+
+  :where(.site-festival) .bouton--contour {
+    border-color: var(--creme);
+  }
+
+  :where(.site-festival) .encart,
+  :where(.site-festival) .carte,
+  :where(.site-festival) .carte--arche,
+  .carte-photo {
+    border-color: var(--or-clair);
+  }
+
+  .carrousel__progres {
+    background: rgba(255, 246, 216, 0.4);
+  }
+
+  /* les décors s'effacent derrière le texte */
+  .ciel-nuit__lueur,
+  .lucioles,
+  :where(.site-festival) :is(.carte, .jour, .carte-photo, .rejoindre__liens a, .formule, .pass3, .plateau)::after {
+    display: none;
+  }
+
+  .ciel-nuit__etoiles {
+    opacity: 0.4;
+  }
+}
+
+@media (forced-colors: active) {
+  :where(.site-festival) .etapes li::before,
+  .chiffre-or {
+    border: 0;
+    forced-color-adjust: none;
+    background: none;
+    color: CanvasText;
+  }
+
+  :where(.site-festival) .surtitre::before,
+  .defile__piste b {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+
+  :where(.site-festival) .a-completer::before,
+  .carrousel__progres span {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+
+  .carrousel__progres {
+    forced-color-adjust: none;
+    background: GrayText;
+  }
+
+
+  .carrousel__fleche {
+    border-color: ButtonText;
+  }
+
+  .carte-photo {
+    border: 2px solid CanvasText;
+  }
+
+  /* sans le dégradé sous le texte, le texte ne se pose plus sur la photo */
+  .carte-photo__texte {
+    margin-top: 0;
+    padding-top: 1.25rem;
+    background: Canvas;
+  }
+
+  .carte-photo__image::after,
+  .ciel-nuit,
+  .lucioles {
+    display: none;
+  }
+
+  .defile {
+    border-color: CanvasText;
+  }
 }

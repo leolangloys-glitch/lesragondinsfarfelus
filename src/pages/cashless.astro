@@ -43,7 +43,7 @@ const questions = [
     <div class="contenu">
       <div class="titre-section">
         <span class="surtitre">Comment ça marche</span>
-        <h2 id="titre-etapes">Quatre étapes, aucun tour de passe-passe</h2>
+        <h2 id="titre-etapes">Quatre étapes, aucun tour de <span class="accent">passe-passe</span></h2>
       </div>
       <ol class="etapes">
         <li>
@@ -71,7 +71,11 @@ const questions = [
       <h2 id="titre-recharger" class="sr-only">Recharger en ligne</h2>
       <ModuleExterne
         titre="Rechargez votre bracelet"
-        texte="La recharge en ligne ouvrira quelques semaines avant le festival."
+        texte={
+          liensExternes.rechargeCashless
+            ? "La recharge en ligne est ouverte : créditez votre bracelet avant de venir, sans attendre sur place."
+            : "La recharge en ligne ouvrira quelques semaines avant le festival."
+        }
         lien={liensExternes.rechargeCashless}
         libelleBouton="Recharger en ligne"
       />
@@ -85,6 +89,10 @@ const questions = [
         <h2 id="titre-faq-cashless">Le cashless en détail</h2>
       </div>
       <Faq questions={questions} />
+      <div class="boutons">
+        <a class="bouton bouton--rose" href="/billetterie/">{liensExternes.billetterie ? "Réserver mon billet" : "Voir les pass"}</a>
+        <a class="bouton bouton--contour" href="/infos/">Infos pratiques</a>
+      </div>
     </div>
   </section>
 </Base>

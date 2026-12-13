@@ -1,23 +1,37 @@
 ---
-import { liensExternes, menuPrincipal, pseudoInstagram } from "../data/site";
+import { festival, liensExternes, menuPrincipal, pseudoInstagram } from "../data/site";
 
 const normaliser = (chemin: string) => chemin.replace(/\/$/, "") || "/";
 const cheminActuel = normaliser(Astro.url.pathname);
 const estActif = (href: string) => cheminActuel === normaliser(href);
+// Accueil : logo et bouton Billetterie de l'en-tête effacés dès le départ (le
+// grand logo et les boutons du haut sont à l'écran) ; le script de l'accueil
+// les fait apparaître en descendant. Sans cela, ils s'affichaient un instant
+// puis s'effaçaient au chargement (un clignotement).
+const accueil = cheminActuel === "/";
 ---
 
-<header class="entete">
+<header class:list={["entete", accueil && "entete--sans-logo entete--sans-billetterie"]}>
   <div class="entete__barre">
     <a class="entete__logo" href="/" aria-label="Les Ragondins Farfelus, accueil">
       <img
         src="/brouillon/logo-mini.webp"
-        srcset="/brouillon/logo-mini.webp 270w, /brouillon/logo-petit.webp 564w"
+        srcset="/brouillon/logo-micro.webp 180w, /brouillon/logo-mini.webp 270w, /brouillon/logo-petit.webp 564w"
         sizes="80px"
         alt=""
         width="564"
-        height="338"
+        height="337"
+        fetchpriority="low"
       />
     </a>
+
+    <!-- Sur téléphone, la billetterie reste visible sans ouvrir le menu -->
+    <a
+      class="bouton bouton--rose entete__billetterie-mobile"
+      href="/billetterie/"
+      data-goatcounter-click="clic-billetterie-entete"
+      aria-current={estActif("/billetterie/") ? "page" : undefined}>Billetterie</a
+    >
 
     <button
       class="entete__burger"
@@ -54,6 +68,7 @@ const estActif = (href: string) => cheminActuel === normaliser(href);
           </a>
         )
       }
+      <p class="entete__infos">{festival.dates.affichage}<br />{festival.lieu.nom}, {festival.lieu.departement}</p>
     </nav>
   </div>
 </header>
@@ -64,46 +79,114 @@ const estActif = (href: string) => cheminActuel === normaliser(href);
   const entete = document.querySelector(".entete");
 
   if (bouton && nav && entete) {
+    const estOuvert = () => bouton.getAttribute("aria-expanded") === "true";
     const fermer = () => {
       bouton.setAttribute("aria-expanded", "false");
       entete.classList.remove("entete--ouvert");
     };
 
     bouton.addEventListener("click", () => {
-      const ouvert = bouton.getAttribute("aria-expanded") === "true";
+      const ouvert = estOuvert();
       bouton.setAttribute("aria-expanded", String(!ouvert));
       entete.classList.toggle("entete--ouvert", !ouvert);
     });
 
     nav.querySelectorAll("a").forEach((lien) => lien.addEventListener("click", fermer));
+    // Échap : le menu se ferme et le clavier revient sur le bouton (sinon il
+    // resterait sur un lien devenu invisible)
     document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") fermer();
+      if (e.key !== "Escape" || !estOuvert()) return;
+      const dansLeMenu = nav.contains(document.activeElement);
+      fermer();
+      if (dansLeMenu) bouton.focus();
+    });
+    // En quittant le menu au clavier (Tab après le dernier lien) ou en touchant
+    // la page à côté, il se referme : rien ne reste caché sous le menu
+    entete.addEventListener("focusout", (e) => {
+      const suivant = (e as FocusEvent).relatedTarget as Node | null;
+      if (estOuvert() && suivant && !entete.contains(suivant)) fermer();
+    });
+    document.addEventListener("click", (e) => {
+      if (estOuvert() && !entete.contains(e.target as Node)) fermer();
     });
   }
 </script>
 
 <style>
+  /* Maquette « nuit de festival » v2 : barre noire translucide, rubriques en
+     minuscules sobres, billetterie en pilule rose. Ces styles valent partout,
+     cabinet compris (en-tête commun). */
   .entete {
     position: fixed;
     inset: 0 0 auto;
     padding-top: env(safe-area-inset-top, 0px);
     z-index: 50;
-    background: rgba(5, 40, 40, 0.78);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    border-bottom: 1px solid rgba(243, 226, 176, 0.15);
-    transition: transform 0.6s ease, opacity 0.6s ease;
+    background: rgba(2, 6, 5, 0.78);
+    /* une seule déclaration : le minifieur ajoute lui-même le préfixe -webkit-
+       (écrites toutes les deux, il gardait seulement la version -webkit-,
+       que Chrome ignore) */
+    backdrop-filter: blur(14px) saturate(1.2);
+    border-bottom: 1px solid rgba(255, 246, 216, 0.1);
+    transition: transform 0.6s ease, opacity 0.6s ease, background-color 0.4s ease, border-color 0.4s ease;
+  }
+
+  /* Accueil, tout en haut : pas de bande sombre par-dessus le ciel étoilé
+     (seul le menu flotte) ; la barre revient dès que le grand logo passe
+     sous l'en-tête */
+  .entete--sans-logo:not(.entete--ouvert) {
+    background-color: transparent;
+    border-bottom-color: transparent;
+    backdrop-filter: none;
   }
 
   .entete__barre {
-    max-width: var(--largeur-max);
+    /* aligné sur la colonne du contenu (logo au même bord que les titres) */
+    max-width: calc(var(--largeur-max) + 2 * var(--marge));
     margin: 0 auto;
     height: var(--hauteur-entete);
     padding: 0 var(--marge);
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 1.5rem;
+    gap: 1rem;
+  }
+
+  /* Le logo de la graphiste ne rétrécit jamais : sinon le menu (8 rubriques
+     + Billetterie) l'écrase et le déforme sur ordinateur */
+  .entete__logo {
+    flex-shrink: 0;
+    transition: opacity 0.4s ease, visibility 0s;
+  }
+
+  /* accueil : effacé tant que le grand logo du haut est à l'écran (un seul
+     logo à la fois) ; il garde sa place et sa taille */
+  .entete--sans-logo .entete__logo {
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.4s ease, visibility 0s 0.4s;
+  }
+
+  .entete--sans-logo.entete--ouvert .entete__logo {
+    opacity: 1;
+    visibility: visible;
+    transition: none;
+  }
+
+  /* accueil : de même pour le bouton Billetterie, tant que celui du haut est
+     à l'écran (jamais dans le menu ouvert, où il est en grand) */
+  .entete--sans-billetterie:not(.entete--ouvert) :is(.entete__billetterie, .entete__billetterie-mobile) {
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.4s ease, visibility 0s 0.4s;
+  }
+
+  /* sans JavaScript, rien ne les ferait réapparaître */
+  @media (scripting: none) {
+    .entete--sans-logo .entete__logo,
+    .entete--sans-billetterie :is(.entete__billetterie, .entete__billetterie-mobile) {
+      opacity: 1;
+      visibility: visible;
+    }
   }
 
   .entete__logo img {
@@ -111,33 +194,56 @@ const estActif = (href: string) => cheminActuel === normaliser(href);
     width: auto;
   }
 
+  /* dates et lieu : seulement dans le menu du téléphone */
+  .entete__infos {
+    display: none;
+  }
+
   .entete__nav ul {
     list-style: none;
     margin: 0;
     padding: 0;
     display: flex;
-    gap: 0.25rem;
+    gap: 0;
   }
 
   .entete__nav ul a {
+    position: relative;
     display: block;
-    padding: 0.5rem clamp(0.6rem, 0.75vw, 0.85rem);
+    padding: 0.5rem clamp(0.5rem, 0.5vw, 0.6rem);
     white-space: nowrap;
     color: var(--creme);
     text-decoration: none;
-    font-weight: 500;
-    border-radius: 999px;
+    font-family: var(--font-texte);
+    font-size: 0.875rem;
+    font-weight: 400;
+    letter-spacing: 0.01em;
+  }
+
+  .entete__nav ul a::after {
+    content: "";
+    position: absolute;
+    left: clamp(0.5rem, 0.7vw, 0.8rem);
+    right: clamp(0.5rem, 0.7vw, 0.8rem);
+    bottom: 0.25rem;
+    height: 1px;
+    background: var(--rose);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.3s ease;
   }
 
   .entete__nav ul a:hover {
     color: var(--rose);
   }
 
+  .entete__nav ul a:hover::after,
+  .entete__nav ul a[aria-current="page"]::after {
+    transform: scaleX(1);
+  }
+
   .entete__nav ul a[aria-current="page"] {
     color: var(--rose);
-    text-decoration: underline;
-    text-decoration-thickness: 2px;
-    text-underline-offset: 0.45em;
   }
 
   .entete__nav {
@@ -146,13 +252,102 @@ const estActif = (href: string) => cheminActuel === normaliser(href);
     gap: 1rem;
   }
 
+  /* Le bouton Billetterie : même dessin sur toutes les pages, cabinet compris
+     (une pilule rose, sans chevron) */
+  .entete__billetterie,
+  .entete__billetterie-mobile {
+    border-radius: 999px;
+    border: 1px solid var(--rose);
+    background: var(--rose);
+    color: var(--noir);
+    font-family: var(--font-texte);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    transition: background-color 0.25s ease, border-color 0.25s ease;
+  }
+
+  .entete__billetterie::after,
+  .entete__billetterie-mobile::after {
+    content: none;
+  }
+
+  .entete__billetterie:hover,
+  .entete__billetterie-mobile:hover {
+    transform: none;
+    background: var(--rose-pale);
+    border-color: var(--rose-pale);
+    color: var(--noir);
+  }
+
   .entete__billetterie {
-    min-height: 2.6rem;
+    min-height: 2.75rem;
     padding: 0.5rem 1.3rem;
   }
 
-  .entete__burger {
+  .entete__burger,
+  .entete__billetterie-mobile {
     display: none;
+  }
+
+  /* Entre 1100 et 1279 px, la ligne est juste : lettres un peu moins espacées */
+  @media (min-width: 1100px) and (max-width: 1279px) {
+    .entete__barre {
+      gap: 1rem;
+    }
+
+    .entete__nav {
+      gap: 0.6rem;
+    }
+
+    .entete__nav ul a {
+      padding-inline: 0.45rem;
+    }
+
+    .entete__nav ul a::after {
+      left: 0.45rem;
+      right: 0.45rem;
+    }
+
+    .entete__billetterie {
+      padding-inline: 1rem;
+      letter-spacing: 0.14em;
+    }
+  }
+
+  /* Ordinateur : le menu au centre exact de la page, le logo à gauche et la
+     Billetterie à droite (grille à trois colonnes ; le <nav> suit la grille
+     de la barre avec subgrid). Sur l'accueil, en haut de page, logo et
+     bouton s'effacent : le menu reste centré sous le grand logo (avant, il
+     était décalé à droite de 66 px à 1440 px). */
+  @media (min-width: 1100px) {
+    @supports (grid-template-columns: subgrid) {
+      .entete__barre {
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+      }
+
+      .entete__logo {
+        justify-self: start;
+      }
+
+      .entete__nav {
+        grid-column: 2 / 4;
+        display: grid;
+        grid-template-columns: subgrid;
+        align-items: center;
+      }
+
+      .entete__nav ul {
+        grid-column: 1;
+      }
+
+      .entete__billetterie {
+        grid-column: 2;
+        justify-self: end;
+      }
+    }
   }
 
   /* Lien Instagram : seulement dans le menu du téléphone (place limitée sur ordinateur) */
@@ -163,6 +358,35 @@ const estActif = (href: string) => cheminActuel === normaliser(href);
   /* ----- Téléphone et tablette (menu burger) : 7 rubriques + Billetterie ne
      tiennent sur une ligne qu'à partir de 1100 px ----- */
   @media (max-width: 1099px) {
+    .entete__barre {
+      gap: 0.5rem;
+    }
+
+    /* une pilule de 40 px (44 px de zone de toucher grâce à une marge
+       invisible) : l'action principale du site reste bien visible */
+    .entete__billetterie-mobile {
+      position: relative;
+      display: inline-flex;
+      margin-left: auto;
+      min-height: 2.5rem;
+      padding: 0.35rem 1.1rem;
+      font-size: 0.75rem;
+      letter-spacing: 0.16em;
+      transition: background-color 0.25s ease, border-color 0.25s ease, opacity 0.2s ease, visibility 0.2s;
+    }
+
+    .entete__billetterie-mobile::before {
+      content: "";
+      position: absolute;
+      inset: -0.25rem 0;
+    }
+
+    /* menu ouvert : la Billetterie est déjà dans le menu, en grand */
+    .entete--ouvert .entete__billetterie-mobile {
+      opacity: 0;
+      visibility: hidden;
+    }
+
     .entete__burger {
       display: grid;
       place-items: center;
@@ -179,9 +403,8 @@ const estActif = (href: string) => cheminActuel === normaliser(href);
     .entete__burger-trait::after {
       display: block;
       width: 1.6rem;
-      height: 2px;
+      height: 1px;
       background: currentColor;
-      border-radius: 2px;
       transition: transform 0.25s ease, opacity 0.25s ease;
     }
 
@@ -197,11 +420,11 @@ const estActif = (href: string) => cheminActuel === normaliser(href);
     }
 
     .entete__burger-trait::before {
-      top: -0.5rem;
+      top: -0.45rem;
     }
 
     .entete__burger-trait::after {
-      top: 0.5rem;
+      top: 0.45rem;
     }
 
     .entete--ouvert .entete__burger-trait {
@@ -209,25 +432,26 @@ const estActif = (href: string) => cheminActuel === normaliser(href);
     }
 
     .entete--ouvert .entete__burger-trait::before {
-      transform: translateY(0.5rem) rotate(45deg);
+      transform: translateY(0.45rem) rotate(45deg);
     }
 
     .entete--ouvert .entete__burger-trait::after {
-      transform: translateY(-0.5rem) rotate(-45deg);
+      transform: translateY(-0.45rem) rotate(-45deg);
     }
 
+    /* Le menu ouvert : tout l'écran, de grandes rubriques sobres */
     .entete__nav {
       position: absolute;
       top: calc(var(--hauteur-entete) + env(safe-area-inset-top, 0px));
       inset-inline: 0;
       flex-direction: column;
       align-items: stretch;
-      gap: 1.25rem;
-      padding: 1.5rem var(--marge) 2rem;
-      background: var(--vert-nuit);
-      border-bottom: 1px solid rgba(243, 226, 176, 0.2);
+      gap: 1.5rem;
+      padding: 1rem var(--marge) 2.5rem;
+      background: var(--noir);
+      border-bottom: 1px solid rgba(255, 246, 216, 0.12);
       display: none;
-      max-height: calc(100svh - var(--hauteur-entete));
+      height: calc(100svh - var(--hauteur-entete) - env(safe-area-inset-top, 0px));
       overflow-y: auto;
     }
 
@@ -235,25 +459,155 @@ const estActif = (href: string) => cheminActuel === normaliser(href);
       display: flex;
     }
 
+    /* menu ouvert : la barre du haut sur le même noir que le panneau (la
+       photo de la page ne transparaît plus au-dessus des étoiles) */
+    .entete--ouvert {
+      background: var(--nuit, #040b0a);
+      backdrop-filter: none;
+    }
+
+    /* en bas du panneau : les dates et le lieu, en petit */
+    .entete__infos {
+      display: block;
+      margin: auto 0 0;
+      padding-top: 1.5rem;
+      color: var(--creme-doux);
+      font-size: 0.8125rem;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      line-height: 1.8;
+      text-transform: uppercase;
+    }
+
     .entete__instagram {
       display: block;
       color: var(--creme-doux);
-      font-weight: 600;
+      font-size: 0.875rem;
+      font-weight: 500;
+      letter-spacing: 0.04em;
     }
 
     .entete__nav ul {
       flex-direction: column;
+      gap: 0;
+    }
+
+    .entete__nav ul li {
+      border-bottom: 1px solid rgba(255, 246, 216, 0.1);
     }
 
     .entete__nav ul a {
+      font-size: clamp(1.6rem, 7vw, 2.1rem);
+      font-weight: 400;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      padding: 0.75rem 0;
+    }
+
+    .entete__nav ul a::after {
+      display: none;
+    }
+
+    /* Hors cabinet : les rubriques en Fraunces, comme les titres du site,
+       sur la nuit étoilée de la graphiste ; elles montent en cascade */
+    :global(.site-festival) .entete__nav {
+      background:
+        url("/brouillon/ciel-etoiles.webp") 50% 0 / max(100%, 1916px) auto repeat-y,
+        radial-gradient(ellipse 90% 45% at 50% 100%, rgba(8, 61, 61, 0.55), transparent 70%),
+        var(--nuit, #040b0a);
+    }
+
+    :global(.site-festival) .entete__nav ul a {
       font-family: var(--font-titre);
-      font-size: 1.6rem;
-      padding: 0.5rem 0;
+      font-weight: 600;
+      font-variation-settings: "SOFT" 100, "WONK" 1;
+      letter-spacing: normal;
+    }
+
+    :global(.site-festival) .entete--ouvert .entete__nav ul li {
+      animation: menu-monte 0.42s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    }
+
+    :global(.site-festival) .entete--ouvert .entete__nav ul li:nth-child(2) { animation-delay: 0.03s; }
+    :global(.site-festival) .entete--ouvert .entete__nav ul li:nth-child(3) { animation-delay: 0.06s; }
+    :global(.site-festival) .entete--ouvert .entete__nav ul li:nth-child(4) { animation-delay: 0.09s; }
+    :global(.site-festival) .entete--ouvert .entete__nav ul li:nth-child(5) { animation-delay: 0.12s; }
+    :global(.site-festival) .entete--ouvert .entete__nav ul li:nth-child(6) { animation-delay: 0.15s; }
+    :global(.site-festival) .entete--ouvert .entete__nav ul li:nth-child(n + 7) { animation-delay: 0.18s; }
+
+    @keyframes menu-monte {
+      from {
+        transform: translateY(0.9rem);
+      }
     }
 
     .entete__billetterie {
-      align-self: flex-start;
-      min-height: 3rem;
+      align-self: stretch;
+      justify-content: center;
+      min-height: 3.25rem;
+      font-size: 0.8125rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :global(.site-festival) .entete--ouvert .entete__nav ul li {
+      animation: none;
+    }
+
+    .entete__nav ul a::after {
+      transition: none;
+    }
+  }
+
+  /* contraste renforcé : le menu ouvert sur un noir uni, sans étoiles */
+  @media (prefers-contrast: more) and (max-width: 1099px) {
+    :global(.site-festival) .entete__nav {
+      background: var(--nuit, #040b0a);
+    }
+  }
+
+  @media (prefers-contrast: more) {
+    .entete__nav ul a[aria-current="page"] {
+      text-decoration: underline;
+      text-decoration-thickness: 2px;
+      text-underline-offset: 0.45em;
+    }
+  }
+
+  /* Contraste élevé de Windows : en-tête opaque (le texte de la page ne passe
+     plus dessous) et traits du menu dessinés dans la couleur des boutons */
+  @media (forced-colors: active) {
+    .entete {
+      background: Canvas;
+      backdrop-filter: none;
+      border-bottom: 1px solid CanvasText;
+    }
+
+    .entete__burger-trait,
+    .entete__burger-trait::before,
+    .entete__burger-trait::after {
+      forced-color-adjust: none;
+      background: ButtonText;
+    }
+
+    .entete--ouvert .entete__burger-trait {
+      background: transparent;
+    }
+
+    .entete__nav ul a[aria-current="page"] {
+      text-decoration: underline;
+    }
+
+    .entete__nav ul a::after {
+      display: none;
+    }
+  }
+
+  /* Zoom à 400 % (écran de moins de 288 px de haut) : l'en-tête fixe
+     cacherait un quart de l'écran ; il défile alors avec la page */
+  @media (max-height: 18rem) {
+    .entete {
+      position: absolute;
     }
   }
 </style>

@@ -1,0 +1,6 @@
+# Signaler une faille de sécurité sur le site du festival Les Ragondins Farfelus
+# (association 7 DE COEUR). Merci de nous écrire avant toute publication.
+Contact: mailto:contact@domainedebriquemault.com
+Expires: 2027-12-31T23:00:00.000Z
+Preferred-Languages: fr, en
+Canonical: https://lesragondinsfarfelus.com/.well-known/security.txt

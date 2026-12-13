@@ -39,13 +39,17 @@ const groupe = (c: Champ) => c.type === "cases" || c.type === "choix";
 
 {
   lienExterne ? (
-    <p class="formulaire__externe">
+    <div class="formulaire__externe">
       <a class="bouton bouton--rose" href={lienExterne} rel="noopener" data-goatcounter-click={`formulaire-${id}`}>
         {bouton}
       </a>
-    </p>
+      <p class="formulaire__externe-note">Le formulaire s'ouvre sur une autre page&nbsp;: quelques minutes suffisent.</p>
+    </div>
   ) : (
     <form class="formulaire" id={id} data-destinataire={destinataire} data-sujet={sujet}>
+      <p class="formulaire__legende">
+        Les champs marqués d'une étoile <span aria-hidden="true">(*)</span> sont obligatoires.
+      </p>
       <div class="formulaire__champs">
         {champs.map((c) =>
           groupe(c) ? (
@@ -57,6 +61,7 @@ const groupe = (c: Champ) => c.type === "cases" || c.type === "choix";
               <legend>
                 {c.libelle}
                 {c.requis && <span aria-hidden="true"> *</span>}
+                {c.requis && <span class="sr-only"> (obligatoire)</span>}
               </legend>
               {c.aide && (
                 <p class="formulaire__aide" id={`${id}-${c.nom}-aide`}>
@@ -119,14 +124,18 @@ const groupe = (c: Champ) => c.type === "cases" || c.type === "choix";
         )}
       </div>
       <p class="formulaire__note">
-        Les champs marqués d'une étoile sont obligatoires. En envoyant, votre messagerie s'ouvre avec
+        En envoyant, votre messagerie s'ouvre avec
         le message prêt&nbsp;: il ne reste qu'à l'envoyer. Vous pouvez aussi nous écrire directement à&#32;
         <a href={`mailto:${destinataire}`}>{destinataire}</a>.
       </p>
+      <div class="formulaire__alerte" role="alert" hidden></div>
       <button class="bouton bouton--rose formulaire__envoyer" type="submit" disabled>
         {bouton}
       </button>
-      <div class="formulaire__merci" role="status" hidden>
+      {/* Annonce courte pour les lecteurs d'écran : zone toujours présente,
+          remplie à l'envoi ; le bloc d'aide (lien, bouton) reste hors de la zone */}
+      <p class="sr-only formulaire__annonce" role="status"></p>
+      <div class="formulaire__merci" hidden>
         <p>
           Votre messagerie s'est ouverte avec votre message&nbsp;: pensez à cliquer sur
           «&nbsp;Envoyer&nbsp;».
@@ -175,13 +184,97 @@ const groupe = (c: Champ) => c.type === "cases" || c.type === "choix";
     verifierGroupes();
     form.addEventListener("change", verifierGroupes);
 
+    // Erreurs lisibles par tous : avec JavaScript, on remplace les bulles du
+    // navigateur (fugaces, mal lues par les lecteurs d'écran) par un message
+    // sous chaque question à corriger, relié au champ, et un résumé annoncé.
+    form.noValidate = true;
+    const alerte = form.querySelector<HTMLElement>(".formulaire__alerte");
+    type Controle = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
+    let compteur = 0;
+    const message = (c: Controle) => {
+      const v = c.validity;
+      if (c instanceof HTMLInputElement && c.type === "checkbox") return "Cochez au moins une réponse.";
+      if (c instanceof HTMLInputElement && c.type === "radio") return "Choisissez une réponse.";
+      if (v.valueMissing) return c instanceof HTMLSelectElement ? "Choisissez une réponse dans la liste." : "Ce champ est obligatoire.";
+      if (v.typeMismatch && c.type === "email") return "Adresse e-mail incomplète\u00a0: elle doit ressembler à nom@exemple.fr.";
+      if (v.typeMismatch && c.type === "url") return "Adresse web incomplète\u00a0: elle doit commencer par https://.";
+      return c.validationMessage;
+    };
+    // Le bloc d'une question : le champ, ou tout le groupe de cases
+    const bloc = (c: Element) => (c.closest("fieldset") ?? c.closest(".formulaire__champ")) as HTMLElement | null;
+    const champsDuBloc = (b: HTMLElement) => [...b.querySelectorAll<Controle>("input, select, textarea")];
+    const afficher = (c: Controle) => {
+      const b = bloc(c);
+      if (!b) return;
+      let erreur = b.querySelector<HTMLElement>(".formulaire__erreur");
+      if (!erreur) {
+        erreur = document.createElement("p");
+        erreur.className = "formulaire__erreur";
+        erreur.id = `${form.id}-erreur-${++compteur}`;
+        b.append(erreur);
+      }
+      erreur.textContent = message(c);
+      const id = erreur.id;
+      champsDuBloc(b).forEach((x) => {
+        x.setAttribute("aria-invalid", "true");
+        const liens = (x.getAttribute("aria-describedby") ?? "").split(" ").filter(Boolean);
+        if (!liens.includes(id)) x.setAttribute("aria-describedby", [...liens, id].join(" "));
+      });
+    };
+    const effacer = (b: HTMLElement) => {
+      const erreur = b.querySelector<HTMLElement>(".formulaire__erreur");
+      champsDuBloc(b).forEach((x) => {
+        x.removeAttribute("aria-invalid");
+        const liens = (x.getAttribute("aria-describedby") ?? "").split(" ").filter((i) => i && i !== erreur?.id);
+        if (liens.length) x.setAttribute("aria-describedby", liens.join(" "));
+        else x.removeAttribute("aria-describedby");
+      });
+      erreur?.remove();
+    };
+    // Dès que la réponse est corrigée, le message disparaît
+    const revoir = (e: Event) => {
+      const b = bloc(e.target as Element);
+      if (!b?.querySelector(".formulaire__erreur")) return;
+      verifierGroupes();
+      const fautif = champsDuBloc(b).find((x) => !x.checkValidity());
+      if (fautif) afficher(fautif);
+      else effacer(b);
+      if (alerte && !form.querySelector(".formulaire__erreur")) alerte.hidden = true;
+    };
+    form.addEventListener("input", revoir);
+    form.addEventListener("change", revoir);
+
     form.addEventListener("submit", (e) => {
       e.preventDefault();
+      verifierGroupes();
+      const fautifs = [...form.querySelectorAll<Controle>("input, select, textarea")].filter((c) => !c.checkValidity());
+      if (fautifs.length) {
+        const blocs = new Set<HTMLElement>();
+        fautifs.forEach((c) => {
+          const b = bloc(c);
+          if (b && !blocs.has(b)) {
+            blocs.add(b);
+            afficher(c);
+          }
+        });
+        if (alerte) {
+          alerte.hidden = false;
+          alerte.textContent =
+            blocs.size === 1
+              ? "Une réponse manque ou est à corriger\u00a0: elle est signalée dans le formulaire."
+              : `${blocs.size} réponses manquent ou sont à corriger\u00a0: elles sont signalées dans le formulaire.`;
+        }
+        fautifs[0].focus();
+        return;
+      }
+      if (alerte) alerte.hidden = true;
       const corps = composer(form);
       form.dataset.corps = corps;
       window.location.href = `mailto:${form.dataset.destinataire}?subject=${encodeURIComponent(form.dataset.sujet ?? "")}&body=${encodeURIComponent(corps)}`;
       const merci = form.querySelector<HTMLElement>(".formulaire__merci");
       if (merci) merci.hidden = false;
+      const annonce = form.querySelector<HTMLElement>(".formulaire__annonce");
+      if (annonce) annonce.textContent = "Votre messagerie s'est ouverte avec votre message\u00a0: pensez à l'envoyer.";
       // mesure d'audience (si elle est activée) : combien de formulaires envoyés
       (window as any).goatcounter?.count?.({ path: `formulaire-${form.id}`, title: form.dataset.sujet ?? "", event: true });
     });
@@ -233,8 +326,9 @@ const groupe = (c: Champ) => c.type === "cases" || c.type === "choix";
     width: 100%;
     padding: 0.8rem 1rem;
     border-radius: 0.75rem;
-    border: 1.5px solid rgba(243, 226, 176, 0.45);
-    background: rgba(5, 40, 40, 0.65);
+    /* plus net que --trait-fort : seule la bordure montre où est le champ (3,9:1) */
+    border: 1px solid rgba(255, 246, 216, 0.4);
+    background: var(--surface);
     color: var(--creme);
     font: inherit;
   }
@@ -265,6 +359,18 @@ const groupe = (c: Champ) => c.type === "cases" || c.type === "choix";
     margin-top: 0.5rem;
   }
 
+  /* Sur deux colonnes, un nombre impair de choix laissait le dernier seul
+     dans sa rangée, à côté d'un trou : il prend toute la largeur */
+  @media (min-width: 40rem) {
+    .formulaire__options:has(> :nth-child(3)) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .formulaire__options > :last-child:nth-child(odd):not(:first-child) {
+      grid-column: 1 / -1;
+    }
+  }
+
   .formulaire .formulaire__option {
     display: flex;
     align-items: flex-start;
@@ -272,8 +378,8 @@ const groupe = (c: Champ) => c.type === "cases" || c.type === "choix";
     margin: 0;
     padding: 0.65rem 0.85rem;
     border-radius: 0.75rem;
-    border: 1.5px solid rgba(243, 226, 176, 0.25);
-    background: rgba(5, 40, 40, 0.45);
+    border: 1px solid var(--trait);
+    background: var(--surface);
     font-weight: 400;
     cursor: pointer;
   }
@@ -287,12 +393,95 @@ const groupe = (c: Champ) => c.type === "cases" || c.type === "choix";
     background: rgba(255, 160, 203, 0.12);
   }
 
+  /* Cases et boutons radio dessinés aux couleurs du site (au lieu des
+     contrôles gris du système, qui juraient sur la nuit) */
   .formulaire__option input {
+    appearance: none;
     flex: none;
-    width: 1.15rem;
-    height: 1.15rem;
-    margin: 0.15rem 0 0;
+    display: grid;
+    place-content: center;
+    width: 1.25rem;
+    height: 1.25rem;
+    margin: 0.1rem 0 0;
+    border: 1.5px solid var(--or);
+    border-radius: 0.3rem;
+    background: rgba(5, 8, 7, 0.55);
     accent-color: var(--rose);
+    transition:
+      background-color 0.2s ease,
+      border-color 0.2s ease;
+  }
+
+  .formulaire__option input[type="radio"] {
+    border-radius: 50%;
+  }
+
+  .formulaire__option input::before {
+    content: "";
+    width: 0.75rem;
+    height: 0.75rem;
+    background: var(--noir);
+    clip-path: polygon(12% 46%, 0 62%, 42% 100%, 100% 18%, 84% 4%, 40% 70%);
+    transform: scale(0);
+    transition: transform 0.15s ease;
+  }
+
+  .formulaire__option input[type="radio"]::before {
+    width: 0.5rem;
+    height: 0.5rem;
+    clip-path: circle(50%);
+  }
+
+  .formulaire__option input:checked {
+    border-color: var(--rose);
+    background: var(--rose);
+  }
+
+  .formulaire__option input:checked::before {
+    transform: scale(1);
+  }
+
+  /* La liste déroulante : sa propre petite flèche dorée */
+  .formulaire select {
+    appearance: none;
+    padding-right: 2.75rem;
+    background-image:
+      linear-gradient(45deg, transparent 50%, var(--or) 50%),
+      linear-gradient(135deg, var(--or) 50%, transparent 50%);
+    background-position:
+      calc(100% - 1.35rem) 55%,
+      calc(100% - 1rem) 55%;
+    background-size: 0.36rem 0.36rem;
+    background-repeat: no-repeat;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .formulaire__option input,
+    .formulaire__option input::before {
+      transition: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .formulaire__option input {
+      border-color: CanvasText;
+    }
+
+    .formulaire__option input:checked {
+      border-color: Highlight;
+      background: Highlight;
+    }
+
+    .formulaire__option input::before {
+      forced-color-adjust: none;
+      background: HighlightText;
+    }
+
+    .formulaire select {
+      appearance: auto;
+      background-image: none;
+      padding-right: 1rem;
+    }
   }
 
   .formulaire__option:has(input:focus-visible) {
@@ -301,7 +490,15 @@ const groupe = (c: Champ) => c.type === "cases" || c.type === "choix";
   }
 
   .formulaire__aide,
+  .formulaire__legende {
+    max-width: 62ch;
+    margin: 0;
+    font-size: 0.875rem;
+    color: var(--creme-doux);
+  }
+
   .formulaire__note {
+    max-width: 52ch;
     margin: 0.35rem 0 0;
     font-size: 0.875rem;
     color: var(--creme-doux);
@@ -315,6 +512,34 @@ const groupe = (c: Champ) => c.type === "cases" || c.type === "choix";
     justify-self: start;
   }
 
+  /* Erreurs : message en toutes lettres sous la question (pas seulement la couleur) */
+  .formulaire [aria-invalid="true"]:not([type="checkbox"], [type="radio"]) {
+    border-color: var(--rose);
+  }
+
+  .formulaire__groupe:has([aria-invalid="true"]) .formulaire__option {
+    border-color: rgba(255, 160, 203, 0.7);
+  }
+
+  .formulaire :global(.formulaire__erreur) {
+    margin: 0.45rem 0 0;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--rose);
+  }
+
+  .formulaire :global(.formulaire__erreur)::before {
+    content: "⚠\FE0E\00a0";
+  }
+
+  .formulaire__alerte {
+    padding: 0.85rem 1.1rem;
+    border-radius: 0.75rem;
+    border: 1.5px solid var(--rose);
+    background: rgba(255, 160, 203, 0.1);
+    font-weight: 600;
+  }
+
   .formulaire__merci {
     padding: 1rem 1.25rem;
     border-radius: 0.75rem;
@@ -326,6 +551,15 @@ const groupe = (c: Champ) => c.type === "cases" || c.type === "choix";
   }
 
   .formulaire__externe {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.5rem;
+  }
+
+  .formulaire__externe-note {
     margin: 0;
+    font-size: 0.875rem;
+    color: var(--creme-doux);
   }
 </style>

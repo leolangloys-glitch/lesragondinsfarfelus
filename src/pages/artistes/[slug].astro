@@ -4,8 +4,11 @@
 import { getCollection, render } from "astro:content";
 import Base from "../../layouts/Base.astro";
 import Video from "../../components/Video.astro";
-import { SITE } from "../../data/site";
-import { lecteurSpotify, nomPlateforme, srcsetPhoto, vignette } from "../../lib/medias";
+import { liensExternes, SITE } from "../../data/site";
+import { lecteurSpotify, nomPlateforme } from "../../lib/medias";
+import Photo from "../../components/Photo.astro";
+import PauseAnimations from "../../components/PauseAnimations.astro";
+import { dimensions } from "../../lib/dimensions";
 
 export async function getStaticPaths() {
   const artistes = await getCollection("artistes", (a) => a.data.publie);
@@ -23,8 +26,18 @@ export async function getStaticPaths() {
 const { artiste, autres } = Astro.props;
 const a = artiste.data;
 const { Content } = await render(artiste);
+const taillePhoto = await dimensions(a.photo, 960);
+// Photo recadrée en 4:5 : une photo en paysage est agrandie pour remplir le
+// cadre, il faut donc une version plus large que le cadre (sinon elle est floue).
+// (cadre en 5:4 sur téléphone et tablette, au plus 34rem de large ; 4:5 sur ordinateur)
+const rapportPhoto = Number(taillePhoto.width) / Number(taillePhoto.height);
+const facteurCadre = (cadre: number) => Math.max(1, rapportPhoto / cadre) || 1;
+const tailleAffichee = `(max-width: 56rem) min(${Math.round(92 * facteurCadre(5 / 4))}vw, ${Math.round(544 * facteurCadre(5 / 4))}px), ${Math.round(540 * facteurCadre(4 / 5))}px`;
 
 const jours = { vendredi: "Vendredi 28 mai", samedi: "Samedi 29 mai", dimanche: "Dimanche 30 mai" };
+const ambiances = { vendredi: "L'éveil", samedi: "La grande nuit", dimanche: "Le grand final" };
+const jourCourt = jours[a.jour].split(" ")[0].toLowerCase();
+const initiale = a.nom.trim().charAt(0);
 const plateau = a.plateau === "musique" ? "Musique" : "Magie";
 const spotify = lecteurSpotify(a.ecouter);
 const liens = [
@@ -40,13 +53,19 @@ const description = (a.accroche || `${a.nom}, ${plateau.toLowerCase()} au festiv
 const schema = {
   "@context": "https://schema.org",
   "@type": a.plateau === "musique" ? "MusicGroup" : "Person",
+  // (le même @id que dans les données du festival, evenementSchema)
+  "@id": `${SITE}/artistes/${artiste.id}/#artiste`,
   name: a.nom,
   url: `${SITE}/artistes/${artiste.id}/`,
   ...(a.accroche ? { description: a.accroche } : {}),
   ...(a.photo ? { image: new URL(a.photo, SITE).href } : {}),
   ...(a.style ? (a.plateau === "musique" ? { genre: a.style } : { jobTitle: a.style }) : {}),
   ...(liens.length ? { sameAs: liens.map((l) => l.href) } : {}),
-  performerIn: { "@id": `${SITE}/#festival` },
+  // son jour au festival (« performerIn » n'existe que pour une personne ;
+  // un groupe est une organisation : « event »)
+  ...(a.plateau === "musique"
+    ? { event: { "@id": `${SITE}/#festival-${a.jour}` } }
+    : { performerIn: { "@id": `${SITE}/#festival-${a.jour}` } }),
 };
 ---
 
@@ -58,86 +77,159 @@ const schema = {
   donneesStructurees={schema}
 >
   <article class="artiste-page">
-    <div class="artiste-page__contenu">
-      <p class="retour"><a href="/programmation/">← Toute la programmation</a></p>
+    <header class="artiste-tete">
+      <div class="ciel-nuit" aria-hidden="true">
+        <span class="ciel-nuit__lueur ciel-nuit__lueur--1"></span>
+        <span class="ciel-nuit__etoiles"></span>
+      </div>
+      <div class="artiste-tete__contenu">
+        <p class="retour"><a href={`/programmation/#${a.jour}`}>← La programmation du {jourCourt}</a></p>
 
-      <div class="artiste-page__grille">
-        <figure class="artiste-page__photo">
-          {
-            a.photo ? (
-              <img src={vignette(a.photo, 960)} srcset={srcsetPhoto(a.photo, [480, 960, 1600])} sizes="(max-width: 48rem) 92vw, 520px" alt={`${a.nom}`} />
-            ) : (
-              <span class="artiste-page__mystere" aria-hidden="true">✦</span>
-            )
-          }
-        </figure>
+        <div class="artiste-tete__grille">
+          <figure class:list={["artiste-tete__photo", { "artiste-tete__photo--vide": !a.photo }]}>
+            {
+              a.photo ? (
+                <Photo
+                  src={a.photo}
+                  largeurs={[480, 720, 960, 1600]}
+                  sizes={tailleAffichee}
+                  alt={`${a.nom}`}
+                  fetchpriority="high"
+                  {...taillePhoto}
+                />
+              ) : (
+                <span class="artiste-tete__mystere" aria-hidden="true">
+                  <span class="artiste-tete__initiale">{initiale}</span>
+                  <span>Photo à venir</span>
+                </span>
+              )
+            }
+          </figure>
 
-        <div>
-          <span class="surtitre">{plateau} · {jours[a.jour]}{a.horaire && ` · ${a.horaire}`}</span>
-          <h1>{a.nom}</h1>
-          {a.style && <p class="artiste-page__style">{a.style}</p>}
-          {a.accroche && <p class="intro">{a.accroche}</p>}
-          <div class="texte-long artiste-page__texte">
-            <Content />
+          <div class="artiste-tete__texte">
+            <h1>
+              <span class="surtitre">{plateau} · {jours[a.jour]}</span><span class="sr-only"> : </span>
+              {a.nom}
+            </h1>
+            {a.style && <p class="artiste-tete__style">{a.style}</p>}
+            {a.accroche && <p class="intro">{a.accroche}</p>}
+
+            <dl class="artiste-infos">
+              <div>
+                <dt>Jour</dt>
+                <dd>
+                  <a href={`/programmation/#${a.jour}`}>{jours[a.jour]}</a><span class="sr-only">, </span>
+                  <span class="artiste-infos__ambiance">{ambiances[a.jour]}</span>
+                </dd>
+              </div>
+              <div>
+                <dt>Plateau</dt>
+                <dd>{a.plateau === "musique" ? "Musique" : "Magie"}</dd>
+              </div>
+              <div>
+                <dt>Horaire</dt>
+                <dd>{a.horaire || "Dévoilé avec le programme complet"}</dd>
+              </div>
+            </dl>
+
+            {
+              liens.length > 0 && (
+                <div class="boutons">
+                  {liens.map((l, i) => (
+                    <a class:list={["bouton", i === 0 ? "bouton--rose" : "bouton--contour"]} href={l.href} rel="noopener">
+                      {l.libelle}
+                    </a>
+                  ))}
+                </div>
+              )
+            }
           </div>
+        </div>
+      </div>
+      <PauseAnimations />
+    </header>
+
+    <section class="section fond-nuit artiste-corps" aria-labelledby="titre-presentation">
+      <div class="contenu">
+        <div class="artiste-corps__grille">
+          <div>
+            <span class="surtitre">Présentation</span>
+            <h2 id="titre-presentation">{a.plateau === "musique" ? "Sur scène" : "Le numéro"}</h2>
+            <div class="texte-long artiste-corps__texte">
+              <Content />
+            </div>
+          </div>
+
           {
-            liens.length > 0 && (
-              <div class="boutons">
-                {liens.map((l, i) => (
-                  <a class:list={["bouton", i === 0 ? "bouton--rose" : "bouton--contour"]} href={l.href} rel="noopener">
-                    {l.libelle}
-                  </a>
-                ))}
+            (a.clip || spotify) && (
+              <div class="artiste-corps__medias">
+                {a.clip && (
+                  <section aria-labelledby="titre-clip">
+                    <h3 id="titre-clip">En vidéo</h3>
+                    <Video lien={a.clip} titre={`Clip de ${a.nom}`} />
+                  </section>
+                )}
+                {spotify && (
+                  <section aria-labelledby="titre-ecoute">
+                    <h3 id="titre-ecoute">À écouter</h3>
+                    <div class="spotify" data-src={spotify}>
+                      <button class="bouton bouton--contour" type="button">
+                        Charger le lecteur Spotify
+                      </button>
+                      <p class="texte-doux">Le lecteur est fourni par Spotify, qui peut déposer des cookies.</p>
+                    </div>
+                  </section>
+                )}
               </div>
             )
           }
         </div>
       </div>
+    </section>
 
-      {
-        a.clip && (
-          <section class="artiste-page__bloc" aria-labelledby="titre-clip">
-            <h2 id="titre-clip">En vidéo</h2>
-            <Video lien={a.clip} titre={`Clip de ${a.nom}`} />
-          </section>
-        )
-      }
-
-      {
-        spotify && (
-          <section class="artiste-page__bloc" aria-labelledby="titre-ecoute">
-            <h2 id="titre-ecoute">À écouter</h2>
-            <div class="spotify" data-src={spotify}>
-              <button class="bouton bouton--contour" type="button">
-                Charger le lecteur Spotify
-              </button>
-              <p class="texte-doux">Le lecteur est fourni par Spotify, qui peut déposer des cookies.</p>
+    {
+      autres.length > 0 && (
+        <section class="section fond-vert" aria-labelledby="titre-autres">
+          <div class="contenu">
+            <div class="titre-section">
+              <span class="surtitre">{ambiances[a.jour]}</span>
+              <h2 id="titre-autres">Aussi le {jourCourt}</h2>
             </div>
-          </section>
-        )
-      }
-
-      {
-        autres.length > 0 && (
-          <section class="artiste-page__bloc" aria-labelledby="titre-autres">
-            <h2 id="titre-autres">Aussi le {jours[a.jour].split(" ")[0].toLowerCase()}</h2>
             <ul class="autres">
               {autres.map((x) => (
-                <li>
-                  <a href={`/artistes/${x.id}/`}>{x.data.nom}</a>
-                  {x.data.style && <span class="texte-doux"> · {x.data.style}</span>}
+                <li class="autre">
+                  <span class="autre__photo" aria-hidden="true">
+                    {x.data.photo ? (
+                      <Photo src={x.data.photo} largeurs={[480, 720]} sizes="(max-width: 40rem) 40vw, 16rem" alt="" loading="lazy" width="480" height="600" />
+                    ) : (
+                      <span class="autre__initiale">{x.data.nom.trim().charAt(0)}</span>
+                    )}
+                  </span>
+                  <span class="autre__texte">
+                    <span class="autre__plateau">{x.data.plateau === "musique" ? "Musique" : "Magie"}{x.data.style && ` · ${x.data.style}`}</span>
+                    <a href={`/artistes/${x.id}/`}>{x.data.nom}</a>
+                  </span>
                 </li>
               ))}
             </ul>
-          </section>
-        )
-      }
+          </div>
+        </section>
+      )
+    }
 
-      <div class="boutons artiste-page__fin">
-        <a class="bouton bouton--rose" href="/billetterie/">Réserver mon billet</a>
-        <a class="bouton bouton--contour" href="/programmation/">Toute la programmation</a>
+    <section class="section fond-nuit artiste-fin" aria-labelledby="titre-fin">
+      <div class="contenu">
+        <span class="surtitre">{jours[a.jour]}</span>
+        <h2 id="titre-fin">Vivez-le <span class="accent">en vrai</span></h2>
+        <p class="intro">{a.nom} vous attend le {jourCourt}, avec tout le programme de la journée.</p>
+        <div class="boutons">
+          <a class="bouton bouton--rose" href={`/billetterie/#pass-${a.jour}`}>
+            {liensExternes.billetterie ? "Réserver mon pass" : "Voir les pass"}
+          </a>
+          <a class="bouton bouton--contour" href="/programmation/">Toute la programmation</a>
+        </div>
       </div>
-    </div>
+    </section>
   </article>
 </Base>
 
@@ -151,88 +243,243 @@ const schema = {
       cadre.allow = "autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture";
       cadre.height = "352";
       bloc.replaceChildren(cadre);
+      cadre.addEventListener("load", () => cadre.focus(), { once: true });
     });
   });
 </script>
 
 <style>
-  .artiste-page {
-    padding: calc(var(--hauteur-entete) + clamp(2rem, 6vw, 4rem)) var(--marge) clamp(4rem, 9vw, 6rem);
+  /* En-tête : la nuit étoilée des autres pages, la photo comme une affiche */
+  .artiste-tete {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    padding: calc(var(--hauteur-entete) + clamp(1.5rem, 5vw, 3rem)) var(--marge) clamp(3rem, 8vw, 5.5rem);
     background:
-      radial-gradient(ellipse 70% 50% at 20% 0%, rgba(44, 122, 111, 0.45), transparent 70%),
-      var(--vert-nuit);
+      radial-gradient(ellipse 60% 80% at 88% 0%, rgba(8, 61, 61, 0.7), transparent 70%),
+      var(--nuit);
+    border-bottom: 1px solid var(--trait);
   }
 
-  .artiste-page__contenu {
+  .artiste-tete .ciel-nuit {
+    z-index: -1;
+  }
+
+  .artiste-tete .ciel-nuit__lueur--1 {
+    top: -45vmax;
+  }
+
+  /* le bouton pause, en haut à droite, sous l'en-tête du site */
+  .artiste-tete :global(.pause-animations) {
+    top: calc(var(--hauteur-entete) + env(safe-area-inset-top, 0px) + 0.75rem);
+    bottom: auto;
+  }
+
+  .artiste-tete__contenu {
     max-width: var(--largeur-max);
     margin: 0 auto;
   }
 
   .retour {
-    margin: 0 0 2rem;
+    margin: 0 0 clamp(1.5rem, 4vw, 2.5rem);
+    font-size: 0.875rem;
   }
 
   .retour a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 1.5rem;
     color: var(--creme-doux);
   }
 
-  .artiste-page__grille {
+  .artiste-tete__grille {
     display: grid;
-    gap: 2rem clamp(2rem, 5vw, 4rem);
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
-    align-items: start;
+    gap: clamp(1.75rem, 5vw, 2.5rem) clamp(2.5rem, 6vw, 5.5rem);
+    align-items: center;
   }
 
-  /* La photo dans une arche dorée, comme le miroir */
-  .artiste-page__photo {
+  @media (min-width: 56rem) {
+    .artiste-tete__grille {
+      grid-template-columns: minmax(0, 0.85fr) minmax(0, 1fr);
+    }
+  }
+
+  /* La photo en 4:5, coins arrondis, un filet doré comme un cadre */
+  .artiste-tete__photo {
+    position: relative;
     margin: 0;
     aspect-ratio: 4 / 5;
-    border-radius: 999px 999px var(--rayon) var(--rayon);
-    border: 2px solid var(--or);
+    max-height: 72vh;
+    border-radius: var(--rayon-carte);
     overflow: hidden;
-    display: grid;
-    place-items: center;
-    background: radial-gradient(ellipse at 50% 30%, rgba(44, 122, 111, 0.6), rgba(5, 40, 40, 0.8));
-    box-shadow: 0 0 3rem rgba(243, 226, 176, 0.15);
+    background:
+      radial-gradient(80% 60% at 50% 30%, rgba(44, 122, 111, 0.45), transparent 70%),
+      var(--surface);
+    box-shadow:
+      0 0 0 1px rgba(230, 200, 140, 0.28),
+      0 2.5rem 5rem -2rem rgba(0, 0, 0, 0.8);
   }
 
-  .artiste-page__photo img {
+  /* Téléphone et tablette : une photo moins haute, pour que le nom arrive
+     vite ; sans photo, un simple bandeau */
+  @media (max-width: 55.99rem) {
+    .artiste-tete__photo {
+      width: 100%;
+      max-width: 34rem;
+      aspect-ratio: 5 / 4;
+    }
+
+    .artiste-tete__photo--vide {
+      aspect-ratio: 2 / 1;
+    }
+  }
+
+  .artiste-tete__photo :global(img) {
+    display: block;
     width: 100%;
     height: 100%;
     object-fit: cover;
   }
 
-  .artiste-page__mystere {
-    font-size: 6rem;
-    background: linear-gradient(180deg, var(--or-clair), var(--or-fonce));
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
+  .artiste-tete__photo--vide {
+    display: grid;
+    place-items: center;
   }
 
-  h1 {
-    margin: 0.4rem 0 0.25rem;
-    font-size: clamp(2.2rem, 6vw, 3.6rem);
+  .artiste-tete__mystere {
+    display: grid;
+    justify-items: center;
+    gap: 0.75rem;
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--creme-doux);
   }
 
-  .artiste-page__style {
-    margin: 0 0 1rem;
+  .artiste-tete__initiale {
+    font-family: var(--font-titre);
+    font-size: clamp(5rem, 16vw, 8rem);
     font-weight: 600;
-    letter-spacing: 0.08em;
+    font-variation-settings: "SOFT" 100, "WONK" 1;
+    line-height: 1;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--or);
+    opacity: 0.8;
+  }
+
+  /* Le nom de l'artiste en typo contemporaine (Outfit), comme sur la
+     programmation : la DA réserve Fraunces aux titres du festival */
+  h1 {
+    margin: 0 0 0.75rem;
+    font-family: var(--font-texte);
+    font-size: clamp(2.5rem, 7.5vw, 4.75rem);
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+  }
+
+  h1 .surtitre {
+    font-family: var(--font-texte);
+    font-weight: 500;
+    line-height: 1.6;
+    letter-spacing: 0.28em;
+    text-wrap: wrap;
+    overflow-wrap: normal;
+  }
+
+  .artiste-tete__style {
+    margin: 0 0 1.25rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.24em;
     text-transform: uppercase;
     color: var(--rose);
   }
 
-  .artiste-page__texte {
-    margin: 1.25rem 0;
+  .artiste-tete__texte .intro {
+    margin: 0;
+    max-width: 30em;
+    color: var(--creme-doux);
   }
 
-  .artiste-page__bloc {
-    margin-top: clamp(3rem, 7vw, 4.5rem);
+  /* Jour, plateau, horaire : trois lignes nettes, comme sur un billet */
+  .artiste-infos {
+    margin: clamp(1.75rem, 4vw, 2.25rem) 0 0;
+    border-top: 1px solid var(--trait);
   }
 
-  .artiste-page__bloc h2 {
-    margin-bottom: 1.25rem;
+  .artiste-infos > div {
+    display: grid;
+    grid-template-columns: 6.5rem minmax(0, 1fr);
+    gap: 1rem;
+    align-items: baseline;
+    padding: 0.85rem 0;
+    border-bottom: 1px solid var(--trait);
+  }
+
+  .artiste-infos dt {
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--or);
+  }
+
+  .artiste-infos dd {
+    margin: 0;
+    color: var(--creme);
+  }
+
+  .artiste-infos a {
+    color: var(--creme);
+  }
+
+  .artiste-infos__ambiance {
+    margin-left: 0.5rem;
+    font-family: var(--font-titre);
+    font-weight: 600;
+    font-variation-settings: "SOFT" 100, "WONK" 1;
+    color: var(--rose);
+  }
+
+  .artiste-tete__texte .boutons {
+    margin-top: clamp(1.75rem, 4vw, 2.25rem);
+  }
+
+  /* Présentation à gauche, vidéo et écoute à droite sur ordinateur */
+  .artiste-corps__grille {
+    display: grid;
+    gap: clamp(2.5rem, 6vw, 5rem);
+  }
+
+  @media (min-width: 64rem) {
+    .artiste-corps__grille:has(.artiste-corps__medias) {
+      grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
+      align-items: start;
+    }
+  }
+
+  .artiste-corps__texte {
+    margin-top: 1.25rem;
+  }
+
+  .artiste-corps__medias {
+    display: grid;
+    gap: clamp(2rem, 5vw, 3rem);
+  }
+
+  .artiste-corps__medias h3 {
+    margin: 0 0 1rem;
+    font-size: 0.6875rem;
+    font-family: var(--font-texte);
+    font-weight: 500;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--or);
   }
 
   .spotify :global(iframe) {
@@ -243,23 +490,120 @@ const schema = {
 
   .spotify p {
     margin: 0.6rem 0 0;
-    font-size: 0.875rem;
+    font-size: 0.8125rem;
   }
 
+  /* Les autres artistes du même jour, en petites affiches */
   .autres {
     list-style: none;
     margin: 0;
     padding: 0;
     display: grid;
-    gap: 0.5rem;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+    gap: 1rem;
   }
 
-  .autres a {
+  .autre {
+    position: relative;
+    display: grid;
+    grid-template-columns: 4.5rem minmax(0, 1fr);
+    gap: 1rem;
+    align-items: center;
+    padding: 0.75rem;
+    border: 1px solid var(--trait);
+    border-radius: var(--rayon);
+    background: rgba(4, 11, 10, 0.35);
+    transition: border-color 0.25s, background-color 0.25s;
+  }
+
+  .autre:hover {
+    border-color: var(--trait-fort);
+    background: rgba(4, 11, 10, 0.55);
+  }
+
+  .autre:has(a:focus-visible) {
+    outline: 3px solid var(--rose);
+    outline-offset: 3px;
+  }
+
+  .autre__photo {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 4 / 5;
+    border-radius: calc(var(--rayon) - 0.25rem);
+    overflow: hidden;
+    background: var(--surface);
+  }
+
+  .autre__photo :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .autre__initiale {
+    font-family: var(--font-titre);
+    font-size: 2rem;
     font-weight: 600;
-    color: var(--creme);
+    font-variation-settings: "SOFT" 100, "WONK" 1;
+    color: var(--or);
   }
 
-  .artiste-page__fin {
-    margin-top: clamp(3rem, 7vw, 4.5rem);
+  .autre__texte {
+    display: grid;
+    gap: 0.3rem;
+  }
+
+  .autre__plateau {
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--creme-doux);
+  }
+
+  .autre a {
+    font-size: 1.15rem;
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    color: var(--creme);
+    text-decoration: none;
+  }
+
+  /* toute la carte est cliquable */
+  .autre a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+
+  .artiste-fin .contenu {
+    text-align: center;
+  }
+
+  .artiste-fin .surtitre {
+    padding-left: 0;
+  }
+
+  .artiste-fin .surtitre::before {
+    display: none;
+  }
+
+  .artiste-fin .intro {
+    margin: 0 auto;
+    max-width: 32em;
+  }
+
+  .artiste-fin .boutons {
+    justify-content: center;
+    margin-top: 2rem;
+  }
+
+  @media (forced-colors: active) {
+    .autre:has(a:focus-visible) {
+      outline-color: Highlight;
+    }
   }
 </style>

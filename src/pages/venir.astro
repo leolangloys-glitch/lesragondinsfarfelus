@@ -2,10 +2,10 @@
 import Base from "../layouts/Base.astro";
 import EnTetePage from "../components/EnTetePage.astro";
 import Faq, { type Question } from "../components/Faq.astro";
-import { faqSchema, festival, lieuSchema, trajets } from "../data/site";
+import { faqSchema, festival, liensExternes, lieuSchema, trajets } from "../data/site";
 
 // Textes provisoires : temps de trajet et gares à faire vérifier par l'équipe.
-const adresse = `${festival.lieu.nom}, ${festival.lieu.codePostal} ${festival.lieu.commune}`;
+const adresse = `${festival.lieu.nom}, ${festival.lieu.rue}, ${festival.lieu.codePostal} ${festival.lieu.commune}`;
 const lienCarte = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(adresse)}`;
 
 const questions: Question[] = [
@@ -15,7 +15,7 @@ const questions: Question[] = [
   },
   {
     q: "Peut-on venir en train depuis Paris ?",
-    r: "Oui. Montargis, Nogent-sur-Vernisson et Gien sont desservies depuis Paris-Bercy par la ligne TER vers Nevers ; Montargis l'est aussi par la ligne R depuis Paris-Gare de Lyon. Le domaine est ensuite à 10 à 25 minutes en voiture. Les navettes entre les gares et le festival seront annoncées prochainement.",
+    r: "Oui. Montargis, Nogent-sur-Vernisson et Gien sont desservies depuis Paris-Bercy par la ligne TER vers Nevers ; Montargis l'est aussi par la ligne R depuis Paris-Gare de Lyon. Le domaine est ensuite entre 10 et 25 minutes en voiture. Les navettes entre les gares et le festival seront annoncées prochainement.",
   },
   {
     q: "Quelle est la gare la plus proche du festival ?",
@@ -30,18 +30,22 @@ const questions: Question[] = [
     r: "Oui. Sainte-Geneviève-des-Bois, près de Châtillon-Coligny, est à environ 25&nbsp;minutes de Montargis comme de Gien.",
   },
   {
+    q: "Quelle Sainte-Geneviève-des-Bois : Loiret ou Essonne ?",
+    r: `Celle du Loiret (${festival.lieu.codePostal}), entre Montargis et Gien, et non ${festival.lieu.homonyme}. Dans votre GPS, indiquez l'adresse complète : ${festival.lieu.nom}, ${festival.lieu.rue}, ${festival.lieu.codePostal} ${festival.lieu.commune}.`,
+  },
+  {
     q: "Y a-t-il un parking ?",
     r: "Oui, un parking est prévu à proximité de l'entrée du festival. L'accès et les places réservées aux personnes à mobilité réduite seront précisés avant l'événement.",
   },
   {
-    q: "Peut-on dormir sur place ?",
-    r: 'Oui : le camping du festival ouvre le vendredi après-midi, et le domaine propose aussi des chambres d\'hôtes. Voir la <a href="/infos/#camping">page infos pratiques</a>. Hôtels, gîtes et idées de visites autour : <a href="/week-end-loiret/">le week-end dans le Loiret</a>.',
+    q: "Où dormir autour du festival ?",
+    r: 'Oui : le camping du festival, gratuit, ouvre le vendredi après-midi, et le domaine propose aussi des chambres d\'hôtes. Voir la <a href="/infos/#camping">page infos pratiques</a>. Hôtels, gîtes et idées de visites autour : <a href="/week-end-loiret/">le week-end dans le Loiret</a>.',
   },
 ];
 ---
 
 <Base
-  titre="Accès depuis Paris, Orléans, Montargis, Gien"
+  titre="Accès : Paris, Orléans, Montargis, Gien"
   nomCourt="Venir au festival"
   image="/partage/venir.jpg"
   description="Domaine de Briquemault (Loiret), à 1 h 30 de Paris, 1 h 15 d'Orléans et 25 min de Montargis ou Gien : venir en voiture, en train ou en covoiturage."
@@ -50,11 +54,11 @@ const questions: Question[] = [
   <EnTetePage
     surtitre="Venir au festival"
     titre="Le chemin jusqu'au miroir"
-    intro={`Les Ragondins Farfelus se tiennent au ${festival.lieu.nom}, à ${festival.lieu.commune} (${festival.lieu.codePostal}), dans le Loiret, entre Montargis et Gien. Le domaine est à environ 1 h 30 de Paris et 1 h 15 d'Orléans.`}
+    intro={`Le festival Les Ragondins Farfelus se tient au ${festival.lieu.nom}, ${festival.lieu.rue}, à ${festival.lieu.commune} (${festival.lieu.codePostal}), dans le Loiret, entre Montargis et Gien. Le domaine est à environ 1 h 30 de Paris et 1 h 15 d'Orléans.`}
   >
     <div class="boutons">
       <a class="bouton bouton--rose" href={lienCarte} rel="noopener">Ouvrir l'itinéraire</a>
-      <a class="bouton bouton--contour" href="/billetterie/">Réserver mon billet</a>
+      <a class="bouton bouton--contour" href="/billetterie/">{liensExternes.billetterie ? "Réserver mon billet" : "Voir les pass"}</a>
     </div>
   </EnTetePage>
 
@@ -65,7 +69,7 @@ const questions: Question[] = [
         <h2 id="titre-temps">Temps de trajet jusqu'au festival</h2>
         <p class="intro">Temps indicatifs en voiture, hors bouchons, jusqu'au {festival.lieu.nom}.</p>
       </div>
-      <div class="grille">
+      <div class="grille grille--filets">
         {
           trajets.map((groupe) => (
             <article class="carte">
@@ -91,7 +95,7 @@ const questions: Question[] = [
     <div class="contenu deux-colonnes">
       <div>
         <span class="surtitre">Paris et l'Île-de-France</span>
-        <h2 id="titre-paris">Un festival à 1 h 30 de Paris</h2>
+        <h2 id="titre-paris">Un festival à <span class="accent">1 h 30</span> de Paris</h2>
         <p class="intro">
           Pas besoin de partir loin pour changer de monde&nbsp;: le Domaine de Briquemault est à
           environ 140&nbsp;km de Paris, au sud de la Seine-et-Marne.
@@ -107,9 +111,9 @@ const questions: Question[] = [
         <p class="texte-doux">
           Depuis Paris-Bercy, la ligne TER vers Nevers dessert Montargis (environ 1&nbsp;h),
           Nogent-sur-Vernisson et Gien. Depuis Paris-Gare de Lyon, la ligne R va jusqu'à Montargis.
-          Le domaine est ensuite à 10 à 25&nbsp;minutes en voiture.
+          Le domaine est ensuite entre 10 et 25&nbsp;minutes en voiture.
         </p>
-        <p><em class="a-completer">Navettes depuis les gares : à confirmer</em></p>
+        <p><em class="a-completer">Navettes depuis les gares&nbsp;: à l'étude</em></p>
       </div>
     </div>
   </section>
@@ -117,7 +121,7 @@ const questions: Question[] = [
   <section class="section fond-nuit" id="loiret" aria-labelledby="titre-loiret">
     <div class="contenu deux-colonnes">
       <div>
-        <span class="surtitre">Orléans et le Loiret</span>
+        <span class="surtitre">Le Loiret et ses voisins</span>
         <h2 id="titre-loiret">Au cœur du Loiret, entre Montargis et Gien</h2>
         <p class="intro">
           Le festival se tient à {festival.lieu.commune}, près de Châtillon-Coligny, au bord du Loing.
@@ -128,35 +132,26 @@ const questions: Question[] = [
         <p class="texte-doux">Environ 1&nbsp;h&nbsp;15 (85&nbsp;km), par Montargis ou par Gien.</p>
         <h3>Depuis Montargis, Gien et Briare</h3>
         <p class="texte-doux">
-          Moins d'une demi-heure de route&nbsp;: le festival est presque à côté de chez vous.
+          Une demi-heure de route au plus&nbsp;: le festival est presque à côté de chez vous.
         </p>
         <h3>Depuis Pithiviers</h3>
         <p class="texte-doux">Environ 1&nbsp;h.</p>
-      </div>
-    </div>
-  </section>
-
-  <section class="section fond-vert" id="yonne" aria-labelledby="titre-yonne">
-    <div class="contenu deux-colonnes">
-      <div>
-        <span class="surtitre">L'Yonne et le Cher</span>
-        <h2 id="titre-yonne">Depuis la Bourgogne et le Berry</h2>
-      </div>
-      <div>
+        <h3 id="yonne">Depuis l'Yonne et le Cher</h3>
         <p class="texte-doux">
-          Auxerre et Sens sont à environ 1&nbsp;h de route, Bourges à 1&nbsp;h&nbsp;30.
+          En Bourgogne, Auxerre et Sens sont à environ 1&nbsp;h de route&nbsp;; dans le Berry, Bourges
+          est à 1&nbsp;h&nbsp;30.
         </p>
       </div>
     </div>
   </section>
 
-  <section class="section fond-nuit" id="ensemble" aria-labelledby="titre-ensemble">
+  <section class="section fond-vert" id="ensemble" aria-labelledby="titre-ensemble">
     <div class="contenu">
       <div class="titre-section">
         <span class="surtitre">Ensemble, c'est plus magique</span>
         <h2 id="titre-ensemble">Covoiturage, navettes et camping</h2>
       </div>
-      <div class="grille">
+      <div class="grille grille--filets">
         <article class="carte">
           <h3>Covoiturage</h3>
           <p class="texte-doux">
@@ -166,20 +161,22 @@ const questions: Question[] = [
         </article>
         <article class="carte">
           <h3>Navettes</h3>
-          <p class="texte-doux">Des navettes depuis les gares les plus proches sont à l'étude.</p>
-          <p><em class="a-completer">À confirmer</em></p>
+          <p class="texte-doux">
+            Des navettes depuis les gares les plus proches sont à l'étude&nbsp;: si elles se
+            confirment, elles seront annoncées ici et dans la newsletter.
+          </p>
         </article>
         <article class="carte">
           <h3>Dormir sur place</h3>
           <p class="texte-doux">
-            Le camping ouvre le vendredi après-midi&nbsp;: <a href="/infos/#camping">tout savoir sur le camping</a>.
+            Le camping est gratuit et ouvre le vendredi après-midi&nbsp;: <a href="/infos/#camping">tout savoir sur le camping</a>.
           </p>
         </article>
       </div>
     </div>
   </section>
 
-  <section class="section fond-vert" id="faq" aria-labelledby="titre-faq">
+  <section class="section fond-nuit" id="faq" aria-labelledby="titre-faq">
     <div class="contenu">
       <div class="titre-section">
         <span class="surtitre">Questions fréquentes</span>
@@ -210,14 +207,18 @@ const questions: Question[] = [
     margin: 0;
     display: grid;
     gap: 0.45rem;
+    /* dans une colonne plus courte (3 villes contre 5), les lignes restent
+       serrées en haut au lieu de s'étirer sur la hauteur des autres */
+    align-content: start;
   }
 
   .trajets div {
     display: flex;
+    flex-wrap: wrap;
     justify-content: space-between;
-    gap: 1rem;
+    gap: 0.15rem 1rem;
     padding-bottom: 0.45rem;
-    border-bottom: 1px solid rgba(243, 226, 176, 0.18);
+    border-bottom: 1px solid var(--trait);
   }
 
   .trajets dt {
@@ -225,7 +226,7 @@ const questions: Question[] = [
   }
 
   .trajets dd {
-    margin: 0;
+    margin: 0 0 0 auto;
     white-space: nowrap;
   }
 </style>

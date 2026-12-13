@@ -1,0 +1,964 @@
+---
+// Vitrine IV : la boule de cristal, l'horoscope du jour de la voyante. On
+// choisit son signe (ou on donne son jour de naissance), la boule se trouble
+// et lit l'horoscope du jour : rencontres, musique, magie, conseil, porte-bonheur,
+// nombre fétiche et avenir au festival. Il change chaque jour (heure de
+// Paris), le même pour tous les visiteurs d'un même signe. Données et calcul :
+// src/data/horoscope.ts ; scène : src/scripts/cabinet-boule.ts.
+import Curiosite from "../../layouts/Curiosite.astro";
+import Boule from "../../components/cabinet/boule-de-cristal/Boule.astro";
+import SymboleSigne from "../../components/cabinet/boule-de-cristal/SymboleSigne.astro";
+import Decouverte from "../../components/cabinet/Decouverte.astro";
+import Carte from "../../components/cabinet/carte/Carte.astro";
+import type { Question } from "../../components/Faq.astro";
+import { SITE, festival, organisationRef } from "../../data/site";
+import { MOIS, signes } from "../../data/horoscope";
+
+const slug = "boule-de-cristal";
+const ABREGES = ["janv.", "févr.", "mars", "avril", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
+const court = ([m, j]: [number, number]) => `${j === 1 ? "1er" : j} ${ABREGES[m - 1]}`;
+const rubriques = [
+  { id: "rencontres", nom: "Rencontres" },
+  { id: "musique", nom: "Musique" },
+  { id: "magie", nom: "Magie" },
+];
+
+const questions: Question[] = [
+  {
+    q: "Comment la boule de cristal choisit-elle mon horoscope du jour ?",
+    r: "Chaque jour à minuit (heure de Paris), la boule compose un nouvel horoscope pour chacun des douze signes&nbsp;: rencontres, musique et magie notées de trois à cinq étoiles (la boule ne voit que du beau), le conseil de la voyante, un porte-bonheur, un nombre fétiche et ce que le festival vous réserve. La carte du jour change aussi&nbsp;: la vraie phase de la lune, un décor du ciel, le porte-bonheur gravé dans un médaillon, et parfois une finition brillante, holographique ou, très rarement, dorée (dorée les trois jours du festival). Tous les visiteurs d'un même signe lisent le même horoscope et reçoivent la même carte le même jour&nbsp;: comparez avec vos amis, puis revenez demain.",
+  },
+  {
+    q: "Faut-il croire à l'horoscope de la boule ?",
+    r: "Pas une seconde, et c'est tout le plaisir&nbsp;! Il est écrit par l'équipe du festival pour vous faire sourire, comme un clin d'œil aux horoscopes des magazines. Ne prenez aucune décision importante sur ses conseils. Sa seule prédiction sûre&nbsp;: le festival a lieu du 28 au 30 mai 2027.",
+  },
+  {
+    q: "Je ne connais pas mon signe : comment le trouver ?",
+    r: "Touchez «&nbsp;Je ne connais pas mon signe&nbsp;» et indiquez votre jour et votre mois de naissance, sans l'année. Le signe est calculé dans la page&nbsp;: rien n'est envoyé. Votre signe et votre carte du jour sont retenus par votre navigateur (avec la vitrine découverte), pour vous accueillir à votre prochaine visite et remplir votre collection. Anniversaire un 29 février&nbsp;? Vous êtes Poissons.",
+  },
+  {
+    q: "Quand vérifier les prédictions de la boule au festival ?",
+    r: `Sur place, les ${festival.dates.affichage.toLowerCase()} au ${festival.lieu.nom}, à ${festival.lieu.commune} (Loiret), à 1&nbsp;h&nbsp;30 de Paris&nbsp;: ces trois jours-là, la boule a des prédictions à part. <a href="/billetterie/">Voir les pass</a>.`,
+  },
+];
+
+const horoscope = {
+  "@context": "https://schema.org",
+  "@type": "CreativeWork",
+  "@id": `${SITE}/cabinet/${slug}/#horoscope`,
+  name: "L'horoscope du jour de la boule de cristal des Ragondins Farfelus",
+  description:
+    "Un horoscope du jour gratuit et humoristique pour les douze signes du zodiaque : rencontres, musique et magie, conseil de la voyante, porte-bonheur, nombre fétiche et prédiction pour le festival de musique et de magie. Il change chaque jour.",
+  url: `${SITE}/cabinet/${slug}/`,
+  genre: "Horoscope humoristique",
+  inLanguage: "fr-FR",
+  isAccessibleForFree: true,
+  interactivityType: "active",
+  about: { "@id": `${SITE}/#festival` },
+  isPartOf: { "@id": `${SITE}/cabinet/#cabinet` },
+  publisher: organisationRef(),
+};
+---
+
+<Curiosite slug={slug} questions={questions} donnees={[horoscope]} image={`/partage/cabinet-${slug}.jpg`}>
+  <div slot="scene" class="voyance" data-voyance data-debut={festival.dates.debut} data-fin={festival.dates.fin}>
+    <svg class="voyance__defs" width="0" height="0" aria-hidden="true" focusable="false">
+      <defs>
+        <linearGradient id="hz-or" x1="0" y1="4" x2="0" y2="44" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stop-color="#fff6d8"></stop>
+          <stop offset=".45" stop-color="#ecc77c"></stop>
+          <stop offset="1" stop-color="#b3843d"></stop>
+        </linearGradient>
+      </defs>
+    </svg>
+    <div class="voyance__colonne-boule">
+      <!-- (poussière d'or autour de la boule seulement : une toile de la taille de toute la scène,
+           redessinée à chaque image, alourdissait trop la page sur téléphone) -->
+      <canvas class="voyance__poussiere" aria-hidden="true"></canvas>
+      <button class="boule" type="button" data-boule disabled aria-label="Lire mon horoscope du jour">
+        <span class="boule__anneau" aria-hidden="true"></span>
+        <Boule />
+        <span class="boule__vision" data-vision aria-hidden="true"></span>
+      </button>
+      <p class="voyance__touchez" aria-hidden="true">Touchez la boule</p>
+    </div>
+
+    <div class="voyance__panneau">
+      <div class="ami" data-ami hidden>
+        <span class="ami__symbole" data-ami-symbole></span>
+        <p class="ami__texte">On vous envoie l'horoscope <strong data-ami-nom></strong>. Et vous, quel est votre signe&nbsp;?</p>
+      </div>
+
+      <div class="voyance__texte" data-texte aria-live="polite">
+        <p class="voyance__titre" data-titre tabindex="-1">Quel est votre signe&nbsp;?</p>
+        <p class="voyance__aide" data-aide>
+          Touchez-le&nbsp;: la boule lit votre horoscope du jour. Il change chaque jour, jusqu'au festival.
+        </p>
+      </div>
+
+      <div class="choix" data-choix>
+        <ul class="signes" aria-label="Les douze signes du zodiaque">
+          {
+            signes.map((s) => (
+              <li>
+                <button class="signe" type="button" data-signe={s.id}>
+                  <span class="signe__medaille">
+                    <SymboleSigne trace={s.trace} />
+                  </span>
+                  <span class="signe__nom">{s.nom}</span>
+                  <span class="signe__dates">
+                    {court(s.du)} – {court(s.au)}
+                  </span>
+                  <span class="sr-only" data-le-mien></span>
+                </button>
+              </li>
+            ))
+          }
+        </ul>
+
+        <details class="anniversaire">
+          <summary>Je ne connais pas mon signe</summary>
+          <form class="anniversaire__formulaire" data-anniversaire novalidate>
+            <p class="anniversaire__aide">
+              Votre jour de naissance suffit, sans l'année&nbsp;: la boule trouve votre signe sur place. Rien n'est envoyé.
+            </p>
+            <div class="anniversaire__champs">
+              <label class="anniversaire__champ">
+                <span>Jour</span>
+                <select name="jour" required>
+                  <option value="">—</option>
+                  {Array.from({ length: 31 }, (_, i) => <option value={i + 1}>{i === 0 ? "1er" : i + 1}</option>)}
+                </select>
+              </label>
+              <label class="anniversaire__champ">
+                <span>Mois</span>
+                <select name="mois" required>
+                  <option value="">—</option>
+                  {MOIS.map((m, i) => <option value={i + 1}>{m}</option>)}
+                </select>
+              </label>
+              <button class="bouton-laiton bouton-laiton--discret" type="submit">Trouver mon signe</button>
+            </div>
+            <p class="anniversaire__erreur" data-erreur role="alert"></p>
+          </form>
+        </details>
+      </div>
+
+      <!-- ===== Carte du résultat : la carte à collectionner du signe (Arcanes du zodiaque,
+           components/cabinet/carte), remplie par remplir() dans cabinet-boule.ts, et la
+           lecture complète à côté. Styles « carte du résultat » plus bas. ===== -->
+      <article class="horoscope" data-horoscope aria-labelledby="horoscope-titre" hidden>
+        <p class="horoscope__sur">Horoscope du jour · <span data-h-date></span></p>
+
+        <div class="horoscope__carte">
+          <Carte id="horoscope-titre" focus avant="Horoscope du jour : " />
+        </div>
+
+        <dl class="lecture">
+          {
+            rubriques.map((r) => (
+              <div class="lecture__ligne">
+                <dt>{r.nom}</dt>
+                <dd data-texte-rubrique={r.id} />
+              </div>
+            ))
+          }
+        </dl>
+
+        <dl class="talismans">
+          <div class="talisman">
+            <dt class="horoscope__etiquette">Porte-bonheur du jour</dt>
+            <dd data-h-porte></dd>
+          </div>
+          <div class="talisman talisman--nombre">
+            <dt class="horoscope__etiquette">Nombre fétiche</dt>
+            <dd data-h-nombre></dd>
+          </div>
+        </dl>
+
+        <div class="avenir">
+          <p class="horoscope__etiquette" data-h-avenir-titre>Votre avenir au festival</p>
+          <p class="avenir__texte" data-h-avenir></p>
+        </div>
+
+        <p class="compte" data-h-compte></p>
+
+        <div class="voyance__fin">
+          <button class="bouton-laiton bouton-laiton--rose" type="button" data-partager-image>Partager ma carte du jour</button>
+          <button class="bouton-laiton bouton-laiton--discret" type="button" data-partager-lien>Envoyer à un ami</button>
+          <a class="bouton-laiton" href="/billetterie/" data-goatcounter-click="clic-billetterie-boule">Voir les pass</a>
+          <button class="lien-rejouer" type="button" data-changer>Changer de signe</button>
+        </div>
+        <p class="horoscope__demain">
+          Revenez demain&nbsp;: votre carte du jour change chaque jour (la vraie lune, le ciel, le porte-bonheur et,
+          parfois, la finition).
+        </p>
+        <p class="voyance__statut" role="status" data-statut></p>
+      </article>
+
+      <!-- ===== Fin de la carte du résultat ===== -->
+
+      <Decouverte />
+    </div>
+
+    <noscript>
+      <p class="voyance__sans-js">
+        La boule de cristal a besoin de JavaScript pour lire votre horoscope du jour&nbsp;: activez-le, puis rechargez la
+        page.
+      </p>
+    </noscript>
+  </div>
+
+  <h2>L'horoscope du jour gratuit de la boule de cristal</h2>
+  <p>
+    Chaque jour, la boule de cristal du cabinet de curiosités lit un horoscope du jour gratuit pour les douze signes du
+    zodiaque&nbsp;: rencontres, musique et magie, le conseil de la voyante, un porte-bonheur et ce que le festival vous
+    réserve. Un jeu pour sourire en attendant le vrai festival de musique et de magie, les{" "}
+    {festival.dates.affichage.toLowerCase()} au {festival.lieu.nom} (Loiret)&nbsp;:{" "}
+    <a href="/programmation/">voir la programmation</a>.
+  </p>
+</Curiosite>
+
+<script>
+  import { bouleDeCristal } from "../../scripts/cabinet-boule";
+  const racine = document.querySelector<HTMLElement>("[data-voyance]");
+  if (racine) bouleDeCristal(racine);
+</script>
+
+<style is:global>
+  .voyance {
+    position: relative;
+    display: grid;
+    gap: clamp(1rem, 3vw, 2rem);
+    align-items: center;
+  }
+
+  @media (min-width: 56rem) {
+    .voyance {
+      grid-template-columns: minmax(15rem, 0.8fr) 1.2fr;
+    }
+
+    .voyance--horoscope {
+      align-items: start;
+    }
+
+    .voyance--horoscope .voyance__colonne-boule {
+      position: sticky;
+      top: calc(var(--hauteur-entete, 4.5rem) + 1.5rem);
+    }
+  }
+
+  .voyance__defs {
+    position: absolute;
+    width: 0;
+    height: 0;
+    overflow: hidden;
+  }
+
+  .voyance__poussiere {
+    position: absolute;
+    inset: -1.5rem -2rem;
+    width: calc(100% + 4rem);
+    height: calc(100% + 3rem);
+    pointer-events: none;
+  }
+
+  .voyance > :not(svg),
+  .voyance__colonne-boule > :not(canvas) {
+    position: relative;
+  }
+
+  .voyance [hidden] {
+    display: none !important;
+  }
+
+  /* ---------- Les symboles dorés des signes ---------- */
+  .symbole-signe {
+    display: block;
+    overflow: visible;
+    fill: none;
+    stroke: url(#hz-or);
+    stroke-width: 3.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* ---------- La boule ---------- */
+  .voyance__colonne-boule {
+    display: grid;
+    justify-items: center;
+    gap: 0.4rem;
+  }
+
+  .boule {
+    position: relative;
+    display: block;
+    width: max(8.5rem, min(13.5rem, 60vw, 100svh - 33rem));
+    margin: 0 auto;
+    padding: 0;
+    border: 0;
+    border-radius: 1.2rem;
+    background: none;
+    color: inherit;
+    cursor: default;
+    scroll-margin-top: calc(var(--hauteur-entete, 4.5rem) + 1rem);
+    -webkit-tap-highlight-color: transparent;
+    filter: drop-shadow(0 18px 30px rgba(0, 0, 0, 0.5));
+  }
+
+  @media (min-width: 56rem) {
+    .boule {
+      width: min(100%, 22rem);
+    }
+  }
+
+  .boule:focus-visible {
+    outline: 3px solid var(--rose);
+    outline-offset: 6px;
+  }
+
+  .voyance--a-toucher .boule {
+    cursor: pointer;
+  }
+
+  .boule__anneau {
+    position: absolute;
+    left: 11.7%;
+    top: 7.6%;
+    width: 76.6%;
+    height: 70.2%;
+    border-radius: 50%;
+    pointer-events: none;
+    opacity: 0;
+  }
+
+  .voyance--a-toucher .boule__anneau {
+    opacity: 1;
+    animation: boule-appel 1.8s ease-out infinite;
+  }
+
+  @keyframes boule-appel {
+    from {
+      box-shadow:
+        0 0 0 0 rgba(255, 160, 203, 0.55),
+        0 0 0 0 rgba(251, 238, 196, 0.4);
+    }
+    to {
+      box-shadow:
+        0 0 0 22px rgba(255, 160, 203, 0),
+        0 0 0 44px rgba(251, 238, 196, 0);
+    }
+  }
+
+  .voyance--a-toucher .boule:hover .boule-svg,
+  .voyance--a-toucher .boule:focus-visible .boule-svg {
+    transform: scale(1.03);
+  }
+
+  .boule-svg {
+    transition: transform 0.5s var(--ease-magie);
+  }
+
+  .voyance__touchez {
+    margin: 0;
+    font-family: var(--font-titre);
+    font-style: italic;
+    font-size: 1.15rem;
+    color: var(--laiton-clair);
+    opacity: 0;
+    transform: translateY(-4px);
+    transition:
+      opacity 0.5s,
+      transform 0.5s var(--ease-magie);
+  }
+
+  .voyance--a-toucher .voyance__touchez {
+    opacity: 1;
+    transform: none;
+  }
+
+  .voyance.voyance--transe .boule__tourbillon {
+    opacity: 0.9;
+  }
+
+  .voyance.voyance--transe .boule__brume {
+    opacity: 0.35;
+  }
+
+  .voyance.voyance--transe .boule__halo {
+    animation-duration: 0.8s;
+  }
+
+  .voyance.voyance--vision .boule__brume {
+    opacity: 0.55;
+  }
+
+  /* Le signe qui apparaît dans le verre */
+  .boule__vision {
+    position: absolute;
+    left: 50%;
+    top: 42.75%;
+    width: 38%;
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    opacity: 0;
+    scale: 0.3;
+    rotate: -30deg;
+    pointer-events: none;
+    transition:
+      opacity 1.2s var(--ease-magie),
+      scale 1.6s var(--ease-magie),
+      rotate 1.6s var(--ease-magie);
+  }
+
+  .boule__vision .symbole-signe {
+    width: 100%;
+    height: 100%;
+    stroke-width: 2.8;
+    filter: drop-shadow(0 0 5px rgba(255, 236, 200, 0.95)) drop-shadow(0 0 16px rgba(255, 160, 203, 0.7));
+  }
+
+  .voyance--vision .boule__vision {
+    opacity: 1;
+    scale: 1;
+    rotate: 0deg;
+    animation: vision-flotte 4s ease-in-out 1.6s infinite;
+  }
+
+  @keyframes vision-flotte {
+    50% {
+      translate: -50% -54%;
+    }
+  }
+
+  /* ---------- Les textes de la voyante ---------- */
+  .voyance__panneau {
+    display: grid;
+    gap: 1rem;
+    min-width: 0;
+  }
+
+  .voyance__texte {
+    text-align: center;
+    transition:
+      opacity 0.2s,
+      transform 0.2s;
+  }
+
+  @media (min-width: 56rem) {
+    .voyance__texte {
+      text-align: left;
+    }
+  }
+
+  .voyance__texte--change {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+
+  .voyance__titre {
+    margin: 0 0 0.4rem;
+    font-family: var(--font-titre);
+    font-size: clamp(1.4rem, 4.4vw, 1.95rem);
+    font-variation-settings:
+      "SOFT" 100,
+      "WONK" 1;
+    line-height: 1.18;
+    color: var(--laiton-clair);
+    text-wrap: balance;
+  }
+
+  .voyance__titre:focus {
+    outline: none;
+  }
+
+  .voyance__aide {
+    margin: 0;
+    color: var(--creme-doux);
+    font-size: clamp(1rem, 2.4vw, 1.1rem);
+    text-wrap: balance;
+  }
+
+  /* ---------- L'ami qui a envoyé le lien ---------- */
+  .ami {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    justify-self: center;
+    padding: 0.55rem 1.2rem 0.55rem 0.55rem;
+    border-radius: 999px;
+    background: rgba(255, 160, 203, 0.12);
+    box-shadow: inset 0 0 0 1px rgba(255, 160, 203, 0.45);
+    text-align: left;
+  }
+
+  @media (min-width: 56rem) {
+    .ami {
+      justify-self: start;
+    }
+  }
+
+  .ami__symbole {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 2.8rem;
+    height: 2.8rem;
+    border-radius: 50%;
+    background: radial-gradient(circle at 50% 35%, #0f4c47, #032320 70%);
+    box-shadow: inset 0 0 0 1.5px var(--laiton);
+  }
+
+  .ami__symbole .symbole-signe {
+    width: 60%;
+    height: 60%;
+  }
+
+  .ami__texte {
+    margin: 0;
+    line-height: 1.35;
+  }
+
+  .ami__texte strong {
+    color: var(--rose);
+  }
+
+  /* ---------- Les douze signes ---------- */
+  .choix {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .signes {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.55rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  @media (min-width: 34rem) {
+    .signes {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.7rem;
+    }
+  }
+
+  .signes li {
+    display: grid;
+  }
+
+  .signe {
+    display: grid;
+    justify-items: center;
+    align-content: start;
+    gap: 0.25rem;
+    width: 100%;
+    padding: 0.75rem 0.25rem 0.65rem;
+    border: 0;
+    border-radius: 1rem;
+    font: inherit;
+    color: var(--creme);
+    text-align: center;
+    cursor: pointer;
+    background:
+      radial-gradient(120% 80% at 50% 0%, rgba(255, 160, 203, 0.13), transparent 60%),
+      rgba(3, 28, 26, 0.72);
+    box-shadow: inset 0 0 0 1px rgba(216, 179, 106, 0.42);
+    transition:
+      transform 0.3s var(--ease-magie),
+      box-shadow 0.3s;
+  }
+
+  .signe:hover,
+  .signe:focus-visible {
+    transform: translateY(-3px);
+    box-shadow:
+      inset 0 0 0 1.5px var(--laiton-clair),
+      0 0 24px rgba(255, 160, 203, 0.4);
+  }
+
+  .signe:focus-visible {
+    outline: 3px solid var(--rose);
+    outline-offset: 3px;
+  }
+
+  .signe--le-mien {
+    background:
+      radial-gradient(120% 80% at 50% 0%, rgba(255, 160, 203, 0.3), transparent 65%),
+      rgba(3, 28, 26, 0.78);
+    box-shadow:
+      inset 0 0 0 2px var(--rose),
+      0 0 22px rgba(255, 160, 203, 0.35);
+  }
+
+  .signe__medaille {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 3.2rem;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(circle at 50% 32%, #11554f, #032320 72%);
+    box-shadow:
+      inset 0 0 0 1.5px #d8b36a,
+      inset 0 0 0 4px rgba(3, 28, 26, 0.9),
+      inset 0 0 0 5px rgba(216, 179, 106, 0.45),
+      0 6px 14px rgba(0, 0, 0, 0.45);
+  }
+
+  .signe__medaille .symbole-signe {
+    width: 60%;
+    height: 60%;
+  }
+
+  .signe__nom {
+    font-family: var(--font-titre);
+    font-weight: 600;
+    font-size: clamp(0.95rem, 3.4vw, 1.05rem);
+    line-height: 1.15;
+    color: var(--laiton-clair);
+  }
+
+  .signe__dates {
+    font-size: 0.74rem;
+    line-height: 1.25;
+    color: var(--creme-doux);
+  }
+
+  /* ---------- « Je ne connais pas mon signe » ---------- */
+  .anniversaire {
+    justify-self: center;
+    width: 100%;
+    text-align: center;
+  }
+
+  @media (min-width: 56rem) {
+    .anniversaire {
+      justify-self: start;
+      text-align: left;
+    }
+  }
+
+  .anniversaire summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-height: 2.75rem;
+    padding: 0 0.5rem;
+    font-weight: 600;
+    color: var(--laiton-clair);
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .anniversaire summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .anniversaire summary::before {
+    content: "✦";
+    content: "✦" / "";
+    font-size: 0.8em;
+    color: var(--rose);
+    transition: transform 0.3s var(--ease-magie);
+  }
+
+  .anniversaire[open] summary::before {
+    transform: rotate(45deg);
+  }
+
+  .anniversaire summary:hover {
+    color: var(--creme);
+  }
+
+  .anniversaire summary:focus-visible {
+    outline: 3px solid var(--rose);
+    outline-offset: 3px;
+    border-radius: 0.3rem;
+  }
+
+  .anniversaire__formulaire {
+    display: grid;
+    gap: 0.75rem;
+    margin-top: 0.5rem;
+    padding: 1rem;
+    border-radius: 1rem;
+    background: rgba(2, 22, 20, 0.6);
+    box-shadow: inset 0 0 0 1px rgba(216, 179, 106, 0.35);
+    text-align: left;
+  }
+
+  .anniversaire__aide {
+    margin: 0;
+    font-size: 0.95rem;
+    color: var(--creme-doux);
+  }
+
+  .anniversaire__champs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 0.75rem;
+  }
+
+  .anniversaire__champ {
+    display: grid;
+    gap: 0.3rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--laiton-clair);
+  }
+
+  .anniversaire__champ select {
+    min-width: 5.5rem;
+    min-height: 2.75rem;
+    padding: 0 0.7rem;
+    border: 0;
+    border-radius: 0.7rem;
+    font: 500 1rem var(--font-texte);
+    color: var(--creme);
+    background: #042a27;
+    box-shadow: inset 0 0 0 1.5px rgba(216, 179, 106, 0.6);
+    color-scheme: dark;
+  }
+
+  .anniversaire__champ select:focus-visible {
+    outline: 3px solid var(--rose);
+    outline-offset: 2px;
+  }
+
+  .anniversaire__erreur {
+    margin: 0;
+    color: var(--rose-pale);
+  }
+
+  .anniversaire__erreur:empty {
+    display: none;
+  }
+
+  /* ---------- L'horoscope : la carte du résultat ---------- */
+  .horoscope {
+    display: grid;
+    gap: 1.1rem;
+    animation: horoscope-entre 0.8s var(--ease-magie) both;
+  }
+
+  @keyframes horoscope-entre {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+  }
+
+  .horoscope__sur,
+  .horoscope__etiquette {
+    margin: 0;
+    font: 700 0.76rem/1.25 var(--font-texte);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--rose);
+  }
+
+  .horoscope__sur {
+    text-align: center;
+  }
+
+  .horoscope__carte {
+    display: grid;
+    justify-items: center;
+    --carte-l: min(100%, 21rem);
+  }
+
+  /* La lecture complète, sous la carte : des filets, comme une page imprimée */
+  .lecture {
+    margin: 0.5rem 0 0;
+    border-top: 1px solid rgba(216, 179, 106, 0.4);
+  }
+
+  .lecture__ligne {
+    display: grid;
+    /* (« RENCONTRES » en capitales espacées fait 99 px : à 5,4 rem, il
+       débordait sur sa phrase) */
+    grid-template-columns: 6.6rem minmax(0, 1fr);
+    gap: 0.15rem 1rem;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid rgba(216, 179, 106, 0.4);
+  }
+
+  .lecture dt {
+    font: 700 0.76rem/1.9 var(--font-texte);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--laiton-clair);
+  }
+
+  .lecture dd {
+    margin: 0;
+    line-height: 1.45;
+    color: var(--creme);
+  }
+
+  @media (max-width: 23rem) {
+    .lecture__ligne {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .talismans {
+    display: grid;
+    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+    gap: 1rem;
+    margin: 0;
+    padding-bottom: 0.9rem;
+    border-bottom: 1px solid rgba(216, 179, 106, 0.4);
+  }
+
+  .talisman {
+    display: grid;
+    align-content: start;
+    gap: 0.35rem;
+  }
+
+  .talisman dd {
+    margin: 0;
+    font-family: var(--font-titre);
+    font-size: 1.08rem;
+    line-height: 1.3;
+    color: var(--creme);
+  }
+
+  .talisman--nombre {
+    justify-items: end;
+    text-align: right;
+  }
+
+  .talisman--nombre dd {
+    font-size: 2.2rem;
+    font-weight: 600;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    color: var(--laiton-clair);
+  }
+
+  .avenir {
+    display: grid;
+    gap: 0.4rem;
+  }
+
+  .avenir .horoscope__etiquette {
+    color: var(--laiton-clair);
+  }
+
+  .avenir__texte {
+    margin: 0;
+    font-family: var(--font-titre);
+    font-style: italic;
+    font-size: clamp(1.04rem, 2.6vw, 1.16rem);
+    line-height: 1.45;
+    color: var(--creme);
+  }
+
+  .compte {
+    justify-self: center;
+    margin: 0;
+    padding: 0.5rem 1.2rem;
+    border: 1.5px solid var(--rose);
+    border-radius: 0.3rem;
+    font: 700 1rem/1.2 var(--font-texte);
+    letter-spacing: 0.04em;
+    text-align: center;
+    color: var(--rose);
+  }
+
+  .horoscope__demain {
+    margin: 0;
+    text-align: center;
+    font-family: var(--font-titre);
+    font-style: italic;
+    color: var(--creme-doux);
+  }
+
+  /* ---------- Les boutons ---------- */
+  .voyance__fin {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem;
+  }
+
+  .lien-rejouer {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 2.75rem;
+    padding: 0 0.6rem;
+    border: 0;
+    background: none;
+    font: 600 1rem var(--font-texte);
+    color: var(--laiton-clair);
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+    cursor: pointer;
+  }
+
+  .lien-rejouer:hover {
+    color: var(--creme);
+  }
+
+  .lien-rejouer:focus-visible {
+    outline: 3px solid var(--rose);
+    outline-offset: 3px;
+    border-radius: 0.3rem;
+  }
+
+  .voyance__statut {
+    margin: 0;
+    text-align: center;
+    font-size: 0.95rem;
+    color: var(--laiton-clair);
+  }
+
+  .voyance__statut:empty {
+    display: none;
+  }
+
+  .voyance__panneau .decouverte__carte {
+    margin-top: 0;
+  }
+
+  .voyance__sans-js {
+    margin: 0;
+    text-align: center;
+    color: var(--laiton-clair);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .voyance__texte,
+    .boule-svg,
+    .voyance__touchez,
+    .boule__vision,
+    .signe,
+    .anniversaire summary::before {
+      transition: none;
+    }
+
+    .voyance--a-toucher .boule__anneau,
+    .voyance--vision .boule__vision,
+    .horoscope {
+      animation: none;
+    }
+
+    .voyance--a-toucher .boule__anneau {
+      box-shadow: 0 0 0 4px rgba(255, 160, 203, 0.6);
+    }
+
+    .signe:hover,
+    .signe:focus-visible {
+      transform: none;
+    }
+  }
+</style>

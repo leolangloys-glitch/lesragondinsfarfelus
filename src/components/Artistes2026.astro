@@ -3,7 +3,8 @@
 // 1re édition, qui renvoie vers la page Édition 2026. Les noms viennent de
 // l'administration (« Souvenirs 2026 > La musique en 2026 »).
 import souvenirs from "../data/souvenirs.json";
-import { srcsetPhoto, vignette } from "../lib/medias";
+import NomMagicien from "./NomMagicien.astro";
+import Photo from "./Photo.astro";
 
 const musique = souvenirs.musique2026 ?? { parrain: "", artistes: [] };
 const quelquesNoms = [musique.coupDeCoeur?.nom, ...(musique.artistes ?? [])].filter(Boolean).slice(0, 3);
@@ -17,11 +18,10 @@ const une =
 <div class="artistes-2026">
   {
     une && (
-      <img
+      <Photo
         class="artistes-2026__photo"
-        src={vignette(une.image, 960)}
-        srcset={srcsetPhoto(une.image)}
-        sizes="(max-width: 40rem) 92vw, 420px"
+        src={une.image}
+        sizes="(max-width: 40rem) 92vw, (max-width: 64rem) 45vw, 600px"
         alt={une.legende || "Un concert de l'édition 2026"}
         width="1600"
         height="1067"
@@ -45,51 +45,56 @@ const une =
         )
       }
       &#32;Et de la magie partout&nbsp;: du close-up pendant les deux jours, au milieu du public, et
-      un spectacle sur scène par <strong>Antonio</strong> et <strong>Mao la magicienne</strong>.
+      un spectacle sur scène par <strong><NomMagicien qui="antonio" /></strong> et <strong
+        ><NomMagicien qui="mao" /></strong
+      >.
     </p>
-    <a class="bouton bouton--rose" href="/edition-2026/#musique">Revivre l'édition 2026</a>
+    <a class="bouton bouton--contour" href="/edition-2026/#musique">Revivre l'édition 2026</a>
   </div>
 </div>
 
 <style>
+  /* Maquette « nuit de festival » v2 : la photo, le texte à côté */
   .artistes-2026 {
     display: grid;
-    gap: 1.25rem 2rem;
+    gap: 1.5rem 3rem;
     align-items: center;
-    margin-bottom: clamp(1.75rem, 4vw, 2.5rem);
-    padding: clamp(1rem, 3vw, 1.5rem);
-    border-radius: var(--rayon);
-    border: 1.5px solid rgba(243, 226, 176, 0.4);
-    background: radial-gradient(ellipse at 20% 20%, rgba(255, 160, 203, 0.16), rgba(5, 40, 40, 0.6));
+    margin-bottom: clamp(2rem, 5vw, 3rem);
+    padding-top: clamp(2rem, 5vw, 3rem);
+    border-top: 1px solid var(--trait-fort);
   }
 
   @media (min-width: 46rem) {
     .artistes-2026 {
-      grid-template-columns: minmax(0, 26rem) 1fr;
+      grid-template-columns: minmax(0, 1.1fr) 1fr;
     }
   }
 
   .artistes-2026__photo {
     display: block;
+    border-radius: var(--rayon-carte);
     width: 100%;
     height: auto;
     aspect-ratio: 3 / 2;
     object-fit: cover;
-    border-radius: 999px 999px var(--rayon) var(--rayon);
-    border: 2px solid var(--or);
+    /* sur une photo de concert, les musiciens sont en bas (le toit de la
+       scène, noir, en haut) */
+    object-position: 50% 72%;
   }
 
   .artistes-2026__texte h3 {
-    margin: 0.35rem 0 0.6rem;
-    font-size: clamp(1.3rem, 4vw, 1.6rem);
+    margin: 0 0 0.75rem;
+    font-size: clamp(1.6rem, 3.4vw, 2.25rem);
+    line-height: 1.1;
   }
 
   .artistes-2026__texte p {
-    margin: 0 0 1.1rem;
+    margin: 0 0 1.5rem;
     color: var(--creme-doux);
   }
 
   .artistes-2026__texte strong {
     color: var(--creme);
+    font-weight: 600;
   }
 </style>

@@ -54,6 +54,7 @@ const { questions } = Astro.props;
 
   summary::after {
     content: "+";
+    content: "+" / "";
     flex: none;
     display: grid;
     place-items: center;
@@ -73,7 +74,48 @@ const { questions } = Astro.props;
 
   details p {
     margin: 0;
+    /* une réponse se lit d'un œil : environ 75 signes par ligne au plus */
+    max-width: calc(52ch + 3rem);
     padding: 0 1.5rem 1.35rem;
     color: var(--creme-doux);
+  }
+
+  /* Maquette « nuit de festival » (pas dans le cabinet, qui garde son style) :
+     une liste à traits fins, sans boîtes */
+  :global(.site-festival) .faq {
+    gap: 0;
+    border-top: 1px solid var(--trait-fort);
+  }
+
+  :global(.site-festival) details {
+    border: 0;
+    border-bottom: 1px solid var(--trait);
+    border-radius: 0;
+    background: none;
+  }
+
+  :global(.site-festival) summary {
+    padding: 1.35rem 0;
+    font-size: clamp(1.05rem, 2vw, 1.2rem);
+    font-weight: 500;
+    transition: color 0.2s ease;
+  }
+
+  :global(.site-festival) summary:hover {
+    color: var(--rose);
+  }
+
+  :global(.site-festival) summary::after {
+    width: 1.75rem;
+    height: 1.75rem;
+    border: 0;
+    border-radius: 0;
+    color: var(--rose);
+    font-size: 1.6rem;
+    font-weight: 300;
+  }
+
+  :global(.site-festival) details p {
+    padding: 0 3rem 1.5rem 0;
   }
 </style>

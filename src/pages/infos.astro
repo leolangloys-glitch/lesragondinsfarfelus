@@ -1,10 +1,11 @@
 ---
+import AjouterAgenda from "../components/AjouterAgenda.astro";
 import Base from "../layouts/Base.astro";
 import EnTetePage from "../components/EnTetePage.astro";
 import Faq, { type Question } from "../components/Faq.astro";
-import { faqSchema, festival } from "../data/site";
+import { faqSchema, festival, liensExternes } from "../data/site";
 
-const adresse = `${festival.lieu.nom}, ${festival.lieu.codePostal} ${festival.lieu.commune}`;
+const adresse = `${festival.lieu.nom}, ${festival.lieu.rue}, ${festival.lieu.codePostal} ${festival.lieu.commune}`;
 const lienCarte = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(adresse)}`;
 
 const questions: Question[] = [
@@ -22,7 +23,7 @@ const questions: Question[] = [
   },
   {
     q: "Peut-on camper sur place ?",
-    r: "Oui, un camping ouvre le vendredi après-midi au cœur du domaine. Il est accessible avec tous les pass, que vous veniez 1, 2 ou 3 jours. Les tarifs et services seront annoncés avec la billetterie.",
+    r: "Oui, et le camping est gratuit. Il ouvre le vendredi après-midi au cœur du domaine et il est accessible avec tous les pass, que vous veniez 1, 2 ou 3 jours : avec ou sans camping, c'est vous qui choisissez. Ses horaires et services seront annoncés avec la billetterie.",
   },
   {
     q: "Les chiens sont-ils acceptés ?",
@@ -35,6 +36,10 @@ const questions: Question[] = [
   {
     q: "Des photos seront-elles prises pendant le festival ?",
     r: 'Oui, pour garder le souvenir de la fête et la faire connaître. Vous ne souhaitez pas être photographié ? Dites-le simplement à nos photographes. Une photo de vous est publiée et vous préférez qu\'elle soit retirée ou floutée ? <a href="/confidentialite/">Écrivez-nous</a>, c\'est fait rapidement. Les enfants ne sont jamais montrés de façon reconnaissable sans l\'accord de leurs parents.',
+  },
+  {
+    q: "Le site fonctionne-t-il sans réseau sur place ?",
+    r: "En bonne partie, oui. Le réseau peut être faible en pleine campagne&nbsp;: une fois ouvertes sur votre téléphone, les Infos pratiques, la page Venir au festival et la Programmation restent consultables sans connexion, comme les autres pages déjà visitées. Pensez à les ouvrir avant de partir. (La billetterie et la recharge cashless en ligne, elles, ont besoin du réseau.)",
   },
   {
     q: "Comment devenir bénévole ?",
@@ -55,8 +60,11 @@ const questions: Question[] = [
     surtitre="Infos pratiques du festival"
     titre="Tout pour préparer votre voyage"
     intro="Comment venir, où dormir, que prévoir : voici tout ce qu'il faut savoir avant de franchir le portail."
+    photo="/medias/souvenirs/2026-manoir-projections.webp"
+    cadrage="50% 40%"
   >
     <nav class="sommaire" aria-label="Sur cette page">
+      <div class="sommaire__liste">
       <a href="#dates">Dates</a>
       <a href="#venir">Venir</a>
       <a href="#camping">Camping</a>
@@ -64,6 +72,7 @@ const questions: Question[] = [
       <a href="#sur-place">Sur place</a>
       <a href="#faq">FAQ</a>
       <a href="#contact">Contact</a>
+      </div>
     </nav>
   </EnTetePage>
 
@@ -71,25 +80,30 @@ const questions: Question[] = [
     <div class="contenu">
       <div class="titre-section">
         <span class="surtitre">Dates et horaires</span>
-        <h2 id="titre-dates">Le 28, 29 et 30 mai 2027</h2>
+        <h2 id="titre-dates">Les 28, 29 et 30 mai 2027</h2>
+        <AjouterAgenda ou="infos" />
       </div>
-      <div class="grille">
+      <div class="grille grille--filets">
         <article class="carte">
           <h3>Vendredi 28 mai</h3>
-          <p class="texte-doux">Ouverture du camping l'après-midi, concerts en soirée, DJ sets tard dans la nuit.</p>
-          <p><em class="a-completer">Horaires à venir</em></p>
+          <p class="texte-doux">
+            Ouverture du camping l'après-midi, premiers concerts et tours de magie en fin
+            d'après-midi, puis DJ sets tard dans la nuit.
+          </p>
         </article>
         <article class="carte">
           <h3>Samedi 29 mai</h3>
           <p class="texte-doux">Concerts et magie toute la journée, grande soirée têtes d'affiche.</p>
-          <p><em class="a-completer">Horaires à venir</em></p>
         </article>
         <article class="carte">
           <h3>Dimanche 30 mai</h3>
-          <p class="texte-doux">Journée des familles : artistes jeune public, magie, jeux et animations.</p>
-          <p><em class="a-completer">Horaires à venir</em></p>
+          <p class="texte-doux">
+            Journée des familles&nbsp;: de la musique, et des spectacles de magie sur scène pour les
+            enfants.
+          </p>
         </article>
       </div>
+      <p class="note-grille"><em class="a-completer">Horaires dévoilés avec la programmation</em></p>
     </div>
   </section>
 
@@ -97,20 +111,20 @@ const questions: Question[] = [
     <div class="contenu">
       <div class="titre-section">
         <span class="surtitre">Comment venir</span>
-        <h2 id="titre-venir">Le chemin jusqu'au portail</h2>
+        <h2 id="titre-venir">Venir au domaine</h2>
         <p class="intro">
           <strong>{festival.lieu.nom}</strong><br />
           {festival.lieu.codePostal} {festival.lieu.commune} ({festival.lieu.departement})
         </p>
       </div>
-      <div class="grille">
+      <div class="grille grille--filets">
         <article class="carte">
           <h3>En voiture</h3>
           <p class="texte-doux">
             Environ 1&nbsp;h&nbsp;30 depuis Paris, 1&nbsp;h&nbsp;15 depuis Orléans, 25&nbsp;minutes depuis
             Montargis ou Gien. Parking à proximité du festival.
           </p>
-          <p><em class="a-completer">Plan du parking à préciser</em></p>
+          <p><em class="a-completer">Plan d'accès et du parking publié avant le festival</em></p>
         </article>
         <article class="carte">
           <h3>En train</h3>
@@ -118,7 +132,7 @@ const questions: Question[] = [
             Gares de Montargis, Nogent-sur-Vernisson et Gien, desservies depuis Paris-Bercy (environ
             1&nbsp;h jusqu'à Montargis).
           </p>
-          <p><em class="a-completer">Navettes à confirmer</em></p>
+          <p><em class="a-completer">Navettes depuis les gares&nbsp;: à l'étude</em></p>
         </article>
         <article class="carte">
           <h3>En covoiturage</h3>
@@ -129,7 +143,7 @@ const questions: Question[] = [
         </article>
       </div>
       <div class="boutons">
-        <a class="bouton bouton--rose" href="/venir/">Tous les itinéraires</a>
+        <a class="bouton bouton--contour" href="/venir/">Tous les itinéraires</a>
         <a class="bouton bouton--contour" href={lienCarte} rel="noopener">Ouvrir la carte</a>
       </div>
     </div>
@@ -141,23 +155,23 @@ const questions: Question[] = [
         <span class="surtitre">Camping</span>
         <h2 id="titre-camping">Dormir au cœur du monde</h2>
         <p class="intro">
-          Le camping ouvre le vendredi après-midi. Plantez votre tente à deux pas des scènes et
-          réveillez-vous dans le monde des Ragondins.
+          Le camping est gratuit, avec tous les pass. Il ouvre le vendredi après-midi&nbsp;: plantez
+          votre tente à deux pas des scènes et réveillez-vous dans le monde des Ragondins.
         </p>
-        <p><em class="a-completer">Tarifs, horaires et services à venir</em></p>
+        <p><em class="a-completer">Horaires et services du camping&nbsp;: dévoilés avec la billetterie</em></p>
         <p>
-          Plutôt un lit&nbsp;? Hôtels, gîtes et idées de visites autour du domaine&nbsp;:&#32;
-          <a href="/week-end-loiret/">le week-end dans le Loiret</a>.
+          Plutôt un lit&nbsp;? Hôtels, gîtes et idées de visites autour du domaine&nbsp;: le{" "}
+          <a href="/week-end-loiret/">week-end dans le Loiret</a>.
         </p>
-        <a class="bouton bouton--contour" href="/billetterie/">Réserver le camping</a>
+        <a class="bouton bouton--rose" href="/billetterie/">{liensExternes.billetterie ? "Réserver mon pass" : "Voir les pass"}</a>
       </div>
-      <div class="carte">
+      <div class="carte carte--filet">
         <h3>Dans votre sac</h3>
         <ul class="liste">
           <li>Tente, duvet et tapis de sol</li>
           <li>Lampe frontale</li>
           <li>Gourde réutilisable</li>
-          <li>Vêtements chauds pour la nuit et K-way</li>
+          <li>Vêtements chauds pour la nuit et coupe-vent</li>
           <li>Crème solaire et casquette</li>
           <li>Bouchons d'oreilles (on ne sait jamais)</li>
         </ul>
@@ -169,7 +183,7 @@ const questions: Question[] = [
     <div class="contenu deux-colonnes">
       <div>
         <span class="surtitre">Accessibilité</span>
-        <h2 id="titre-accessibilite">Un monde ouvert à toutes et tous</h2>
+        <h2 id="titre-accessibilite">Un monde ouvert à <span class="accent">toutes et tous</span></h2>
         <p class="intro">
           Nous tenons à ce que chacun puisse profiter de la fête.
         </p>
@@ -177,7 +191,9 @@ const questions: Question[] = [
       <ul class="liste">
         <li>Entrée gratuite pour les personnes en situation de handicap.</li>
         <li>Chiens d'assistance et chiens guides bienvenus.</li>
-        <li>Stationnement réservé, cheminements et sanitaires adaptés&nbsp;: <em class="a-completer">à préciser</em></li>
+        <li>
+          Stationnement réservé, cheminements et sanitaires adaptés&nbsp;: <em class="a-completer">détails publiés avant le festival</em>
+        </li>
         <li>
           Un besoin particulier&nbsp;? Écrivez-nous avant votre venue, nous ferons notre possible
           pour vous accueillir au mieux.
@@ -192,8 +208,8 @@ const questions: Question[] = [
         <span class="surtitre">Sur place</span>
         <h2 id="titre-sur-place">Ce qui vous attend dans le domaine</h2>
       </div>
-      <div class="grille">
-        <article class="carte"><h3>Bars et restauration</h3><p class="texte-doux">De quoi se régaler et trinquer tout au long du festival.</p></article>
+      <div class="grille grille--filets">
+        <article class="carte"><h3>Bars et restauration</h3><p class="texte-doux">De quoi se régaler et se rafraîchir tout au long du festival.</p></article>
         <article class="carte"><h3>Paiement cashless</h3><p class="texte-doux">On paie avec son bracelet. <a href="/cashless/">Comment ça marche</a></p></article>
         <article class="carte"><h3>Point info</h3><p class="texte-doux">Une question, un objet perdu&nbsp;? L'équipe vous accueille à l'entrée.</p></article>
         <article class="carte"><h3>Poste de secours</h3><p class="texte-doux">Une équipe de secouristes est présente pendant tout le festival.</p></article>
@@ -219,35 +235,89 @@ const questions: Question[] = [
         <p class="intro">Une question qui n'a pas trouvé sa réponse&nbsp;? L'équipe des Ragondins vous répond.</p>
       </div>
       <dl class="contacts">
-        <div class="carte"><dt>Questions générales</dt><dd><a href="mailto:contact@domainedebriquemault.com">contact@domainedebriquemault.com</a></dd></div>
-        <div class="carte"><dt>Bénévolat</dt><dd><a href="/benevoles/">Page bénévoles</a></dd></div>
-        <div class="carte"><dt>Partenariats</dt><dd><a href="/partenaires/">Page partenaires</a></dd></div>
-        <div class="carte"><dt>Presse</dt><dd><a href="/presse/">Espace presse</a></dd></div>
+        <div class="contacts__ligne"><dt>Questions générales</dt><dd><a href="mailto:contact@domainedebriquemault.com">contact@<wbr />domainedebriquemault.com</a></dd></div>
+        <div class="contacts__ligne"><dt>Bénévolat</dt><dd><a href="/benevoles/">Devenir bénévole</a></dd></div>
+        <div class="contacts__ligne"><dt>Partenariats</dt><dd><a href="/partenaires/">Devenir partenaire</a></dd></div>
+        <div class="contacts__ligne"><dt>Presse</dt><dd><a href="/presse/">L'espace presse</a></dd></div>
       </dl>
     </div>
   </section>
 </Base>
 
 <style>
+  /* Sommaire : une ligne de liens en petites capitales, séparés par des
+     losanges dorés (plus de pilules sur trois rangées) */
+  /* Sommaire : des liens séparés par un losange doré. Le losange est posé
+     avant chaque lien ; celui du premier lien de chaque ligne tombe hors du
+     cadre, qui le coupe : jamais de losange seul au bout d'une ligne. */
   .sommaire {
+    margin: 1.75rem -0.25rem 0;
+    padding: 0.25rem;
+    overflow: hidden;
+  }
+
+  .sommaire__liste {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.5rem;
-    margin-top: 2rem;
+    margin-left: -2.2rem;
+  }
+
+  /* Sur téléphone : un petit sommaire en deux colonnes, chaque lien précédé
+     de son losange (tout est visible, rien n'est coupé ni seul sur une ligne) */
+  @media (max-width: 39.99rem) {
+    .sommaire__liste {
+      display: grid;
+      grid-template-columns: repeat(2, max-content);
+      column-gap: 2.5rem;
+      margin-left: 0;
+    }
+
+    .sommaire .sommaire__liste a {
+      margin-left: 1.15rem;
+      min-height: 2.5rem;
+    }
+
+    .sommaire .sommaire__liste a::before {
+      left: -1.15rem;
+    }
   }
 
   .sommaire a {
-    padding: 0.45rem 1rem;
-    border-radius: 999px;
-    border: 1.5px solid rgba(243, 226, 176, 0.6);
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    margin-left: 2.2rem;
     color: var(--creme);
     text-decoration: none;
-    font-weight: 500;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    transition: color 0.2s ease;
+  }
+
+  .sommaire a::before {
+    content: "";
+    position: absolute;
+    left: -1.25rem;
+    top: 50%;
+    width: 0.3rem;
+    height: 0.3rem;
+    background: var(--or);
+    transform: translateY(-50%) rotate(45deg);
+    opacity: 0.7;
   }
 
   .sommaire a:hover {
-    background: var(--creme);
-    color: var(--vert);
+    color: var(--rose);
+  }
+
+  @media (forced-colors: active) {
+    .sommaire a::before {
+      forced-color-adjust: none;
+      background: CanvasText;
+    }
   }
 
   .deux-colonnes {
@@ -261,20 +331,121 @@ const questions: Question[] = [
     margin-top: 0.5rem;
   }
 
+  /* Les contacts : une liste à filets, intitulé à gauche, lien à droite
+     (toute la ligne est cliquable) */
   .contacts {
     margin: 0;
+    border-top: 1px solid var(--trait);
+  }
+
+  .contacts__ligne {
+    position: relative;
     display: grid;
-    gap: 1.25rem;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.35rem;
+    padding: 1.15rem 2.25rem 1.15rem 0;
+    border-bottom: 1px solid var(--trait);
+  }
+
+  @media (min-width: 40rem) {
+    .contacts__ligne {
+      grid-template-columns: 13rem minmax(0, 1fr);
+      align-items: baseline;
+      gap: 1.5rem;
+    }
   }
 
   .contacts dt {
+    color: var(--creme-doux);
+    font-size: 0.75rem;
     font-weight: 600;
-    color: var(--rose);
-    margin-bottom: 0.4rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
   }
 
   .contacts dd {
     margin: 0;
+  }
+
+  .contacts a {
+    color: var(--creme);
+    font-family: var(--font-titre);
+    font-size: clamp(1.2rem, 4.6vw, 1.5rem);
+    font-weight: 600;
+    line-height: 1.3;
+    text-decoration: none;
+    overflow-wrap: normal;
+    transition: color 0.2s ease;
+  }
+
+  /* sur téléphone, l'adresse e-mail en écriture du texte : elle tient sur
+     une ligne et se lit comme une adresse (sur ordinateur, même style que
+     les autres contacts) */
+  @media (max-width: 39.99rem) {
+    .contacts a[href^="mailto:"] {
+      font-family: var(--font-texte);
+      font-size: clamp(1rem, 4vw, 1.15rem);
+      font-weight: 400;
+      letter-spacing: 0.01em;
+    }
+  }
+
+  .contacts a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+
+  .contacts__ligne::after {
+    content: "›";
+    content: "›" / "";
+    position: absolute;
+    right: 0.25rem;
+    top: 50%;
+    translate: 0 -50%;
+    color: var(--or);
+    font-size: 1.5rem;
+    transition: translate 0.2s ease;
+  }
+
+  .contacts__ligne:hover a {
+    color: var(--rose);
+  }
+
+  .contacts__ligne:hover::after {
+    translate: 0.25rem -50%;
+  }
+
+  .contacts__ligne:has(a:focus-visible) {
+    outline: 3px solid var(--rose);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  .contacts a:focus-visible {
+    outline: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .contacts__ligne::after,
+    .contacts a {
+      transition: none;
+    }
+  }
+
+  @media (prefers-contrast: more) {
+    .contacts a {
+      text-decoration: underline;
+    }
+  }
+
+  .note-grille {
+    margin: 1.25rem 0 0;
+  }
+
+  @media (forced-colors: active) {
+    .contacts__ligne:has(a:focus-visible) {
+      outline-color: Highlight;
+    }
   }
 </style>

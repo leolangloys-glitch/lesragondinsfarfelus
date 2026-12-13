@@ -101,7 +101,7 @@ const questions: Question[] = [
   },
   {
     q: "Où dormir près du Domaine de Briquemault ?",
-    r: 'Le plus simple : le camping du festival, ouvert dès le vendredi après-midi et accessible avec tous les pass. Le domaine propose aussi des chambres d\'hôtes. Autour, hôtels, gîtes et chambres d\'hôtes se trouvent à Montargis, Gien, Briare et dans les villages voisins : les offices de tourisme en tiennent la liste. Réservez tôt.',
+    r: 'Le plus simple : le camping du festival, gratuit, ouvert dès le vendredi après-midi et accessible avec tous les pass. Le domaine propose aussi des chambres d\'hôtes. Autour, hôtels, gîtes et chambres d\'hôtes se trouvent à Montargis, Gien, Briare et dans les villages voisins : les offices de tourisme en tiennent la liste. Réservez tôt.',
   },
   {
     q: "Que faire avec des enfants autour du festival ?",
@@ -134,7 +134,7 @@ const lieuxSchema = {
 ---
 
 <Base
-  titre="Week-end dans le Loiret : que voir, où dormir"
+  titre="Week-end Loiret : que voir, où dormir"
   nomCourt="Le week-end dans le Loiret"
   image="/partage/week-end-loiret.jpg"
   description="Prolongez le festival : Montargis, Gien, le pont-canal de Briare, Guédelon, l'arboretum des Barres… Que voir et où dormir autour du Domaine de Briquemault."
@@ -146,7 +146,7 @@ const lieuxSchema = {
     intro={`Le festival se tient au ${festival.lieu.nom}, à ${festival.lieu.commune}, entre Montargis et Gien. Canaux, châteaux, bords de Loire et forêts : de quoi faire de ces trois jours un vrai week-end.`}
   >
     <div class="boutons">
-      <a class="bouton bouton--rose" href="#a-voir">Que voir</a>
+      <a class="bouton bouton--contour" href="#a-voir">Que voir</a>
       <a class="bouton bouton--contour" href="#dormir">Où dormir</a>
     </div>
   </EnTetePage>
@@ -168,7 +168,7 @@ const lieuxSchema = {
               <span class="lieux-autour__temps">{l.temps}</span>
               <h3>{l.nom}</h3>
               <p class="lieux-autour__ou">
-                {l.ou}
+                <span>{l.ou}</span>
                 {l.famille && <span class="lieux-autour__famille">En famille</span>}
               </p>
               <p class="texte-doux">{l.texte}</p>
@@ -192,12 +192,12 @@ const lieuxSchema = {
         <span class="surtitre">Où dormir</span>
         <h2 id="titre-dormir">Au cœur de la fête ou au calme</h2>
       </div>
-      <div class="grille">
+      <div class="grille grille--filets">
         <article class="carte">
           <h3>Le camping du festival</h3>
           <p class="texte-doux">
-            Au plus près de la musique et de la magie&nbsp;: le camping ouvre le vendredi après-midi
-            et il est accessible avec tous les pass, que vous veniez 1, 2 ou 3 jours.
+            Au plus près de la musique et de la magie&nbsp;: le camping est gratuit, il ouvre le
+            vendredi après-midi et il est accessible avec tous les pass, que vous veniez 1, 2 ou 3 jours.
           </p>
           <p><a class="lien-carte" href="/infos/#camping">Tout savoir sur le camping</a></p>
         </article>
@@ -215,13 +215,19 @@ const lieuxSchema = {
             À Montargis, Gien, Briare et dans les villages alentour. Les offices de tourisme en
             tiennent la liste&nbsp;: réservez tôt, les places partent vite autour du festival.
           </p>
-          <ul class="liens-offices">
-            <li><a href="https://www.tourisme-montargis.fr/" rel="noopener">Office de tourisme de Montargis</a></li>
-            <li><a href="https://www.gien-tourisme.fr/" rel="noopener">Office de tourisme de Gien</a></li>
-            <li><a href="https://www.terresdeloireetcanaux.com/" rel="noopener">Office de tourisme de Briare</a></li>
-            <li><a href="https://www.tourismeloiret.com/fr" rel="noopener">Tourisme Loiret</a></li>
-          </ul>
+          <p><a class="lien-carte" href="#offices">Les offices de tourisme</a></p>
         </article>
+      </div>
+      <!-- Les offices sous les trois cartes, sur une ligne (avant : dans la
+           troisième carte, qui devenait deux fois plus haute que les autres) -->
+      <div class="offices" id="offices">
+        <h3 class="offices__titre">Les offices de tourisme</h3>
+        <ul class="offices__liste">
+          <li><a href="https://www.tourisme-montargis.fr/" rel="noopener"><span class="sr-only">Office de tourisme de </span>Montargis</a></li>
+          <li><a href="https://www.gien-tourisme.fr/" rel="noopener"><span class="sr-only">Office de tourisme de </span>Gien</a></li>
+          <li><a href="https://www.terresdeloireetcanaux.com/" rel="noopener"><span class="sr-only">Office de tourisme de </span>Briare</a></li>
+          <li><a href="https://www.tourismeloiret.com/fr" rel="noopener">Tourisme Loiret</a></li>
+        </ul>
       </div>
     </div>
   </section>
@@ -230,9 +236,9 @@ const lieuxSchema = {
     <div class="contenu">
       <div class="titre-section">
         <span class="surtitre">Idées de week-end</span>
-        <h2 id="titre-idees">Trois jours de festival, et un peu plus</h2>
+        <h2 id="titre-idees">Trois jours de festival, et un peu <span class="accent">plus</span></h2>
       </div>
-      <div class="grille">
+      <div class="grille grille--filets">
         {
           idees.map((i) => (
             <article class="carte">
@@ -261,33 +267,69 @@ const lieuxSchema = {
 </Base>
 
 <style>
+  /* Huit lieux en colonnes à filets (rien ne s'y clique en entier : plus de
+     cadre) : 1, 2 puis 4 colonnes, jamais une rangée incomplète */
   .lieux-autour {
     list-style: none;
     margin: 0;
     padding: 0;
     display: grid;
-    gap: 1rem;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+    gap: 2.5rem clamp(1.5rem, 3vw, 2.75rem);
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  @media (min-width: 40rem) {
+    .lieux-autour {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 80rem) {
+    .lieux-autour {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  .lieux-autour > .carte {
+    padding: 1.35rem 0 0;
+    border: 0;
+    border-top: 1px solid var(--trait-fort);
+    border-radius: 0;
+    background: linear-gradient(var(--or), var(--or)) 0 0 / 2.5rem 1px no-repeat border-box;
+    box-shadow: none;
+  }
+
+  .lieux-autour > .carte:hover {
+    border-color: var(--trait-fort);
+    box-shadow: none;
+  }
+
+  .lieux-autour > .carte::after {
+    display: none;
   }
 
   .lieux-autour h3 {
     margin: 0.25rem 0 0.2rem;
   }
 
+  /* le temps de trajet, l'information clé de chaque carte : en grand, en or,
+     comme les chiffres du Domaine */
   .lieux-autour__temps {
     font-family: var(--font-titre);
-    font-size: 1.3rem;
-    background: linear-gradient(180deg, var(--or-clair), var(--or-fonce));
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
+    font-size: 1.35rem;
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: normal;
+    color: var(--or-clair);
   }
 
+  /* le lieu, puis « En famille » toujours en dessous, en petit texte doré
+     (plus de pilule) */
   .lieux-autour__ou {
     display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.5rem;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.2rem;
     margin: 0 0 0.6rem;
     font-size: 0.9rem;
     color: var(--rose);
@@ -295,12 +337,11 @@ const lieuxSchema = {
   }
 
   .lieux-autour__famille {
-    padding: 0.1rem 0.6rem;
-    border-radius: 999px;
-    border: 1px solid rgba(243, 226, 176, 0.5);
-    font-size: 0.75rem;
-    color: var(--creme);
-    font-weight: 600;
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--or-clair);
   }
 
   .lieux-autour__lien {
@@ -308,14 +349,46 @@ const lieuxSchema = {
   }
 
   .lieux-autour__lien a,
-  .liens-offices a,
   .lien-carte {
     display: inline-block;
     padding: 0.3rem 0;
   }
 
-  .liens-offices {
-    margin: 0.5rem 0 0;
-    padding-left: 1.1rem;
+  /* Les offices de tourisme : une ligne de liens sous les cartes */
+  .offices {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.75rem 2rem;
+    margin-top: clamp(2rem, 4vw, 3rem);
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--trait);
+  }
+
+  .offices__titre {
+    margin: 0;
+    font-family: var(--font-texte);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--or-clair);
+  }
+
+  .offices__liste {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .offices__liste a {
+    display: inline-block;
+    padding: 0.35rem 0;
+    font-family: var(--font-titre);
+    font-size: 1.25rem;
+    font-weight: 600;
   }
 </style>

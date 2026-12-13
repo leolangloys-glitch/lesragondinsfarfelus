@@ -1,0 +1,119 @@
+---
+// Le résultat (seul) du quiz : la carte à collectionner du profil (Collection
+// 2027), qui arrive face cachée et se retourne, et le portrait à côté.
+// Bloc isolé : le script (cabinet-quiz.ts) le remplit (data-resultat-*, remplirCarte).
+import Carte from "../carte/Carte.astro";
+---
+
+<div class="carte-portrait">
+  <p class="carte-portrait__sur" data-resultat-sur>Le miroir a parlé&nbsp;: vous êtes</p>
+  <div class="carte-portrait__carte" data-resultat-carte>
+    <Carte focus />
+  </div>
+  <div class="carte-portrait__texte">
+    <p class="carte-portrait__portrait" data-resultat-texte></p>
+    <p class="carte-portrait__jour">
+      <span class="carte-portrait__etiquette">Votre jour</span>
+      <strong data-resultat-jour></strong>
+    </p>
+    <p class="carte-portrait__pourquoi" data-resultat-pourquoi></p>
+    <p class="carte-portrait__allie">
+      Votre allié de festival&nbsp;: <strong data-resultat-allie></strong>
+    </p>
+  </div>
+</div>
+
+<style>
+  .carte-portrait {
+    display: grid;
+    grid-template-areas: "sur" "carte" "texte";
+    gap: 1.1rem 2.75rem;
+    justify-items: center;
+    margin-top: 0.4rem;
+  }
+
+  @media (min-width: 52rem) {
+    .carte-portrait {
+      grid-template-columns: 22rem minmax(0, 1fr);
+      grid-template-areas: "carte ." "carte sur" "carte texte" "carte .";
+      grid-template-rows: 1fr auto auto 1fr;
+      justify-items: start;
+      text-align: left;
+    }
+  }
+
+  .carte-portrait__sur {
+    grid-area: sur;
+    align-self: end;
+    margin: 0;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--rose);
+  }
+
+  .carte-portrait__carte {
+    grid-area: carte;
+    display: grid;
+    justify-items: center;
+    width: 100%;
+    --carte-l: min(100%, 22rem);
+  }
+
+  .carte-portrait__texte {
+    grid-area: texte;
+    max-width: 34rem;
+  }
+
+  .carte-portrait__portrait,
+  .carte-portrait__pourquoi {
+    margin: 0 0 1rem;
+    color: var(--creme-doux);
+  }
+
+  .carte-portrait__jour {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: baseline;
+    gap: 0.2rem 0.7rem;
+    margin: 0 0 0.35rem;
+    padding-top: 1rem;
+    border-top: 1px solid rgba(216, 179, 106, 0.35);
+  }
+
+  @media (min-width: 52rem) {
+    .carte-portrait__jour {
+      justify-content: flex-start;
+    }
+  }
+
+  .carte-portrait__etiquette {
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--rose);
+  }
+
+  .carte-portrait__jour strong {
+    font-family: var(--font-titre);
+    font-size: 1.3rem;
+    font-weight: 600;
+    color: var(--laiton-clair);
+  }
+
+  .carte-portrait__pourquoi {
+    font-size: 0.98rem;
+  }
+
+  .carte-portrait__allie {
+    margin: 0;
+    color: var(--creme-doux);
+  }
+
+  .carte-portrait__allie strong {
+    color: var(--laiton-clair);
+  }
+</style>

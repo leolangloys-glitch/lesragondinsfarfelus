@@ -14,28 +14,24 @@ const avantages = [
   {
     titre: "Le festival en accès libre",
     texte: "En dehors de vos créneaux, vous profitez du festival comme tout le monde : concerts, DJ sets, magie.",
-    icone: "✦",
   },
   {
     titre: "Les repas offerts",
     texte: "Pendant vos missions, on s'occupe de vous : vos repas sont pris en charge.",
-    icone: "❦",
   },
   {
     titre: "Le t-shirt officiel",
     texte: "Celui de la troupe des bénévoles : vous le garderez en souvenir.",
-    icone: "✿",
   },
   {
     titre: "Une équipe en or",
     texte: "Des rencontres, des fous rires et la fierté de faire vivre un festival unique dans le Loiret.",
-    icone: "❀",
   },
 ];
 
 const missions = [
   { titre: "Accueil et billetterie", texte: "Être le premier sourire du festival et guider les visiteurs vers le portail." },
-  { titre: "Bar et restauration", texte: "Servir, trinquer, garder le rythme quand la foule a soif." },
+  { titre: "Bar et restauration", texte: "Servir avec le sourire et garder le rythme quand la foule a faim ou soif." },
   { titre: "Scènes", texte: "Épauler les équipes techniques et accueillir les artistes." },
   { titre: "Montage et démontage", texte: "Construire le monde des Ragondins avant tout le monde, et le ranger après." },
   { titre: "Décors et scénographie", texte: "Donner vie à l'univers magique : lumières, installations, détails farfelus." },
@@ -56,14 +52,14 @@ const questions = [
     r: "Indiquez votre âge dans le formulaire : nous revenons vers vous avec les conditions. Pour les mineurs, une autorisation parentale est demandée.",
   },
   {
-    q: "Pourquoi vous demandez mes qualités et mes défauts ?",
+    q: "Pourquoi me demandez-vous mes qualités et mes défauts ?",
     r: "Pour mieux vous connaître et vous proposer la mission qui vous ressemble. Il n'y a pas de mauvaise réponse : on a tous nos petits défauts, et un peu d'humour est bienvenu !",
   },
 ];
 ---
 
 <Base
-  titre="Devenir bénévole dans un festival du Loiret"
+  titre="Bénévole en festival dans le Loiret"
   nomCourt="Devenir bénévole"
   image="/partage/benevoles.jpg"
   donneesStructurees={[
@@ -84,7 +80,9 @@ const questions = [
   <EnTetePage
     surtitre="Devenir bénévole en 2027"
     titre="Rejoignez la troupe des Ragondins"
-    intro="Sans bénévoles, pas de magie. Vivez le festival de l'intérieur, profitez-en en dehors de vos créneaux, repas offerts pendant vos missions, et repartez avec des souvenirs plein la tête."
+    intro="Sans bénévoles, pas de magie. Vivez le festival de l'intérieur, profitez-en en dehors de vos créneaux, régalez-vous (repas offerts pendant vos missions) et repartez avec des souvenirs plein la tête."
+    photo="/medias/domaine/cours-illuminees.webp"
+    cadrage="50% 12%"
   >
     <div class="boutons">
       <a class="bouton bouton--rose" href="#inscription">Je m'inscris</a>
@@ -97,11 +95,10 @@ const questions = [
         <span class="surtitre">De l'autre côté du rideau</span>
         <h2 id="titre-avantages">Ce que vous y gagnez</h2>
       </div>
-      <ul class="avantages">
+      <ul class="avantages equilibre">
         {
           avantages.map((v) => (
             <li class="avantage">
-              <span class="avantage__icone" aria-hidden="true">{v.icone}</span>
               <h3>{v.titre}</h3>
               <p>{v.texte}</p>
             </li>
@@ -120,8 +117,9 @@ const questions = [
         <span class="surtitre">Ils l'ont vécu en 2026</span>
         <h2 id="titre-troupe-2026">La troupe 2026 en action</h2>
         <p class="intro">
-          Des sourires, des fous rires et beaucoup de frites&nbsp;: la première édition vue des
-          coulisses, par celles et ceux qui l'ont fait vivre.
+          Montage, bar, cuisine, accueil&nbsp;: la première édition vue des coulisses, par celles et
+          ceux qui l'ont fait vivre.{" "}
+          <a href="/edition-2026/">Revivre l'édition 2026</a>
         </p>
       </div>
       <Clips clips={souvenirs.videosBenevoles} />
@@ -133,7 +131,7 @@ const questions = [
             <Video lien={souvenirs.aftermovieBenevoles} titre="L'aftermovie des bénévoles 2026" />
           </div>
         ) : (
-          <p class="note">L'aftermovie complet des bénévoles arrive bientôt&nbsp;: restez connectés&nbsp;!</p>
+          <p class="note">L'aftermovie complet des bénévoles sera publié ici.</p>
         )
       }
     </div>
@@ -143,9 +141,9 @@ const questions = [
     <div class="contenu">
       <div class="titre-section">
         <span class="surtitre">Les missions</span>
-        <h2 id="titre-missions">Trouvez votre rôle dans le spectacle</h2>
+        <h2 id="titre-missions">Trouvez votre rôle dans le <span class="accent">spectacle</span></h2>
       </div>
-      <div class="grille">
+      <div class="grille grille--filets">
         {
           missions.map((m) => (
             <article class="carte">
@@ -166,7 +164,7 @@ const questions = [
         <span class="surtitre">Comment ça se passe</span>
         <h2 id="titre-deroule">De l'inscription au grand week-end</h2>
       </div>
-      <ol class="etapes">
+      <ol class="etapes equilibre">
         <li><h3>Inscrivez-vous</h3><p>Remplissez le formulaire en quelques minutes.</p></li>
         <li><h3>On vous rappelle</h3><p>Nous choisissons ensemble votre mission et vos créneaux.</p></li>
         <li><h3>Le briefing</h3><p>Avant le festival, on vous explique tout et on rencontre l'équipe.</p></li>
@@ -176,13 +174,19 @@ const questions = [
   </section>
 
   <section class="section fond-vert" id="inscription" aria-labelledby="titre-inscription">
-    <div class="contenu">
-      <div class="titre-section">
-        <span class="surtitre">Inscriptions 2027 ouvertes</span>
-        <h2 id="titre-inscription">Le formulaire d'inscription</h2>
-        <p class="intro">
-          Quelques minutes suffisent. Pas besoin d'être parfait&nbsp;: on veut surtout vous connaître
-          un peu. Nous lisons chaque candidature et revenons vers vous par e-mail ou par téléphone.
+    <div class="contenu inscription-bloc">
+      <div class="inscription-bloc__texte">
+        <div class="titre-section">
+          <span class="surtitre">Inscriptions 2027 ouvertes</span>
+          <h2 id="titre-inscription">Le formulaire d'inscription</h2>
+          <p class="intro">
+            Quelques minutes suffisent. Pas besoin d'être parfait&nbsp;: on veut surtout vous connaître
+            un peu. Nous lisons chaque candidature et revenons vers vous par e-mail ou par téléphone.
+          </p>
+        </div>
+        <p class="note">
+          Vos réponses servent uniquement à constituer l'équipe bénévole du festival et ne sont jamais
+          transmises à des tiers. En savoir plus&nbsp;: <a href="/confidentialite/">politique de confidentialité</a>.
         </p>
       </div>
       <div class="carte inscription">
@@ -229,7 +233,7 @@ const questions = [
               libelle: "Les missions qui vous tentent",
               type: "cases",
               aide: "Plusieurs choix possibles. Rien n'est figé : on en parle ensemble.",
-              options: [...missions.map((m) => m.titre), "Peu importe, je suis partant pour tout !"],
+              options: [...missions.map((m) => m.titre), "Peu importe : tout me va !"],
             },
             {
               nom: "qualites",
@@ -290,10 +294,6 @@ const questions = [
           ]}
         />
       </div>
-      <p class="note">
-        Vos réponses servent uniquement à constituer l'équipe bénévole du festival et ne sont jamais
-        transmises à des tiers. En savoir plus&nbsp;: <a href="/confidentialite/">politique de confidentialité</a>.
-      </p>
     </div>
   </section>
 
@@ -311,35 +311,53 @@ const questions = [
 <style>
   .avantages {
     list-style: none;
-    margin: 0 0 2rem;
+    margin: 0 0 2.5rem;
     padding: 0;
     display: grid;
-    gap: 1.25rem;
+    gap: 2.5rem clamp(1.5rem, 3vw, 2.75rem);
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
   }
 
+  /* Pas de numéro : les avantages ne sont pas des étapes (les étapes, plus
+     bas, ont leurs grands chiffres dorés). Des colonnes à filets, sans cadre :
+     un filet clair qui commence par un trait doré (comme .grille--filets). */
   .avantage {
-    padding: 2rem 1.5rem 1.75rem;
-    border-radius: 999px 999px var(--rayon) var(--rayon);
-    border: 1.5px solid var(--or);
-    background: radial-gradient(ellipse at 50% 20%, rgba(255, 160, 203, 0.2), rgba(5, 40, 40, 0.65));
-    text-align: center;
+    position: relative;
+    padding-top: 1.35rem;
+    border-top: 1px solid var(--trait-fort);
   }
 
-  .avantage__icone {
-    display: block;
-    font-size: 2.4rem;
-    line-height: 1;
-    margin-bottom: 0.75rem;
-    background: linear-gradient(180deg, var(--or-clair), var(--or-fonce));
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
+  .avantage::before {
+    content: "";
+    position: absolute;
+    top: -1px;
+    left: 0;
+    width: 2.5rem;
+    height: 1px;
+    background: var(--or);
+  }
+
+  /* côte à côte, les textes commencent à la même hauteur */
+  @media (min-width: 40rem) {
+    .avantage {
+      display: grid;
+      grid-template-rows: subgrid;
+      grid-row: span 2;
+      row-gap: 0.5rem;
+      align-content: start;
+    }
   }
 
   .avantage h3 {
-    margin-bottom: 0.5rem;
-    font-size: 1.3rem;
+    margin: 0 0 0.5rem;
+    font-size: 1.4rem;
+    font-weight: 600;
+  }
+
+  @media (min-width: 40rem) {
+    .avantage h3 {
+      margin: 0;
+    }
   }
 
   .avantage p {
@@ -351,6 +369,44 @@ const questions = [
     max-width: 52rem;
   }
 
+  /* Sur grand écran : les explications à gauche (elles restent sous les
+     yeux), le long formulaire à droite, comme sur la page Partenaires
+     (avant : une carte de 830 px collée à gauche, le reste vide) */
+  .inscription-bloc {
+    display: grid;
+    gap: 0 clamp(2rem, 5vw, 4.5rem);
+    align-items: start;
+  }
+
+  .inscription-bloc__texte .titre-section {
+    margin-bottom: 0;
+  }
+
+  .inscription-bloc__texte .note {
+    margin: 1.25rem 0 2rem;
+  }
+
+  @media (min-width: 64rem) {
+    .inscription-bloc {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+    }
+
+    .inscription {
+      max-width: none;
+    }
+
+    .inscription-bloc__texte .note {
+      margin-bottom: 0;
+    }
+  }
+
+  @media (min-width: 64rem) and (min-height: 40rem) {
+    .inscription-bloc__texte {
+      position: sticky;
+      top: calc(var(--hauteur-entete) + 2.5rem);
+    }
+  }
+
   .aftermovie-benevoles {
     margin-top: 2.5rem;
   }
@@ -360,6 +416,7 @@ const questions = [
   }
 
   .note {
+    max-width: 52ch;
     margin: 1rem 0 0;
     font-size: 0.9rem;
     color: var(--creme-doux);

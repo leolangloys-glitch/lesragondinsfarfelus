@@ -1,6 +1,17 @@
 ---
 import Newsletter from "./Newsletter.astro";
-import { festival, liensExternes, menuPied, pseudoInstagram } from "../data/site";
+import ReglagesAffichage from "./ReglagesAffichage.astro";
+import { festival, liensExternes, liensLegaux, menuPied, pseudoInstagram } from "../data/site";
+
+interface Props {
+  /** Date de la dernière modification de la page (absente sur la 404) */
+  miseAJour?: Date;
+}
+const { miseAJour } = Astro.props;
+// Année du © : celle de la dernière mise à jour (sinon celle de la construction),
+// jamais une année à venir écrite en dur
+const annee = Number((miseAJour ?? new Date()).toLocaleDateString("fr-FR", { year: "numeric", timeZone: "Europe/Paris" }));
+const dateLisible = miseAJour?.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Paris" });
 
 const reseaux = [
   { nom: pseudoInstagram ? `Instagram ${pseudoInstagram}` : "Instagram", href: liensExternes.instagram },
@@ -14,15 +25,19 @@ const ICONE = `<svg class="icone-instagram" viewBox="0 0 24 24" width="20" heigh
 <Newsletter />
 
 <footer class="pied">
+  <p class="pied__affiche" aria-hidden="true">
+    <span class="pied__dates"><span class="pied__jours">28 — 30</span> <em>mai 2027</em></span>
+    <span>Domaine de Briquemault · Loiret</span>
+  </p>
   <div class="pied__grille">
     <div class="pied__marque">
       <img
         src="/brouillon/logo-petit.webp"
-        srcset="/brouillon/logo-mini.webp 270w, /brouillon/logo-petit.webp 564w"
+        srcset="/brouillon/logo-micro.webp 180w, /brouillon/logo-mini.webp 270w, /brouillon/logo-petit.webp 564w"
         sizes="176px"
         alt={festival.nom}
         width="564"
-        height="338"
+        height="337"
         loading="lazy"
       />
       <p>
@@ -47,8 +62,8 @@ const ICONE = `<svg class="icone-instagram" viewBox="0 0 24 24" width="20" heigh
     </div>
 
     {
-      menuPied.map((colonne) => (
-        <nav aria-label={colonne.titre}>
+      menuPied.map((colonne, i) => (
+        <nav class={`pied__colonne pied__colonne--${i + 1}`} aria-label={colonne.titre}>
           <h2 class="pied__titre">{colonne.titre}</h2>
           <ul>
             {colonne.liens.map((lien) => (
@@ -62,42 +77,148 @@ const ICONE = `<svg class="icone-instagram" viewBox="0 0 24 24" width="20" heigh
     }
   </div>
 
+  <ReglagesAffichage class="pied__reglages" />
+
+  <nav class="pied__legal" aria-label="Informations légales">
+    <ul>
+      {
+        liensLegaux.map((lien) => (
+          <li>
+            <a href={lien.href}>{lien.libelle}</a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+
   <p class="pied__bas">
-    © 2027 {festival.nom} · Festival de musique et de magie · Édité par l'association {festival.editeur}
+    <!-- un morceau par ligne sur téléphone, jamais coupé au milieu -->
+    <span class="pied__morceau">© {annee} {festival.nom}&nbsp;·</span>
+    <span class="pied__morceau">Festival de musique et de magie&nbsp;·</span>
+    <span class="pied__morceau">Édité par l'association {festival.editeur}</span>
     <br />
     Identité visuelle&nbsp;: {festival.graphiste}
+    {
+      miseAJour && (
+        <>
+          <br />
+          Page mise à jour le <time datetime={miseAJour.toISOString()}>{dateLisible}</time>
+        </>
+      )
+    }
   </p>
 </footer>
 
 <style>
+  /* Style v3 « Minuit au domaine » (pied de page commun, cabinet compris) :
+     la nuit, les étoiles de la graphiste en haut, une lueur verte au loin */
   .pied {
-    background: var(--vert-nuit);
-    border-top: 1px solid rgba(243, 226, 176, 0.18);
-    padding: 4rem var(--marge) calc(2rem + env(safe-area-inset-bottom, 0px));
+    background:
+      url("/brouillon/ciel-etoiles.webp") 50% 0 / max(100%, 1916px) auto repeat-y,
+      radial-gradient(ellipse 60% 40% at 50% 34%, rgba(8, 61, 61, 0.45), transparent 70%),
+      var(--nuit, #040b0a);
+    border-top: 1px solid rgba(255, 246, 216, 0.08);
+    padding: clamp(3rem, 7vw, 5rem) var(--marge) calc(2rem + env(safe-area-inset-bottom, 0px));
     color: var(--creme-doux);
-    font-size: 0.975rem;
+    font-size: 0.95rem;
   }
 
+  /* Les dates en très grand : décor (elles sont écrites plus bas) */
+  .pied__affiche {
+    max-width: var(--largeur-max);
+    margin: 0 auto clamp(2.5rem, 6vw, 4rem);
+    padding-bottom: clamp(2rem, 5vw, 3rem);
+    border-bottom: 1px solid rgba(255, 246, 216, 0.12);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem 2rem;
+    font-family: var(--font-texte);
+    line-height: 1;
+    color: var(--creme);
+  }
+
+  .pied__dates {
+    font-family: var(--font-titre);
+    font-size: clamp(2.6rem, 9vw, 5.75rem);
+    font-weight: 600;
+    font-variation-settings: "SOFT" 100, "WONK" 1;
+    letter-spacing: normal;
+  }
+
+  .pied__jours {
+    background: linear-gradient(100deg, var(--or-fonce) 0%, var(--or-clair) 38%, var(--or) 62%, var(--or-clair) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .pied__dates em {
+    font-style: normal;
+    font-size: 0.6em;
+  }
+
+  .pied__affiche > span:last-child {
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--creme-doux);
+  }
+
+  /* Téléphone et tablette : la marque en haut, puis deux colonnes de liens
+     (« Le festival » d'un côté, « Rejoindre » et « Nous trouver » de
+     l'autre). Ordinateur : tout sur une rangée. */
   .pied__grille {
     max-width: var(--largeur-max);
     margin: 0 auto;
     display: grid;
-    gap: 2.5rem;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+    gap: 2.25rem 1.5rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas:
+      "marque marque"
+      "festival rejoindre"
+      "festival trouver";
+  }
+
+  .pied__marque {
+    grid-area: marque;
+  }
+
+  .pied__colonne--1 {
+    grid-area: festival;
+  }
+
+  .pied__colonne--2 {
+    grid-area: rejoindre;
+  }
+
+  .pied__colonne--3 {
+    grid-area: trouver;
+  }
+
+  @media (min-width: 64rem) {
+    .pied__grille {
+      grid-template-columns: 1.4fr repeat(3, minmax(0, 1fr));
+      grid-template-areas: "marque festival rejoindre trouver";
+      gap: 2.5rem;
+    }
   }
 
   .pied__marque img {
-    width: 11rem;
+    width: 9.5rem;
     margin-bottom: 1rem;
   }
 
   .pied__titre {
     font-family: var(--font-texte);
-    font-size: 0.8125rem;
-    font-weight: 600;
-    letter-spacing: 0.16em;
+    line-height: 1.6;
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.28em;
     text-transform: uppercase;
-    color: var(--rose);
+    color: var(--creme-doux);
     margin-bottom: 1rem;
   }
 
@@ -129,10 +250,12 @@ const ICONE = `<svg class="icone-instagram" viewBox="0 0 24 24" width="20" heigh
     align-items: center;
     gap: 0.5rem;
     min-height: 2.75rem;
-    padding: 0.5rem 1rem;
+    padding: 0.5rem 1.15rem;
     border-radius: 999px;
-    border: 1.5px solid rgba(243, 226, 176, 0.45);
-    font-weight: 600;
+    border: 1px solid rgba(255, 246, 216, 0.3);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    letter-spacing: 0.02em;
   }
 
   .pied__reseaux a:hover {
@@ -150,11 +273,73 @@ const ICONE = `<svg class="icone-instagram" viewBox="0 0 24 24" width="20" heigh
     text-decoration: underline;
   }
 
-  .pied__bas {
+  /* (élément du composant ReglagesAffichage : sélecteur global) */
+  .pied :global(.pied__reglages) {
     max-width: var(--largeur-max);
     margin: 3rem auto 0;
-    padding-top: 1.5rem;
-    border-top: 1px solid rgba(243, 226, 176, 0.12);
-    font-size: 0.875rem;
+  }
+
+  /* Hors cabinet : le titre « Affichage » comme les autres titres du pied */
+  :global(.site-festival) .pied :global(.pied__reglages .reglages__titre) {
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.28em;
+    color: var(--creme-doux);
+  }
+
+  .pied__legal {
+    max-width: var(--largeur-max);
+    margin: 3rem auto 0;
+    padding-top: 1.25rem;
+    border-top: 1px solid rgba(255, 246, 216, 0.1);
+  }
+
+  .pied__legal ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.5rem;
+  }
+
+  .pied__legal a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    font-size: 0.8125rem;
+  }
+
+  .pied__bas {
+    max-width: var(--largeur-max);
+    margin: 0.5rem auto 0;
+    padding-top: 0;
+    font-size: 0.8125rem;
+  }
+
+  .pied__morceau {
+    display: inline-block;
+  }
+
+  /* Téléphone : pas de grandes dates (le logo, juste dessous, les donne
+     déjà) ; un pied de page plus court */
+  @media (max-width: 39.99rem) {
+    .pied__affiche {
+      display: none;
+    }
+
+    .pied :global(.pied__reglages),
+    .pied__legal {
+      margin-top: 2rem;
+    }
+
+    .pied__grille {
+      row-gap: 1.75rem;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .pied__jours {
+      forced-color-adjust: none;
+      background: none;
+      color: CanvasText;
+    }
   }
 </style>

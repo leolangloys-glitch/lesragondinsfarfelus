@@ -9,7 +9,9 @@ import { contact, festival, liensExternes } from "../data/site";
 const articles = (await getCollection("presse", (a) => a.data.publie)).sort(
   (a, b) => (b.data.date?.getTime() ?? 0) - (a.data.date?.getTime() ?? 0),
 );
-const formatDate = (d: Date) => d.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
+// (les dates de l'administration sont des jours « AAAA-MM-JJ », lus à minuit UTC :
+// on les écrit en UTC, sinon une machine à l'ouest de Greenwich afficherait la veille)
+const formatDate = (d: Date) => d.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 
 const ressources = [
   { titre: "Dossier de presse 2027", texte: "Le festival, sa programmation et son univers." },
@@ -20,7 +22,7 @@ const ressources = [
 ---
 
 <Base
-  titre="Presse : accréditations et revue de presse"
+  titre="Espace presse et accréditations"
   nomCourt="Espace presse"
   image="/partage/presse.jpg"
   description="Espace presse des Ragondins Farfelus (Loiret, 28-30 mai 2027) : demande d'accréditation, revue de presse, dossier de presse, photos et logos."
@@ -29,6 +31,8 @@ const ressources = [
     surtitre="Médias et accréditations"
     titre="Espace presse"
     intro="Journalistes, photographes, vidéastes, créateurs de contenu : demandez votre accréditation et retrouvez tout ce qu'il faut pour parler du festival."
+    photo="/medias/domaine/forteresse-nuit.webp"
+    cadrage="60% 50%"
   >
     <div class="boutons">
       <a class="bouton bouton--rose" href="#accreditation">Demander une accréditation</a>
@@ -53,7 +57,7 @@ const ressources = [
             Après le festival, envoyez-nous vos articles, photos ou reportages&nbsp;: nous serons
             ravis de les partager.
           </li>
-          <li>Date limite des demandes&nbsp;: <em class="a-completer">à préciser</em></li>
+          <li>Date limite des demandes&nbsp;: <em class="a-completer">annoncée prochainement</em></li>
         </ul>
       </div>
       <div class="carte">
@@ -78,9 +82,9 @@ const ressources = [
             {
               nom: "jours",
               libelle: "Jour(s) souhaité(s)",
-              type: "select",
+              type: "cases",
               requis: true,
-              options: ["Vendredi 28 mai", "Samedi 29 mai", "Dimanche 30 mai", "Les trois jours"],
+              options: ["Vendredi 28 mai", "Samedi 29 mai", "Dimanche 30 mai"],
             },
             { nom: "exemples", libelle: "Lien vers vos publications", type: "url", aide: "Site, article, portfolio ou réseau social." },
             { nom: "message", libelle: "Votre projet de couverture", type: "textarea" },
@@ -94,7 +98,7 @@ const ressources = [
     <div class="contenu">
       <div class="titre-section">
         <span class="surtitre">Revue de presse</span>
-        <h2 id="titre-revue">Ils parlent de nous</h2>
+        <h2 id="titre-revue">Ils parlent <span class="accent">de nous</span></h2>
       </div>
       {
         articles.length > 0 ? (
@@ -103,12 +107,14 @@ const ressources = [
               <li class="revue__article">
                 <p class="revue__media">
                   <span>{a.data.media}</span>
+                  <span class="sr-only"> · </span>
                   <span class="revue__type">{a.data.type}</span>
                 </p>
                 <h3>
                   {a.data.lien ? (
                     <a href={a.data.lien} rel="noopener">
                       {a.data.titre}
+                      <span class="revue__fleche" aria-hidden="true">↗</span>
                     </a>
                   ) : (
                     a.data.titre
@@ -138,9 +144,10 @@ const ressources = [
       <dl class="fiche">
         <div><dt>Quoi</dt><dd>Festival de musique et de magie, {festival.edition}</dd></div>
         <div><dt>Quand</dt><dd>{festival.dates.affichage}</dd></div>
-        <div><dt>Où</dt><dd>{festival.lieu.nom}, {festival.lieu.commune} ({festival.lieu.departement})</dd></div>
-        <div><dt>Au programme</dt><dd>DJ sets, pop, rock et électro, magie fun, impressionnante et pleine de surprises sur scène et en close-up, journée des familles le dimanche</dd></div>
-        <div><dt>Organisation</dt><dd>Association {festival.editeur}</dd></div>
+        <div><dt>Où</dt><dd><a href="/domaine/">{festival.lieu.nom}</a>, {festival.lieu.commune} ({festival.lieu.departement})</dd></div>
+        <div><dt>Au programme</dt><dd>DJ sets, pop, rock et électro, magie fun, impressionnante et pleine de surprises sur scène et en close-up, journée des familles le dimanche&nbsp;· <a href="/programmation/">La programmation</a></dd></div>
+        <div><dt>Première édition</dt><dd>30 et 31 mai 2026&nbsp;· <a href="/edition-2026/">Retour sur l'édition 2026</a></dd></div>
+        <div><dt>Organisation</dt><dd>Association {festival.editeur}&nbsp;· <a href="/a-propos/">À propos</a></dd></div>
       </dl>
     </div>
   </section>
@@ -149,15 +156,19 @@ const ressources = [
     <div class="contenu">
       <div class="titre-section">
         <span class="surtitre">Ressources</span>
-        <h2 id="titre-ressources">À télécharger</h2>
+        <h2 id="titre-ressources">Sur simple demande</h2>
       </div>
-      <div class="grille">
+      <div class="grille grille--filets">
         {
           ressources.map((r) => (
             <article class="carte">
               <h3>{r.titre}</h3>
               <p class="texte-doux">{r.texte}</p>
-              <p><em class="a-completer">Bientôt disponible</em></p>
+              <p>
+                <a href={`mailto:${contact}?subject=${encodeURIComponent(`Presse : ${r.titre}`)}`}>
+                  Demander par e-mail<span class="sr-only"> : {r.titre}</span>
+                </a>
+              </p>
             </article>
           ))
         }
@@ -178,53 +189,127 @@ const ressources = [
     align-items: start;
   }
 
+  /* Sur grand écran, les explications restent sous les yeux pendant qu'on
+     remplit le long formulaire d'à côté */
+  @media (min-width: 64rem) and (min-height: 40rem) {
+    .accreditation > :first-child {
+      position: sticky;
+      top: calc(var(--hauteur-entete) + 2.5rem);
+    }
+  }
+
   .conditions {
     margin-top: 1.5rem;
   }
 
+  /* La revue de presse : une ligne par article, pleine largeur, à filets
+     (média et type à gauche, titre et résumé, date à droite) ; toute la
+     ligne mène à l'article (avant : une carte seule au milieu d'une
+     section vide) */
   .revue {
     list-style: none;
     margin: 0;
     padding: 0;
-    display: grid;
-    gap: 1.25rem;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+    border-bottom: 1px solid var(--trait);
   }
 
   .revue__article {
-    padding: 1.5rem;
-    border-radius: var(--rayon);
-    border: 1.5px solid rgba(243, 226, 176, 0.35);
-    background: rgba(5, 40, 40, 0.55);
+    position: relative;
+    padding: 1.5rem 0;
+    border-top: 1px solid var(--trait-fort);
+    transition: background-color 0.25s ease;
+  }
+
+  @media (min-width: 48rem) {
+    .revue__article {
+      display: grid;
+      grid-template-columns: minmax(0, 13rem) minmax(0, 1fr) auto;
+      column-gap: clamp(1.5rem, 4vw, 3rem);
+      align-items: baseline;
+    }
+
+    .revue__media {
+      grid-column: 1;
+      grid-row: 1 / span 2;
+    }
+
+    .revue__article > :is(h3, .texte-doux) {
+      grid-column: 2;
+    }
+
+    .revue__article > .revue__date {
+      grid-column: 3;
+      grid-row: 1;
+      margin: 0;
+    }
+  }
+
+  .revue__article:has(h3 a):hover {
+    background: rgba(255, 246, 216, 0.03);
+  }
+
+  .revue__article:has(h3 a:focus-visible) {
+    outline: 3px solid var(--rose);
+    outline-offset: 3px;
   }
 
   .revue__media {
     display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.5rem;
-    margin: 0 0 0.6rem;
-    font-weight: 700;
-    letter-spacing: 0.06em;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.3rem;
+    margin: 0 0 0.75rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.24em;
     text-transform: uppercase;
     color: var(--rose);
   }
 
   .revue__type {
-    padding: 0.15rem 0.6rem;
-    border-radius: 999px;
-    border: 1px solid rgba(243, 226, 176, 0.5);
-    font-size: 0.75rem;
+    font-size: 0.6875rem;
+    letter-spacing: 0.18em;
     color: var(--creme-doux);
   }
 
   .revue__article h3 {
     margin: 0 0 0.5rem;
-    font-size: 1.15rem;
+    font-size: 1.35rem;
+    font-weight: 600;
   }
 
   .revue__article h3 a {
     color: var(--creme);
+    text-decoration: none;
+  }
+
+  .revue__article h3 a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+
+  .revue__article h3 a:focus-visible {
+    outline: none;
+  }
+
+  .revue__fleche {
+    display: inline-block;
+    margin-left: 0.3em;
+    color: var(--rose);
+    font-size: 0.85em;
+    transition: transform 0.25s ease;
+  }
+
+  .revue__article:hover .revue__fleche {
+    transform: translate(2px, -2px);
+  }
+
+  @media (forced-colors: active) {
+    .revue__article:has(h3 a:focus-visible) {
+      outline-color: Highlight;
+    }
   }
 
   .revue__date {
@@ -242,7 +327,7 @@ const ressources = [
     display: grid;
     gap: 0;
     max-width: 52rem;
-    border-top: 1px solid rgba(243, 226, 176, 0.2);
+    border-top: 1px solid var(--trait);
   }
 
   .fiche div {
@@ -250,12 +335,16 @@ const ressources = [
     grid-template-columns: minmax(7rem, 12rem) 1fr;
     gap: 1rem;
     padding: 1rem 0;
-    border-bottom: 1px solid rgba(243, 226, 176, 0.2);
+    border-bottom: 1px solid var(--trait);
   }
 
+  /* Même étiquette que « Le festival en bref » de l'accueil */
   .fiche dt {
+    font-family: var(--font-titre);
+    font-size: 1.125rem;
     font-weight: 600;
-    color: var(--rose);
+    font-variation-settings: "SOFT" 100, "WONK" 1;
+    color: var(--or-clair);
   }
 
   .fiche dd {

@@ -37,7 +37,7 @@ const offres = [
 ---
 
 <Base
-  titre="Partenaires : Club VIP, mécénat, sponsoring"
+  titre="Partenaires : mécénat et sponsoring"
   nomCourt="Devenir partenaire"
   image="/partage/partenaires.jpg"
   description="Club VIP, mécénat (60 % de réduction d'impôt) ou sponsoring : entreprises du Loiret et d'Île-de-France, associez-vous au festival de musique et de magie."
@@ -46,6 +46,8 @@ const offres = [
     surtitre="Partenaires, mécènes et sponsors"
     titre="Faites partie de la magie"
     intro="Associez votre image à un festival de musique et de magie original, au cœur du Loiret, à 1 h 30 de Paris."
+    photo="/medias/souvenirs/2026-regie.webp"
+    cadrage="50% 40%"
   >
     <div class="boutons">
       <a class="bouton bouton--rose" href="#rejoindre">Rejoindre l'aventure</a>
@@ -56,7 +58,7 @@ const offres = [
     <div class="contenu">
       <div class="titre-section">
         <span class="surtitre">Trois façons de nous rejoindre</span>
-        <h2 id="titre-offres">Choisissez votre place dans l'aventure</h2>
+        <h2 id="titre-offres">Choisissez votre place dans <span class="accent">l'aventure</span></h2>
       </div>
       <ul class="offres">
         {
@@ -71,7 +73,7 @@ const offres = [
                 ))}
               </ul>
               <a class="bouton bouton--contour" href="#rejoindre">
-                Je suis intéressé
+                Ça m'intéresse<span class="sr-only"> : {o.titre}</span>
               </a>
             </li>
           ))
@@ -91,7 +93,7 @@ const offres = [
         </p>
       </div>
       <div class="fiscal">
-        <article class="carte fiscal__carte">
+        <article class="carte carte--filet fiscal__carte">
           <span class="surtitre">Entreprises</span>
           <p class="fiscal__taux">60&nbsp;%</p>
           <p>
@@ -101,7 +103,7 @@ const offres = [
           </p>
           <p class="fiscal__exemple">Un don de 1&nbsp;000&nbsp;€ ne vous coûte que 400&nbsp;€.</p>
         </article>
-        <article class="carte fiscal__carte">
+        <article class="carte carte--filet fiscal__carte">
           <span class="surtitre">Particuliers</span>
           <p class="fiscal__taux">66&nbsp;%</p>
           <p>
@@ -117,7 +119,7 @@ const offres = [
         peuvent aussi être du mécénat&nbsp;: parlons-en.
       </p>
       <div class="boutons">
-        <a class="bouton bouton--rose" href="#rejoindre">Devenir mécène</a>
+        <a class="bouton bouton--contour" href="#rejoindre">Devenir mécène</a>
       </div>
     </div>
   </section>
@@ -126,9 +128,9 @@ const offres = [
     <div class="contenu">
       <div class="titre-section">
         <span class="surtitre">Pourquoi nous rejoindre</span>
-        <h2 id="titre-pourquoi">Un festival qui vous ressemble</h2>
+        <h2 id="titre-pourquoi">Un festival qui vous <span class="accent">ressemble</span></h2>
       </div>
-      <div class="grille">
+      <div class="grille grille--filets">
         <article class="carte">
           <h3>Un public varié</h3>
           <p class="texte-doux">Amateurs de musique et de magie, familles le dimanche, habitants du Loiret et visiteurs d'Île-de-France.</p>
@@ -139,7 +141,7 @@ const offres = [
         </article>
         <article class="carte">
           <h3>Une image forte</h3>
-          <p class="texte-doux">Un univers créatif et premium, qui fait parler de lui sur place comme en ligne.</p>
+          <p class="texte-doux">Un univers soigné et singulier, qui fait parler de lui sur place comme en ligne.</p>
         </article>
         <article class="carte">
           <h3>Un ancrage local</h3>
@@ -160,6 +162,9 @@ const offres = [
         </p>
       </div>
       <LogosPartenaires titre={`Partenaires ${partenaires.annee}`} />
+      <div class="boutons">
+        <a class="bouton bouton--contour" href="/edition-2026/">Revivre l'édition 2026</a>
+      </div>
     </div>
   </section>
 
@@ -202,29 +207,71 @@ const offres = [
 </Base>
 
 <style>
+  /* Trois offres : l'une sous l'autre, puis côte à côte dès 60rem (jamais
+     2 + 1) ; côte à côte, surtitre, titre, texte, liste et bouton commencent
+     à la même hauteur dans les trois cartes (subgrid) */
   .offres {
     list-style: none;
     margin: 0;
     padding: 0;
     display: grid;
     gap: 1.25rem;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  @media (min-width: 60rem) {
+    .offres {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    /* (« .offres > » : plus fort que la règle de base plus bas) */
+    .offres > .offre {
+      display: grid;
+      grid-template-rows: subgrid;
+      grid-row: span 5;
+      row-gap: 0;
+      align-content: start;
+    }
+
+    .offres > .offre .bouton {
+      align-self: end;
+      justify-self: start;
+    }
+
+    /* une liste plus courte ne s'étire pas sur la hauteur des voisines */
+    .offres > .offre .liste {
+      align-content: start;
+    }
+  }
+
+  @media (min-width: 40rem) and (max-width: 59.99rem) {
+    .offre {
+      padding-inline: 2.25rem;
+    }
+
+    .offre .texte-doux,
+    .offre .liste {
+      max-width: 62ch;
+    }
   }
 
   .offre {
     display: flex;
     flex-direction: column;
     gap: 0.25rem;
-    padding: 3.75rem 1.75rem 2rem;
-    border-radius: 999px 999px var(--rayon) var(--rayon);
-    border: 1.5px solid rgba(243, 226, 176, 0.45);
-    background: radial-gradient(ellipse at 50% 15%, rgba(44, 122, 111, 0.5), rgba(5, 40, 40, 0.7));
-    text-align: center;
+    padding: 2rem 1.75rem;
+    border-radius: var(--rayon-carte);
+    border: 1px solid var(--trait);
+    background:
+      radial-gradient(120% 70% at 0% 0%, rgba(44, 122, 111, 0.22), transparent 60%),
+      var(--surface);
   }
 
   .offre--vedette {
-    border: 2px solid var(--or);
-    background: radial-gradient(ellipse at 50% 15%, rgba(255, 160, 203, 0.22), rgba(5, 40, 40, 0.7));
+    border-color: var(--trait-fort);
+    background:
+      radial-gradient(120% 70% at 0% 0%, rgba(255, 160, 203, 0.16), transparent 60%),
+      var(--surface);
   }
 
   .offre .surtitre {
@@ -232,8 +279,10 @@ const offres = [
   }
 
   .offre h3 {
-    margin: 0.2rem 0 0.75rem;
-    font-size: clamp(1.4rem, 3vw, 1.7rem);
+    margin: 0.5rem 0 0.75rem;
+    font-size: clamp(1.5rem, 3vw, 1.85rem);
+    font-weight: 600;
+    letter-spacing: -0.02em;
   }
 
   .offre .liste {
@@ -243,37 +292,46 @@ const offres = [
 
   .offre .bouton {
     margin-top: auto;
-    align-self: center;
+    align-self: flex-start;
   }
 
   .fiscal {
     display: grid;
-    gap: 1.25rem;
+    gap: 2.5rem clamp(1.5rem, 3vw, 2.75rem);
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
   }
 
-  .fiscal__carte {
-    text-align: center;
-  }
-
   .fiscal__taux {
-    margin: 0.25rem 0 0.5rem;
+    width: fit-content;
+    margin: 0.75rem 0 0.75rem;
     font-family: var(--font-titre);
-    font-size: clamp(3rem, 9vw, 4.25rem);
+    font-variation-settings: "SOFT" 100, "WONK" 1;
+    font-size: clamp(3.5rem, 10vw, 5.25rem);
+    font-weight: 600;
+    letter-spacing: normal;
     line-height: 1;
-    background: linear-gradient(180deg, var(--or-clair), var(--or-fonce));
+    background: linear-gradient(100deg, var(--or-fonce) 0%, var(--or-clair) 38%, var(--or) 62%, var(--or-clair) 100%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
   }
 
+  @media (forced-colors: active) {
+    .fiscal__taux {
+      forced-color-adjust: none;
+      background: none;
+      color: CanvasText;
+    }
+  }
+
   .fiscal__exemple {
     margin-top: 1rem;
-    font-weight: 600;
+    font-weight: 500;
     color: var(--rose);
   }
 
   .note {
+    max-width: 52ch;
     margin: 1.25rem 0 0;
     font-size: 0.875rem;
     color: var(--creme-doux);
@@ -284,5 +342,14 @@ const offres = [
     gap: 2rem clamp(2rem, 5vw, 4rem);
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
     align-items: start;
+  }
+
+  /* Sur grand écran, les explications restent sous les yeux pendant qu'on
+     remplit le long formulaire d'à côté */
+  @media (min-width: 64rem) and (min-height: 40rem) {
+    .rejoindre > :first-child {
+      position: sticky;
+      top: calc(var(--hauteur-entete) + 2.5rem);
+    }
   }
 </style>

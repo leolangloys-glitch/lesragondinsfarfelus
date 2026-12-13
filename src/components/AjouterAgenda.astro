@@ -1,0 +1,66 @@
+---
+// « Ajouter à mon agenda » : le fichier .ics (iPhone, Mac, Android, Outlook…)
+// et Google Agenda. Rien n'est envoyé nulle part avant le clic.
+import { fichierAgenda, lienGoogleAgenda } from "../lib/agenda";
+
+interface Props {
+  /** Nom de l'endroit, pour compter les clics si la mesure est un jour activée */
+  ou: string;
+}
+const { ou } = Astro.props;
+---
+
+<p class="agenda">
+  <svg class="agenda__icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+    <rect x="3.5" y="5" width="17" height="15.5" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.5"></rect>
+    <path d="M3.5 10h17M8 3v4M16 3v4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
+  </svg>
+  <a href={fichierAgenda} download data-goatcounter-click={`agenda-ics-${ou}`}>Ajouter à mon agenda</a>
+  <span class="agenda__sep" aria-hidden="true">·</span>
+  <a href={lienGoogleAgenda} target="_blank" rel="noopener" data-goatcounter-click={`agenda-google-${ou}`}
+    >Google Agenda<span class="sr-only"> (nouvel onglet)</span></a
+  >
+</p>
+
+<style>
+  .agenda {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.6rem;
+    margin: 0.9rem 0 0;
+    font-size: 0.9375rem;
+  }
+
+  .agenda__icone {
+    flex: none;
+    width: 1.15rem;
+    height: 1.15rem;
+    color: var(--or-clair, #e6c88c);
+  }
+
+  .agenda a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 24px;
+    color: var(--creme);
+    text-decoration: underline;
+    text-decoration-color: rgba(255, 160, 203, 0.55);
+    text-underline-offset: 0.25em;
+  }
+
+  .agenda a:hover {
+    color: var(--rose);
+    text-decoration-color: currentColor;
+  }
+
+  .agenda__sep {
+    color: var(--creme-doux);
+  }
+
+  @media (forced-colors: active) {
+    .agenda__icone {
+      color: CanvasText;
+    }
+  }
+</style>

@@ -1,0 +1,1154 @@
+---
+// Vitrine III : le miroir de poche, « Quel festivalier es-tu ? ». Un quiz de sept
+// questions, seul ou entre amis (on se passe le téléphone), et une image à
+// partager en story. Tout reste dans la page : rien n'est envoyé.
+import Curiosite from "../../layouts/Curiosite.astro";
+import Icone from "../../components/cabinet/quiz/Icone.astro";
+import MiroirMagique from "../../components/cabinet/quiz/MiroirMagique.astro";
+import CartePortrait from "../../components/cabinet/quiz/CartePortrait.astro";
+import Carte from "../../components/cabinet/carte/Carte.astro";
+import type { Question } from "../../components/Faq.astro";
+import { questionsQuiz } from "../../data/quiz";
+import { SITE, festival, organisationRef } from "../../data/site";
+
+const slug = "quel-festivalier-es-tu";
+const lettres = ["A", "B", "C", "D"];
+/** Largeur affichée des miroirs du quiz (même image partout) */
+const tailleMiroir = "(min-width: 52rem) 21rem, (min-width: 368px) 17.5rem, 76vw";
+
+const questions: Question[] = [
+  {
+    q: "Peut-on faire le quiz « Quel festivalier es-tu ? » à plusieurs ?",
+    r: "Oui&nbsp;: choisissez «&nbsp;Entre amis&nbsp;», entrez de 2 à 6 prénoms, puis passez-vous le téléphone. Chacun répond à son tour, puis le miroir distribue à chacun sa carte de festivalier et révèle le nom de votre bande.",
+  },
+  {
+    q: "Mes réponses et les prénoms sont-ils enregistrés ?",
+    r: "Non. Tout reste dans la page, sur votre téléphone&nbsp;: rien n'est envoyé, et tout s'efface quand vous la quittez. Seules la vitrine «&nbsp;découverte&nbsp;» et vos cartes gagnées (sans les prénoms) sont retenues par votre navigateur, pour le compteur du cabinet et votre collection.",
+  },
+  {
+    q: "Comment partager mon résultat en story Instagram ?",
+    r: "Le bouton «&nbsp;Partager ma carte&nbsp;» ouvre le partage du téléphone avec votre carte en image, au format story (1080 × 1920)&nbsp;; sinon, l'image s'affiche, prête à être enregistrée. «&nbsp;Défier un ami&nbsp;» envoie un lien qui montre exactement votre carte (même finition, même numéro de tirage) et l'invite à tirer la sienne.",
+  },
+  {
+    q: "Pourquoi deux personnes qui répondent pareil n'ont-elles pas la même carte ?",
+    r: `Vos réponses décident de votre famille parmi six (noctambules, illusionnistes, rockeurs, costumés, explorateurs, gardiens)&nbsp;; le miroir tire ensuite votre carte parmi les douze de la famille, de «&nbsp;commune&nbsp;» à «&nbsp;introuvable&nbsp;», avec une finition (normale, brillante, holographique ou, très rarement, dorée) et un numéro de tirage. Soixante-douze cartes en tout&nbsp;: tomber deux fois sur la même est très rare. Elles rejoignent <a href="/cabinet/collection/">votre collection</a>.`,
+  },
+  {
+    q: "Quel pass choisir selon mon profil ?",
+    r: `Chaque portrait conseille un jour&nbsp;: vendredi «&nbsp;L'éveil&nbsp;» pour les noctambules et les explorateurs, samedi «&nbsp;La grande nuit&nbsp;» pour les illusionnistes, dimanche «&nbsp;Le grand final&nbsp;» pour les gardiens, et les trois jours pour les rockeurs et les costumés (rock, pop et électro se mélangent chaque jour). Pass 1 jour, 2 jours ou 3 jours, camping possible avec tous les pass&nbsp;: <a href="/billetterie/">voir la billetterie</a>.`,
+  },
+];
+
+const quiz = {
+  "@context": "https://schema.org",
+  "@type": "CreativeWork",
+  "@id": `${SITE}/cabinet/${slug}/#quiz`,
+  name: "Quel festivalier es-tu ? Le quiz du festival Les Ragondins Farfelus",
+  description:
+    "Sept questions pour découvrir quel festivalier vous êtes parmi six familles, seul ou entre amis : une carte tirée parmi 72, avec sa finition, et une image à partager en story.",
+  url: `${SITE}/cabinet/${slug}/`,
+  inLanguage: "fr-FR",
+  isAccessibleForFree: true,
+  timeRequired: "PT2M",
+  about: { "@id": `${SITE}/#festival` },
+  publisher: organisationRef(),
+};
+import Decouverte from "../../components/cabinet/Decouverte.astro";
+---
+
+<Curiosite slug={slug} questions={questions} donnees={[quiz]} image={`/partage/cabinet-${slug}.jpg`}>
+  <div slot="scene" class="quiz" data-quiz>
+    <noscript>
+      <p class="quiz__sans-js">
+        Le miroir de poche a besoin de JavaScript pour lire en vous. Activez-le, puis rechargez la page&nbsp;: il
+        vous attend.
+      </p>
+    </noscript>
+
+    <!-- Accueil : le miroir de la graphiste, le titre écrit dans la glace -->
+    <div class="quiz__ecran accueil" data-ecran="accueil">
+      <div class="ami" data-ami hidden>
+        <span class="ami__carte"><img data-ami-gravure alt="" width="240" height="150" decoding="async" /></span>
+        <p class="ami__texte">
+          <span data-ami-avant>Votre ami est</span> <strong data-ami-nom></strong><span data-ami-detail></span>. Et
+          vous&nbsp;?
+        </p>
+        <details class="ami__details">
+          <summary>Voir sa carte</summary>
+          <div class="ami__lame" data-ami-carte>
+            <Carte titre="p" />
+          </div>
+        </details>
+      </div>
+      <div class="accueil__miroir">
+        <MiroirMagique loading="eager" sizes={tailleMiroir}>
+          <h2 class="quiz__titre accueil__titre" tabindex="-1" data-focus>
+            Le miroir ne ment jamais <span class="quiz__titre-petit">(il exagère un peu, parfois)</span>
+          </h2>
+        </MiroirMagique>
+      </div>
+      <div class="accueil__texte">
+        <p class="quiz__intro">
+          Sept questions, une seule vérité&nbsp;: quel festivalier sommeille en vous&nbsp;? Noctambule,
+          illusionniste, rockeur, costumé, explorateur ou gardien du grand final… Attention&nbsp;: le miroir a
+          beaucoup d'humour et aucune pitié.
+        </p>
+        <div class="quiz__modes">
+          <button class="bouton-laiton" type="button" data-mode="solo">
+            <span data-libelle-solo>En solo face au miroir</span>
+          </button>
+          <button class="bouton-laiton bouton-laiton--discret" type="button" data-mode="groupe">
+            Entre amis <span class="quiz__petit">(2 à 6)</span>
+          </button>
+        </div>
+        <p class="quiz__note">Environ 2 minutes · rien n'est envoyé&nbsp;: le miroir est d'une discrétion absolue.</p>
+      </div>
+    </div>
+
+    <!-- La bande : les prénoms -->
+    <form class="quiz__ecran bande" data-ecran="bande" hidden novalidate>
+      <h2 class="quiz__titre" tabindex="-1" data-focus>Qui ose se regarder dans le miroir&nbsp;?</h2>
+      <p class="quiz__intro">
+        De 2 à 6 personnes, un seul téléphone. Les prénoms restent ici&nbsp;: le miroir ne répète rien, il se
+        contente de juger.
+      </p>
+      <ol class="bande__liste" data-prenoms></ol>
+      <button class="bande__ajouter" type="button" data-ajouter>
+        <span aria-hidden="true">+</span> Ajouter quelqu'un
+      </button>
+      <p class="quiz__erreur" data-erreur-bande role="alert"></p>
+      <div class="quiz__actions">
+        <button class="bouton-laiton" type="submit">Commencer</button>
+        <button class="lien-retour" type="button" data-accueil>Retour</button>
+      </div>
+    </form>
+
+    <!-- On se passe le téléphone : le prénom apparaît dans le miroir -->
+    <div class="quiz__ecran passage" data-ecran="passage" hidden>
+      <div class="passage__miroir">
+        <MiroirMagique sizes={tailleMiroir}>
+          <p class="passage__sur">Passez le téléphone à</p>
+          <h2 class="passage__nom titre-grave" tabindex="-1" data-focus data-passage-nom></h2>
+        </MiroirMagique>
+      </div>
+      <p class="quiz__intro">Les autres détournent les yeux&nbsp;: le miroir garde les secrets. Et il voit les tricheurs.</p>
+      <button class="bouton-laiton" type="button" data-passage-ok>C'est mon tour&nbsp;!</button>
+    </div>
+
+    <!-- Les questions : l'énoncé apparaît dans le miroir, les réponses dessous -->
+    <div class="quiz__ecran questions" data-ecran="question" hidden>
+      <div class="progres">
+        <p class="progres__texte">
+          <span class="progres__qui" data-qui></span>
+          <span class="progres__num">Question <span data-num>1</span> sur {questionsQuiz.length}</span>
+        </p>
+        <ol class="progres__gemmes" aria-hidden="true">
+          {questionsQuiz.map(() => <li />)}
+        </ol>
+      </div>
+      <div class="questions__corps">
+        <div class="questions__miroir">
+          <MiroirMagique sizes={tailleMiroir}>
+            {
+              questionsQuiz.map((q, i) => (
+                <div class="question__enonce" data-enonce={i} hidden>
+                  <div class="question__icone">
+                    <Icone nom={q.icone} />
+                  </div>
+                  <h2 class="question__titre" id={`question-${i}`} tabindex="-1">
+                    {q.question}
+                  </h2>
+                </div>
+              ))
+            }
+          </MiroirMagique>
+        </div>
+        <div class="questions__reponses">
+          {
+            questionsQuiz.map((q, i) => (
+              <div class="question" data-question={i} hidden role="group" aria-labelledby={`question-${i}`}>
+                {q.reponses.map((r, j) => (
+                  <button class="reponse" type="button" data-reponse={j}>
+                    <span class="reponse__lettre" aria-hidden="true">
+                      {lettres[j]}
+                    </span>
+                    <span class="reponse__texte">{r.texte}</span>
+                  </button>
+                ))}
+              </div>
+            ))
+          }
+          <button class="lien-retour questions__precedente" type="button" data-precedente hidden>
+            <span aria-hidden="true">←</span> Question précédente
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Le miroir se trouble -->
+    <div class="quiz__ecran revelation" data-ecran="revelation" hidden>
+      <div class="revelation__miroir">
+        <MiroirMagique class="miroir--trouble" sizes={tailleMiroir} />
+      </div>
+      <p class="revelation__texte" tabindex="-1" data-focus>Le miroir se trouble…</p>
+    </div>
+
+    <!-- Résultat (seul) : le portrait sort de la brume -->
+    <div class="quiz__ecran resultat" data-ecran="resultat" hidden>
+      <CartePortrait />
+    </div>
+
+    <!-- Résultat (entre amis) -->
+    <div class="quiz__ecran resultat resultat--groupe" data-ecran="resultat-groupe" hidden>
+      <p class="resultat__sur">Le miroir a parlé&nbsp;: vous êtes</p>
+      <h2 class="resultat__nom" tabindex="-1" data-focus data-bande-nom></h2>
+      <p class="resultat__devise" data-bande-texte></p>
+      <div class="bande-cartes" role="region" aria-label="Les cartes de la bande" tabindex="0">
+        <ul class="bande-cartes__liste" data-bande-liste></ul>
+      </div>
+      <p class="bande-resultat__jour">
+        <span class="bande-resultat__etiquette">Votre jour ensemble</span>
+        <strong data-bande-jour></strong>
+      </p>
+    </div>
+
+    <!-- Partage (commun aux deux résultats) -->
+    <div class="partage" data-partage hidden>
+      <figure class="partage__apercu">
+        <img data-apercu alt="" width="1080" height="1920" />
+        <figcaption>Votre image pour la story</figcaption>
+      </figure>
+      <div class="partage__actions">
+        <button class="bouton-laiton bouton-laiton--rose" type="button" data-partager-image>
+          <span data-libelle-image>Partager ma carte</span>
+        </button>
+        <button class="bouton-laiton bouton-laiton--discret" type="button" data-partager-lien>
+          Défier un ami
+        </button>
+        <a class="bouton-laiton" href="/billetterie/" data-goatcounter-click="clic-billetterie-quiz">Voir les pass</a>
+        <button class="lien-retour" type="button" data-recommencer>
+          <span aria-hidden="true">↺</span> Recommencer
+        </button>
+      </div>
+      <p class="partage__message" data-message role="status"></p>
+      <Decouverte />
+    </div>
+
+    <template id="quiz-carte">
+      <li class="bande-cartes__item">
+        <p class="bande-cartes__prenom" data-prenom></p>
+        <Carte titre="h3" />
+      </li>
+    </template>
+  </div>
+
+  <h2>Quel festivalier êtes-vous&nbsp;? Le quiz des Ragondins Farfelus</h2>
+  <p>
+    Le miroir de poche pose sept questions sur votre façon de vivre un festival et révèle, en deux minutes, quel
+    festivalier vous êtes&nbsp;: noctambule, illusionniste, rockeur, costumé, explorateur ou gardien du grand final. À
+    faire seul, ou entre amis en se passant le téléphone, avec une image à partager en story. Chaque portrait conseille
+    un jour du festival Les Ragondins Farfelus, les {festival.dates.affichage} au {festival.lieu.nom} (Loiret)&nbsp;:{" "}
+    <a href="/programmation/">voir la programmation</a>.
+  </p>
+</Curiosite>
+
+<script>
+  import { demarrerQuiz } from "../../scripts/cabinet-quiz";
+  demarrerQuiz();
+</script>
+
+<style>
+  /* ---------- Scène ---------- */
+  .quiz {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    min-height: inherit;
+    align-content: center;
+    padding-block: clamp(0.5rem, 3vw, 1.5rem);
+  }
+
+  .quiz [hidden] {
+    display: none !important;
+  }
+
+  .quiz__ecran {
+    width: 100%;
+    max-width: 46rem;
+    margin-inline: auto;
+    text-align: center;
+  }
+
+  .quiz__ecran:not([hidden]) {
+    animation: ecran-entre 0.6s var(--ease-magie) both;
+  }
+
+  @keyframes ecran-entre {
+    from {
+      opacity: 0;
+      transform: translateY(14px) scale(0.985);
+    }
+  }
+
+  .quiz__sans-js {
+    margin: 0 auto 1rem;
+    max-width: 34rem;
+    text-align: center;
+    color: var(--creme-doux);
+  }
+
+  .quiz__titre {
+    margin: 0 0 0.6rem;
+    font-size: clamp(1.7rem, 5.5vw, 2.6rem);
+    color: var(--laiton-clair);
+  }
+
+  .quiz__titre-petit {
+    display: block;
+    margin-top: 0.2rem;
+    font-size: max(0.95rem, 0.5em);
+    font-style: italic;
+    font-weight: 400;
+    color: var(--rose);
+  }
+
+  .quiz__titre:focus,
+  [data-focus]:focus {
+    outline: none;
+  }
+
+  .quiz__intro {
+    margin: 0 auto 1.4rem;
+    max-width: 32rem;
+    color: var(--creme-doux);
+  }
+
+  .quiz__petit {
+    font-weight: 500;
+    opacity: 0.8;
+  }
+
+  .quiz__note {
+    margin: 1.1rem 0 0;
+    font-size: 0.9rem;
+    color: var(--creme-doux);
+    opacity: 0.85;
+  }
+
+  .quiz__modes,
+  .quiz__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.8rem 1rem;
+  }
+
+  .lien-retour {
+    min-height: 2.75rem;
+    padding: 0.4rem 0.9rem;
+    border: 0;
+    background: none;
+    color: var(--laiton-clair);
+    font: 600 0.98rem var(--font-texte);
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+    cursor: pointer;
+  }
+
+  .lien-retour:hover {
+    color: #fff;
+  }
+
+  /* ---------- Accueil ---------- */
+  .accueil {
+    display: grid;
+    gap: 1rem 3rem;
+    justify-items: center;
+  }
+
+  .accueil__miroir {
+    /* (et assez petit sur un téléphone bas pour voir les boutons dessous) */
+    width: min(17.5rem, 76vw, 100svh - 30rem);
+    min-width: 12rem;
+    --miroir-contenu: 24% 11% 20%;
+  }
+
+  /* Sur téléphone : les boutons de départ juste sous le miroir, l'invitation après */
+  @media (max-width: 51.99rem) {
+    .accueil__texte {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .accueil .quiz__modes {
+      order: -1;
+      margin-bottom: 1rem;
+    }
+  }
+
+  .accueil__titre {
+    margin: 0;
+    font-size: clamp(1.45rem, 11.5cqw, 2.7rem);
+    line-height: 1.08;
+    text-wrap: balance;
+    text-shadow: 0 2px 14px rgba(4, 30, 28, 0.85);
+  }
+
+  .accueil__titre .quiz__titre-petit {
+    margin-top: 0.5rem;
+    font-size: max(0.95rem, 0.42em);
+    color: var(--creme);
+  }
+
+  @media (min-width: 52rem) {
+    /* Le miroir à gauche, le texte centré en hauteur à droite */
+    .accueil {
+      max-width: 60rem;
+      grid-template-columns: 21rem 1fr;
+      grid-template-rows: 1fr auto auto 1fr;
+      align-items: center;
+      text-align: left;
+    }
+
+    .accueil__miroir {
+      width: 100%;
+      grid-row: 1 / -1;
+    }
+
+    .accueil__texte {
+      grid-column: 2;
+      grid-row: 3;
+    }
+
+    .accueil .quiz__intro {
+      margin-inline: 0;
+    }
+
+    .accueil .quiz__modes {
+      justify-content: flex-start;
+    }
+
+    .ami {
+      grid-column: 2;
+      grid-row: 2;
+      justify-self: start;
+    }
+  }
+
+  .ami {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    padding: 0.5rem 1.2rem 0.5rem 0.8rem;
+    border-radius: 0.8rem;
+    background: rgba(255, 160, 203, 0.12);
+    box-shadow: inset 0 0 0 1px rgba(255, 160, 203, 0.45);
+    text-align: left;
+  }
+
+  .ami[hidden] {
+    display: none;
+  }
+
+  .ami {
+    flex-wrap: wrap;
+  }
+
+  .ami__texte {
+    flex: 1 1 10rem;
+  }
+
+  /* « Voir sa carte » : la carte exacte de l'ami, en grand */
+  .ami__details {
+    flex: 1 1 100%;
+  }
+
+  .ami__details summary {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    color: var(--rose);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    cursor: pointer;
+  }
+
+  .ami__lame {
+    display: flex;
+    justify-content: center;
+    padding: 0.6rem 0 0.9rem;
+  }
+
+  .ami__lame :global(.lame) {
+    --carte-l: min(100%, 17.5rem);
+  }
+
+  /* La carte de l'ami, en miniature */
+  .ami__carte {
+    flex: none;
+    width: 2.6rem;
+    aspect-ratio: 5 / 7;
+    padding: 0.2rem;
+    border-radius: 0.25rem;
+    background: var(--creme);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+    transform: rotate(-4deg);
+  }
+
+  .ami__carte img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: var(--vert);
+    outline: 1.5px solid #1b1714;
+  }
+
+  .ami__texte {
+    margin: 0;
+    line-height: 1.35;
+  }
+
+  .ami__texte strong {
+    color: var(--rose);
+  }
+
+  /* ---------- Prénoms ---------- */
+  .bande__liste {
+    display: grid;
+    gap: 0.6rem;
+    max-width: 24rem;
+    margin: 0 auto 0.8rem;
+    padding: 0;
+    list-style: none;
+    counter-reset: prenom;
+  }
+
+  .bande__liste :global(li) {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    counter-increment: prenom;
+  }
+
+  .bande__liste :global(li)::before {
+    content: counter(prenom, upper-roman);
+    flex: none;
+    width: 2.2rem;
+    font-family: var(--font-titre);
+    font-weight: 600;
+    color: var(--laiton);
+    text-align: right;
+  }
+
+  .bande__liste :global(input) {
+    flex: 1;
+    width: 0;
+    min-width: 0;
+    min-height: 3rem;
+    padding: 0.6rem 1rem;
+    border: 0;
+    border-radius: 0.8rem;
+    font: 500 1.05rem var(--font-texte);
+    color: var(--creme);
+    background: rgba(2, 22, 20, 0.7);
+    box-shadow: inset 0 0 0 1.5px rgba(216, 179, 106, 0.55);
+  }
+
+  .bande__liste :global(input::placeholder) {
+    color: rgba(230, 223, 198, 0.55);
+  }
+
+  .bande__liste :global(input:focus-visible) {
+    outline: 3px solid var(--rose);
+    outline-offset: 2px;
+  }
+
+  .bande__liste :global(.bande__retirer) {
+    flex: none;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--creme-doux);
+    font-size: 1.3rem;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  .bande__liste :global(.bande__retirer:hover) {
+    background: rgba(255, 160, 203, 0.2);
+    color: #fff;
+  }
+
+  .bande__ajouter {
+    min-height: 2.75rem;
+    margin-bottom: 1rem;
+    padding: 0.4rem 1.1rem;
+    border: 1.5px dashed rgba(216, 179, 106, 0.6);
+    border-radius: 999px;
+    background: none;
+    color: var(--laiton-clair);
+    font: 600 0.98rem var(--font-texte);
+    cursor: pointer;
+  }
+
+  .bande__ajouter:hover {
+    background: rgba(216, 179, 106, 0.12);
+  }
+
+  .bande__ajouter[hidden] {
+    display: none;
+  }
+
+  .quiz__erreur {
+    min-height: 1.5em;
+    margin: 0 0 0.6rem;
+    color: var(--rose);
+    font-weight: 600;
+  }
+
+  /* ---------- Passage du téléphone ---------- */
+  .passage__sur,
+  .resultat__sur {
+    margin: 0 0 0.3rem;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--rose);
+  }
+
+  .passage__miroir {
+    width: min(15.5rem, 66vw);
+    margin: 0 auto 1.2rem;
+    --miroir-contenu: 26% 10% 22%;
+  }
+
+  .passage__miroir .passage__sur {
+    color: var(--creme);
+    text-shadow: 0 1px 10px rgba(4, 30, 28, 0.9);
+  }
+
+  .passage__nom {
+    margin: 0;
+    max-width: 100%;
+    font-size: clamp(1.6rem, 11.5cqw, 3rem);
+    line-height: 1.05;
+    overflow-wrap: break-word;
+    text-wrap: balance;
+  }
+
+  /* ---------- Questions ---------- */
+  .progres {
+    scroll-margin-top: 0.75rem;
+    display: grid;
+    justify-items: center;
+    gap: 0.5rem;
+    margin-bottom: clamp(0.8rem, 3vw, 1.4rem);
+  }
+
+  .progres__texte {
+    margin: 0;
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--creme-doux);
+  }
+
+  .progres__qui {
+    color: var(--rose);
+  }
+
+  /* « Question 1 sur 7 » jamais coupé (un long prénom laissait « sur 7 »
+     seul à la ligne) */
+  .progres__num {
+    white-space: nowrap;
+  }
+
+  .progres__qui:not(:empty)::after {
+    content: " · ";
+    content: " · " / "";
+    color: var(--creme-doux);
+  }
+
+  .progres__gemmes {
+    display: flex;
+    gap: 0.45rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .progres__gemmes li {
+    width: 0.7rem;
+    height: 0.7rem;
+    transform: rotate(45deg);
+    border-radius: 2px;
+    background: rgba(216, 179, 106, 0.18);
+    box-shadow: inset 0 0 0 1px rgba(216, 179, 106, 0.7);
+    transition: background 0.4s, box-shadow 0.4s;
+  }
+
+  .progres__gemmes :global(li.faite) {
+    background: linear-gradient(135deg, #ffe3ef, var(--rose));
+    box-shadow: 0 0 10px rgba(255, 160, 203, 0.7);
+  }
+
+  .progres__gemmes :global(li.en-cours) {
+    background: var(--laiton-clair);
+    box-shadow: 0 0 10px rgba(251, 238, 196, 0.6);
+  }
+
+  .questions__corps {
+    display: grid;
+    gap: 1.1rem 3rem;
+    justify-items: center;
+  }
+
+  .questions__miroir {
+    width: min(16rem, 64vw);
+    --miroir-contenu: 20% 10% 16%;
+  }
+
+  /* téléphone peu haut : le miroir un peu plus petit (même cadre, seulement
+     sa taille), pour voir les réponses sous lui */
+  @media (max-width: 55.99rem) and (max-height: 760px) {
+    .questions__miroir {
+      width: min(11.25rem, 50vw);
+    }
+
+    /* … et tout un peu plus serré : les quatre réponses tiennent sous le
+       miroir sur un téléphone de 667 px de haut */
+    .progres {
+      scroll-margin-top: 0.4rem;
+      grid-auto-flow: column;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .questions__corps {
+      gap: 0.6rem;
+    }
+  }
+
+  /* L'énoncé sort de la glace */
+  .question__enonce {
+    display: grid;
+    justify-items: center;
+    gap: 3cqw;
+  }
+
+  .question__enonce:not([hidden]) {
+    animation: enonce-apparait 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+
+  @keyframes enonce-apparait {
+    from {
+      opacity: 0;
+      filter: blur(8px);
+      transform: scale(0.94);
+    }
+  }
+
+  .question__icone {
+    width: 17cqw;
+    height: 17cqw;
+    filter: drop-shadow(0 2px 8px rgba(4, 30, 28, 0.9));
+  }
+
+  .question__icone :global(.icone-quiz) {
+    color: var(--laiton-clair);
+  }
+
+  .question__titre {
+    margin: 0;
+    font-size: clamp(1.15rem, 8.6cqw, 1.95rem);
+    line-height: 1.18;
+    color: var(--creme);
+    text-wrap: balance;
+    text-shadow: 0 2px 12px rgba(4, 30, 28, 0.9);
+  }
+
+  .question__titre:focus {
+    outline: none;
+  }
+
+  .questions__reponses {
+    display: grid;
+    width: 100%;
+    max-width: 40rem;
+  }
+
+  .question {
+    display: grid;
+    gap: 0.7rem;
+  }
+
+  .question:not([hidden]) {
+    animation: ecran-entre 0.5s var(--ease-magie) both;
+  }
+
+  @media (min-width: 56rem) {
+    .questions {
+      max-width: 62rem;
+    }
+
+    .questions__corps {
+      grid-template-columns: 21rem 1fr;
+      align-items: center;
+    }
+
+    .questions__miroir {
+      width: 100%;
+    }
+
+    .questions__precedente {
+      justify-self: start;
+    }
+  }
+
+  .reponse {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    min-height: 3.6rem;
+    padding: 0.75rem 1.1rem 0.75rem 0.75rem;
+    border: 0;
+    border-radius: 1rem;
+    text-align: left;
+    font: 500 1.02rem/1.3 var(--font-texte);
+    color: var(--creme);
+    cursor: pointer;
+    background: linear-gradient(180deg, rgba(13, 63, 58, 0.92), rgba(4, 30, 28, 0.95));
+    box-shadow:
+      inset 0 0 0 1px rgba(216, 179, 106, 0.45),
+      0 6px 16px rgba(0, 0, 0, 0.3);
+    transition:
+      transform 0.25s var(--ease-magie),
+      box-shadow 0.25s,
+      background 0.25s;
+  }
+
+  .reponse:hover {
+    /* Pas de déplacement au survol : le bouton tremblerait sous la souris */
+    background: linear-gradient(180deg, rgba(18, 78, 71, 0.95), rgba(6, 38, 35, 0.96));
+    box-shadow:
+      inset 0 0 0 1.5px rgba(251, 238, 196, 0.85),
+      0 10px 22px rgba(0, 0, 0, 0.4),
+      0 0 22px rgba(255, 214, 150, 0.12);
+  }
+
+  .reponse__lettre {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 2.2rem;
+    height: 2.2rem;
+    border-radius: 50%;
+    font: 700 1rem var(--font-titre);
+    color: #2a1b08;
+    background: linear-gradient(180deg, var(--laiton-clair), var(--laiton) 55%, var(--laiton-fonce));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  }
+
+  .reponse.choisie {
+    background: linear-gradient(180deg, rgba(125, 37, 87, 0.95), rgba(74, 18, 51, 0.95));
+    box-shadow:
+      inset 0 0 0 2px var(--rose),
+      0 0 26px rgba(255, 160, 203, 0.45);
+    transform: scale(1.02);
+  }
+
+  .reponse.choisie .reponse__lettre {
+    background: linear-gradient(180deg, #ffe3ef, var(--rose));
+  }
+
+  .questions__precedente {
+    margin-top: 0.9rem;
+  }
+
+  /* Téléphone peu haut (suite, après les règles de base) */
+  @media (max-width: 55.99rem) and (max-height: 760px) {
+    .question__titre {
+      font-size: clamp(1.05rem, 8.6cqw, 1.95rem);
+    }
+
+    .question {
+      gap: 0.45rem;
+    }
+
+    .reponse {
+      min-height: 3rem;
+      gap: 0.65rem;
+      padding: 0.45rem 0.9rem 0.45rem 0.6rem;
+      line-height: 1.22;
+    }
+
+    .reponse__lettre {
+      width: 1.9rem;
+      height: 1.9rem;
+      font-size: 0.9rem;
+    }
+  }
+
+  /* ---------- Révélation ---------- */
+  .revelation__miroir {
+    width: min(15.5rem, 62vw);
+    margin: 0 auto 1rem;
+    animation: miroir-vibre 1.9s var(--ease-magie) both;
+  }
+
+  @keyframes miroir-vibre {
+    0% {
+      transform: scale(0.94) rotate(-1.5deg);
+    }
+    40% {
+      transform: scale(1) rotate(1.5deg);
+    }
+    70% {
+      transform: scale(1.02) rotate(-0.8deg);
+    }
+    100% {
+      transform: scale(1.04) rotate(0);
+    }
+  }
+
+  .revelation__texte {
+    margin: 0;
+    font-family: var(--font-titre);
+    font-style: italic;
+    font-size: clamp(1.3rem, 4vw, 1.7rem);
+    color: var(--laiton-clair);
+  }
+
+  .revelation__texte:focus {
+    outline: none;
+  }
+
+  /* ---------- Résultat ---------- */
+  .resultat {
+    max-width: 60rem;
+  }
+
+  .resultat__nom {
+    display: block;
+    margin: 0 0 0.4rem;
+    font-family: var(--font-titre);
+    font-size: clamp(2.2rem, 8vw, 3.6rem);
+    font-weight: 600;
+    font-variation-settings: "opsz" 144, "SOFT" 100, "WONK" 1;
+    line-height: 1.02;
+    color: var(--creme);
+    text-wrap: balance;
+  }
+
+  .resultat__nom:focus {
+    outline: none;
+  }
+
+  .resultat__devise {
+    margin: 0 0 1rem;
+    font-family: var(--font-titre);
+    font-style: italic;
+    font-size: clamp(1.15rem, 3.4vw, 1.4rem);
+    color: var(--rose);
+  }
+
+  /* Bande : les cartes de chacun (une rangée qui défile sur téléphone) */
+  .bande-cartes {
+    margin: 1.2rem calc(-1 * clamp(0.5rem, 3vw, 1.2rem)) 1.4rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: thin;
+    scrollbar-color: var(--laiton) transparent;
+  }
+
+  .bande-cartes:focus-visible {
+    outline: 2px solid var(--rose);
+    outline-offset: 2px;
+  }
+
+  .bande-cartes__liste {
+    display: flex;
+    gap: 1rem;
+    width: max-content;
+    margin: 0;
+    padding: 0.6rem clamp(0.5rem, 3vw, 1.2rem) 1.6rem;
+    list-style: none;
+  }
+
+  .bande-cartes__item {
+    display: grid;
+    justify-items: center;
+    gap: 0.5rem;
+    width: min(78vw, 17.5rem);
+    scroll-snap-align: center;
+    --carte-l: 100%;
+  }
+
+  @media (min-width: 52rem) {
+    .bande-cartes {
+      overflow: visible;
+    }
+
+    .bande-cartes__liste {
+      flex-wrap: wrap;
+      justify-content: center;
+      width: auto;
+      gap: 1.6rem 1.4rem;
+    }
+
+    .bande-cartes__item {
+      width: 16.5rem;
+    }
+
+    /* Quatre amis : les quatre cartes sur une ligne */
+    .bande-cartes__liste[data-n="4"] .bande-cartes__item {
+      width: 13.4rem;
+    }
+  }
+
+  .bande-cartes__prenom {
+    margin: 0;
+    text-align: center;
+    font-family: var(--font-titre);
+    font-size: 1.35rem;
+    font-weight: 600;
+    color: var(--creme);
+    overflow-wrap: anywhere;
+  }
+
+  /* Le jour de la bande : une ligne de texte, comme sous la carte seule */
+  .bande-resultat__jour {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: baseline;
+    gap: 0.2rem 0.7rem;
+    margin: 0;
+    padding-top: 1rem;
+    border-top: 1px solid rgba(216, 179, 106, 0.35);
+  }
+
+  .bande-resultat__etiquette {
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--rose);
+  }
+
+  .bande-resultat__jour strong {
+    font-family: var(--font-titre);
+    font-size: 1.3rem;
+    font-weight: 600;
+    color: var(--laiton-clair);
+  }
+
+  /* ---------- Partage ---------- */
+  .partage {
+    display: grid;
+    gap: 1.2rem 2rem;
+    justify-items: center;
+    align-items: center;
+    width: 100%;
+    max-width: 46rem;
+    margin: 1.6rem auto 0;
+    padding-top: 1.4rem;
+    border-top: 1px solid rgba(216, 179, 106, 0.3);
+  }
+
+  .partage[hidden] {
+    display: none;
+  }
+
+  @media (min-width: 40rem) {
+    .partage {
+      grid-template-columns: auto 1fr;
+    }
+
+    .partage__actions {
+      justify-content: flex-start;
+    }
+  }
+
+  .partage__apercu {
+    margin: 0;
+    display: grid;
+    justify-items: center;
+    gap: 0.4rem;
+  }
+
+  .partage__apercu img {
+    width: 7.5rem;
+    height: auto;
+    aspect-ratio: 9 / 16;
+    border-radius: 0.6rem;
+    background: #062b28;
+    box-shadow:
+      0 0 0 1.5px var(--laiton),
+      0 12px 26px rgba(0, 0, 0, 0.5);
+    transform: rotate(-3deg);
+  }
+
+  .partage__apercu figcaption {
+    font-size: 0.8rem;
+    color: var(--creme-doux);
+  }
+
+  .partage__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 0.7rem;
+  }
+
+  .partage__message {
+    grid-column: 1 / -1;
+    min-height: 1.4em;
+    margin: 0;
+    /* (une adresse à copier se coupe n'importe où plutôt que de déborder) */
+    overflow-wrap: anywhere;
+    color: var(--laiton-clair);
+    font-weight: 600;
+    text-align: center;
+  }
+
+  /* ---------- Curiosité découverte ---------- */
+  .decouverte {
+    grid-column: 1 / -1;
+    margin: 0.4rem auto 0;
+    text-align: center;
+    color: var(--laiton-clair);
+    font-weight: 600;
+  }
+
+  .decouverte:empty {
+    margin: 0;
+  }
+
+  .decouverte :global(a) {
+    color: var(--rose);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .quiz__ecran:not([hidden]),
+    .question:not([hidden]),
+    .revelation__miroir,
+    .question__enonce:not([hidden]),
+    .bande-cartes__item {
+      animation: none !important;
+    }
+
+    .reponse {
+      transition: none;
+    }
+  }
+</style>

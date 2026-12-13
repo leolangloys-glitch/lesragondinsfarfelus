@@ -4,6 +4,11 @@ dist/
 .astro/
 
 # Divers
+# Rapport de la batterie de vérifications (outils/verifier/tout.mjs)
+verifier-rapport.md
 .DS_Store
 *.log
 .env
+
+# Copies de travail temporaires des assistants
+.claude/worktrees/

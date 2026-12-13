@@ -2,16 +2,31 @@
 // Une newsletter, version web (même contenu que l'e-mail envoyé).
 import { getCollection, render } from "astro:content";
 import Base from "../../../layouts/Base.astro";
+import EnTetePage from "../../../components/EnTetePage.astro";
+import Photo from "../../../components/Photo.astro";
+import { dimensions } from "../../../lib/dimensions";
 
 export async function getStaticPaths() {
-  const lettres = await getCollection("lettres", (l) => l.data.publie);
-  return lettres.map((lettre) => ({ params: { slug: lettre.id }, props: { lettre } }));
+  const lettres = (await getCollection("lettres", (l) => l.data.publie)).sort(
+    (a, b) => b.data.date.getTime() - a.data.date.getTime(),
+  );
+  // (de la plus récente à la plus ancienne : la « suivante » est la plus récente)
+  return lettres.map((lettre, i) => ({
+    params: { slug: lettre.id },
+    props: { lettre, plusRecente: lettres[i - 1], plusAncienne: lettres[i + 1] },
+  }));
 }
 
-const { lettre } = Astro.props;
+const { lettre, plusRecente, plusAncienne } = Astro.props;
 const l = lettre.data;
 const { Content } = await render(lettre);
-const date = l.date.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
+const tailleCouverture = await dimensions(l.couverture, 960);
+const formatDate = (d: Date) => d.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+const date = formatDate(l.date);
+const voisines = [
+  plusAncienne && { sens: "Lettre précédente", lettre: plusAncienne },
+  plusRecente && { sens: "Lettre suivante", lettre: plusRecente },
+].filter(Boolean) as { sens: string; lettre: typeof lettre }[];
 ---
 
 <Base
@@ -20,69 +35,126 @@ const date = l.date.toLocaleDateString("fr-FR", { day: "numeric", month: "long",
   description={(l.chapo || `Newsletter des Ragondins Farfelus du ${date}.`).slice(0, 158)}
   image={l.couverture || undefined}
 >
-  <article class="lettre-page">
-    <div class="lettre-page__contenu">
-      <p class="retour"><a href="/lettres/">← Toutes les newsletters</a></p>
-      <span class="surtitre">Newsletter · {date}</span>
-      <h1>{l.titre}</h1>
-      {l.chapo && <p class="intro">{l.chapo}</p>}
-      {l.couverture && <img class="lettre-page__couverture" src={l.couverture} alt="" />}
-      <div class="texte-long lettre-page__texte">
+  <EnTetePage surtitre={`Newsletter · ${date}`} titre={l.titre} intro={l.chapo || undefined} />
+
+  <section class="section fond-nuit lettre-corps" aria-label="La lettre">
+    <div class="contenu lettre-corps__contenu">
+      {
+        l.couverture && (
+          <Photo
+            class="lettre-corps__couverture"
+            src={l.couverture}
+            largeurs={[480, 720, 960, 1600]}
+            sizes="(max-width: 48rem) 92vw, 46rem"
+            alt=""
+            {...tailleCouverture}
+          />
+        )
+      }
+      <div class="texte-long lettre-corps__texte">
         <Content />
       </div>
       {
         l.bouton_texte && l.bouton_lien && (
-          <p>
+          <p class="lettre-corps__bouton">
             <a class="bouton bouton--rose" href={l.bouton_lien}>
               {l.bouton_texte}
             </a>
           </p>
         )
       }
+
+      <nav class="lettre-nav" aria-label="Les autres newsletters">
+        {
+          voisines.map((v) => (
+            <a class="lettre-nav__lien" href={`/lettres/${v.lettre.id}/`}>
+              <span class="lettre-nav__sens">{v.sens}</span>
+              <span class="lettre-nav__titre">{v.lettre.data.titre}</span>
+              <span class="lettre-nav__date">{formatDate(v.lettre.data.date)}</span>
+            </a>
+          ))
+        }
+        <a class="lettre-nav__lien lettre-nav__lien--toutes" href="/lettres/">
+          <span class="lettre-nav__sens">Les archives</span>
+          <span class="lettre-nav__titre">Toutes les newsletters</span>
+        </a>
+      </nav>
     </div>
-  </article>
+  </section>
 </Base>
 
 <style>
-  .lettre-page {
-    padding: calc(var(--hauteur-entete) + clamp(2rem, 6vw, 4rem)) var(--marge) clamp(4rem, 9vw, 6rem);
-    background:
-      radial-gradient(ellipse 70% 40% at 50% 0%, rgba(44, 122, 111, 0.45), transparent 70%),
-      var(--vert-nuit);
+  /* Une colonne de lecture, comme une lettre */
+  .lettre-corps__contenu {
+    max-width: 46rem;
   }
 
-  .lettre-page__contenu {
-    max-width: 44rem;
-    margin: 0 auto;
-  }
-
-  .retour {
-    margin: 0 0 2rem;
-  }
-
-  .retour a {
-    color: var(--creme-doux);
-  }
-
-  h1 {
-    margin: 0.4rem 0 1rem;
-    font-size: clamp(2rem, 5vw, 3rem);
-  }
-
-  .lettre-page__couverture {
+  .lettre-corps__couverture {
+    display: block;
     width: 100%;
-    margin: 1.5rem 0;
-    border-radius: var(--rayon);
-    border: 1.5px solid rgba(243, 226, 176, 0.35);
+    height: auto;
+    margin: 0 0 clamp(2rem, 5vw, 3rem);
+    border-radius: var(--rayon-carte);
+    box-shadow:
+      0 0 0 1px rgba(230, 200, 140, 0.28),
+      0 2rem 4rem -2rem rgba(0, 0, 0, 0.8);
   }
 
-  .lettre-page__texte :global(img) {
+  .lettre-corps__texte :global(img) {
     max-width: 100%;
     height: auto;
     border-radius: var(--rayon);
   }
 
-  .lettre-page__texte {
-    margin-bottom: 2rem;
+  .lettre-corps__bouton {
+    margin: clamp(2rem, 5vw, 2.5rem) 0 0;
+  }
+
+  /* Lettre précédente, suivante, toutes : des liens sobres sous un filet */
+  .lettre-nav {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+    gap: 1rem;
+    margin-top: clamp(3rem, 8vw, 4.5rem);
+    padding-top: clamp(1.5rem, 4vw, 2rem);
+    border-top: 1px solid var(--trait);
+  }
+
+  .lettre-nav__lien {
+    display: grid;
+    align-content: start;
+    gap: 0.35rem;
+    padding: 1.1rem 1.25rem;
+    border: 1px solid var(--trait);
+    border-radius: var(--rayon);
+    color: var(--creme);
+    text-decoration: none;
+    transition: border-color 0.25s, background-color 0.25s;
+  }
+
+  .lettre-nav__lien:hover {
+    border-color: var(--trait-fort);
+    background: rgba(255, 246, 216, 0.04);
+  }
+
+  .lettre-nav__sens {
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--or);
+  }
+
+  .lettre-nav__titre {
+    font-family: var(--font-titre);
+    font-size: 1.25rem;
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: normal;
+  }
+
+  .lettre-nav__date {
+    font-size: 0.8125rem;
+    color: var(--creme-doux);
   }
 </style>

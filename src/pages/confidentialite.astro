@@ -1,4 +1,5 @@
 ---
+import TexteSommaire from "../components/TexteSommaire.astro";
 import Base from "../layouts/Base.astro";
 import EnTetePage from "../components/EnTetePage.astro";
 import { mesureAudience } from "../data/site";
@@ -6,20 +7,30 @@ import { mesureAudience } from "../data/site";
 
 <Base
   titre="Politique de confidentialité"
-  description="Comment le festival Les Ragondins Farfelus utilise et protège vos données personnelles."
+  description="Comment le festival Les Ragondins Farfelus (Loiret) protège vos données : newsletter, bénévoles, partenaires, durées de conservation, photos et vos droits."
 >
   <EnTetePage surtitre="Vos données" titre="Politique de confidentialité" />
 
   <section class="section fond-nuit">
-    <div class="contenu texte-long">
-      <h2>Qui est responsable de vos données&nbsp;?</h2>
+    <TexteSommaire
+      parties={[
+        { id: "responsable", titre: "Qui est responsable" },
+        { id: "donnees", titre: "Quelles données et pourquoi" },
+        { id: "duree", titre: "Combien de temps" },
+        { id: "photos", titre: "Photos et vidéos" },
+        { id: "acces", titre: "Qui peut voir vos données" },
+        { id: "droits", titre: "Vos droits" },
+        { id: "cookies", titre: "Cookies et mesure d'audience" },
+      ]}
+    >
+      <h2 id="responsable">Qui est responsable de vos données&nbsp;?</h2>
       <p>
         L'association 7 DE COEUR, organisatrice du festival&nbsp;: Mairie de Sainte-Geneviève-des-Bois,
-        23 rue Louis d'Eichthal, 45230 Sainte-Geneviève-des-Bois (SIRET 104 227 723 00012),
+        23 rue Louis d'Eichthal, 45230 Sainte-Geneviève-des-Bois (SIRET 104 227 723 00012),{" "}
         <a href="mailto:contact@domainedebriquemault.com">contact@domainedebriquemault.com</a>.
       </p>
 
-      <h2>Quelles données et pourquoi&nbsp;?</h2>
+      <h2 id="donnees">Quelles données et pourquoi&nbsp;?</h2>
       <ul class="liste">
         <li><strong>Newsletter</strong>&nbsp;: votre adresse e-mail, pour vous envoyer les nouvelles du festival. Elle est gérée avec Brevo, un outil d'envoi d'e-mails français dont les données sont hébergées en Europe.</li>
         <li><strong>Bénévolat</strong>&nbsp;: vos coordonnées, votre tranche d'âge, vos disponibilités et ce que vous nous dites de vous (qualités, défauts, motivation, expérience) et votre choix pour les photos, pour constituer et organiser les équipes. Le formulaire du site prépare un e-mail que vous envoyez vous-même depuis votre messagerie.</li>
@@ -31,7 +42,7 @@ import { mesureAudience } from "../data/site";
         leur propre politique de confidentialité, accessible au moment de l'achat.
       </p>
 
-      <h2>Combien de temps&nbsp;?</h2>
+      <h2 id="duree">Combien de temps&nbsp;?</h2>
       <p>Vos données sont conservées le temps nécessaire à ces usages, puis supprimées&nbsp;:</p>
       <ul class="liste">
         <li><strong>Newsletter</strong>&nbsp;: jusqu'à votre désinscription (un lien figure dans chaque lettre). Si vous n'ouvrez plus aucune lettre pendant 3&nbsp;ans, votre adresse est supprimée.</li>
@@ -40,7 +51,7 @@ import { mesureAudience } from "../data/site";
         <li><strong>Dons et mécénat</strong>&nbsp;: les reçus fiscaux et pièces comptables sont gardés 10&nbsp;ans, comme l'exige la loi.</li>
       </ul>
 
-      <h2>Photos et vidéos</h2>
+      <h2 id="photos">Photos et vidéos</h2>
       <p>
         Des photos et vidéos sont prises pendant le festival pour en garder le souvenir et le faire
         connaître (site, réseaux sociaux, presse). Nous ne publions pas de photo où une personne est
@@ -50,13 +61,13 @@ import { mesureAudience } from "../data/site";
         justifier.
       </p>
 
-      <h2>Qui peut les voir&nbsp;?</h2>
+      <h2 id="acces">Qui peut voir vos données&nbsp;?</h2>
       <p>
         Uniquement l'équipe d'organisation du festival et les outils qu'elle utilise pour ces
         usages. Vos données ne sont jamais vendues.
       </p>
 
-      <h2>Vos droits</h2>
+      <h2 id="droits">Vos droits</h2>
       <p>
         Vous pouvez à tout moment accéder à vos données, les corriger, les supprimer, vous opposer à
         leur utilisation ou demander leur transfert. Écrivez-nous à&#32;
@@ -64,7 +75,7 @@ import { mesureAudience } from "../data/site";
         sont pas respectés, vous pouvez saisir la CNIL (cnil.fr).
       </p>
 
-      <h2>Cookies et mesure d'audience</h2>
+      <h2 id="cookies">Cookies et mesure d'audience</h2>
       <p>
         Ce site ne dépose aucun cookie, ni publicitaire ni de mesure d'audience.
       </p>
@@ -84,6 +95,20 @@ import { mesureAudience } from "../data/site";
         liens vers Instagram vous font quitter le site&nbsp;: Instagram applique alors sa propre
         politique de confidentialité.
       </p>
-    </div>
+      <p>
+        Pour votre confort, quelques informations restent dans votre navigateur (stockage local),
+        sans jamais nous être envoyées&nbsp;: vos réglages d'affichage (animations, contraste, sons
+        du cabinet), votre progression dans le cabinet de curiosités (vitrines ouvertes, cartes de
+        votre collection, tour de cartes, signe choisi pour l'horoscope, jour de votre dernière
+        visite, pour que le Conservateur vous salue) et vos «&nbsp;envies&nbsp;» de la boutique. Le
+        site garde aussi une copie des pages et des polices déjà vues, pour s'afficher plus vite et
+        rester lisible sans réseau. Vous pouvez tout effacer à tout moment en supprimant les données
+        du site dans votre navigateur.
+      </p>
+      <p>
+        Comme tout hébergeur, GitHub (qui héberge le site) peut enregistrer des données techniques de
+        connexion, comme l'adresse IP, pour assurer la sécurité du service.
+      </p>
+    </TexteSommaire>
   </section>
 </Base>

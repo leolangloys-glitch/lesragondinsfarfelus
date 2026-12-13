@@ -1,0 +1,189 @@
+---
+// Page de texte long (accessibilité, confidentialité, mentions légales) avec
+// un sommaire « Sur cette page » : en haut sur téléphone, à droite et fixe
+// pendant la lecture sur ordinateur (au lieu d'une grande marge vide). Le lien
+// de la partie en cours de lecture est marqué (aria-current).
+interface Props {
+  /** Les titres de la page : id du <h2> et texte du lien */
+  parties: { id: string; titre: string }[];
+}
+
+const { parties } = Astro.props;
+---
+
+<div class="contenu texte-long texte-sommaire">
+  <nav class="texte-sommaire__nav" aria-labelledby="titre-sommaire-texte">
+    <p class="texte-sommaire__titre" id="titre-sommaire-texte">Sur cette page</p>
+    <ol>
+      {parties.map((p) => (
+        <li>
+          <a href={`#${p.id}`}>{p.titre}</a>
+        </li>
+      ))}
+    </ol>
+  </nav>
+  <div class="texte-sommaire__corps">
+    <slot />
+  </div>
+</div>
+
+<script>
+  // Marque le lien de la partie en cours de lecture : le dernier titre passé
+  // au-dessus du premier tiers de l'écran (le premier titre au début)
+  const nav = document.querySelector<HTMLElement>(".texte-sommaire__nav");
+  if (nav) {
+    const liens = [...nav.querySelectorAll<HTMLAnchorElement>("a[href^='#']")];
+    const titres = liens.map((a) => document.getElementById(a.hash.slice(1)));
+    let courant = -1;
+    let prevu = false;
+    const marquer = () => {
+      prevu = false;
+      const seuil = innerHeight / 3;
+      let i = 0;
+      titres.forEach((t, n) => {
+        if (t && t.getBoundingClientRect().top <= seuil) i = n;
+      });
+      if (i === courant) return;
+      liens[courant]?.removeAttribute("aria-current");
+      liens[i]?.setAttribute("aria-current", "location");
+      courant = i;
+    };
+    const prevoir = () => {
+      if (!prevu) {
+        prevu = true;
+        requestAnimationFrame(marquer);
+      }
+    };
+    addEventListener("scroll", prevoir, { passive: true });
+    addEventListener("resize", prevoir, { passive: true });
+    marquer();
+  }
+</script>
+
+<style>
+  /* (pas de filet en haut : celui du bas de l'en-tête de page est juste
+     au-dessus, deux traits à 56 px se répondaient) */
+  .texte-sommaire__nav {
+    margin-bottom: 2.75rem;
+    padding: 0 0 0.75rem;
+    border-bottom: 1px solid rgba(255, 246, 216, 0.12);
+  }
+
+  .texte-sommaire__titre {
+    margin: 0 0 0.5rem;
+    color: var(--or);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+  }
+
+  .texte-sommaire__nav ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .texte-sommaire__nav a {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-height: 2.5rem;
+    padding-left: 1rem;
+    color: var(--creme-doux);
+    font-size: 0.9375rem;
+    line-height: 1.35;
+    text-decoration: none;
+    transition: color 0.2s ease;
+  }
+
+  /* Un petit trait devant chaque lien, rose pour la partie en cours */
+  .texte-sommaire__nav a::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 50%;
+    width: 0.4rem;
+    height: 1px;
+    background: rgba(255, 246, 216, 0.35);
+    transition:
+      width 0.25s ease,
+      background-color 0.25s ease;
+  }
+
+  .texte-sommaire__nav a:hover,
+  .texte-sommaire__nav a[aria-current] {
+    color: var(--creme);
+  }
+
+  .texte-sommaire__nav a[aria-current]::before {
+    width: 0.65rem;
+    background: var(--rose);
+  }
+
+  .texte-sommaire__corps > :global(h2) {
+    scroll-margin-top: 1.5rem;
+  }
+
+  /* Sur ordinateur : le texte à gauche, le sommaire à droite, qui suit la
+     lecture */
+  @media (min-width: 64rem) {
+    .texte-sommaire {
+      display: grid;
+      grid-template-columns: minmax(0, 46rem) minmax(13rem, 16rem);
+      justify-content: space-between;
+      column-gap: clamp(3rem, 7vw, 8rem);
+      align-items: start;
+    }
+
+    .contenu.texte-sommaire > * {
+      max-width: none;
+    }
+
+    .texte-sommaire__nav {
+      grid-column: 2;
+      grid-row: 1;
+      position: sticky;
+      top: calc(var(--hauteur-entete) + 2.5rem);
+      margin: 0;
+      padding: 0 0 0 1.5rem;
+      border: 0;
+      border-left: 1px solid rgba(255, 246, 216, 0.12);
+    }
+
+    .texte-sommaire__corps {
+      grid-column: 1;
+      grid-row: 1;
+    }
+
+    .texte-sommaire__nav a {
+      min-height: 2.25rem;
+      font-size: 0.875rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .texte-sommaire__nav a,
+    .texte-sommaire__nav a::before {
+      transition: none;
+    }
+  }
+
+  @media (prefers-contrast: more) {
+    .texte-sommaire__nav a {
+      color: var(--creme);
+      text-decoration: underline;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .texte-sommaire__nav a::before {
+      forced-color-adjust: none;
+      background: CanvasText;
+    }
+
+    .texte-sommaire__nav a[aria-current] {
+      text-decoration: underline;
+    }
+  }
+</style>

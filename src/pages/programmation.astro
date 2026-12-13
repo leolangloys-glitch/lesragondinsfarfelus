@@ -1,11 +1,14 @@
 ---
+import EnvoyerBande from "../components/EnvoyerBande.astro";
 import Base from "../layouts/Base.astro";
 import ConcoursCostume from "../components/ConcoursCostume.astro";
 import EnTetePage from "../components/EnTetePage.astro";
 import ProchaineRevelation from "../components/ProchaineRevelation.astro";
 import { getCollection } from "astro:content";
-import { evenementSchema, restezInformes, SITE } from "../data/site";
-import { srcsetPhoto, vignette } from "../lib/medias";
+import Faq, { type Question } from "../components/Faq.astro";
+import { evenementSchema, faqSchema, liensExternes, restezInformes, SITE } from "../data/site";
+import Photo from "../components/Photo.astro";
+import { dimensions } from "../lib/dimensions";
 import souvenirs from "../data/souvenirs.json";
 
 // Les artistes viennent des fiches de l'administration (« Artistes »).
@@ -17,18 +20,21 @@ import souvenirs from "../data/souvenirs.json";
 const artistes = (await getCollection("artistes", (a) => a.data.publie)).sort(
   (a, b) => a.data.ordre - b.data.ordre || a.data.nom.localeCompare(b.data.nom, "fr"),
 );
-const evenement = {
-  ...evenementSchema(),
-  ...(artistes.length
-    ? {
-        performer: artistes.map((a) => ({
-          "@type": a.data.plateau === "musique" ? "MusicGroup" : "Person",
-          name: a.data.nom,
-          url: `${SITE}/artistes/${a.id}/`,
-        })),
-      }
-    : {}),
+// Largeur et hauteur de chaque photo d'artiste (version de 480 px)
+const taillesPhotos = new Map(await Promise.all(artistes.map(async (a) => [a.id, await dimensions(a.data.photo, 480)] as const)));
+// Photo recadrée (carré sur téléphone, 4:5 sur ordinateur) : une photo en
+// paysage est agrandie pour remplir le cadre, il faut une version plus large
+const taillePhotoCarte = (id: string) => {
+  const t = taillesPhotos.get(id);
+  const rapport = Number(t?.width) / Number(t?.height) || 1.5;
+  const facteur = (cadre: number) => Math.max(1, rapport / cadre);
+  return `(max-width: 40rem) ${Math.round(46 * facteur(1))}vw, (max-width: 63.99rem) ${Math.round(220 * facteur(1))}px, ${Math.round(280 * facteur(4 / 5))}px`;
 };
+// (les artistes publiés deviennent les « performer » du festival et de leur jour)
+const evenement = evenementSchema(
+  SITE,
+  artistes.map((a) => ({ nom: a.data.nom, jour: a.data.jour, plateau: a.data.plateau, slug: a.id })),
+);
 // Nombre d'artistes prévus par jour (donné par l'équipe, novembre 2026).
 // magie = [minimum, maximum] (« 3 à 4 » : à ajuster quand le nombre est fixé).
 const jours = [
@@ -37,9 +43,14 @@ const jours = [
     jour: "Vendredi 28 mai",
     titre: "L'éveil",
     texte:
-      "La soirée d'ouverture : le portail s'ouvre en fin d'après-midi, on pose la tente, premiers concerts et premiers tours de magie, puis la nuit s'électrise avec les DJ sets. Et des surprises dès le premier soir.",
+      "La soirée d'ouverture : le portail et le camping ouvrent l'après-midi, on pose la tente, premiers concerts et premiers tours de magie en fin d'après-midi, puis la nuit s'électrise avec les DJ sets. Et des surprises dès le premier soir.",
     musique: 6,
     magie: [3, 4],
+    photo: {
+      src: "/medias/souvenirs/2026-allee-illuminee.webp",
+      alt: "L'allée du domaine illuminée en rose et vert à la tombée de la nuit, pendant l'édition 2026",
+      cadrage: "50% 55%",
+    },
   },
   {
     id: "samedi",
@@ -49,6 +60,11 @@ const jours = [
       "Une journée entière de concerts, des magiciens sur scène et au milieu du public, puis la grande soirée avec nos têtes d'affiche. Et quelques surprises qu'on garde secrètes.",
     musique: 13,
     magie: [5, 6],
+    photo: {
+      src: "/medias/souvenirs/2026-concert-guitare.webp",
+      alt: "Un concert de nuit sous les projecteurs bleus, pendant l'édition 2026",
+      cadrage: "60% 40%",
+    },
   },
   {
     id: "dimanche",
@@ -58,6 +74,11 @@ const jours = [
       "On ne quitte pas le monde des Ragondins sans un dernier tour : de la musique toute la journée, de la magie partout, des spectacles pensés pour les enfants et des surprises jusqu'à la dernière minute. Entre amis ou en famille.",
     musique: 5,
     magie: [5, 5],
+    photo: {
+      src: "/medias/souvenirs/2026-magie-cartes.webp",
+      alt: "Un magicien montre une carte au public, en plein air, pendant l'édition 2026",
+      cadrage: "55% 40%",
+    },
   },
 ].map((j) => {
   const publies = artistes.filter((a) => a.data.jour === j.id);
@@ -75,36 +96,85 @@ const jours = [
   };
 });
 const pluriel = (n: number, un: string, plusieurs: string) => (n > 1 ? plusieurs : un);
+// Encore à révéler : une carte retournée par artiste attendu, en éventail
+// (en pointillés : « peut-être », pour la fourchette « 3 à 4 magiciens »)
+const eventail = (n: number, total: number) => {
+  const ecart = n - (total - 1) / 2;
+  const pas = Math.min(3, 26 / Math.max(total, 1));
+  return `--r: ${(ecart * pas).toFixed(2)}deg; --y: ${((ecart * ecart) * 0.018).toFixed(3)}rem`;
+};
+import NomMagicien from "../components/NomMagicien.astro";
+
+// Questions fréquentes sur le programme (faits confirmés par l'équipe seulement :
+// aucun nom d'artiste, aucun horaire tant qu'ils ne sont pas annoncés)
+const questions: Question[] = [
+  {
+    q: "Qui joue au festival Les Ragondins Farfelus en 2027 ?",
+    r: `Les artistes sont dévoilés au fil des semaines sur cette page, avec un compte à rebours avant chaque révélation. Au programme&nbsp;: 24 groupes, artistes et DJ et 13 à 15 magiciens sur les trois jours, avec la soirée des têtes d'affiche le samedi. Pour les découvrir en premier, ${restezInformes}.`,
+  },
+  {
+    q: "Quels styles de musique entendra-t-on ?",
+    r: "Des DJ sets, de la pop, du rock et de l'électro, avec des groupes en live autant que des artistes solo et des DJ. Les styles se mélangent les trois jours&nbsp;: il n'y a pas un soir rock et un soir électro.",
+  },
+  {
+    q: "Qu'est-ce que la magie en close-up ?",
+    r: "C'est la magie de tout près&nbsp;: les magiciens viennent à votre rencontre, au milieu du public, et les tours se passent à quelques centimètres de vous, parfois entre vos mains. La magie se vit aussi sur scène, en spectacle&nbsp;: une magie fun, impressionnante et pleine de surprises.",
+  },
+  {
+    q: "Y a-t-il des spectacles pour les enfants ?",
+    r: `Oui, le dimanche, «&nbsp;Le grand final&nbsp;», journée des familles&nbsp;: de la musique et des spectacles de magie sur scène pensés pour les enfants. L'entrée est gratuite pour les moins de 11 ans (règle de l'édition 2026, à reconfirmer pour 2027)&nbsp;: <a href="/billetterie/">voir la billetterie</a>.`,
+  },
+  {
+    q: "Comment participer au concours du meilleur costume ?",
+    r: `Venez déguisé sur le thème de la magie, pris au sens large&nbsp;: ingéniosité, créativité, LED, paillettes et couleurs sont les bienvenues. Les déguisements les plus créatifs seront choisis&nbsp;; le jour, le déroulé et les récompenses seront annoncés très bientôt&nbsp;: <a href="#concours">tout sur le concours</a>.`,
+  },
+  {
+    q: "Quels sont les horaires des concerts et des spectacles ?",
+    r: `Les horaires de passage, scène par scène, seront publiés ici avec la programmation complète. Le vendredi, le portail et le camping ouvrent l'après-midi (premiers concerts et premiers tours de magie en fin d'après-midi, puis DJ sets jusque tard dans la nuit)&nbsp;; le samedi, concerts et magie toute la journée, puis la grande soirée&nbsp;; le dimanche, la journée des familles. Pour l'accès et le camping&nbsp;: <a href="/infos/">infos pratiques</a>.`,
+  },
+];
 ---
 
 <Base
-  titre="Programmation 2027 : concerts, DJ sets, magie"
+  titre="Programmation 2027 : concerts, DJ, magie"
   nomCourt="Programmation 2027"
   image="/partage/programmation.jpg"
   description="Programme des Ragondins Farfelus, 28-30 mai 2027 : DJ sets, pop, rock, électro et magie au Domaine de Briquemault (Loiret), à 1 h 30 de Paris."
-  donneesStructurees={evenement}
+  donneesStructurees={[evenement, faqSchema(questions)]}
 >
   <EnTetePage
     surtitre="Programmation du festival 2027"
     titre="Trois jours dans le monde des Ragondins"
-    intro={`Les artistes sont dévoilés au fil des semaines : ${restezInformes} pour être parmi les premiers à les découvrir.`}
+    intro={`Les artistes sont dévoilés au fil des semaines : ${restezInformes} pour les découvrir en premier.`}
+    photo="/medias/souvenirs/2026-concert-scene.webp"
+    cadrage="50% 35%"
   >
     <nav class="jours-nav" aria-label="Choisir un jour">
-      {jours.map((j) => <a href={`#${j.id}`}>{j.jour.split(" ")[0]}</a>)}
+      {
+        jours.map((j) => (
+          <a href={`#${j.id}`}>
+            <span class="sr-only">{j.jour}</span>
+            <span class="jours-nav__visuel" aria-hidden="true">
+              <span class="jours-nav__jour">{j.jour.split(" ")[0]}</span>
+              <span class="jours-nav__date">{j.jour.split(" ").slice(1).join(" ")}</span>
+            </span>
+          </a>
+        ))
+      }
     </nav>
   </EnTetePage>
 
   <ProchaineRevelation />
 
-  <section class="section fond-nuit" aria-labelledby="titre-plateaux">
+  <section class="section fond-nuit plateaux" aria-labelledby="titre-plateaux">
     <div class="contenu">
       <div class="titre-section">
         <span class="surtitre">Deux plateaux</span>
-        <h2 id="titre-plateaux">La musique et la magie, main dans la main</h2>
+        <h2 id="titre-plateaux">La musique et la magie, <span class="accent">main dans la main</span></h2>
       </div>
-      <div class="grille grille--large">
-        <article class="carte plateau">
-          <span class="plateau__chiffre">24 groupes, artistes et DJ</span>
+      <div class="plateaux__liste">
+        <article class="plateau">
+          <p class="plateau__chiffre"><strong>24</strong> groupes, artistes et DJ</p>
           <h3>Le plateau musique</h3>
           <p class="texte-doux">
             Des groupes en live, des artistes et des DJ&nbsp;: pop, rock et électro, des premiers
@@ -112,16 +182,16 @@ const pluriel = (n: number, un: string, plusieurs: string) => (n > 1 ? plusieurs
             dimanche.
           </p>
         </article>
-        <article class="carte plateau">
-          <span class="plateau__chiffre">13 à 15 magiciens</span>
+        <article class="plateau">
+          <p class="plateau__chiffre"><strong>13 à 15</strong> magiciens</p>
           <h3>La magie sur scène</h3>
           <p class="texte-doux">
             Des spectacles fun, impressionnants et pleins de surprises, à vivre devant la scène. Le
             dimanche, des spectacles pensés pour les enfants.
           </p>
         </article>
-        <article class="carte plateau">
-          <span class="plateau__chiffre">Sous vos yeux</span>
+        <article class="plateau">
+          <p class="plateau__chiffre plateau__chiffre--mots"><strong>Sous vos yeux</strong> à quelques centimètres</p>
           <h3>La magie en close-up</h3>
           <p class="texte-doux">
             La magie de tout près&nbsp;: les magiciens viennent à votre rencontre, au milieu du public,
@@ -130,9 +200,9 @@ const pluriel = (n: number, un: string, plusieurs: string) => (n > 1 ? plusieurs
         </article>
       </div>
       <p class="rappel-2026">
-        Un avant-goût&nbsp;? En 2026, deux jours de concerts avec {souvenirs.musique2026?.parrain || "notre parrain"}
-        en parrain, de la magie en close-up et un spectacle sur scène par Antonio et Mao la
-        magicienne.&#32;
+        Un avant-goût&nbsp;? En 2026, deux jours de concerts avec {souvenirs.musique2026?.parrain || "notre parrain"}{" "}
+        en parrain, de la magie en close-up et un spectacle sur scène par <NomMagicien qui="antonio" /> et{" "}
+        <NomMagicien qui="mao" />.&#32;
         <a href="/edition-2026/#musique">Revivre l'édition 2026</a>
       </p>
     </div>
@@ -140,30 +210,59 @@ const pluriel = (n: number, un: string, plusieurs: string) => (n > 1 ? plusieurs
 
   {
     jours.map((j, i) => (
-      <section class={`section ${i % 2 === 0 ? "fond-vert" : "fond-nuit"}`} id={j.id} aria-labelledby={`titre-${j.id}`}>
+      <section class={`section jour-prog ${i % 2 === 0 ? "fond-vert" : "fond-nuit"}`} id={j.id} aria-labelledby={`titre-${j.id}`}>
         <div class="contenu">
-          <div class="titre-section">
-            <span class="surtitre">{j.jour}</span>
-            <h2 id={`titre-${j.id}`}>{j.titre}</h2>
-            <p class="intro">{j.texte}</p>
-            <ul class="compteurs" aria-label={`Au programme le ${j.jour.split(" ")[0].toLowerCase()}`}>
-              <li>
-                <strong>{j.musique}</strong> groupes, artistes et DJ
-              </li>
-              <li>
-                <strong>{j.magieTexte}</strong> magiciens, sur scène et en close-up
-              </li>
-            </ul>
+          <div class="jour-prog__tete">
+            <div>
+              <p class="surtitre jour-prog__date">
+                {j.jour}
+              </p>
+              <h2 id={`titre-${j.id}`}>
+                {j.titre}
+              </h2>
+            </div>
+            <div>
+              <p class="intro">{j.texte}</p>
+              {/* Tant que rien n'est publié, les chiffres sont dans « Tout reste
+                  à révéler », juste en dessous (pas deux fois de suite) */}
+              {j.publies.length > 0 && (
+              <ul class="compteurs" aria-label={`Au programme le ${j.jour.split(" ")[0].toLowerCase()}`}>
+                <li>
+                  <strong>{j.musique}</strong> groupes, artistes et DJ
+                </li>
+                <li>
+                  <strong>{j.magieTexte}</strong> magiciens, sur scène et en close-up
+                </li>
+              </ul>
+              )}
+            </div>
           </div>
+          <figure class="jour-prog__photo">
+            <Photo
+              src={j.photo.src}
+              largeur={960}
+              largeurs={[480, 720, 960, 1600]}
+              sizes="(max-width: 47.99rem) 100vw, min(92vw, 77.5rem)"
+              alt={j.photo.alt}
+              width="1600"
+              height="1067"
+              loading="lazy"
+              decoding="async"
+              style={`object-position: ${j.photo.cadrage}`}
+            />
+            <figcaption><span class="sr-only">Photo prise pendant l’édition 2026</span><span aria-hidden="true">Édition 2026</span></figcaption>
+          </figure>
           {j.publies.length > 0 && (
             <ul class="artistes">
               {j.publies.map((a) => (
                 <li class:list={["artiste", "artiste--reel", { "artiste--magie": a.data.plateau === "magie" }]}>
                   <a href={`/artistes/${a.id}/`}>
                     {a.data.photo ? (
-                      <img class="artiste__photo" src={vignette(a.data.photo, 480)} srcset={srcsetPhoto(a.data.photo)} sizes="(max-width: 40rem) 46vw, 220px" alt="" loading="lazy" decoding="async" />
+                      <Photo class="artiste__photo" src={a.data.photo} largeur={480} sizes={taillePhotoCarte(a.id)} alt="" {...taillesPhotos.get(a.id)} loading="lazy" decoding="async" />
                     ) : (
-                      <span class="artiste__mystere" aria-hidden="true">✦</span>
+                      <span class="artiste__mystere" aria-hidden="true">
+                        {a.data.nom.charAt(0)}
+                      </span>
                     )}
                     <span class="artiste__plateau">{a.data.plateau === "musique" ? "Musique" : "Magie"}</span>
                     <span class="artiste__nom">{a.data.nom}</span>
@@ -181,9 +280,9 @@ const pluriel = (n: number, un: string, plusieurs: string) => (n > 1 ? plusieurs
               <ul class="a-reveler__liste">
                 {j.resteMusique > 0 && (
                   <li>
-                    <span class="a-reveler__arches" aria-hidden="true">
-                      {Array.from({ length: j.resteMusique }, () => (
-                        <span class="arche">?</span>
+                    <span class:list={["a-reveler__jeu", { "a-reveler__jeu--serre": j.resteMusique > 8 }]} aria-hidden="true">
+                      {Array.from({ length: j.resteMusique }, (_, n) => (
+                        <span class="dos" style={eventail(n, j.resteMusique)} />
                       ))}
                     </span>
                     <span class="a-reveler__texte">
@@ -193,9 +292,12 @@ const pluriel = (n: number, un: string, plusieurs: string) => (n > 1 ? plusieurs
                 )}
                 {j.resteMagie[1] > 0 && (
                   <li>
-                    <span class="a-reveler__arches" aria-hidden="true">
+                    <span class:list={["a-reveler__jeu", { "a-reveler__jeu--serre": j.resteMagie[1] > 8 }]} aria-hidden="true">
                       {Array.from({ length: j.resteMagie[1] }, (_, n) => (
-                        <span class:list={["arche", "arche--magie", { "arche--peut-etre": n >= j.resteMagie[0] }]}>?</span>
+                        <span
+                          class:list={["dos", "dos--magie", { "dos--peut-etre": n >= j.resteMagie[0] }]}
+                          style={eventail(n, j.resteMagie[1])}
+                        />
                       ))}
                     </span>
                     <span class="a-reveler__texte">
@@ -213,190 +315,480 @@ const pluriel = (n: number, un: string, plusieurs: string) => (n > 1 ? plusieurs
 
   <ConcoursCostume />
 
-  <section class="section fond-vert" aria-labelledby="titre-horaires">
-    <div class="contenu">
+  <section class="section fond-vert venue" aria-labelledby="titre-horaires">
+    <div class="contenu venue__grille">
       <div class="titre-section">
-        <span class="surtitre">Horaires</span>
-        <h2 id="titre-horaires">Le programme heure par heure</h2>
+        <span class="surtitre">Préparer sa venue</span>
+        <h2 id="titre-horaires">Pass, horaires et accès</h2>
         <p class="intro">
-          Le détail des passages par scène sera publié ici avec la programmation complète.
+          Les horaires de passage, scène par scène, seront publiés ici avec la programmation
+          complète. En attendant, choisissez votre pass et préparez le voyage.
         </p>
       </div>
       <div class="boutons">
-        <a class="bouton bouton--rose" href="/billetterie/">Réserver mon billet</a>
+        <a class="bouton bouton--rose" href="/billetterie/">{liensExternes.billetterie ? "Réserver mon billet" : "Voir les pass"}</a>
         <a class="bouton bouton--contour" href="/infos/">Infos pratiques</a>
       </div>
+      <div class="venue__bande">
+        <EnvoyerBande ou="programmation" accroche="Trois jours, ça se prépare à plusieurs." />
+      </div>
+    </div>
+  </section>
+
+  <section class="section fond-nuit" id="faq" aria-labelledby="titre-faq">
+    <div class="contenu">
+      <div class="titre-section">
+        <span class="surtitre">Questions fréquentes</span>
+        <h2 id="titre-faq">Le programme en questions</h2>
+      </div>
+      <Faq questions={questions} />
     </div>
   </section>
 </Base>
 
 <style>
+  /* Maquette « nuit de festival » v2 */
+
+  /* ----- Choisir un jour (dans le haut de la page) : des pilules ----- */
+  /* trois pilules de même largeur, toujours sur une ligne */
+  .jours-nav {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, max-content));
+    gap: 0.5rem;
+    margin-top: 2rem;
+  }
+
+  /* Sur téléphone : trois petits billets, le jour en capitales au-dessus de
+     la date (au lieu d'un libellé coupé en deux dans une pilule) */
+  @media (max-width: 30rem) {
+    .jours-nav {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .jours-nav a {
+      justify-content: center;
+      min-height: 3.75rem;
+      padding: 0.6rem 0.25rem;
+      border-radius: 0.875rem;
+    }
+
+    .jours-nav a::after {
+      display: none;
+    }
+
+    .jours-nav__visuel {
+      flex-direction: column;
+      align-items: center;
+      gap: 0.2rem;
+    }
+
+    .jours-nav__jour {
+      font-size: 0.6875rem;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--creme-doux);
+    }
+
+    .jours-nav__date {
+      font-family: var(--font-titre);
+      font-size: 1.25rem;
+      font-weight: 600;
+      line-height: 1.05;
+    }
+
+    .jours-nav a:hover .jours-nav__jour {
+      color: inherit;
+    }
+  }
+
+  .jours-nav a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6em;
+    min-height: 2.75rem;
+    padding: 0.55rem 1.2rem;
+    border-radius: 999px;
+    border: 1px solid var(--trait-fort);
+    background: rgba(5, 8, 7, 0.35);
+    color: var(--creme);
+    text-decoration: none;
+    font-size: 0.9375rem;
+    transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+  }
+
+  .jours-nav__visuel {
+    display: inline-flex;
+    gap: 0.3em;
+    white-space: nowrap;
+  }
+
+  .jours-nav a::after {
+    content: "";
+    flex: none;
+    width: 0.4em;
+    height: 0.4em;
+    border: solid currentColor;
+    border-width: 0 1.5px 1.5px 0;
+    transform: translateY(-0.12em) rotate(45deg);
+  }
+
+  .jours-nav a:hover {
+    background: var(--creme);
+    border-color: var(--creme);
+    color: var(--noir);
+  }
+
+  /* ----- Deux plateaux : trois cartes, de grands chiffres fins ----- */
+  .plateaux__liste {
+    display: grid;
+    gap: 2.5rem;
+  }
+
+  /* Sur ordinateur, les trois cartes partagent leurs rangées (sous-grille) :
+     les titres restent alignés même quand un chiffre passe sur deux lignes */
+  @media (min-width: 56rem) {
+    .plateaux__liste {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      column-gap: clamp(1.5rem, 3vw, 2.75rem);
+      row-gap: 0;
+    }
+
+    .plateau {
+      display: grid;
+      grid-row: span 3;
+      grid-template-rows: subgrid;
+      align-content: start;
+    }
+  }
+
+  /* Colonnes à filets, comme les autres informations du site (rien ne s'y
+     clique : plus de boîte qui se soulève au survol) */
+  .plateau {
+    position: relative;
+    padding-top: 1.35rem;
+    border-top: 1px solid var(--trait-fort);
+  }
+
+  .plateau::before {
+    content: "";
+    position: absolute;
+    top: -1px;
+    left: 0;
+    width: 2.5rem;
+    height: 1px;
+    background: var(--or);
+  }
+
+  /* Chaque jour a sa lumière : vert le vendredi, rose le samedi, or le dimanche */
+  .jour-prog {
+    overflow: hidden;
+  }
+
+  #samedi.jour-prog {
+    background:
+      radial-gradient(ellipse 60% 42% at 94% 30%, rgba(255, 160, 203, 0.14), transparent 70%),
+      radial-gradient(ellipse 50% 40% at 6% 68%, rgba(61, 29, 99, 0.45), transparent 70%),
+      var(--nuit);
+  }
+
+  #dimanche.jour-prog {
+    background:
+      radial-gradient(ellipse 60% 42% at 94% 30%, rgba(201, 161, 95, 0.2), transparent 70%),
+      radial-gradient(ellipse 55% 40% at 6% 68%, rgba(8, 61, 61, 0.75), transparent 70%),
+      var(--nuit);
+  }
+
   .plateau__chiffre {
-    display: inline-block;
+    margin: 0 0 2rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--creme-doux);
+  }
+
+  .plateau__chiffre strong {
+    display: block;
+    width: fit-content;
     margin-bottom: 0.6rem;
     font-family: var(--font-titre);
-    font-size: 1.35rem;
-    background: linear-gradient(180deg, var(--or-clair), var(--or-fonce));
+    font-variation-settings: "SOFT" 100, "WONK" 1;
+    font-size: clamp(3rem, 6.5vw, 4.5rem);
+    font-weight: 600;
+    letter-spacing: normal;
+    line-height: 1;
+    text-transform: none;
+    background: linear-gradient(100deg, var(--or-fonce) 0%, var(--or-clair) 38%, var(--or) 62%, var(--or-clair) 100%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
   }
 
+  .plateau h3 {
+    margin-bottom: 0.5rem;
+  }
+
+  .plateau p:last-child {
+    margin: 0;
+    font-size: 0.9375rem;
+  }
+
   .rappel-2026 {
-    margin: 1.75rem 0 0;
+    max-width: 52ch;
+    margin: 2rem 0 0;
+    color: var(--creme-doux);
+    line-height: 1.8;
+  }
+
+  /* liens dans le texte : tous pareils, sans bloc qui écarte les lignes
+     (un lien dans une phrase n'a pas besoin de 24 px : exception « en ligne ») */
+  .rappel-2026 :global(a) {
+    color: var(--creme);
+    text-decoration-color: var(--rose);
+    text-underline-offset: 0.28em;
+    padding-block: 0.25rem;
+  }
+
+  .rappel-2026 :global(a:hover) {
+    color: var(--rose);
+  }
+
+  /* ----- Les trois jours ----- */
+  /* les trois jours se suivent de plus près (une même histoire) */
+  .jour-prog + .jour-prog {
+    padding-top: clamp(2.5rem, 6vw, 4rem);
+  }
+
+  .jour-prog:has(+ .jour-prog) {
+    padding-bottom: clamp(2.5rem, 6vw, 4rem);
+  }
+
+  /* une vraie photo de 2026 par jour, pour donner l'ambiance (légendée) ;
+     bord à bord sur téléphone, en bandeau large ensuite */
+  .jour-prog__photo {
+    position: relative;
+    margin: 0 0 clamp(1.5rem, 4vw, 2.5rem);
+    overflow: hidden;
+    border-radius: var(--rayon-carte);
+  }
+
+  .jour-prog__photo img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+  }
+
+  .jour-prog__photo figcaption {
+    position: absolute;
+    left: 0.75rem;
+    bottom: 0.75rem;
+    padding: 0.3rem 0.7rem;
+    border-radius: 999px;
+    background: rgba(4, 11, 10, 0.62);
+    color: var(--creme);
+    font-size: 0.7rem;
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+
+  @media (max-width: 47.99rem) {
+    .jour-prog__photo {
+      margin-inline: calc(-1 * var(--marge));
+      border-radius: 0;
+    }
+
+    .jour-prog__photo figcaption {
+      left: var(--marge);
+    }
+  }
+
+  @media (min-width: 48rem) {
+    .jour-prog__photo img {
+      aspect-ratio: 21 / 8;
+    }
+  }
+  .jour-prog__tete {
+    display: grid;
+    gap: 1.5rem 4rem;
+    align-items: end;
+    margin-bottom: clamp(2.5rem, 6vw, 3.5rem);
+  }
+
+  @media (min-width: 60rem) {
+    .jour-prog__tete {
+      grid-template-columns: 1.1fr 1fr;
+    }
+  }
+
+  .jour-prog__date {
+    margin: 0 0 1rem;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
     color: var(--creme-doux);
   }
 
-  .rappel-2026 a {
-    display: inline-block;
-    padding: 0.3rem 0;
-    color: var(--rose);
+  .jour-prog h2 {
+    margin: 0;
+    font-size: clamp(2.8rem, 8vw, 5.5rem);
     font-weight: 600;
+    line-height: 1;
+    letter-spacing: -0.035em;
+  }
+
+  .jour-prog .intro {
+    margin: 0;
+    color: var(--creme-doux);
   }
 
   .compteurs {
     list-style: none;
     display: flex;
     flex-wrap: wrap;
-    gap: 0.6rem;
-    margin: 1.25rem 0 0;
-    padding: 0;
-  }
-
-  .compteurs li {
-    padding: 0.45rem 1rem;
-    border-radius: 999px;
-    border: 1.5px solid rgba(243, 226, 176, 0.45);
-    background: rgba(5, 40, 40, 0.5);
-    font-size: 0.95rem;
+    gap: 0.75rem 2rem;
+    margin: 1.5rem 0 0;
+    padding: 1.1rem 0 0;
+    border-top: 1px solid var(--trait-fort);
+    font-size: 0.9375rem;
+    color: var(--creme-doux);
   }
 
   .compteurs strong {
+    margin-right: 0.15em;
+    font-family: var(--font-titre);
+    font-variation-settings: "SOFT" 100, "WONK" 1;
+    font-size: 1.6rem;
+    font-weight: 600;
+    letter-spacing: normal;
     color: var(--or-clair);
   }
 
-  .jours-nav {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.6rem;
-    margin-top: 2rem;
-  }
-
-  .jours-nav a {
-    padding: 0.55rem 1.2rem;
-    border-radius: 999px;
-    border: 1.5px solid var(--or-clair);
-    color: var(--creme);
-    text-decoration: none;
-    font-weight: 600;
-  }
-
-  .jours-nav a:hover {
-    background: var(--creme);
-    color: var(--vert);
-  }
-
+  /* ----- Artistes dévoilés : des cartes photo ----- */
   .artistes {
     list-style: none;
     margin: 0;
     padding: 0;
     display: grid;
-    gap: clamp(0.75rem, 2.5vw, 1.25rem);
+    gap: 0.75rem;
     /* 2 colonnes sur téléphone : le samedi comptera jusqu'à 19 artistes */
     grid-template-columns: repeat(auto-fill, minmax(min(calc(50% - 0.75rem), 13rem), 1fr));
   }
 
+  /* sur ordinateur, quatre affiches par ligne, en portrait */
+  @media (min-width: 64rem) {
+    .artistes {
+      gap: 1rem;
+      grid-template-columns: repeat(auto-fill, minmax(15.5rem, 1fr));
+    }
+
+    .artiste__photo,
+    .artiste__mystere {
+      aspect-ratio: 4 / 5;
+    }
+  }
+
   .artiste {
     position: relative;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.35rem;
-    padding: clamp(1.75rem, 5vw, 2.5rem) clamp(0.5rem, 2vw, 1rem) clamp(1.1rem, 3vw, 1.5rem);
-    border-radius: 999px 999px var(--rayon) var(--rayon);
-    border: 1.5px solid rgba(243, 226, 176, 0.4);
-    background: radial-gradient(ellipse at 50% 30%, rgba(44, 122, 111, 0.55), rgba(5, 40, 40, 0.6));
-    text-align: center;
-  }
-
-  .artiste--magie {
-    background: radial-gradient(ellipse at 50% 30%, rgba(255, 160, 203, 0.28), rgba(5, 40, 40, 0.6));
-  }
-
-  .artiste__plateau {
-    font-size: 0.75rem;
-    font-weight: 600;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: var(--rose);
-  }
-
-  .artiste__mystere {
-    font-family: var(--font-titre);
-    font-size: clamp(3rem, 11vw, 4.5rem);
-    line-height: 1.1;
-    background: linear-gradient(180deg, var(--or-clair), var(--or-fonce));
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-  }
-
-  .artiste__nom {
-    font-family: var(--font-titre);
-    font-size: clamp(1.05rem, 3.6vw, 1.25rem);
-    line-height: 1.2;
-    font-weight: 600;
-  }
-
-  .artiste__revelation {
-    font-size: 0.875rem;
-    color: var(--creme-doux);
-  }
-
-  /* Artiste annoncé : toute la carte mène à sa page */
-  .artiste--reel {
-    padding: 0;
+    border-radius: var(--rayon-carte);
+    border: 1px solid var(--trait);
+    background: var(--surface);
     overflow: hidden;
-    transition: transform 0.2s ease, border-color 0.2s ease;
-  }
-
-  .artiste--reel:hover,
-  .artiste--reel:focus-within {
-    transform: translateY(-3px);
-    border-color: var(--or-clair);
   }
 
   .artiste--reel a {
     display: flex;
     flex-direction: column;
-    align-items: center;
-    gap: 0.35rem;
-    width: 100%;
-    padding: 0 0 1.5rem;
+    gap: 0.3rem;
+    height: 100%;
+    padding: 0 0 1.25rem;
     color: inherit;
     text-decoration: none;
   }
 
-  .artiste--reel .artiste__mystere {
-    padding-top: 2.5rem;
+  .artiste__photo,
+  .artiste__mystere {
+    width: 100%;
+    aspect-ratio: 1;
+    margin-bottom: 0.75rem;
   }
 
-  /* Encore à révéler : une petite arche par artiste attendu */
-  .a-reveler {
-    margin-top: clamp(1.5rem, 4vw, 2rem);
-    padding: clamp(1.25rem, 4vw, 1.75rem);
-    border-radius: var(--rayon);
-    border: 1.5px dashed rgba(243, 226, 176, 0.4);
-    background: rgba(5, 40, 40, 0.45);
+  .artiste__photo {
+    object-fit: cover;
+    transition: transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .artiste--reel:hover .artiste__photo {
+    transform: scale(1.04);
+  }
+
+  .artiste__mystere {
+    display: grid;
+    place-items: center;
+    background: radial-gradient(ellipse at 50% 40%, rgba(8, 61, 61, 0.95), var(--noir));
+    font-family: var(--font-titre);
+    font-variation-settings: "SOFT" 100, "WONK" 1;
+    font-size: clamp(3.5rem, 12vw, 5rem);
+    font-weight: 600;
+    color: var(--or-clair);
+  }
+
+  .artiste--magie .artiste__mystere {
+    background: radial-gradient(ellipse at 50% 40%, rgba(255, 160, 203, 0.22), var(--noir));
+  }
+
+  .artiste__plateau,
+  .artiste__nom,
+  .artiste__revelation {
+    padding-inline: 1rem;
+  }
+
+  .artiste__plateau {
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--creme-doux);
+  }
+
+  .artiste__nom {
+    font-size: clamp(1.15rem, 3.4vw, 1.4rem);
+    font-weight: 500;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+  }
+
+  .artiste--reel:hover .artiste__nom {
+    color: var(--rose);
+  }
+
+  .artiste__revelation {
+    font-size: 0.85rem;
+    color: var(--creme-doux);
   }
 
   .artistes + .a-reveler {
-    margin-top: clamp(1.25rem, 3vw, 1.75rem);
+    margin-top: clamp(1.5rem, 4vw, 2.5rem);
+  }
+
+  /* ----- Encore à révéler : des cartes encore retournées, en éventail ----- */
+  /* un filet au-dessus, comme les autres informations (plus de cadre) */
+  .a-reveler {
+    padding-top: 1.35rem;
+    border-top: 1px solid var(--trait-fort);
   }
 
   .a-reveler__titre {
-    margin: 0 0 1rem;
-    font-size: 1.15rem;
+    margin: 0 0 1.25rem;
+    font-family: var(--font-texte);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--creme-doux);
   }
 
   .a-reveler__liste {
@@ -404,59 +796,194 @@ const pluriel = (n: number, un: string, plusieurs: string) => (n > 1 ? plusieurs
     margin: 0;
     padding: 0;
     display: grid;
-    gap: 1rem;
+    gap: 1.5rem;
   }
 
   .a-reveler__liste li {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.5rem 1rem;
-  }
-
-  .a-reveler__arches {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.35rem;
-  }
-
-  .arche {
     display: grid;
-    place-items: end center;
-    width: 1.9rem;
-    height: 2.4rem;
-    padding-bottom: 0.2rem;
-    border-radius: 999px 999px 0.3rem 0.3rem;
-    border: 1.5px solid rgba(243, 226, 176, 0.55);
-    background: radial-gradient(ellipse at 50% 30%, rgba(44, 122, 111, 0.7), rgba(5, 40, 40, 0.7));
-    font-family: var(--font-titre);
-    font-size: 1rem;
-    line-height: 1;
-    color: var(--or-clair);
+    gap: 0.75rem;
+    align-content: start;
   }
 
-  .arche--magie {
-    background: radial-gradient(ellipse at 50% 30%, rgba(255, 160, 203, 0.4), rgba(5, 40, 40, 0.7));
+  /* Dès la tablette, musique et magie côte à côte ; cartes plus grandes
+     ensuite */
+  @media (min-width: 40rem) {
+    .a-reveler__liste {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 2rem 3rem;
+    }
   }
 
-  /* fourchette « 3 à 4 » : la dernière arche est peut-être */
-  .arche--peut-etre {
-    border-style: dashed;
-    opacity: 0.55;
+  @media (min-width: 64rem) {
+    .a-reveler__jeu {
+      font-size: clamp(1.6rem, 2.4vw, 1.9rem);
+    }
+  }
+
+  .a-reveler__jeu {
+    display: flex;
+    align-items: flex-start;
+    padding: 0.35rem 0 0.6rem 0.4rem;
+    font-size: 1.25rem;
+  }
+
+  /* beaucoup de cartes (13 le samedi) : un jeu plus serré */
+  .a-reveler__jeu--serre .dos:not(:first-child) {
+    margin-left: -0.95em;
+  }
+
+  /* Dos de carte dessiné en CSS : vert profond, filet doré, losange au centre */
+  .dos {
+    position: relative;
+    flex: none;
+    width: 1.85em;
+    aspect-ratio: 5 / 7;
+    margin-left: -0.62em;
+    border-radius: 0.2em;
+    border: 1px solid rgba(214, 180, 110, 0.6);
+    background:
+      radial-gradient(circle at 50% 50%, rgba(214, 180, 110, 0.22) 0 0.12em, transparent 0.13em),
+      repeating-linear-gradient(45deg, rgba(214, 180, 110, 0.07) 0 1px, transparent 1px 5px),
+      linear-gradient(160deg, #0f5049, #062b28);
+    box-shadow:
+      inset 0 0 0 2px #072f2b,
+      inset 0 0 0 3px rgba(214, 180, 110, 0.28),
+      -2px 3px 8px rgba(0, 0, 0, 0.45);
+    transform: translateY(var(--y)) rotate(var(--r));
+    transform-origin: 50% 120%;
+    transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .dos:first-child {
+    margin-left: 0;
+  }
+
+  .dos::after {
+    content: "";
+    position: absolute;
+    inset: 50% auto auto 50%;
+    width: 0.42em;
+    aspect-ratio: 1;
+    border: 1px solid rgba(214, 180, 110, 0.75);
+    transform: translate(-50%, -50%) rotate(45deg);
+  }
+
+  .dos--magie {
+    border-color: rgba(255, 160, 203, 0.65);
+    background:
+      radial-gradient(circle at 50% 50%, rgba(255, 160, 203, 0.3) 0 0.12em, transparent 0.13em),
+      repeating-linear-gradient(-45deg, rgba(255, 160, 203, 0.08) 0 1px, transparent 1px 5px),
+      linear-gradient(160deg, #5b2552, #261029);
+    box-shadow:
+      inset 0 0 0 2px #2c1230,
+      inset 0 0 0 3px rgba(255, 160, 203, 0.3),
+      -2px 3px 8px rgba(0, 0, 0, 0.45);
+  }
+
+  .dos--magie::after {
+    border-color: rgba(255, 160, 203, 0.85);
+  }
+
+  /* « peut-être » : la place est prête, la carte pas encore */
+  .dos--peut-etre {
+    border: 1px dashed rgba(255, 160, 203, 0.75);
+    background: rgba(255, 160, 203, 0.04);
+    box-shadow: none;
+  }
+
+  .dos--peut-etre::after {
+    opacity: 0.4;
+  }
+
+  /* Au survol, le jeu s'ouvre un peu plus, comme une main qu'on étale */
+  @media (hover: hover) {
+    .a-reveler__liste li:hover .dos {
+      transform: translateY(calc(var(--y) * 1.6)) rotate(calc(var(--r) * 1.5));
+    }
   }
 
   .a-reveler__texte {
+    font-size: 0.9375rem;
     color: var(--creme-doux);
   }
 
   .a-reveler__texte strong {
+    margin-right: 0.1em;
+    font-family: var(--font-titre);
+    font-variation-settings: "SOFT" 100, "WONK" 1;
+    font-size: 1.4rem;
+    font-weight: 600;
     color: var(--or-clair);
   }
 
-  .artiste__photo {
-    width: 100%;
-    aspect-ratio: 1;
-    object-fit: cover;
-    margin-bottom: 0.75rem;
+  /* ----- Préparer sa venue ----- */
+  /* une seule colonne : le texte, les boutons dessous, puis « Envoyer à ma
+     bande » (plus de boutons qui flottent au milieu d'une moitié vide) */
+  .venue__grille {
+    display: grid;
+    gap: 2rem;
+  }
+
+  .venue .titre-section {
+    margin-bottom: 0;
+  }
+
+  .venue__bande {
+    grid-column: 1 / -1;
+  }
+
+  .venue__bande :global(.bande) {
+    margin-bottom: 0;
+  }
+
+  .venue .boutons {
+    margin-top: 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .artiste__photo,
+    .jours-nav a,
+    .dos {
+      transition: none;
+    }
+
+    .artiste--reel:hover .artiste__photo {
+      transform: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .artiste,
+    .jours-nav a {
+      border: 2px solid CanvasText;
+    }
+
+    .dos,
+    .dos::after {
+      border: 1px solid CanvasText;
+    }
+
+    .dos--peut-etre {
+      border-style: dashed;
+    }
+  }
+
+  /* « Sous vos yeux » : des mots à la place d'un chiffre, sur une seule ligne,
+     posés sur la même ligne de base que les chiffres des cartes voisines */
+  .plateau__chiffre--mots strong {
+    display: flex;
+    align-items: flex-end;
+    min-height: clamp(3rem, 6.5vw, 4.5rem);
+    font-size: clamp(2.25rem, 3.4vw, 2.75rem);
+    letter-spacing: -0.025em;
+    white-space: nowrap;
+  }
+
+  @media (forced-colors: active) {
+    .plateau__chiffre strong {
+      forced-color-adjust: none;
+      background: none;
+      color: CanvasText;
+    }
   }
 </style>

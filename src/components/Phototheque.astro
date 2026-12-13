@@ -1,9 +1,10 @@
 ---
-// Photothèque : grille de photos en arche ; un clic agrandit la photo.
+// Photothèque : grille de photos aux coins arrondis ; un clic agrandit la photo.
 // Les photos se gèrent dans l'administration (« Souvenirs 2026 »).
 // Sans photo : des cadres « à venir ».
 // Dans la grille, une version allégée de chaque photo ; l'originale s'ouvre en grand.
-import { srcsetPhoto, vignette } from "../lib/medias";
+import sharp from "sharp";
+import Photo from "./Photo.astro";
 interface Photo {
   image: string;
   legende?: string;
@@ -19,20 +20,40 @@ interface Props {
 }
 
 const { photos, vides = 6, limite, visionneuse = true } = Astro.props;
-const liste = limite ? photos.slice(0, limite) : photos;
+// Largeur et hauteur de la version affichée (960 px de large), lues dans la
+// photo : le navigateur et Google connaissent sa forme avant de la charger.
+const liste = await Promise.all(
+  (limite ? photos.slice(0, limite) : photos).map(async (p) => {
+    try {
+      const m = await sharp(`public${decodeURI(p.image)}`).metadata();
+      const largeur = Math.min(960, m.width ?? 960);
+      return { ...p, largeur, hauteur: m.width && m.height ? Math.round((largeur * m.height) / m.width) : undefined };
+    } catch {
+      return { ...p, largeur: undefined, hauteur: undefined };
+    }
+  }),
+);
+// Sur grand écran, des rangées toujours complètes : 3, 4 ou 5 colonnes selon le
+// nombre de photos (6 → 3 + 3), ou la 1re photo en grand (7 → une grande + 6 en 5 colonnes)
+const n = liste.length;
+const colonnes = [4, 5, 3].find((c) => n % c === 0 && n >= c);
+const avecVedette = !colonnes ? [5, 4, 3].find((c) => (n + 3) % c === 0 && n + 3 >= 2 * c) : undefined;
+const disposition = colonnes ? `phototheque--c${colonnes}` : avecVedette ? `phototheque--c${avecVedette} phototheque--vedette` : "";
 ---
 
 {
   liste.length > 0 ? (
-    <ul class="phototheque">
+    <ul class={`phototheque ${disposition}`.trim()}>
       {liste.map((p) => (
         <li>
           <button class="phototheque__photo" type="button" data-image={p.image} data-legende={[p.legende, p.credit && `Photo : ${p.credit}`].filter(Boolean).join(" · ")}>
-            <img
-              src={vignette(p.image, 960)}
-              srcset={srcsetPhoto(p.image)}
-              sizes="(max-width: 40rem) 48vw, 280px"
+            <span class="sr-only">Agrandir la photo : </span>
+            <Photo
+              src={p.image}
+              sizes="(max-width: 40rem) 90vw, 525px"
               alt={p.legende || "Photo de l'édition 2026"}
+              width={p.largeur}
+              height={p.hauteur}
               loading="lazy"
               decoding="async"
             />
@@ -86,16 +107,48 @@ const liste = limite ? photos.slice(0, limite) : photos;
     margin: 0;
     padding: 0;
     display: grid;
-    gap: 1rem;
+    gap: 0.5rem;
     grid-template-columns: repeat(auto-fill, minmax(min(46%, 14rem), 1fr));
   }
 
+  /* Style v2 : des photos aux coins arrondis, serrées comme un mur d'images */
   .phototheque li {
     aspect-ratio: 4 / 5;
-    border-radius: 999px 999px var(--rayon) var(--rayon);
-    border: 1.5px solid rgba(243, 226, 176, 0.45);
     overflow: hidden;
-    background: radial-gradient(ellipse at 50% 30%, rgba(44, 122, 111, 0.55), rgba(5, 40, 40, 0.7));
+    border-radius: 0.625rem;
+    background: var(--noir-vert);
+  }
+
+  /* Sur grand écran, des rangées complètes (voir `disposition`). Sélecteurs de
+     même poids que `.phototheque` : une page qui dispose ses photos autrement
+     (Magie2026, Musique2026) garde la main */
+  @media (min-width: 48rem) {
+    .phototheque:where(.phototheque--c3) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .phototheque:where(.phototheque--c4) {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .phototheque:where(.phototheque--c5) {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+
+    .phototheque:where(.phototheque--vedette) li:first-child {
+      grid-column: span 2;
+      grid-row: span 2;
+      aspect-ratio: auto;
+    }
+  }
+
+  /* Sur téléphone (2 colonnes), avec un nombre impair de photos, la première
+     prend toute la largeur (en paysage) : jamais de photo seule en bas */
+  @media (max-width: 40rem) {
+    .phototheque:where(:has(> li:last-child:nth-child(odd))) li:first-child {
+      grid-column: 1 / -1;
+      aspect-ratio: 3 / 2;
+    }
   }
 
   .phototheque__photo {
@@ -112,7 +165,7 @@ const liste = limite ? photos.slice(0, limite) : photos;
     width: 100%;
     height: 100%;
     object-fit: cover;
-    transition: transform 0.4s ease;
+    transition: transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
   }
 
   .phototheque__photo:hover img,
@@ -120,7 +173,25 @@ const liste = limite ? photos.slice(0, limite) : photos;
     transform: scale(1.04);
   }
 
+  /* Le li rogne la photo (coins arrondis) : le contour du focus se pose donc
+     sur le li lui-même, sinon il serait invisible */
+  .phototheque__photo:focus-visible {
+    outline: none;
+  }
+
+  .phototheque li:has(> .phototheque__photo:focus-visible) {
+    outline: 3px solid var(--rose);
+    outline-offset: 3px;
+  }
+
+  @media (forced-colors: active) {
+    .phototheque li:has(> .phototheque__photo:focus-visible) {
+      outline-color: Highlight;
+    }
+  }
+
   .phototheque--vide li {
+    border: 1px solid var(--trait);
     display: grid;
     place-items: center;
     color: var(--creme-doux);
@@ -131,9 +202,9 @@ const liste = limite ? photos.slice(0, limite) : photos;
     max-width: min(92vw, 1100px);
     max-height: 92vh;
     padding: 0;
-    border: 1.5px solid var(--or);
-    border-radius: var(--rayon);
-    background: var(--vert-nuit);
+    border: 1px solid var(--trait-fort);
+    border-radius: var(--rayon-carte);
+    background: var(--noir);
     color: var(--creme);
   }
 
@@ -164,10 +235,9 @@ const liste = limite ? photos.slice(0, limite) : photos;
     right: 0.5rem;
     width: 2.5rem;
     height: 2.5rem;
-    border-radius: 50%;
     border: 0;
     background: var(--creme);
-    color: var(--vert);
+    color: var(--noir);
     font-size: 1.5rem;
     line-height: 1;
     cursor: pointer;

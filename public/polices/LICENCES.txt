@@ -1,0 +1,14 @@
+Polices du site (dossier public/polices)
+========================================
+
+fraunces-italique-300.woff2
+  Police Fraunces italique (Undercase Type, Phaedra Charles et Flavia
+  Zimbardi, « The Fraunces Project Authors »), sous licence SIL Open Font
+  License 1.1 (https://openfontlicense.org), la même que le site utilise
+  partout (paquet @fontsource-variable/fraunces). Version allégée pour les
+  mots en italique rose des titres : graisse 300 seule, axe « opsz » gardé,
+  lettres du français seulement. Le nom et l'avis de droits d'auteur sont
+  gardés dans le fichier. Fabriquée par outils/police-italique.py.
+
+premier-ecran/
+  Voir premier-ecran/LICENCES.txt.

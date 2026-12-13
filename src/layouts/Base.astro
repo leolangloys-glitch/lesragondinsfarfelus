@@ -2,9 +2,29 @@
 import "@fontsource-variable/outfit";
 import "@fontsource-variable/fraunces/full.css";
 import "../styles/global.css";
+// Les fichiers des deux polices (les mêmes que ceux des feuilles ci-dessus),
+// préchargés pour qu'elles soient là dès le premier affichage (pas de saut du
+// texte quand elles arrivent)
+import policeTexte from "@fontsource-variable/outfit/files/outfit-latin-wght-normal.woff2?url";
+import policeTitres from "@fontsource-variable/fraunces/files/fraunces-latin-full-normal.woff2?url";
 import Entete from "../components/Entete.astro";
 import PiedDePage from "../components/PiedDePage.astro";
-import { festival, filArianeSchema, mesureAudience, organisationSchema, siteWebSchema, verification } from "../data/site";
+import LueurSouris from "../components/LueurSouris.astro";
+import PolicePremierEcran from "../components/cabinet/PolicePremierEcran.astro";
+import { existsSync } from "node:fs";
+import { join } from "node:path";
+import { dateDePage } from "../../outils/dates-pages.mjs";
+import {
+  SITE,
+  festival,
+  filArianeSchema,
+  mesureAudience,
+  organisationSchema,
+  politiqueSecurite,
+  siteWebSchema,
+  sujetsDePage,
+  verification,
+} from "../data/site";
 
 interface Props {
   /** Titre de l'onglet et de Google (60 caractères max conseillés) */
@@ -13,6 +33,8 @@ interface Props {
   description: string;
   /** Image de partage (réseaux sociaux), chemin depuis public/ */
   image?: string;
+  /** Description de l'image de partage (par défaut : le nom du festival et de la page) */
+  imageAlt?: string;
   /** Données structurées schema.org pour Google */
   donneesStructurees?: object | object[];
   /** Page d'accueil : le titre n'est pas suffixé du nom du festival */
@@ -23,20 +45,42 @@ interface Props {
   indexer?: boolean;
   /** Page « nue » : ni en-tête ni pied de page (l'accueil, qui n'est que le miroir) */
   epure?: boolean;
+  /** Type de la page pour les données structurées (AboutPage, CollectionPage…) */
+  typePage?: string;
+  /** La page précharge elle-même la police des titres, ou pas (le cabinet derrière ses rideaux) */
+  sansPrechargerTitres?: boolean;
 }
 
 const {
   titre,
   description,
   image = "/brouillon/partage.jpg",
+  imageAlt,
   donneesStructurees,
   accueil = false,
   nomCourt,
   indexer = true,
   epure = false,
+  typePage = "WebPage",
+  sansPrechargerTitres = false,
 } = Astro.props;
 
 const titreComplet = accueil ? titre : `${titre} · ${festival.nom}`;
+// Style « nuit de festival » : toutes les pages sauf le cabinet de
+// curiosités, qui garde exactement son style (classe site-festival du <body>)
+const cabinet = Astro.url.pathname.startsWith("/cabinet");
+// Pages intérieures : le premier écran s'écrit avec un petit morceau de la
+// police des titres (seulement ses lettres, ≈ 25 Ko au lieu de 118) s'il a
+// été fabriqué (node outils/polices-cabinet.mjs, après npm run build), comme
+// dans le cabinet ; la police entière suit au premier geste (EnTetePage.astro)
+const nomPage = Astro.url.pathname.replace(/^\/|\/$/g, "");
+const morceauTitres =
+  !accueil &&
+  !sansPrechargerTitres &&
+  /^[a-z0-9-]+$/.test(nomPage) &&
+  existsSync(join(process.cwd(), "public/polices/premier-ecran", `${nomPage}.woff2`))
+    ? nomPage
+    : null;
 const canonique = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
 const imageAbsolue = Astro.site ? new URL(image, Astro.site).href : image;
 const propres = donneesStructurees ? (Array.isArray(donneesStructurees) ? donneesStructurees : [donneesStructurees]) : [];
@@ -46,9 +90,44 @@ const communes = !indexer
   : accueil
     ? [siteWebSchema(), organisationSchema()]
     : [filArianeSchema(nomCourt ?? titre, Astro.url.pathname)];
-const tout = [...communes, ...propres];
+// La page elle-même, reliée au site, au festival et à l'organisateur, avec la
+// date de sa dernière vraie modification. Si la page décrit déjà son propre
+// nœud (cabinet), on lui ajoute seulement cette date.
+const modifiee = dateDePage(Astro.url.pathname);
+const typesPage = ["WebPage", "CollectionPage", "AboutPage", "ContactPage", "FAQPage", "ItemPage"];
+const pagePropre = propres.find((d: any) => typesPage.includes(d?.["@type"]) && String(d?.["@id"] ?? "").includes("#")) as
+  | Record<string, unknown>
+  | undefined;
+if (pagePropre && !pagePropre.dateModified) pagePropre.dateModified = modifiee.toISOString();
+const pageWeb =
+  indexer && canonique && !pagePropre
+    ? {
+        "@context": "https://schema.org",
+        "@type": typePage,
+        "@id": `${canonique}#page`,
+        url: canonique,
+        name: titreComplet,
+        description,
+        inLanguage: "fr-FR",
+        isPartOf: { "@id": `${SITE}/#site` },
+        // (le festival 2027 ; ou le lieu, l'édition 2026, l'organisateur… selon la page)
+        about: sujetsDePage(Astro.url.pathname),
+        publisher: { "@id": `${SITE}/#organisation` },
+        ...(typePage === "AboutPage" ? { mainEntity: { "@id": `${SITE}/#organisation` } } : {}),
+        primaryImageOfPage: { "@type": "ImageObject", url: imageAbsolue, width: 1200, height: 630 },
+        dateModified: modifiee.toISOString(),
+        ...(accueil ? {} : { breadcrumb: { "@id": `${canonique}#fil` } }),
+      }
+    : null;
+const tout = [...communes, ...(pageWeb ? [pageWeb] : []), ...propres];
 const jsonLd = tout.length ? JSON.stringify(tout) : null;
 const { latitude, longitude } = festival.lieu;
+// L'affiche (accueil) ou l'image de la page (photo + titre de la page)
+const altImage =
+  imageAlt ??
+  (accueil || image === "/brouillon/partage.jpg"
+    ? `${festival.nom}, ${festival.accroche.toLowerCase()} · ${festival.dates.affichage}`
+    : `${festival.nom} : ${nomCourt ?? titre}`);
 ---
 
 <!doctype html>
@@ -56,25 +135,88 @@ const { latitude, longitude } = festival.lieu;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    {
+      /* « Réduire les animations » et « Contraste renforcé » (boutons du pied
+         de page) : posés avant le premier affichage, voir scripts/preferences.ts */
+    }
+    <script is:inline>
+      try {
+        if (localStorage.getItem("ragondins-mouvement") === "reduit") document.documentElement.dataset.mouvement = "reduit";
+        if (localStorage.getItem("ragondins-contraste") === "renforce") document.documentElement.dataset.contraste = "renforce";
+      } catch (e) {}
+      // Fondu enchaîné entre les pages (@view-transition, global.css) : sauté
+      // avec le bouton « Réduire les animations » (le réglage de l'appareil,
+      // lui, est suivi par la feuille de style)
+      addEventListener("pagereveal", function (e) {
+        if (e.viewTransition && document.documentElement.dataset.mouvement === "reduit") e.viewTransition.skipTransition();
+      });
+      // Pages intérieures : les sections du bas ne sont dessinées qu'à leur
+      // approche (content-visibility, global.css), avec une hauteur estimée.
+      // Pour arriver au bon endroit, toute la page est dessinée tout de suite
+      // quand on vise une ancre (/infos/#contact, lien dans la page), au
+      // rechargement et au retour (le navigateur remet la position du défilement).
+      (function (h) {
+        try {
+          var n = performance.getEntriesByType("navigation")[0];
+          if (location.hash.length > 1 || (n && n.type !== "navigate")) h.classList.add("tout-dessiner");
+        } catch (e) {
+          h.classList.add("tout-dessiner");
+        }
+        addEventListener(
+          "click",
+          function (e) {
+            var a = e.target && e.target.closest && e.target.closest("a[href*='#']");
+            if (a && a.pathname === location.pathname && a.hash.length > 1) h.classList.add("tout-dessiner");
+          },
+          true,
+        );
+        addEventListener("hashchange", function () {
+          h.classList.add("tout-dessiner");
+        });
+      })(document.documentElement);
+    </script>
+    <link rel="preload" href={policeTexte} as="font" type="font/woff2" crossorigin />
+    {
+      /* Sur l'accueil, rien de visible sur le miroir n'utilise la police des
+         titres : elle est chargée pendant qu'on le regarde (voir index.astro).
+         Même chose derrière les rideaux du cabinet (voir cabinet/index.astro). */
+      !accueil && !sansPrechargerTitres && !morceauTitres && <link rel="preload" href={policeTitres} as="font" type="font/woff2" crossorigin />
+    }
+    {morceauTitres && <PolicePremierEcran page={morceauTitres} dossier="/polices/premier-ecran" />}
     <title>{titreComplet}</title>
+    {
+      /* Sécurité : seulement en ligne (le serveur de développement a besoin de plus) */
+      import.meta.env.PROD && <meta http-equiv="Content-Security-Policy" content={politiqueSecurite} />
+    }
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
     <meta name="description" content={description} />
     <meta
       name="robots"
       content={indexer ? "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" : "noindex, follow"}
     />
-    {canonique && <link rel="canonical" href={canonique} />}
-    {canonique && <link rel="alternate" hreflang="fr-FR" href={canonique} />}
-    {canonique && <link rel="alternate" hreflang="x-default" href={canonique} />}
+    {/* Pas d'adresse canonique sur une page non référencée (404) */}
+    {indexer && canonique && <link rel="canonical" href={canonique} />}
+    {indexer && canonique && <link rel="alternate" hreflang="fr-FR" href={canonique} />}
+    {indexer && canonique && <link rel="alternate" hreflang="x-default" href={canonique} />}
     <meta name="geo.region" content="FR-45" />
     <meta name="geo.placename" content={`${festival.lieu.commune}, ${festival.lieu.departement}`} />
     <meta name="geo.position" content={`${latitude};${longitude}`} />
     <meta name="ICBM" content={`${latitude}, ${longitude}`} />
     <link rel="sitemap" href="/sitemap-index.xml" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <meta name="theme-color" content="#083d3d" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="theme-color" content={cabinet ? "#083d3d" : "#050807"} />
     {verification.google && <meta name="google-site-verification" content={verification.google} />}
     {verification.bing && <meta name="msvalidate.01" content={verification.bing} />}
     <link rel="alternate" type="text/plain" title="Résumé du festival pour les assistants IA" href="/llms.txt" />
+    {
+      /* La même page en Markdown, pour les assistants IA (fabriquée par outils/referencement.mjs) */
+      indexer && canonique && (
+        <link rel="alternate" type="text/markdown" title="Cette page en Markdown" href={`${Astro.url.pathname}index.html.md`} />
+      )
+    }
+    <link rel="alternate" type="application/rss+xml" title="Actualités des Ragondins Farfelus" href="/rss.xml" />
     {
       /* Mesure d'audience sans cookie (GoatCounter), seulement si un code est réglé */
       mesureAudience && (
@@ -90,22 +232,70 @@ const { latitude, longitude } = festival.lieu;
     <meta property="og:image" content={imageAbsolue} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content={`${festival.nom}, ${festival.accroche.toLowerCase()} · ${festival.dates.affichage}`} />
-    {canonique && <meta property="og:url" content={canonique} />}
+    <meta property="og:image:alt" content={altImage} />
+    {indexer && canonique && <meta property="og:url" content={canonique} />}
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={titreComplet} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={imageAbsolue} />
+    <meta name="twitter:image:alt" content={altImage} />
 
     {jsonLd && <script type="application/ld+json" set:html={jsonLd} />}
+    {/* Pages suivantes préparées au survol ou à l'approche du doigt (Chrome,
+        Edge) : avec le fondu enchaîné, le passage d'une page à l'autre paraît
+        instantané. Seulement les pages du site, ni téléchargements ni nouvel
+        onglet ; ignoré par les autres navigateurs. */}
+    <script
+      type="speculationrules"
+      set:html={JSON.stringify({
+        prefetch: [
+          {
+            source: "document",
+            where: {
+              and: [
+                { href_matches: "/*" },
+                { not: { href_matches: "/*.*" } },
+                { not: { selector_matches: "[download], [target=_blank], [rel~=nofollow]" } },
+              ],
+            },
+            eagerness: "moderate",
+          },
+        ],
+      })}
+    />
     <slot name="tete" />
   </head>
-  <body class:list={{ epure }}>
+  <body class:list={{ epure, "site-festival": !cabinet }}>
     {!epure && <a class="lien-evitement" href="#contenu">Aller au contenu</a>}
+    {/* Deuxième lien d'évitement : couper les décors animés dès le haut de la
+        page, sans parcourir toute la page jusqu'au pied (WCAG 2.2.2). Même
+        réglage que le bouton du pied de page (ReglagesAffichage.astro). */}
+    {!epure && (
+      <button class="lien-evitement lien-evitement--mouvement" type="button" data-reglage="mouvement" aria-pressed="false">
+        Réduire les animations
+      </button>
+    )}
     {!epure && <Entete />}
     <main id="contenu">
       <slot />
     </main>
-    {!epure && <PiedDePage />}
+    {!epure && <PiedDePage miseAJour={indexer ? modifiee : undefined} />}
+    {!cabinet && !epure && <LueurSouris />}
+    {/* Mode hors ligne (src/pages/sw.js.ts) : seulement sur le vrai site (ou en
+        local), jamais dans l'aperçu ni pendant les tests automatiques, et après
+        le chargement pour ne rien ralentir */}
+    <script is:inline>
+      if ("serviceWorker" in navigator && !navigator.webdriver && /(^|\.)lesragondinsfarfelus\.com$|^localhost$|^127\.0\.0\.1$/.test(location.hostname)) {
+        addEventListener("load", function () {
+          setTimeout(function () {
+            navigator.serviceWorker.register("/sw.js").catch(function () {});
+          }, 3000);
+        });
+        // pas de bandeau « Installer l'application » par-dessus le site
+        addEventListener("beforeinstallprompt", function (e) {
+          e.preventDefault();
+        });
+      }
+    </script>
   </body>
 </html>

@@ -1,0 +1,150 @@
+---
+// Page montrée quand il n'y a pas de réseau et que la page demandée n'a pas
+// encore été gardée sur l'appareil (mode hors ligne : src/pages/sw.js.ts).
+// Au festival, en pleine campagne, le réseau peut manquer : l'essentiel est ici,
+// et la liste des pages déjà gardées sur l'appareil s'affiche toute seule.
+import Base from "../layouts/Base.astro";
+import EnTetePage from "../components/EnTetePage.astro";
+import { contact, festival } from "../data/site";
+
+// Pages proposées si elles sont déjà sur l'appareil (le script vérifie)
+const pages = [
+  { href: "/infos/", nom: "Infos pratiques" },
+  { href: "/venir/", nom: "Venir au festival" },
+  { href: "/programmation/", nom: "La programmation" },
+  { href: "/billetterie/", nom: "La billetterie" },
+  { href: "/cashless/", nom: "Le cashless" },
+  { href: "/domaine/", nom: "Le Domaine de Briquemault" },
+  { href: "/", nom: "L'accueil" },
+];
+---
+
+<Base
+  titre="Hors ligne"
+  description="Pas de réseau pour le moment : retrouvez l'essentiel du festival Les Ragondins Farfelus et les pages déjà gardées sur votre téléphone."
+  indexer={false}
+>
+  <EnTetePage
+    surtitre="Pas de réseau"
+    titre="Le réseau s'est volatilisé"
+    intro="Comme par magie, la connexion a disparu. Les pages que vous avez déjà ouvertes restent consultables sur cet appareil."
+  />
+
+  <section class="section" aria-labelledby="titre-essentiel">
+    <div class="contenu hors-ligne">
+      <div>
+        <h2 id="titre-essentiel">L'essentiel</h2>
+        <dl class="hors-ligne__infos">
+          <div><dt>Quand</dt><dd>{festival.dates.affichage}</dd></div>
+          <div>
+            <dt>Où</dt>
+            <dd>{festival.lieu.nom}, {festival.lieu.rue}, {festival.lieu.codePostal} {festival.lieu.commune} ({festival.lieu.departement})</dd>
+          </div>
+          <div><dt>Contact</dt><dd><a href={`mailto:${contact}`}>{contact}</a></dd></div>
+        </dl>
+      </div>
+      <div>
+        <h2 id="titre-gardees">Sur cet appareil</h2>
+        <ul class="hors-ligne__pages" data-pages-gardees>
+          {pages.map((p) => (
+            <li><a href={p.href}>{p.nom}</a></li>
+          ))}
+        </ul>
+        <p class="hors-ligne__aucune" data-aucune hidden>
+          Aucune page n'est encore gardée sur cet appareil. Dès que le réseau revient, ouvrez les Infos pratiques&nbsp;:
+          elles resteront disponibles ensuite.
+        </p>
+        <p class="hors-ligne__reessayer">
+          <button class="bouton bouton--contour" type="button" data-reessayer>Réessayer</button>
+        </p>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  // Ne garde dans la liste que les pages vraiment disponibles sans réseau
+  async function trier() {
+    const liste = document.querySelector<HTMLElement>("[data-pages-gardees]");
+    if (!liste || !("caches" in window)) return;
+    const items = [...liste.querySelectorAll("li")];
+    const trouvees = await Promise.all(
+      items.map((li) => caches.match(li.querySelector("a")?.getAttribute("href") || "", { ignoreSearch: true })),
+    );
+    let restantes = 0;
+    items.forEach((li, i) => {
+      if (trouvees[i]) restantes++;
+      else li.hidden = true;
+    });
+    if (!restantes) {
+      liste.hidden = true;
+      document.querySelector<HTMLElement>("[data-aucune]")?.removeAttribute("hidden");
+    }
+  }
+  trier().catch(() => {});
+  document.querySelector("[data-reessayer]")?.addEventListener("click", () => location.reload());
+  // Le réseau revient : on recharge la page demandée
+  addEventListener("online", () => location.reload());
+</script>
+
+<style>
+  .hors-ligne {
+    display: grid;
+    gap: 3rem clamp(2rem, 6vw, 5rem);
+  }
+
+  @media (min-width: 48rem) {
+    .hors-ligne {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .hors-ligne h2 {
+    font-size: clamp(1.75rem, 4vw, 2.4rem);
+  }
+
+  .hors-ligne__infos {
+    margin: 0;
+  }
+
+  .hors-ligne__infos div {
+    padding: 0.9rem 0;
+    border-top: 1px solid var(--trait);
+  }
+
+  .hors-ligne__infos dt {
+    font-family: var(--font-titre);
+    font-weight: 600;
+    color: var(--or-clair);
+  }
+
+  .hors-ligne__infos dd {
+    margin: 0.2rem 0 0;
+    color: var(--creme-doux);
+  }
+
+  .hors-ligne__pages {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .hors-ligne__pages li {
+    border-top: 1px solid var(--trait);
+  }
+
+  .hors-ligne__pages a {
+    display: block;
+    padding: 0.85rem 0;
+    min-height: 2.75rem;
+    color: var(--creme);
+  }
+
+  .hors-ligne__aucune {
+    color: var(--creme-doux);
+  }
+
+  .hors-ligne__reessayer {
+    margin-top: 1.5rem;
+  }
+</style>

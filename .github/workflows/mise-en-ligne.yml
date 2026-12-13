@@ -22,9 +22,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          # tout l'historique : la date de mise à jour de chaque page en vient
+          # (plan du site, données structurées)
+          fetch-depth: 0
       - name: Vérifier les visuels de la graphiste
         run: |
-          for f in logo.webp logo-petit.webp cadre-or.webp cadre-or.json escalier.webp sol-damier.svg partage.jpg; do
+          for f in logo.webp logo-petit.webp logo-840.avif cadre-or.webp cadre-or.json escalier.webp sol-damier.svg partage.jpg; do
             if [ ! -f "public/brouillon/$f" ]; then
               echo "::error::Visuel manquant : public/brouillon/$f (ajoutez les visuels validés de la graphiste avant la mise en ligne)"
               exit 1

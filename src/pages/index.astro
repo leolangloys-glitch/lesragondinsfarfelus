@@ -1,10 +1,16 @@
 ---
+import AjouterAgenda from "../components/AjouterAgenda.astro";
+import PauseAnimations from "../components/PauseAnimations.astro";
 import Base from "../layouts/Base.astro";
-import { evenementSchema, festival, liensExternes, pseudoInstagram } from "../data/site";
+import { evenementSchema, festival, liensExternes, pseudoInstagram, serieSchema } from "../data/site";
 import Phototheque from "../components/Phototheque.astro";
 import Artistes2026 from "../components/Artistes2026.astro";
 import ConcoursCostume from "../components/ConcoursCostume.astro";
+import TeaserCabinet from "../components/cabinet/Teaser.astro";
 import souvenirs from "../data/souvenirs.json";
+import Photo from "../components/Photo.astro";
+import Carrousel from "../components/Carrousel.astro";
+import { artistesPublies } from "../lib/artistes";
 
 // Textes provisoires : à relire et valider par l'équipe avant la mise en ligne.
 const univers = [
@@ -12,19 +18,26 @@ const univers = [
     titre: "La musique",
     texte:
       "DJ sets, pop, rock et électro jusqu'au bout de la nuit, sur les scènes nichées dans le domaine.",
-    icone: "musique",
+    // Photos des trois univers : aucune n'est déjà ailleurs sur l'accueil
+    photo: "/medias/souvenirs/2026-concert-guitare.webp",
+    alt: "Un guitariste sur la grande scène du festival en 2026, sous les projecteurs violets",
+    cadrage: "60% 40%",
   },
   {
     titre: "La magie",
     texte:
       "Une magie fun, impressionnante et pleine de surprises, sur scène et en close-up au milieu du public, à quelques centimètres de vous. Et le dimanche, de la magie pour les enfants.",
-    icone: "magie",
+    photo: "/medias/souvenirs/2026-magie-scene.webp",
+    alt: "Un magicien sur scène pendant l'édition 2026",
+    cadrage: "68% 35%",
   },
   {
     titre: "La nature",
     texte:
       "Dix hectares de nature préservée au bord du Loing, transformés le temps d'un week-end en monde onirique.",
-    icone: "nature",
+    photo: "/medias/domaine/cascade.webp",
+    alt: "La cascade dans le parc du domaine, entre les arbres",
+    cadrage: "50% 50%",
   },
 ];
 
@@ -34,30 +47,34 @@ const jours = [
     date: "28 mai",
     titre: "L'éveil",
     texte: "La soirée d'ouverture : premiers concerts et premiers tours de magie en fin d'après-midi, puis DJ sets jusque tard dans la nuit. Des surprises dès le premier soir.",
-    chiffres: "6 groupes, artistes et DJ · 3 à 4 magiciens",
+    chiffres: "6 groupes, artistes et DJ\u00a0· 3 à 4 magiciens",
   },
   {
     jour: "Samedi",
     date: "29 mai",
     titre: "La grande nuit",
     texte: "Concerts toute la journée, magiciens sur scène et en close-up, puis la grande soirée avec nos têtes d'affiche. Et quelques secrets bien gardés.",
-    chiffres: "13 groupes, artistes et DJ · 5 à 6 magiciens",
+    chiffres: "13 groupes, artistes et DJ\u00a0· 5 à 6 magiciens",
   },
   {
     jour: "Dimanche",
     date: "30 mai",
     titre: "Le grand final",
     texte: "Un dernier tour de musique et de magie, des surprises jusqu'à la dernière minute et des spectacles pour les enfants. Entre amis ou en famille.",
-    chiffres: "5 groupes, artistes et DJ · 5 magiciens",
+    chiffres: "5 groupes, artistes et DJ\u00a0· 5 magiciens",
   },
 ];
+// Ce que l'équipe règle dans l'administration change les annonces toutes
+// seules : artistes publiés, billetterie ouverte, aftermovie en ligne
+const artistes = await artistesPublies();
+const billetterieOuverte = Boolean(liensExternes.billetterie);
 ---
 
 <Base
   accueil
-  titre="Les Ragondins Farfelus · Festival musique et magie, Loiret, mai 2027"
+  titre="Les Ragondins Farfelus · Festival musique et magie, Loiret 2027"
   description="Festival de musique et de magie les 28, 29 et 30 mai 2027 au Domaine de Briquemault (Loiret), à 1 h 30 de Paris : concerts, DJ sets, magiciens, camping."
-  donneesStructurees={evenementSchema()}
+  donneesStructurees={[evenementSchema(undefined, artistes), serieSchema()]}
 >
   <!--
     Le miroir s'affiche à chaque ouverture (ou rechargement) de l'accueil.
@@ -78,8 +95,36 @@ const jours = [
       } catch (e) {}
       var nav = (performance.getEntriesByType && performance.getEntriesByType("navigation")[0]) || {};
       var moteur = /^https?:\/\/([^/]*\.)?(google|bing|duckduckgo|qwant|ecosia|yahoo|yandex|brave|startpage|lilo|perplexity|chatgpt|openai|claude|copilot|gemini|mistral)\.[a-z.]+(\/|$)/i.test(r);
-      if (location.hash === "#miroir" || (location.hash !== "#site" && !interne && !moteur && nav.type !== "back_forward"))
+      // Les robots des moteurs et des assistants voient l'accueil comme un
+      // visiteur venu de Google : la même page, sans le miroir par-dessus
+      // (sinon Google n'en voit que le miroir, le reste étant caché et inerte)
+      var robot = /googlebot|google-inspectiontool|googleother|storebot-google|bingbot|bingpreview|adidxbot|duckduckbot|yandexbot|applebot|qwantbot|qwantify|baiduspider|petalbot|seznambot|oai-searchbot|chatgpt-user|gptbot|perplexitybot|perplexity-user|claudebot|claude-user|claude-searchbot|amazonbot|mistralai-user|ccbot/i.test(navigator.userAgent);
+      if (location.hash === "#miroir" || (location.hash !== "#site" && !interne && !moteur && !robot && nav.type !== "back_forward")) {
         document.documentElement.classList.add("avec-miroir");
+        // Le titre d'abord (c'est lui qu'on doit voir avant de toucher le miroir)
+        var t = document.createElement("link");
+        t.rel = "preload";
+        t.as = "image";
+        t.type = "image/avif";
+        t.setAttribute("imagesrcset", "/brouillon/logo-480.avif 480w, /brouillon/logo-640.avif 640w, /brouillon/logo-840.avif 840w, /brouillon/logo-1200.avif 1200w");
+        t.setAttribute("imagesizes", "(max-aspect-ratio: 59/100) 70vw, 42vh");
+        t.setAttribute("fetchpriority", "high");
+        document.head.appendChild(t);
+        // Les images du miroir ne sont chargées que quand il s'affiche (sinon,
+        // par exemple en venant de Google, elles ralentiraient le site pour rien)
+        // (le cadre en trois tailles, comme dans la page : même srcset, même sizes)
+        ["/brouillon/cadre-or.webp", "/brouillon/sol-damier.svg", "/brouillon/escalier.webp"].forEach(function (href, n) {
+          var l = document.createElement("link");
+          l.rel = "preload";
+          l.as = "image";
+          if (n === 0) {
+            l.setAttribute("imagesrcset", "/brouillon/cadre-or-500.webp 500w, /brouillon/cadre-or-840.webp 840w, /brouillon/cadre-or.webp 1007w");
+            l.setAttribute("imagesizes", "(max-aspect-ratio: 59/100) 95vw, 57vh");
+          } else l.href = href;
+          l.setAttribute("fetchpriority", "high");
+          document.head.appendChild(l);
+        });
+      }
     })();
   </script>
 
@@ -92,29 +137,40 @@ const jours = [
   <div class="entree" data-etat="affiche">
     <div class="affiche">
       <div class="affiche__ciel" aria-hidden="true"></div>
-      <img class="affiche__sol"src="/brouillon/sol-damier.svg" alt="" width="6660" height="1596" />
+      <img class="affiche__sol" data-src="/brouillon/sol-damier.svg" alt="" width="6660" height="1596" decoding="sync" />
       <canvas class="affiche__eau" aria-hidden="true"></canvas>
       <img
         class="affiche__cadre"
-        src="/brouillon/cadre-or.webp"
+        data-src="/brouillon/cadre-or.webp"
+        data-srcset="/brouillon/cadre-or-500.webp 500w, /brouillon/cadre-or-840.webp 840w, /brouillon/cadre-or.webp 1007w"
+        sizes="(max-aspect-ratio: 59/100) 95vw, 57vh"
         alt=""
         width="1007"
         height="1292"
         fetchpriority="high"
+        decoding="sync"
       />
-      <img class="affiche__escalier" src="/brouillon/escalier.webp" alt="" width="419" height="244" />
+      <img class="affiche__escalier" data-src="/brouillon/escalier.webp" alt="" width="419" height="244" decoding="sync" />
 
       <div class="portail">
         <div class="portail__logo">
-          <img
-            src="/brouillon/logo.webp"
-            srcset="/brouillon/logo-petit.webp 564w, /brouillon/logo-moyen.webp 840w, /brouillon/logo.webp 1200w"
-            sizes="(max-width: 700px) 70vw, 540px"
-            alt=""
-            width="1200"
-            height="717"
-            fetchpriority="high"
-          />
+          <!-- Logo en AVIF (même grain, 2,5 fois plus léger), WebP sinon. Sa
+               largeur à l'écran : 60 % de l'affiche, soit 70vw en portrait
+               étroit et 42vh ailleurs (même règle dans le préchargement). -->
+          <picture>
+            <!-- data-srcset / data-src : posés seulement si le miroir s'affiche
+                 (préchargé en tête de page), comme le cadre et le sol -->
+            <source type="image/avif" data-srcset="/brouillon/logo-480.avif 480w, /brouillon/logo-640.avif 640w, /brouillon/logo-840.avif 840w, /brouillon/logo-1200.avif 1200w" sizes="(max-aspect-ratio: 59/100) 70vw, 42vh" />
+            <img
+              data-src="/brouillon/logo.webp"
+              data-srcset="/brouillon/logo-petit.webp 564w, /brouillon/logo-moyen.webp 840w, /brouillon/logo.webp 1200w"
+              sizes="(max-aspect-ratio: 59/100) 70vw, 42vh"
+              alt=""
+              width="1200"
+              height="717"
+              fetchpriority="high"
+            />
+          </picture>
         </div>
       </div>
 
@@ -130,43 +186,89 @@ const jours = [
 
     <div class="voile-noir" aria-hidden="true"></div>
   </div>
+  <script is:inline>
+    // Le miroir s'affiche : on charge ses images (déjà demandées en tête de page)
+    if (document.documentElement.classList.contains("avec-miroir")) {
+      document.querySelectorAll(".affiche source[data-srcset]").forEach(function (s) {
+        s.srcset = s.getAttribute("data-srcset");
+      });
+      document.querySelectorAll(".affiche img[data-src]").forEach(function (i) {
+        if (i.hasAttribute("data-srcset")) i.srcset = i.getAttribute("data-srcset");
+        i.src = i.getAttribute("data-src");
+      });
+    }
+  </script>
 
   <!-- ===================== LE HAUT DE L'ACCUEIL (fond noir) ===================== -->
   <section class="haut" aria-labelledby="titre-festival">
-    <div class="portail">
-      <h1 id="titre-festival" class="portail__logo" tabindex="-1">
-        <img
-          src="/brouillon/logo.webp"
-          srcset="/brouillon/logo-petit.webp 564w, /brouillon/logo-moyen.webp 840w, /brouillon/logo.webp 1200w"
-          sizes="(max-width: 700px) 70vw, 500px"
-          alt="Les Ragondins Farfelus, festival de musique et de magie dans le Loiret"
-          width="1200"
-          height="717"
-        />
+    <!-- Décor : les étoiles de la graphiste (son fond étoilé, tel quel) qui
+         scintillent, des lumières vertes, roses et violettes qui dérivent et
+         des lucioles (global.css, « ciel-nuit » et « lucioles ») -->
+    <div class="ciel-nuit" aria-hidden="true">
+      <span class="ciel-nuit__lueur ciel-nuit__lueur--1"></span>
+      <span class="ciel-nuit__lueur ciel-nuit__lueur--2"></span>
+      <span class="ciel-nuit__lueur ciel-nuit__lueur--3"></span>
+      <span class="ciel-nuit__etoiles"></span>
+      <span class="ciel-nuit__etoiles"></span>
+    </div>
+    <div class="lucioles" aria-hidden="true">
+      <i style="--x:6%;--d:16s;--r:-2s;--t:3px;--dx:1.5rem"></i>
+      <i style="--x:14%;--d:19s;--r:-9s;--t:4px;--dx:-2rem"></i>
+      <i style="--x:23%;--d:14s;--r:-5s;--t:3px;--dx:3rem"></i>
+      <i style="--x:31%;--d:22s;--r:-14s;--t:5px;--dx:-1rem"></i>
+      <i style="--x:42%;--d:17s;--r:-3s;--t:3px;--dx:2.5rem"></i>
+      <i style="--x:51%;--d:21s;--r:-11s;--t:4px;--dx:-3rem"></i>
+      <i style="--x:60%;--d:15s;--r:-7s;--t:3px;--dx:1rem"></i>
+      <i style="--x:68%;--d:24s;--r:-17s;--t:5px;--dx:-2.5rem"></i>
+      <i style="--x:77%;--d:18s;--r:-1s;--t:3px;--dx:2rem"></i>
+      <i style="--x:85%;--d:20s;--r:-12s;--t:4px;--dx:-1.5rem"></i>
+      <i style="--x:93%;--d:16s;--r:-8s;--t:3px;--dx:1.5rem"></i>
+      <i style="--x:47%;--d:26s;--r:-20s;--t:4px;--dx:3rem"></i>
+    </div>
+    <div class="haut__scene">
+      <h1 id="titre-festival" class="haut__logo" tabindex="-1">
+        <picture>
+          <source type="image/avif" srcset="/brouillon/logo-480.avif 480w, /brouillon/logo-640.avif 640w, /brouillon/logo-840.avif 840w, /brouillon/logo-1200.avif 1200w" sizes="(max-width: 700px) 70vw, 460px" />
+          <img
+            src="/brouillon/logo.webp"
+            srcset="/brouillon/logo-petit.webp 564w, /brouillon/logo-moyen.webp 840w, /brouillon/logo.webp 1200w"
+            sizes="(max-width: 700px) 70vw, 460px"
+            alt="Les Ragondins Farfelus, festival de musique et de magie dans le Loiret"
+            width="1200"
+            height="717"
+            fetchpriority="high"
+          />
+        </picture>
       </h1>
-      <p class="portail__badge">Festival de musique et de magie</p>
-      <div class="portail__infos">
-        <p class="portail__lieu">
-          Domaine de Briquemault
-          <span>45230 Sainte-Geneviève-des-Bois</span>
+      <p class="haut__badge">Festival de musique et de magie</p>
+      <!-- Le lieu et les dates côte à côte, en capitales grasses, comme sur
+           l'affiche de la graphiste (la typo du site d'avant, choix de Léo) -->
+      <div class="haut__infos">
+        <p class="haut__lieu">
+          Domaine de Briquemault<span class="sr-only">, </span>
+          <!-- coupé seulement à « Sainte-Geneviève- / des-Bois », jamais avant « Bois » -->
+          <span><span class="sans-coupure">Sainte-Geneviève-</span><span class="sans-coupure">des-Bois</span> <span class="sans-coupure">(Loiret)</span></span>
         </p>
-        <p class="portail__dates">
-          <span><time datetime="2027-05-28">28</time>-29-<time datetime="2027-05-30">30</time></span>
-          <span>mai 2027</span>
+        <p class="haut__dates">
+          <span class="haut__jours"><time datetime="2027-05-28">28</time>-29-<time datetime="2027-05-30">30</time></span>
+          <span class="haut__mois">mai 2027</span>
         </p>
       </div>
-      <p class="portail__genres">Magie · DJ sets · Pop, rock et électro</p>
-      <p class="portail__affiche">Têtes d'affiche dévoilées très bientôt</p>
+      <p class="haut__genres">Magie · DJ sets · Pop, rock et électro</p>
+      <p class="haut__compte" data-compte>Ouverture du portail le vendredi 28 mai</p>
     </div>
 
     <div class="haut__actions">
-      <a class="bouton bouton--rose" href="/billetterie/" data-goatcounter-click="clic-billetterie-accueil">Billetterie</a>
-      <a class="bouton bouton--contour" href="/programmation/">Découvrir la programmation</a>
+      <p class="haut__affiche">{artistes.length ? "Les premiers artistes sont dévoilés" : "Têtes d'affiche dévoilées très bientôt"}</p>
+      <div class="haut__boutons">
+        <a class="bouton bouton--rose" href="/billetterie/" data-goatcounter-click="clic-billetterie-accueil">Billetterie</a>
+        <a class="bouton bouton--contour" href="/programmation/">La programmation</a>
+      </div>
     </div>
     {
       liensExternes.instagram && (
         <p class="haut__instagram">
-          Les annonces tombent d'abord sur Instagram&nbsp;:{" "}
+          Toutes les annonces sur Instagram&nbsp;:{" "}
           <a href={liensExternes.instagram} rel="noopener" data-goatcounter-click="clic-instagram-accueil">
             {pseudoInstagram}
           </a>
@@ -177,91 +279,112 @@ const jours = [
     <a class="haut__suite" href="#experience" aria-label="Découvrir le festival">
       <span aria-hidden="true"></span>
     </a>
+    <PauseAnimations />
   </section>
+
+  <!-- Ruban de mots qui défile (décor : les mêmes informations sont écrites
+       plus haut et plus bas ; immobile avec « réduire les animations ») -->
+  <div class="defile" aria-hidden="true">
+    <div class="defile__piste">
+      <span>Musique <b></b> <em>magie</em> <b></b> DJ sets <b></b> <em>close-up</em> <b></b> Pop, rock, électro <b></b> <em>costumes</em> <b></b> Trois jours <b></b> <em>surprises</em> <b></b> 28 — 30 mai 2027 <b></b></span>
+      <span>Musique <b></b> <em>magie</em> <b></b> DJ sets <b></b> <em>close-up</em> <b></b> Pop, rock, électro <b></b> <em>costumes</em> <b></b> Trois jours <b></b> <em>surprises</em> <b></b> 28 — 30 mai 2027 <b></b></span>
+    </div>
+  </div>
 
   <!-- ===================== L'EXPÉRIENCE ===================== -->
   <section class="section experience" id="experience" aria-labelledby="titre-experience">
     <div class="contenu">
-      <span class="surtitre">Le festival</span>
-      <h2 id="titre-experience">Là où la musique rencontre l'illusion</h2>
-      <p class="intro">
-        <strong>Les Ragondins Farfelus</strong> est un festival de musique et de magie qui se tient les
-        28, 29 et 30 mai 2027 au Domaine de Briquemault, à Sainte-Geneviève-des-Bois, dans le Loiret,
-        à 1&nbsp;h&nbsp;30 de Paris. Un monde mystérieux, onirique et hors du temps qui s'éveille une
-        fois par an&nbsp;: trois jours d'expérience immersive entre nature, musique puissante et magie.
-      </p>
+      <div class="experience__tete apparait">
+        <span class="surtitre">Le festival</span>
+        <h2 id="titre-experience">Là où la musique rencontre <span class="accent">l'illusion</span></h2>
+        <p class="intro">
+          <strong>Les Ragondins Farfelus</strong> est un festival de musique et de magie qui se tient les
+          28, 29 et 30 mai 2027 au Domaine de Briquemault, à Sainte-Geneviève-des-Bois, dans le Loiret,
+          à 1&nbsp;h&nbsp;30 de Paris. Un monde mystérieux, onirique et hors du temps qui s'éveille une
+          fois par an&nbsp;: trois jours d'expérience immersive entre nature, musique puissante et magie.
+        </p>
+      </div>
 
-      <section class="en-bref" aria-labelledby="titre-en-bref">
-        <h3 id="titre-en-bref">Le festival en bref</h3>
-        <dl>
-          <div><dt>Quoi</dt><dd>Festival de musique (DJ sets, pop, rock, électro) et de magie (fun, impressionnante et pleine de surprises, sur scène et en close-up)</dd></div>
-          <div><dt>Quand</dt><dd>Vendredi 28, samedi 29 et dimanche 30 mai 2027 · 2<sup>e</sup> édition</dd></div>
-          <div><dt>Où</dt><dd>{festival.lieu.nom}, {festival.lieu.codePostal} {festival.lieu.commune} (Loiret, Centre-Val de Loire)</dd></div>
-          <div><dt>À combien</dt><dd>1&nbsp;h&nbsp;30 de Paris, 1&nbsp;h&nbsp;15 d'Orléans, 25&nbsp;min de Montargis et de Gien · <a href="/venir/">Comment venir</a></dd></div>
-          <div><dt>Pour qui</dt><dd>Vendredi et samedi&nbsp;: plutôt un public adulte. Dimanche&nbsp;: journée des familles, ouverte aux plus jeunes, avec des spectacles de magie pour les enfants. Entrée gratuite pour les moins de 11&nbsp;ans et les personnes en situation de handicap</dd></div>
-          <div><dt>Dormir</dt><dd>Camping sur place dès le vendredi après-midi</dd></div>
-        </dl>
-      </section>
-
-      <ul class="arches">
+      <Carrousel etiquette="Musique, magie et nature" largeur="min(78vw, 22rem)" class="carrousel--trois">
         {
           univers.map((u) => (
-            <li class="arche">
-              <span class="arche__icone" aria-hidden="true">
-                {u.icone === "musique" && (
-                  <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M18 36V10l20-4v26" />
-                    <circle cx="13" cy="36" r="5" />
-                    <circle cx="33" cy="32" r="5" />
-                  </svg>
-                )}
-                {u.icone === "magie" && (
-                  <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M24 4c1.5 9 4 11.5 13 13-9 1.5-11.5 4-13 13-1.5-9-4-11.5-13-13 9-1.5 11.5-4 13-13Z" />
-                    <path d="M38 30c.7 4 1.8 5.2 6 6-4.2.8-5.3 2-6 6-.7-4-1.8-5.2-6-6 4.2-.8 5.3-2 6-6Z" />
-                  </svg>
-                )}
-                {u.icone === "nature" && (
-                  <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M10 40C10 20 22 8 40 8c0 18-12 30-30 32Z" />
-                    <path d="M10 40 30 18" />
-                  </svg>
-                )}
-              </span>
-              <h3>{u.titre}</h3>
-              <p>{u.texte}</p>
+            <li>
+              <article class="carte-photo univers">
+                <div class="carte-photo__image">
+                  <Photo
+                    src={u.photo}
+                    largeurs={[480, 720, 960, 1600]}
+                    sizes="(max-width: 48rem) 130vw, 600px"
+                    alt={u.alt}
+                    width="960"
+                    height="720"
+                    loading="lazy"
+                    decoding="async"
+                    style={`object-position: ${u.cadrage}`}
+                  />
+                </div>
+                <div class="carte-photo__texte">
+                  <h3>{u.titre}</h3>
+                  <p>{u.texte}</p>
+                </div>
+              </article>
             </li>
           ))
         }
-      </ul>
+      </Carrousel>
+
+      <section class="en-bref apparait" aria-labelledby="titre-en-bref">
+        <h3 id="titre-en-bref" class="surtitre">Le festival en bref</h3>
+        <dl>
+          <div><dt>Quoi</dt><dd>Festival de musique (DJ sets, pop, rock, électro) et de magie (fun, impressionnante et pleine de surprises, sur scène et en close-up)</dd></div>
+          <div><dt>Quand</dt><dd>Vendredi 28, samedi 29 et dimanche 30 mai 2027&nbsp;· 2<sup>e</sup> édition<AjouterAgenda ou="accueil" /></dd></div>
+          <div><dt>Où</dt><dd><a href="/domaine/">{festival.lieu.nom}</a>, {festival.lieu.codePostal} {festival.lieu.commune} (Loiret, Centre-Val de Loire)</dd></div>
+          <div><dt>À quelle distance</dt><dd>1&nbsp;h&nbsp;30 de Paris, 1&nbsp;h&nbsp;15 d'Orléans, 25&nbsp;min de Montargis et de Gien&nbsp;· <a href="/venir/">Comment venir</a></dd></div>
+          <div><dt>Pour qui</dt><dd>Vendredi et samedi&nbsp;: plutôt un public adulte. Dimanche&nbsp;: journée des familles, ouverte aux plus jeunes, avec des spectacles de magie pour les enfants. Entrée gratuite pour les moins de 11&nbsp;ans et les personnes en situation de handicap.</dd></div>
+          <div><dt>Dormir</dt><dd>Camping gratuit sur place dès le vendredi après-midi, avec tous les pass&nbsp;· <a href="/week-end-loiret/">Le week-end dans le Loiret</a></dd></div>
+          <div><dt>Organisé par</dt><dd>L'association {festival.editeur}&nbsp;· <a href="/a-propos/">À propos du festival</a></dd></div>
+        </dl>
+      </section>
     </div>
   </section>
 
-  <!-- ===================== PROGRAMME ===================== -->
+  <!-- ===================== PROGRAMME : LES TROIS JOURS ===================== -->
   <section class="section programme" id="programme" aria-labelledby="titre-programme">
     <div class="contenu">
-      <span class="surtitre">Programmation</span>
-      <h2 id="titre-programme">Trois jours, trois ambiances</h2>
-      <p class="intro">Les artistes seront dévoilés au fil des semaines. Restez à l'affût&nbsp;!</p>
+      <div class="tete-section apparait">
+        <div>
+          <span class="surtitre">Programmation 2027</span>
+          <h2 id="titre-programme">Trois jours, trois ambiances</h2>
+          <p>Les groupes, artistes et DJ sont dévoilés au fil des semaines.</p>
+        </div>
+        <a class="bouton bouton--contour" href="/programmation/">Toute la programmation</a>
+      </div>
 
-      <ol class="jours">
+      <Carrousel etiquette="Les trois jours du festival" largeur="min(82vw, 22rem)" class="carrousel--empile carrousel--trois">
         {
           jours.map((j) => (
-            <li class="jour">
-              <p class="jour__date">
-                <span class="jour__nom">{j.jour}</span>
-                <span class="texte-or">{j.date}</span>
-              </p>
-              <h3>{j.titre}</h3>
-              <p>{j.texte}</p>
-              <p class="jour__chiffres">{j.chiffres}</p>
+            <li>
+              <article class:list={["jour", `jour--${j.jour.toLowerCase()}`]}>
+                <p class="jour__date">
+                  <span class="jour__nom">{j.jour}</span>
+                  <span class="jour__num">{j.date}</span>
+                </p>
+                <h3>
+                  <a href={`/programmation/#${j.jour.toLowerCase()}`}>
+                    {j.titre}
+                    <span class="sr-only">
+                      {" "}: le programme du {j.jour.toLowerCase()} {j.date}
+                    </span>
+                  </a>
+                </h3>
+                <p class="jour__texte">{j.texte}</p>
+                <p class="jour__chiffres">{j.chiffres}</p>
+                <span class="jour__lien" aria-hidden="true">Le programme du {j.jour.toLowerCase()}</span>
+              </article>
             </li>
           ))
         }
-      </ol>
-      <div class="boutons">
-        <a class="bouton bouton--contour" href="/programmation/">Toute la programmation</a>
-      </div>
+      </Carrousel>
     </div>
   </section>
 
@@ -270,17 +393,21 @@ const jours = [
 
   <!-- ===================== BILLETTERIE ===================== -->
   <section class="section billetterie" aria-labelledby="titre-billetterie">
-    <div class="contenu billetterie__carte">
-      <div>
-        <span class="surtitre">Billetterie</span>
-        <h2 id="titre-billetterie">Ouverture prochaine</h2>
-        <p>
-          Pass 1, 2 ou 3 jours, camping possible avec tous les pass&nbsp;: disponibles très
-          prochainement.
-        </p>
-        <div class="boutons">
-          <a class="bouton bouton--rose" href="/billetterie/">Voir les formules</a>
+    <div class="contenu">
+      <div class="billetterie__panneau apparait">
+        <div class="billetterie__titre">
+          <span class="surtitre">Billetterie 2027</span>
+          <h2 id="titre-billetterie">Votre pass pour l'autre côté du <span class="accent">miroir</span></h2>
+          <p>Avec ou sans camping&nbsp;: le camping est gratuit. {billetterieOuverte ? "La billetterie est ouverte." : "Disponibles très prochainement."}</p>
+          <div class="boutons">
+            <a class="bouton bouton--rose" href="/billetterie/">{billetterieOuverte ? "Réserver mon pass" : "Voir les pass"}</a>
+          </div>
         </div>
+        <ul class="billetterie__pass">
+          <li><a href="/billetterie/#pass-3-jours"><strong>Pass 3 jours</strong> <span>Le plus magique · avec ou sans camping</span></a></li>
+          <li><a href="/billetterie/#pass-2-jours"><strong>Pass 2 jours</strong> <span>Avec ou sans camping</span></a></li>
+          <li><a href="/billetterie/#pass-vendredi"><strong>Pass 1 jour</strong> <span>Vendredi, samedi ou dimanche</span></a></li>
+        </ul>
       </div>
       <p class="billetterie__gratuit">
         <strong>Entrée gratuite</strong> pour les moins de 11&nbsp;ans et les personnes en situation
@@ -289,30 +416,47 @@ const jours = [
     </div>
   </section>
 
+  <!-- ===================== LE CABINET DE CURIOSITÉS ===================== -->
+  <TeaserCabinet />
+
   <!-- ===================== RETOUR SUR 2026 ===================== -->
   <section class="section retour" aria-labelledby="titre-retour">
     <div class="contenu">
-      <div class="titre-section">
-        <span class="surtitre">Retour sur 2026</span>
-        <h2 id="titre-retour">La première fois que le portail s'est ouvert</h2>
-        <p class="intro">
-          Les 30 et 31 mai 2026, le Domaine de Briquemault accueillait la toute première édition des
-          Ragondins Farfelus. Vous avez été nombreux&nbsp;: merci encore&nbsp;! L'aftermovie arrive
-          bientôt.
-        </p>
+      <div class="tete-section apparait">
+        <div>
+          <span class="surtitre">Retour sur 2026</span>
+          <h2 id="titre-retour">La première fois que le portail s'est ouvert</h2>
+          <p>
+            Les 30 et 31 mai 2026, le Domaine de Briquemault accueillait la toute première édition des
+            Ragondins Farfelus. Vous avez été nombreux&nbsp;: merci encore.{" "}
+            {souvenirs.aftermovie ? "Revivez-la en vidéo sur la page de l'édition 2026." : "L'aftermovie arrive bientôt."}
+          </p>
+        </div>
+      </div>
+      <div class="retour__photos">
+        <Phototheque photos={souvenirs.photos} vides={4} limite={4} />
       </div>
       <Artistes2026 />
-      <Phototheque photos={souvenirs.photos} vides={4} limite={4} />
-      <div class="boutons">
-        <a class="bouton bouton--contour" href="/edition-2026/">Revivre l'édition 2026</a>
-      </div>
     </div>
   </section>
 
   <!-- ===================== LE LIEU ===================== -->
-  <section class="section lieu" aria-labelledby="titre-lieu">
-    <div class="contenu">
-      <span class="surtitre">Le lieu</span>
+  <section class="lieu" aria-labelledby="titre-lieu">
+    <div class="contenu lieu__grille">
+    <Photo
+      class="lieu__photo"
+      src="/medias/domaine/forteresse-nuit.webp"
+      largeurs={[480, 720, 960, 1600]}
+      largeur={1600}
+      sizes="(max-width: 47.99rem) 100vw, (max-width: 63.99rem) 92vw, 1000px"
+      alt="Les tours du château fort du domaine, illuminées la nuit"
+      width="960"
+      height="540"
+      loading="lazy"
+      decoding="async"
+    />
+    <div class="lieu__contenu apparait">
+      <span class="surtitre">Le lieu · Nouveauté 2027</span>
       <h2 id="titre-lieu">Le Domaine de Briquemault</h2>
       <p class="intro">
         Un domaine chargé d'histoire au cœur du Loiret, entre Montargis et Gien, avec ses ruines de
@@ -324,15 +468,15 @@ const jours = [
       <dl class="chiffres">
         <div>
           <dt>Hectares de nature</dt>
-          <dd class="texte-or">10</dd>
+          <dd>10</dd>
         </div>
         <div>
           <dt>De Paris</dt>
-          <dd class="texte-or">1 h 30</dd>
+          <dd>1 h 30</dd>
         </div>
         <div>
           <dt>Jours de festival</dt>
-          <dd class="texte-or">3</dd>
+          <dd>3</dd>
         </div>
       </dl>
 
@@ -341,28 +485,74 @@ const jours = [
         <a class="bouton bouton--contour" href="/venir/">Comment venir</a>
       </div>
     </div>
+    </div>
   </section>
 
   <!-- ===================== REJOINDRE L'AVENTURE ===================== -->
-  <section class="rejoindre" aria-labelledby="titre-rejoindre">
-    <div class="contenu rejoindre__contenu">
-      <div>
-        <h2 id="titre-rejoindre">Rejoignez l'aventure</h2>
-        <p>
-          Bénévoles, entreprises, médias : il y a mille façons de faire partie du monde des
-          Ragondins.
-        </p>
+  <section class="section rejoindre" aria-labelledby="titre-rejoindre">
+    <div class="contenu">
+      <div class="tete-section apparait">
+        <div>
+          <span class="surtitre">Rejoindre l'aventure</span>
+          <h2 id="titre-rejoindre">Faire partie du monde des Ragondins</h2>
+          <p>Bénévoles, entreprises, médias&nbsp;: il y a mille façons d'en être.</p>
+        </div>
       </div>
-      <div class="rejoindre__boutons">
-        <a class="bouton bouton--vert" href="/benevoles/">Devenir bénévole</a>
-        <a class="bouton bouton--vert" href="/partenaires/">Devenir partenaire</a>
-      </div>
+      <ul class="rejoindre__liens apparait">
+        <li>
+          <a href="/benevoles/"><span><span class="rejoindre__qui">Bénévoles</span><span class="sr-only"> : </span> Devenir bénévole</span><span class="rejoindre__fleche" aria-hidden="true"></span></a>
+        </li>
+        <li>
+          <a href="/partenaires/"><span><span class="rejoindre__qui">Entreprises</span><span class="sr-only"> : </span> Devenir partenaire</span><span class="rejoindre__fleche" aria-hidden="true"></span></a>
+        </li>
+        <li>
+          <a href="/presse/"><span><span class="rejoindre__qui">Médias</span><span class="sr-only"> : </span> Espace presse</span><span class="rejoindre__fleche" aria-hidden="true"></span></a>
+        </li>
+      </ul>
     </div>
   </section>
 </Base>
 
 <script>
   import { creerEau, type Eau } from "../scripts/miroir-eau";
+  import { mouvementReduit, surChangement } from "../scripts/preferences";
+  import { maintenantAParis, numeroDuJour } from "../scripts/heure-paris";
+
+  // Le compte à rebours du haut de l'accueil, à la date de Paris (sans script :
+  // « Ouverture du portail le vendredi 28 mai »). Une seule ligne, toujours :
+  // le texte change sans rien déplacer.
+  {
+    const compte = document.querySelector<HTMLElement>("[data-compte]");
+    if (compte) {
+      const reste = numeroDuJour("2027-05-28") - maintenantAParis().jour;
+      if (reste > 1) compte.textContent = `Ouverture du portail dans ${reste}\u00a0jours`;
+      else if (reste === 1) compte.textContent = "Ouverture du portail demain\u00a0!";
+      else if (reste > -3) compte.textContent = "Le portail est ouvert\u00a0!";
+      else compte.textContent = "Merci d'avoir traversé le miroir\u00a0!";
+    }
+  }
+
+  // Un seul logo et un seul bouton Billetterie à la fois : tant que le grand
+  // logo (ou les boutons) du haut sont à l'écran, ceux de l'en-tête s'effacent
+  // (seule leur visibilité change, jamais leur taille ni leur place)
+  {
+    // (les deux classes sont déjà posées dans le HTML : pas de clignotement)
+    const entete = document.querySelector(".entete");
+    // `entier` : les boutons du haut ne comptent que s'ils sont entièrement à
+    // l'écran (sur un ordinateur portable peu haut, ils dépassent du bas : le
+    // bouton Billetterie de l'en-tête reste alors visible)
+    const suivre = (selecteur: string, classe: string, entier = false) => {
+      const el = document.querySelector(selecteur);
+      if (!entete) return;
+      if (!el || !("IntersectionObserver" in window)) return entete.classList.remove(classe);
+      new IntersectionObserver(
+        ([e]) => entete.classList.toggle(classe, entier ? e.intersectionRatio > 0.98 : e.isIntersecting),
+        { rootMargin: "-80px 0px 0px 0px", threshold: entier ? [0, 0.99, 1] : 0 },
+      ).observe(el);
+    };
+    suivre(".haut__logo", "entete--sans-logo");
+    suivre(".haut__boutons", "entete--sans-billetterie", true);
+  }
 
   const racine = document.documentElement;
   const entree = document.querySelector<HTMLElement>(".entree");
@@ -374,7 +564,8 @@ const jours = [
   const logo = document.querySelector<HTMLImageElement>(".affiche .portail__logo img");
   const voile = document.querySelector<HTMLElement>(".voile-noir");
   const titre = document.querySelector<HTMLElement>("#titre-festival");
-  const reduit = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // « Réduire les animations » : réglage de l'appareil ou bouton du site
+  const reduit = mouvementReduit;
 
   type Trou = { cx: number; cy: number; l: number; h: number };
 
@@ -431,7 +622,7 @@ const jours = [
         if (x !== undefined && y !== undefined) eau.goutte(x, y, 1.8);
         else eau.goutteAuCentre(1.8);
       }
-      if (reduit) {
+      if (reduit()) {
         voile!.style.opacity = "1";
         setTimeout(entrerDansLeSite, 300);
         return;
@@ -443,10 +634,18 @@ const jours = [
       const cy = rc.top + rc.height * t.cy;
       const echelleFin = 1.6 * Math.max(window.innerWidth / (rc.width * t.l * 0.8), window.innerHeight / (rc.height * t.h * 0.8));
       affiche!.style.transformOrigin = `${cx - ra.left}px ${cy - ra.top}px`;
-      const debut = performance.now();
+      let debut = performance.now();
+      const limite = debut + 500;
       const ATTENTE = eau ? 650 : 150; // le temps de voir la vague partir
       const DUREE = 750;
       function pas(maintenant: number) {
+        // L'eau vient d'être lancée (toucher juste après l'arrivée) : on attend
+        // qu'elle soit dessinée pour laisser voir la vague
+        if (eau && !eau.estPrete() && maintenant < limite) {
+          debut = maintenant;
+          requestAnimationFrame(pas);
+          return;
+        }
         const k = Math.min(1, Math.max(0, (maintenant - debut - ATTENTE) / DUREE));
         affiche!.style.transform = `scale(${Math.pow(echelleFin, Math.pow(k, 2))})`;
         voile!.style.opacity = String(Math.min(1, Math.max(0, (k - 0.55) / 0.4)));
@@ -473,16 +672,27 @@ const jours = [
       else plonger(e.clientX, e.clientY);
     });
 
-    trou = await chargerTrou();
-    if (!reduit && trou) {
+    // L'eau (WebGL) attend que l'affiche soit affichée et la page au calme, ou le
+    // premier geste (souris, doigt, clavier). En attendant, on voit le vrai
+    // titre, identique à l'eau au repos : rien ne change à l'écran, mais
+    // l'affiche apparaît plus vite (petits téléphones, Google).
+    const declencheurs = ["pointermove", "pointerdown", "touchstart", "keydown", "wheel"] as const;
+    let moment: "geste" | "calme" | null = null;
+    let eauTentee = false;
+
+    function lancerEau() {
+      if (eauTentee || !moment || !trou || reduit() || entree!.dataset.etat !== "affiche") return;
+      eauTentee = true;
       try {
         eau = creerEau({
-          canvas,
-          logo,
-          affiche,
+          canvas: canvas!,
+          logo: logo!,
+          affiche: affiche!,
           etoiles: "/brouillon/ciel-etoiles.webp",
-          surPret: () => affiche.classList.add("eau-active"),
-          surEchec: () => affiche.classList.remove("eau-active"),
+          surPret: () => affiche!.classList.add("eau-active"),
+          surEchec: () => affiche!.classList.remove("eau-active"),
+          // lancée au calme : la première goutte tombe un peu plus tôt
+          premiereGoutte: moment === "calme" ? 500 + Math.random() * 1000 : undefined,
         });
       } catch (erreur) {
         console.error("L'eau du miroir n'a pas pu s'animer :", erreur);
@@ -490,8 +700,8 @@ const jours = [
       if (eau) {
         // Au survol, de petites vagues suivent la souris
         let derniere = 0;
-        miroir.addEventListener("pointermove", (e) => {
-          if (e.pointerType !== "mouse" || entree.dataset.etat !== "affiche") return;
+        miroir!.addEventListener("pointermove", (e) => {
+          if (e.pointerType !== "mouse" || entree!.dataset.etat !== "affiche") return;
           const t = performance.now();
           if (t - derniere < 90) return;
           derniere = t;
@@ -499,6 +709,39 @@ const jours = [
         });
       }
     }
+
+    function auBonMoment(quand: "geste" | "calme") {
+      if (moment) return;
+      moment = quand;
+      declencheurs.forEach((n) => window.removeEventListener(n, surGeste, true));
+      // La police des titres, pour qu'elle soit prête de l'autre côté du miroir
+      document.fonts?.load('600 1em "Fraunces Variable"').catch(() => {});
+      lancerEau();
+    }
+    const surGeste = () => auBonMoment("geste");
+    declencheurs.forEach((n) => window.addEventListener(n, surGeste, { capture: true, passive: true }));
+    const auCalme = () =>
+      setTimeout(() => {
+        if ("requestIdleCallback" in window) requestIdleCallback(() => auBonMoment("calme"), { timeout: 1500 });
+        else auBonMoment("calme");
+      }, 3500);
+    if (document.readyState === "complete") auCalme();
+    else window.addEventListener("load", auCalme, { once: true });
+
+    trou = await chargerTrou();
+    lancerEau();
+
+    // Réglage de l'appareil changé pendant qu'on regarde le miroir : l'eau
+    // s'arrête (on voit le vrai titre, identique à l'eau au repos) ou repart
+    surChangement(() => {
+      if (entree!.dataset.etat !== "affiche") return;
+      if (reduit() && eau) {
+        eau.detruire();
+        eau = null;
+        eauTentee = false;
+        affiche!.classList.remove("eau-active");
+      } else if (!reduit()) lancerEau();
+    });
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", demarrer, { once: true });
@@ -506,6 +749,35 @@ const jours = [
 </script>
 
 <style is:global>
+  /* Ce qui est sous le haut de l'accueil n'est dessiné qu'à l'approche de
+     l'écran : l'affiche du miroir et le haut de l'accueil s'affichent plus vite.
+     Le contenu reste dans la page (Google, lecteurs d'écran, recherche). */
+  main > section:not(.haut),
+  body > section,
+  body > footer {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 900px;
+  }
+
+  /* Tant que le miroir est affiché, la suite de l'accueil (cachée dessous et
+     inaccessible) n'est pas dessinée : ses photos ne passent pas avant
+     l'affiche. Tout reste dans la page et s'affiche quand on entre. */
+  html.avec-miroir main > section:not(.haut) {
+    content-visibility: hidden;
+  }
+
+  /* Sous le miroir, le haut est caché : il s'écrit avec la police de secours
+     (aux mêmes mesures) et ne fait pas télécharger Fraunces avant l'affiche
+     (elle est chargée au premier geste, voir auBonMoment), et son décor ne
+     bouge pas (rien à recalculer pendant qu'on regarde le miroir) */
+  html.avec-miroir {
+    --font-titre: "Fraunces secours Georgia", "Fraunces secours Noto", "Fraunces secours Times", Georgia, serif;
+  }
+
+  html.avec-miroir :is(.ciel-nuit, .lucioles, .defile) * {
+    animation-play-state: paused;
+  }
+
   /* Pendant l'entrée par le miroir, la page ne défile pas */
   html.avec-miroir,
   html.avec-miroir body {
@@ -691,6 +963,16 @@ const jours = [
     width: 60cqw;
   }
 
+  .portail__logo picture {
+    display: contents;
+  }
+
+  /* Avant que leur adresse soit posée (data-src), Chrome dessinerait le
+     contour vide de ces images sur un réseau lent */
+  .affiche img:not([src]) {
+    visibility: hidden;
+  }
+
   .affiche .portail__logo img {
     display: block;
     width: 100%;
@@ -816,61 +1098,120 @@ const jours = [
     }
   }
 
-  /* ---------- Le haut de l'accueil : le titre et les infos, sur fond noir ---------- */
+  /* ---------- Le haut de l'accueil : le logo et les dates, dans la nuit ----------
+     Style v3 « Minuit au domaine » : le noir de l'autre côté du miroir, avec
+     les étoiles de la graphiste qui scintillent, des lumières qui dérivent
+     (vert, rose néon, violet) et des lucioles ; les dates en Fraunces dorée. */
   .haut {
     position: relative;
+    isolation: isolate;
     min-height: 100svh;
-    padding: calc(var(--hauteur-entete) + 1.5rem) var(--marge) 5rem;
+    padding: calc(var(--hauteur-entete) + 2rem) var(--marge) 6.5rem;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    background: #000;
+    /* le noir de l'autre côté du miroir, éclairé par le vert de l'affiche */
+    background:
+      radial-gradient(ellipse 80% 50% at 50% 112%, rgba(8, 61, 61, 0.95), transparent 70%),
+      radial-gradient(ellipse 45% 32% at 50% 100%, rgba(44, 122, 111, 0.3), transparent 70%),
+      #000;
     text-align: center;
+    overflow: hidden;
   }
 
-  .haut .portail {
-    width: min(92vw, 640px);
-    container-type: inline-size;
+  /* un halo très doux derrière le logo, comme la lumière du miroir */
+  /* Le bouton pause reste dans le premier écran, même quand le haut de
+     l'accueil est plus grand que la fenêtre (900 px de haut : il était à
+     moitié coupé en bas) ; sur téléphone, il reste en bas de la section
+     (au bas de l'écran, il recouvrirait les boutons) */
+  @media (min-width: 48rem) {
+    .haut > :global(.pause-animations) {
+      top: calc(min(100svh, 100%) - 2.25rem - 1.25rem - env(safe-area-inset-bottom, 0px));
+      bottom: auto;
+    }
+  }
+
+  .haut::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    top: 50%;
+    left: 50%;
+    width: min(120vw, 60rem);
+    aspect-ratio: 1;
+    margin: max(-60vw, -30rem) 0 0 max(-60vw, -30rem);
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(8, 61, 61, 0.55), rgba(8, 61, 61, 0.15) 45%, transparent 68%);
+    pointer-events: none;
+  }
+
+  .haut__scene {
+    width: min(92vw, 46rem);
     display: flex;
     flex-direction: column;
     align-items: center;
   }
 
-  .haut .portail__logo {
+  .haut__logo {
     margin: 0;
-    width: 78cqw;
+    width: min(70vw, 460px);
     outline: none;
   }
 
-  .haut .portail__logo img {
+  /* Ordinateur portable peu haut (1280 × 720, 1366 × 768) : le logo se fait
+     un peu plus petit (même dessin, seulement sa taille) pour que les boutons
+     Billetterie et Programmation tiennent dans le premier écran */
+  @media (min-width: 48rem) {
+    .haut__logo {
+      width: clamp(280px, calc((100svh - 484px) * 1.67), 460px);
+    }
+  }
+
+  @media (min-width: 48rem) and (max-height: 50rem) {
+    .haut {
+      padding-top: calc(var(--hauteur-entete) + 1rem);
+    }
+  }
+
+  .haut__logo picture {
+    display: contents;
+  }
+
+  .haut__logo img {
     display: block;
     width: 100%;
     height: auto;
   }
 
-  .portail__badge {
-    margin: 5cqw 0 0;
-    padding: 0.35em 1.1em;
+  /* La typo du site d'avant (choix de Léo, 13/12/2026) : l'accroche dans un
+     fin cadre crème, puis le lieu et les dates côte à côte en capitales
+     grasses (Outfit), comme sur l'affiche de la graphiste */
+  .haut__badge {
+    margin: clamp(1.1rem, 2.8vh, 1.75rem) 0 0;
+    padding: 0.4em 1.15em;
     border: 1.5px solid var(--creme);
     border-radius: 999px;
-    font-size: clamp(0.72rem, 3.1cqw, 1rem);
+    font-size: clamp(0.72rem, 3.1vw, 0.95rem);
     font-weight: 600;
     letter-spacing: 0.06em;
+    line-height: 1.3;
     text-transform: uppercase;
     white-space: nowrap;
+    color: var(--creme);
   }
 
-  .portail__infos {
-    margin-top: 5.5cqw;
+  .haut__infos {
     display: grid;
-    grid-template-columns: 1fr auto 1fr;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
     align-items: center;
-    gap: 4cqw;
-    width: 100%;
+    gap: clamp(0.9rem, 4vw, 1.5rem);
+    width: min(100%, 30rem);
+    margin: clamp(1rem, 2.6vh, 1.6rem) 0 0;
   }
 
-  .portail__infos::before {
+  /* le filet vertical entre le lieu et les dates */
+  .haut__infos::before {
     content: "";
     grid-column: 2;
     grid-row: 1;
@@ -880,113 +1221,184 @@ const jours = [
     opacity: 0.8;
   }
 
-  .portail__lieu,
-  .portail__dates {
-    margin: 0;
+  .haut__lieu,
+  .haut__dates {
     grid-row: 1;
+    margin: 0;
     line-height: 1.05;
     font-weight: 700;
     text-transform: uppercase;
     text-align: center;
+    color: var(--creme);
   }
 
-  .portail__lieu {
+  .haut__lieu {
     grid-column: 1;
-    font-size: clamp(0.8rem, 4.1cqw, 1.35rem);
+    font-size: clamp(0.85rem, 4.1vw, 1.3rem);
+    text-wrap: balance;
   }
 
-  .portail__lieu span {
+  .haut__lieu > span:not(.sr-only) {
     display: block;
     margin-top: 0.45em;
-    font-size: max(0.6rem, 0.5em);
+    font-size: max(0.62rem, 0.5em);
     font-weight: 500;
     letter-spacing: 0.03em;
+    line-height: 1.25;
+    color: var(--creme-doux);
   }
 
-  .portail__dates {
+  .haut__lieu .sans-coupure {
+    white-space: nowrap;
+  }
+
+  .haut__dates {
     grid-column: 3;
   }
 
-  .portail__dates span:first-child {
+  .haut__jours {
     display: block;
-    font-size: clamp(1.3rem, 8cqw, 2.7rem);
+    font-size: clamp(1.6rem, 8vw, 2.6rem);
     letter-spacing: 0.02em;
+    white-space: nowrap;
   }
 
-  .portail__dates span:last-child {
-    font-size: clamp(0.85rem, 4.6cqw, 1.5rem);
+  .haut__mois {
+    display: block;
+    font-size: clamp(0.9rem, 4.4vw, 1.4rem);
+    white-space: nowrap;
   }
 
-  .portail__genres {
-    margin: 5cqw 0 0;
-    text-wrap: balance;
-    font-size: clamp(0.72rem, 3.2cqw, 1rem);
+  .haut__genres {
+    margin: clamp(1rem, 2.6vh, 1.5rem) 0 0;
+    font-size: clamp(0.72rem, 3.1vw, 0.95rem);
     font-weight: 600;
     letter-spacing: 0.05em;
     text-transform: uppercase;
     color: var(--rose);
+    text-wrap: balance;
   }
 
-  .portail__affiche {
-    margin: 3.5cqw 0 0;
-    font-size: clamp(0.8rem, 3.6cqw, 1.15rem);
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    color: var(--creme);
-  }
-
+  /* toute la largeur de la colonne : les deux boutons tiennent côte à côte
+     dès qu'il y a la place (avant, le bloc prenait la largeur de l'annonce
+     et les boutons s'empilaient même sur ordinateur) */
   .haut__actions {
+    align-self: stretch;
     display: flex;
-    flex-wrap: wrap;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+    margin-top: clamp(1.75rem, 4.5vh, 2.75rem);
+  }
+
+  /* « Têtes d'affiche dévoilées très bientôt » : une petite annonce, avec un
+     point rose comme un voyant allumé, qui respire */
+  .haut__affiche {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.7em;
+    margin: 0;
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--rose);
+  }
+
+  .haut__affiche::before {
+    content: "";
+    flex: none;
+    width: 0.45rem;
+    height: 0.45rem;
+    border-radius: 50%;
+    background: var(--rose);
+    box-shadow: 0 0 0.6rem var(--rose);
+    animation: voyant 2.4s ease-in-out infinite;
+  }
+
+  @keyframes voyant {
+    50% {
+      transform: scale(0.6);
+      box-shadow: 0 0 0.2rem var(--rose);
+    }
+  }
+
+  /* deux boutons de même largeur : l'un sous l'autre sur téléphone, côte à
+     côte ensuite */
+  .haut__boutons {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+    width: min(100%, 20rem);
+  }
+
+  @media (min-width: 34rem) {
+    .haut__boutons {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      width: min(100%, 30rem);
+    }
+  }
+
+  .haut__boutons .bouton {
     justify-content: center;
-    gap: 0.75rem 1rem;
-    margin-top: 2.25rem;
   }
 
   .haut__instagram {
     margin: 1.25rem 0 0;
+    font-size: 0.875rem;
     text-align: center;
-    font-size: 0.95rem;
     color: var(--creme-doux);
   }
 
   .haut__instagram a {
     display: inline-block;
     padding: 0.3rem 0;
-    color: var(--rose);
-    font-weight: 600;
+    color: var(--creme);
   }
 
-  .haut__actions .bouton--contour {
-    background: rgba(255, 255, 255, 0.04);
-  }
-
+  /* Invitation à descendre : un trait fin où glisse une lueur */
   .haut__suite {
     position: absolute;
     bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
     left: 50%;
     width: 2.75rem;
-    height: 2.75rem;
+    height: 3.25rem;
     margin-left: -1.375rem;
-    border-radius: 50%;
-    border: 1.5px solid rgba(243, 226, 176, 0.6);
-    animation: flotter 2.4s ease-in-out infinite;
+    display: grid;
+    place-items: center;
   }
 
   .haut__suite span {
-    position: absolute;
-    left: 50%;
-    top: 42%;
-    width: 0.7rem;
-    height: 0.7rem;
-    border-right: 2px solid var(--creme);
-    border-bottom: 2px solid var(--creme);
-    transform: translate(-50%, -50%) rotate(45deg);
+    position: relative;
+    width: 1px;
+    height: 100%;
+    background: rgba(255, 246, 216, 0.22);
+    overflow: hidden;
   }
 
-  /* En sortant du miroir, le titre puis les infos apparaissent dans le noir */
-  :global(html.vient-d-entrer) .haut .portail {
+  .haut__suite span::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1px;
+    height: 40%;
+    background: var(--rose);
+    box-shadow: 0 0 6px var(--rose);
+    animation: glisser 2.2s ease-in-out infinite;
+  }
+
+  @keyframes glisser {
+    from {
+      transform: translateY(-100%);
+    }
+    to {
+      transform: translateY(260%);
+    }
+  }
+
+  /* En sortant du miroir, le logo puis les infos apparaissent dans le noir */
+  :global(html.vient-d-entrer) .haut__scene {
     animation: apparition 1.4s ease-out both;
   }
 
@@ -1009,269 +1421,863 @@ const jours = [
     }
   }
 
-  @keyframes flotter {
-    50% {
-      transform: translateY(0.4rem);
+  /* En descendant, le ciel du haut s'éloigne plus lentement que la page :
+     un peu de profondeur (navigateurs récents, sans script) */
+  @supports (animation-timeline: scroll()) {
+    .haut .ciel-nuit {
+      animation: ciel-profondeur linear both;
+    }
+
+    /* règle à part (voir « apparait » dans global.css) */
+    .haut .ciel-nuit:where(*) {
+      animation-timeline: scroll(root);
+      animation-range: 0 100svh;
+    }
+
+    @keyframes ciel-profondeur {
+      to {
+        transform: translateY(35svh);
+      }
     }
   }
 
-  /* ---------- L'expérience : trois arches ---------- */
+  /* « Ouverture du portail dans 166 jours » (mis à jour par le script) */
+  .haut__compte {
+    margin: 0.55rem 0 0;
+    font-size: clamp(0.9rem, 3.4vw, 1rem);
+    font-weight: 400;
+    line-height: 1.3;
+    white-space: nowrap;
+    color: var(--creme-doux);
+  }
+
+  /* Le ruban de mots : pas dessiné sous le miroir (sa police vient après) */
+  :global(html.avec-miroir) .defile {
+    content-visibility: hidden;
+    contain-intrinsic-size: auto 5rem;
+  }
+
+  /* ---------- Le festival : le manifeste, trois univers en photo, l'essentiel ---------- */
+  .experience {
+    background:
+      radial-gradient(ellipse 60% 32% at 96% 26%, rgba(61, 29, 99, 0.34), transparent 70%),
+      radial-gradient(ellipse 50% 36% at 4% 60%, rgba(8, 61, 61, 0.5), transparent 70%);
+  }
+
+  .experience__tete {
+    max-width: 50rem;
+    margin-bottom: clamp(2.25rem, 5vw, 3.5rem);
+  }
+
+  .experience__tete h2 {
+    margin: 0 0 0.5em;
+    font-size: clamp(2.5rem, 7.5vw, 5.25rem);
+  }
+
+  .experience__tete .intro {
+    margin: 0;
+    color: var(--creme-doux);
+  }
+
+  .experience__tete strong {
+    color: var(--creme);
+    font-weight: 500;
+  }
+
+  /* Sur grand écran : le titre à gauche, la présentation à droite, calée sur
+     le bas du titre (plus de grande moitié vide) */
+  @media (min-width: 64rem) {
+    .experience__tete {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+      column-gap: clamp(3rem, 6vw, 6rem);
+      align-items: end;
+      max-width: none;
+    }
+
+    .experience__tete > :not(.intro) {
+      grid-column: 1;
+    }
+
+    .experience__tete h2 {
+      margin-bottom: 0;
+    }
+
+    /* à droite, sur la hauteur du surtitre et du titre, calée sur le bas du
+       titre ; le surtitre reste collé au titre (avant, le paragraphe, plus
+       haut que le titre, étirait sa rangée et laissait 120 px entre les
+       deux) */
+    .experience__tete .intro {
+      grid-column: 2;
+      grid-row: 1 / span 2;
+      align-self: end;
+      padding-bottom: 0.6rem;
+    }
+
+    .experience__tete {
+      margin-bottom: clamp(2.75rem, 5vw, 4rem);
+    }
+  }
+
+  /* Musique, magie, nature : les trois titres à la même hauteur (les
+     photos ont toutes la même taille ; la place en plus, quand un texte est
+     plus court, va sous le texte) */
+  .univers :global(.carte-photo__image) {
+    flex-grow: 0;
+  }
+
+  .univers :global(.carte-photo__texte) {
+    flex-grow: 1;
+  }
+
+  /* Le festival en bref : une fiche, une ligne par information, à filets
+     (plus de boîte encadrée : chaque ligne a déjà son filet ; même
+     étiquette que la fiche « En bref » de la Presse) */
   .en-bref {
-    margin: 2.5rem auto 0;
-    max-width: 52rem;
-    padding: 1.5rem clamp(1.25rem, 4vw, 2rem);
-    border: 1px solid rgba(243, 226, 176, 0.25);
-    border-radius: 1.25rem;
-    background: rgba(8, 61, 61, 0.45);
-    text-align: left;
+    margin-top: clamp(3.5rem, 8vw, 5.5rem);
   }
 
   .en-bref h3 {
-    margin: 0 0 1rem;
-    font-size: 1.15rem;
+    margin-bottom: 1.25rem;
   }
 
   .en-bref dl {
     margin: 0;
+  }
+
+  .en-bref dl > div {
     display: grid;
-    gap: 0.6rem;
+    gap: 0.2rem 2rem;
+    padding: 1rem 0;
+    border-top: 1px solid var(--trait);
   }
 
-  .en-bref div {
-    display: grid;
-    grid-template-columns: minmax(7rem, 9rem) 1fr;
-    gap: 0.25rem 1rem;
-  }
-
-  .en-bref dt {
-    font-weight: 700;
-    color: var(--rose);
-  }
-
-  .en-bref dd {
-    margin: 0;
-    color: var(--creme-doux);
-  }
-
-  @media (max-width: 34rem) {
-    .en-bref div {
-      grid-template-columns: 1fr;
+  @media (min-width: 44rem) {
+    .en-bref dl > div {
+      grid-template-columns: 11rem minmax(0, 1fr);
     }
   }
 
-  .experience {
-    background: var(--vert-nuit);
+  /* Sur grand écran : deux colonnes de fiches (la première sur toute la
+     largeur), au lieu d'une moitié droite vide */
+  @media (min-width: 64rem) {
+    .en-bref dl {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: clamp(2.5rem, 5vw, 4.5rem);
+    }
+
+    .en-bref dl > div {
+      grid-template-columns: 9rem minmax(0, 1fr);
+    }
+
+    /* trois rangées de deux, puis « Organisé par » (une ligne) pour finir,
+       sur toute la largeur : sans case vide (« Pour qui » sur toute la
+       largeur laissait 440 px vides à droite) */
+    .en-bref dl > div:last-child:nth-child(odd) {
+      grid-column: 1 / -1;
+    }
   }
 
-  .arches {
-    list-style: none;
-    margin: 3.5rem 0 0;
-    padding: 0;
-    display: grid;
-    gap: 1.5rem;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
-  }
-
-  .arche {
-    padding: 3rem 1.75rem 2rem;
-    text-align: center;
-    border: 1.5px solid rgba(243, 226, 176, 0.45);
-    border-radius: 999px 999px var(--rayon) var(--rayon);
-    background: linear-gradient(180deg, rgba(44, 122, 111, 0.28), rgba(8, 61, 61, 0.4));
-  }
-
-  .arche__icone {
-    display: inline-grid;
-    place-items: center;
-    width: 4rem;
-    height: 4rem;
-    margin-bottom: 1rem;
+  .en-bref dt {
+    font-family: var(--font-titre);
+    font-size: 1.125rem;
+    font-weight: 600;
+    font-variation-settings: "SOFT" 100, "WONK" 1;
     color: var(--or-clair);
   }
 
-  .arche__icone svg {
-    width: 100%;
-    height: 100%;
-  }
-
-  .arche p {
-    color: var(--creme-doux);
+  .en-bref dd {
+    max-width: 52ch;
     margin: 0;
+    font-size: 0.9375rem;
+    color: var(--creme-doux);
   }
 
-  /* ---------- Programme ---------- */
+  /* ---------- Programme : les trois jours, trois lumières ---------- */
   .programme {
-    background: var(--vert);
-  }
-
-  .jours {
-    list-style: none;
-    margin: 3rem 0 0;
-    padding: 0;
-    display: grid;
-    gap: 1.5rem;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    background:
+      radial-gradient(ellipse 50% 40% at 4% 32%, rgba(255, 160, 203, 0.09), transparent 70%),
+      radial-gradient(ellipse 60% 42% at 96% 70%, rgba(8, 61, 61, 0.55), transparent 70%);
   }
 
   .jour {
-    padding: 2rem 1.75rem;
+    --lueur: rgba(44, 122, 111, 0.5);
+    --lisere: rgba(110, 200, 185, 0.5);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-height: 28rem;
+    padding: 1.6rem 1.6rem 1.5rem;
     border-radius: var(--rayon);
-    background: var(--vert-surface);
-    border-top: 4px solid var(--rose);
+    border: 1px solid var(--trait);
+    background:
+      radial-gradient(ellipse 110% 60% at 100% 0%, var(--lueur), transparent 70%),
+      linear-gradient(180deg, var(--surface-claire), var(--surface));
+    overflow: hidden;
+    isolation: isolate;
+    transition: border-color 0.35s ease, box-shadow 0.35s ease, transform 0.35s ease;
+  }
+
+  /* les étoiles de la graphiste, au loin, dans le coin éclairé (sous le texte) */
+  .jour::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0 0 45% 30%;
+    background: url("/brouillon/ciel-etoiles.webp") 70% 10% / 1916px auto;
+    opacity: 0.55;
+    mask-image: radial-gradient(ellipse at 100% 0%, #000, transparent 70%);
+    pointer-events: none;
+  }
+
+  .jour--samedi {
+    --lueur: rgba(255, 160, 203, 0.3);
+    --lisere: rgba(255, 160, 203, 0.6);
+  }
+
+  .jour--dimanche {
+    --lueur: rgba(201, 161, 95, 0.32);
+    --lisere: rgba(243, 226, 176, 0.55);
+  }
+
+  /* focus au clavier : le contour du lien était coupé par overflow: hidden ;
+     il se dessine sur la carte, à l'intérieur (la piste du carrousel ne le
+     coupe pas non plus) */
+  .jour:has(a:focus-visible) {
+    outline: 3px solid var(--rose);
+    outline-offset: -3px;
+  }
+
+  .jour:hover,
+  .jour:focus-within {
+    border-color: var(--lisere);
+    box-shadow: 0 1.75rem 3rem -1.75rem rgba(0, 0, 0, 0.9), 0 0 2.75rem -1rem var(--lueur);
+    transform: translateY(-4px);
   }
 
   .jour__date {
     display: flex;
-    align-items: baseline;
-    gap: 0.6rem;
-    margin-bottom: 1rem;
-    font-family: var(--font-titre);
-    font-size: 1.9rem;
-    font-weight: 600;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin: 0 0 clamp(2.75rem, 7vw, 4.5rem);
   }
 
   .jour__nom {
-    font-family: var(--font-texte);
-    font-size: 0.85rem;
-    font-weight: 600;
-    letter-spacing: 0.14em;
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.28em;
     text-transform: uppercase;
+    color: var(--creme-doux);
+  }
+
+  .jour__num {
+    font-family: var(--font-titre);
+    font-size: clamp(3.5rem, 7vw, 4.75rem);
+    font-weight: 600;
+    font-variation-settings: "SOFT" 100, "WONK" 1;
+    line-height: 0.95;
+    letter-spacing: normal;
+    background: var(--or-degrade);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    align-self: flex-start;
+    padding-right: 0.05em;
+  }
+
+  .jour h3 {
+    margin: 0 0 0.6rem;
+    font-size: clamp(1.75rem, 2.8vw, 2.15rem);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  .jour h3 a {
+    color: var(--creme);
+    text-decoration: none;
+    transition: color 0.25s ease;
+  }
+
+  /* Toute la carte mène au programme du jour (le lien reste le titre) */
+  .jour h3 a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+
+  .jour h3 a:focus-visible {
+    outline: none;
+  }
+
+  .jour h3 a:focus-visible::after {
+    outline: 3px solid var(--rose);
+    outline-offset: 3px;
+  }
+
+  .jour:hover h3 a {
     color: var(--rose);
   }
 
-  .jour__chiffres {
-    margin-top: 0.75rem;
-    font-size: 0.9rem;
-    font-weight: 600;
-    color: var(--or-clair);
+  .jour__texte {
+    margin: 0 0 1.5rem;
+    font-size: 0.9375rem;
+    color: var(--creme-doux);
   }
 
-  .jour p:last-child {
+  .jour__chiffres {
+    margin: auto 0 0;
+    padding-top: 1.1rem;
+    border-top: 1px solid var(--trait);
+    font-size: 0.875rem;
+    color: var(--creme);
+  }
+
+  /* Téléphone : les trois jours l'un sous l'autre (aucun n'est caché hors de
+     l'écran), en cartes plus compactes : le jour et la date sur une ligne */
+  @media (max-width: 39.99rem) {
+    .jour {
+      min-height: 0;
+      padding: 1.25rem 1.25rem 1.15rem;
+    }
+
+    .jour__date {
+      flex-direction: row;
+      align-items: baseline;
+      gap: 0.9rem;
+      margin-bottom: 0.9rem;
+    }
+
+    .jour__num {
+      font-size: 2.6rem;
+    }
+
+    .jour h3 {
+      margin-bottom: 0.4rem;
+      font-size: 1.6rem;
+    }
+
+    .jour__texte {
+      margin-bottom: 1rem;
+    }
+
+    .jour__chiffres {
+      padding-top: 0.8rem;
+    }
+  }
+
+  .jour__lien {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6em;
+    margin-top: 1.25rem;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--creme);
+  }
+
+  .jour__lien::after {
+    content: "";
+    width: 0.42em;
+    height: 0.42em;
+    border: solid currentColor;
+    border-width: 1.5px 1.5px 0 0;
+    transform: rotate(45deg);
+    transition: transform 0.25s ease;
+  }
+
+  .jour:hover .jour__lien::after {
+    transform: translateX(0.25em) rotate(45deg);
+  }
+
+  /* ---------- Billetterie : un panneau, cerclé d'un liseré rose et or ---------- */
+  .billetterie__panneau {
+    position: relative;
+    display: grid;
+    gap: 2rem 3.5rem;
+    padding: clamp(1.75rem, 5vw, 3.5rem);
+    border-radius: 1.5rem;
+    border: 1px solid transparent;
+    background:
+      radial-gradient(ellipse 70% 90% at 0% 0%, rgba(255, 160, 203, 0.16), transparent 65%) padding-box,
+      radial-gradient(ellipse 60% 80% at 100% 100%, rgba(8, 61, 61, 0.9), transparent 70%) padding-box,
+      linear-gradient(var(--surface), var(--surface)) padding-box,
+      linear-gradient(120deg, rgba(255, 160, 203, 0.7), rgba(243, 226, 176, 0.25) 40%, rgba(44, 122, 111, 0.6)) border-box;
+    box-shadow: 0 0 4rem -1.5rem rgba(255, 160, 203, 0.35);
+    overflow: hidden;
+    isolation: isolate;
+  }
+
+  /* les étoiles de la graphiste, dans le coin éclairé de rose */
+  .billetterie__panneau::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0 40% 40% 0;
+    background: url("/brouillon/ciel-etoiles.webp") 20% 30% / 1916px auto;
+    opacity: 0.5;
+    mask-image: radial-gradient(ellipse at 0% 0%, #000, transparent 70%);
+    pointer-events: none;
+  }
+
+  @media (min-width: 56rem) {
+    .billetterie__panneau {
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      align-items: center;
+    }
+  }
+
+  .billetterie__titre h2 {
+    margin: 0 0 0.5em;
+  }
+
+  .billetterie__titre p {
     margin: 0;
     color: var(--creme-doux);
   }
 
-  /* ---------- Billetterie ---------- */
-  .billetterie {
-    background: var(--vert);
-    padding-top: 0;
-  }
-
-  .billetterie__carte {
-    display: grid;
-    gap: 2rem;
-    align-items: center;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
-    padding: clamp(2rem, 5vw, 3.5rem);
-    border-radius: var(--rayon);
-    border: 1.5px solid var(--or);
-    background: radial-gradient(ellipse at top left, rgba(44, 122, 111, 0.45), transparent 60%),
-      var(--vert-nuit);
-  }
-
-  .billetterie__carte p {
+  .billetterie__pass {
     margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--trait-fort);
+  }
+
+  /* le détail sous le nom du pass sur téléphone (les trois lignes pareilles),
+     à droite sur grand écran */
+  /* chaque ligne mène à son pass sur la Billetterie (chevron doré à droite) */
+  .billetterie__pass a {
+    position: relative;
+    display: grid;
+    gap: 0.2rem;
+    min-height: 3.5rem;
+    padding: 1.1rem 2rem 1.1rem 0;
+    border-bottom: 1px solid var(--trait);
+    color: var(--creme);
+    text-decoration: none;
+    transition: color 0.2s ease;
+  }
+
+  .billetterie__pass a::after {
+    content: "";
+    position: absolute;
+    right: 0.35rem;
+    top: 50%;
+    width: 0.5rem;
+    height: 0.5rem;
+    border: solid var(--or);
+    border-width: 1.5px 1.5px 0 0;
+    transform: translateY(-50%) rotate(45deg);
+    transition: transform 0.25s ease;
+  }
+
+  .billetterie__pass a:hover strong {
+    color: var(--rose);
+  }
+
+  .billetterie__pass a:hover::after {
+    transform: translate(0.25rem, -50%) rotate(45deg);
+  }
+
+  .billetterie__pass a:focus-visible {
+    outline: 3px solid var(--rose);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .billetterie__pass a::after {
+      transition: none;
+    }
+
+    .billetterie__pass a:hover::after {
+      transform: translateY(-50%) rotate(45deg);
+    }
+  }
+
+  @media (forced-colors: active) {
+    .billetterie__pass a::after {
+      border-color: LinkText;
+    }
+  }
+
+  @media (min-width: 48rem) {
+    .billetterie__pass a {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 1rem;
+      padding-right: 2.25rem;
+    }
+  }
+
+  .billetterie__pass strong {
+    transition: color 0.2s ease;
+    font-family: var(--font-titre);
+    font-size: 1.45rem;
+    font-weight: 600;
+    font-variation-settings: "SOFT" 100, "WONK" 1;
+    letter-spacing: normal;
+  }
+
+  .billetterie__pass span {
+    font-size: 0.875rem;
     color: var(--creme-doux);
   }
 
   .billetterie__gratuit {
-    padding: 1.5rem;
-    border-radius: var(--rayon);
-    background: rgba(255, 160, 203, 0.12);
-    border: 1px solid rgba(255, 160, 203, 0.5);
-    font-size: 1.1rem;
+    margin: 1.25rem 0 0;
+    font-size: 0.9375rem;
+    color: var(--creme-doux);
   }
 
   .billetterie__gratuit strong {
-    color: var(--rose);
+    color: var(--creme);
+    font-weight: 500;
   }
 
   /* ---------- Retour sur 2026 ---------- */
   .retour {
-    background: var(--vert-nuit);
+    background: radial-gradient(ellipse 55% 40% at 96% 34%, rgba(8, 61, 61, 0.55), transparent 70%);
   }
 
   .retour__photos {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: grid;
-    gap: 1rem;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    margin-bottom: clamp(2.5rem, 6vw, 4rem);
   }
 
-  .retour__photos li {
-    display: grid;
-    place-items: center;
-    aspect-ratio: 4 / 5;
-    border-radius: 999px 999px var(--rayon) var(--rayon);
-    border: 1.5px dashed rgba(243, 226, 176, 0.4);
-    background: radial-gradient(ellipse at 50% 30%, rgba(44, 122, 111, 0.45), rgba(8, 61, 61, 0.2));
-    color: var(--creme-doux);
-    font-size: 0.9rem;
+  /* Sur grand écran, comme « Le festival » : le titre à gauche, le texte à
+     droite, calé sur le bas du titre (plus de moitié droite vide) */
+  @media (min-width: 64rem) {
+    .retour .tete-section > div {
+      width: 100%;
+      max-width: none;
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+      column-gap: clamp(3rem, 6vw, 6rem);
+      align-items: end;
+    }
+
+    .retour .tete-section > div > :not(p) {
+      grid-column: 1;
+    }
+
+    .retour .tete-section h2 {
+      margin-bottom: 0;
+    }
+
+    .retour .tete-section p {
+      grid-column: 2;
+      grid-row: 1 / span 2;
+      padding-bottom: 0.5rem;
+    }
   }
 
-  /* ---------- Le lieu ---------- */
+  /* ---------- Le lieu : la photo de nuit à côté du texte ----------
+     La photo ne fait que 1000 px de large : en plein écran elle était
+     agrandie et floue. Elle reste donc à sa taille, dans la colonne. */
   .lieu {
-    background:
-      radial-gradient(ellipse 60% 70% at 85% 30%, rgba(44, 122, 111, 0.5), transparent 70%),
-      var(--vert-nuit);
+    position: relative;
+    isolation: isolate;
+    padding: clamp(4rem, 9vw, 6.5rem) var(--marge);
+  }
+
+  .lieu__photo {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    object-position: 66% 50%;
+    border-radius: var(--rayon-carte);
+  }
+
+  .lieu__contenu {
+    margin-top: clamp(2rem, 5vw, 3rem);
+  }
+
+  @media (min-width: 64rem) {
+    .lieu__grille {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      align-items: center;
+      gap: clamp(3rem, 5vw, 5rem);
+    }
+
+    /* la photo sur toute la hauteur du texte (en 4:3, elle flottait au
+       milieu avec 95 px vides dessus et dessous) ; au moins 4:3, et pas plus
+       haute que la photo (1000 × 563) ne le permet sans flou */
+    .lieu__grille {
+      align-items: stretch;
+    }
+
+    .lieu__photo {
+      height: 100%;
+      min-height: 22rem;
+      max-height: 36rem;
+      aspect-ratio: auto;
+      align-self: center;
+    }
+
+    .lieu__contenu {
+      align-self: center;
+    }
+
+    .lieu__contenu {
+      margin-top: 0;
+    }
+  }
+
+  /* Téléphone et tablette en hauteur : la photo passe en bandeau bord à
+     bord au-dessus du texte, cadrée sur la tour illuminée et son reflet, et
+     se fond dans la nuit. */
+  @media (max-width: 47.99rem) {
+    .lieu {
+      padding-top: 0;
+    }
+
+    .lieu__photo {
+      width: calc(100% + 2 * var(--marge));
+      max-width: none;
+      margin-inline: calc(-1 * var(--marge));
+      aspect-ratio: 4 / 3;
+      border-radius: 0;
+      mask-image: linear-gradient(180deg, #000 45%, transparent 98%);
+    }
+
+    .lieu__contenu {
+      position: relative;
+      margin-top: -4rem;
+    }
+  }
+
+  .lieu__contenu h2 {
+    margin: 0 0 0.5em;
+    font-size: clamp(2.5rem, 7vw, 5rem);
+  }
+
+  .lieu__contenu .intro {
+    color: var(--creme);
+  }
+
+  @media (min-width: 64rem) {
+    .lieu__contenu h2 {
+      font-size: clamp(2.75rem, 4.2vw, 3.75rem);
+    }
   }
 
   .chiffres {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
-    gap: 1.5rem;
-    margin: 3rem 0 0;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+    max-width: 40rem;
+    margin: 2.25rem 0 0;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--trait-fort);
   }
 
   .chiffres div {
     display: flex;
     flex-direction: column-reverse;
-    border-left: 2px solid var(--rose);
-    padding-left: 1.25rem;
-  }
-
-  .chiffres dt {
-    color: var(--creme-doux);
+    justify-content: flex-end;
+    gap: 0.45rem;
   }
 
   .chiffres dd {
     margin: 0;
     font-family: var(--font-titre);
-    font-size: clamp(2.6rem, 6vw, 3.8rem);
+    font-size: clamp(2.2rem, 6vw, 3.5rem);
     font-weight: 600;
-    line-height: 1.1;
+    font-variation-settings: "SOFT" 100, "WONK" 1;
+    line-height: 1;
+    letter-spacing: normal;
+    white-space: nowrap;
+    background: var(--or-degrade);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    align-self: flex-start;
   }
 
-  /* ---------- Rejoindre ---------- */
+  .chiffres dt {
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--creme-doux);
+  }
+
+  /* ---------- Rejoindre l'aventure : trois cartes-liens ---------- */
   .rejoindre {
-    background: var(--rose);
-    color: var(--vert);
-    padding: clamp(3.5rem, 8vw, 5.5rem) var(--marge);
+    background: radial-gradient(ellipse 60% 45% at 50% 68%, rgba(61, 29, 99, 0.38), transparent 70%);
   }
 
-  .rejoindre__contenu {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1.5rem 3rem;
-  }
-
-  .rejoindre h2 {
-    margin-bottom: 0.25em;
-  }
-
-  .rejoindre p {
+  .rejoindre__liens {
+    display: grid;
+    gap: 1rem;
     margin: 0;
-    max-width: 36rem;
-    font-size: 1.15rem;
+    padding: 0;
+    list-style: none;
   }
 
-  .rejoindre__boutons {
+  /* trois côte à côte seulement quand chacune a la place (sur tablette, à
+     225 px de large, les titres se serraient contre la flèche) */
+  @media (min-width: 64rem) {
+    .rejoindre__liens {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .rejoindre__liens a {
     display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 8.5rem;
+    padding: 1.6rem;
+    border-radius: var(--rayon);
+    border: 1px solid var(--trait);
+    background:
+      radial-gradient(ellipse 80% 70% at 100% 0%, rgba(8, 61, 61, 0.6), transparent 70%),
+      linear-gradient(180deg, var(--surface-claire), var(--surface));
+    color: var(--creme);
+    text-decoration: none;
+    font-family: var(--font-titre);
+    font-size: clamp(1.5rem, 2.4vw, 1.85rem);
+    font-weight: 600;
+    font-variation-settings: "SOFT" 100, "WONK" 1;
+    line-height: 1.15;
+    letter-spacing: normal;
+    transition: border-color 0.35s ease, box-shadow 0.35s ease, transform 0.35s ease;
+  }
+
+  /* téléphone et tablette (l'une sous l'autre) : des lignes plus compactes
+     (plus de vide au-dessus du texte ; à 768 px, trois grandes cases vides) */
+  @media (max-width: 63.99rem) {
+    .rejoindre__liens a {
+      min-height: 0;
+      padding: 1.3rem 1.4rem;
+      align-items: center;
+    }
+  }
+
+  .rejoindre__qui {
+    display: block;
+    margin-bottom: 0.8rem;
+    font-family: var(--font-texte);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--creme-doux);
+  }
+
+  .rejoindre__fleche {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 50%;
+    border: 1px solid var(--trait-fort);
+    transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease, box-shadow 0.35s ease;
+  }
+
+  .rejoindre__fleche::before {
+    content: "";
+    width: 0.5rem;
+    height: 0.5rem;
+    border: solid currentColor;
+    border-width: 1.5px 1.5px 0 0;
+    transform: translateX(-0.1rem) rotate(45deg);
+  }
+
+  .rejoindre__liens a:hover {
+    border-color: rgba(255, 160, 203, 0.5);
+    box-shadow: 0 1.5rem 3rem -1.75rem rgba(0, 0, 0, 0.9), 0 0 2.5rem -1rem rgba(255, 160, 203, 0.35);
+    transform: translateY(-3px);
+  }
+
+  .rejoindre__liens a:hover .rejoindre__fleche {
+    background: var(--rose);
+    border-color: var(--rose);
+    color: var(--nuit);
+    box-shadow: 0 0 1.25rem var(--neon);
+  }
+
+  /* ---------- Réduire les animations ---------- */
+  @media (prefers-reduced-motion: reduce) {
+    .haut .ciel-nuit {
+      animation: none;
+    }
+
+    .haut__suite span::after {
+      animation: none;
+      transform: translateY(60%);
+    }
+
+    .haut__affiche::before {
+      animation: none;
+    }
+
+    .jour,
+    .rejoindre__liens a {
+      transition: none;
+    }
+
+    .jour:hover,
+    .jour:focus-within,
+    .rejoindre__liens a:hover {
+      transform: none;
+    }
+  }
+
+  /* ---------- Contraste renforcé : les décors s'effacent ---------- */
+  @media (prefers-contrast: more) {
+    .jour::before,
+    .billetterie__panneau::before {
+      display: none;
+    }
+
+    .billetterie__panneau {
+      border-color: var(--or-clair);
+      background:
+        radial-gradient(ellipse 60% 80% at 100% 100%, rgba(8, 61, 61, 0.9), transparent 70%),
+        var(--surface);
+    }
+  }
+
+  /* ---------- Contraste élevé de Windows : les traits dessinés en fond ---------- */
+  @media (forced-colors: active) {
+    .haut__suite span,
+    .haut__suite span::after,
+    .haut__affiche::before,
+    .haut__infos::before {
+      forced-color-adjust: none;
+      background: CanvasText;
+    }
+
+    .jour__num,
+    .chiffres dd {
+      forced-color-adjust: none;
+      background: none;
+      color: CanvasText;
+    }
+
+    .jour::before,
+    .billetterie__panneau::before {
+      display: none;
+    }
+
+    .jour,
+    .billetterie__panneau,
+    .rejoindre__liens a {
+      border: 2px solid CanvasText;
+    }
+
+    .rejoindre__fleche {
+      border-color: CanvasText;
+    }
   }
 </style>

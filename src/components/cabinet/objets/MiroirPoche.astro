@@ -1,0 +1,90 @@
+---
+// Vitrine III : le miroir de la graphiste en petit (son cadre doré, ses étoiles
+// dans l'ouverture), posé dans la même boîte que les autres objets (repère de
+// 200 × 200 : objet de y = 30 à 180, ombre au sol en y = 186).
+import MiroirMagique from "../quiz/MiroirMagique.astro";
+
+interface Props {
+  id?: string;
+}
+
+// En haut de page (en-tête, vitrines de la pièce) : chargé tout de suite ;
+// dans « Les autres vitrines », en bas des pages : seulement à l'approche.
+const { id = "" } = Astro.props;
+const chargement = id.startsWith("autre-") ? "lazy" : "eager";
+---
+
+<span class="objet objet--miroir" aria-hidden="true">
+  <span class="miroir-poche__ombre"></span>
+  <span class="miroir-poche__corps">
+    <MiroirMagique as="span" sizes="6rem" loading={chargement} grain={false} />
+  </span>
+  <svg class="miroir-poche__eclats" viewBox="0 0 200 200" focusable="false">
+    <g class="objet__eclats" fill="#fbeec4">
+      <path d="M156 46l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" />
+      <path d="M40 140l1.4 3.6 3.6 1.4-3.6 1.4-1.4 3.6-1.4-3.6-3.6-1.4 3.6-1.4z" />
+    </g>
+  </svg>
+</span>
+
+<style>
+  .objet--miroir {
+    position: relative;
+    aspect-ratio: 1;
+  }
+
+  .miroir-poche__ombre {
+    position: absolute;
+    left: 30%;
+    right: 30%;
+    top: 90%;
+    height: 6%;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0));
+  }
+
+  /* Cadre de 150 de haut dans le repère de 200 : largeur 150 × 1007 / 1292 */
+  .miroir-poche__corps {
+    position: absolute;
+    top: 15%;
+    left: 20.78%;
+    width: 58.45%;
+    animation: miroir-poche-flotte 6s ease-in-out infinite;
+  }
+
+  .miroir-poche__corps :global(.miroir::before) {
+    display: none;
+  }
+
+  /* Un reflet passe de temps en temps sur la glace */
+  .miroir-poche__corps :global(.miroir__reflet) {
+    animation: miroir-poche-reflet 6s ease-in-out infinite;
+  }
+
+  .miroir-poche__eclats {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  @keyframes miroir-poche-flotte {
+    50% {
+      transform: translateY(-2.5%);
+    }
+  }
+
+  @keyframes miroir-poche-reflet {
+    0%,
+    55% {
+      opacity: 1;
+      transform: translateX(-40%);
+    }
+    85%,
+    100% {
+      opacity: 1;
+      transform: translateX(40%);
+    }
+  }
+</style>

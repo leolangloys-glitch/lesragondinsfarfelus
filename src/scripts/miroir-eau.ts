@@ -14,6 +14,8 @@ export type Eau = {
   goutte: (x: number, y: number, force?: number) => void;
   /** Goutte au centre du miroir. */
   goutteAuCentre: (force?: number) => void;
+  /** L'eau est dessinée (sinon, elle se prépare encore ou ne peut pas s'afficher). */
+  estPrete: () => boolean;
   detruire: () => void;
 };
 
@@ -25,6 +27,8 @@ type Options = {
   etoiles: string;
   surPret: () => void; // l'eau est dessinée : on peut l'afficher
   surEchec: () => void; // l'eau ne peut pas (ou plus) s'afficher : on garde le titre normal
+  /** Délai (ms) avant la première goutte qui tombe toute seule (sinon, le délai habituel). */
+  premiereGoutte?: number;
 };
 
 const NB_GOUTTES = 8;
@@ -116,7 +120,6 @@ function compiler(gl: WebGLRenderingContext, type: number, source: string) {
   const s = gl.createShader(type)!;
   gl.shaderSource(s, source);
   gl.compileShader(s);
-  if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s) ?? "shader");
   return s;
 }
 
@@ -130,6 +133,9 @@ export function creerEau(o: Options): Eau | null {
     preserveDrawingBuffer: true,
   });
   if (!gl) return null;
+  // Compilation des shaders en tâche de fond quand le navigateur le permet :
+  // la page ne se fige pas pendant ce temps (on vérifie le résultat ensuite)
+  const parallele = gl.getExtension("KHR_parallel_shader_compile") as { COMPLETION_STATUS_KHR: number } | null;
 
   type Ressources = {
     uTaille: WebGLUniformLocation | null;
@@ -142,13 +148,36 @@ export function creerEau(o: Options): Eau | null {
     textureEtoiles: WebGLTexture | null;
   };
 
-  // Programme, géométrie et texture (refait si le téléphone perd le contexte WebGL)
-  function initialiser(): Ressources | null {
+  // Programme, géométrie et texture (refait si le téléphone perd le contexte WebGL),
+  // en deux temps : on lance la compilation, puis on termine quand elle est finie
+  function compilerProgramme() {
     const prog = gl!.createProgram()!;
-    gl!.attachShader(prog, compiler(gl!, gl!.VERTEX_SHADER, SOMMETS));
-    gl!.attachShader(prog, compiler(gl!, gl!.FRAGMENT_SHADER, FRAGMENTS));
+    const sommets = compiler(gl!, gl!.VERTEX_SHADER, SOMMETS);
+    const fragments = compiler(gl!, gl!.FRAGMENT_SHADER, FRAGMENTS);
+    gl!.attachShader(prog, sommets);
+    gl!.attachShader(prog, fragments);
     gl!.linkProgram(prog);
-    if (!gl!.getProgramParameter(prog, gl!.LINK_STATUS)) return null;
+    return { prog, sommets, fragments };
+  }
+
+  function quandCompile(c: ReturnType<typeof compilerProgramme>, suite: () => void) {
+    if (fini || perdu) return;
+    if (parallele && !gl!.getProgramParameter(c.prog, parallele.COMPLETION_STATUS_KHR)) {
+      setTimeout(() => quandCompile(c, suite), 20);
+      return;
+    }
+    suite();
+  }
+
+  function initialiser(c: ReturnType<typeof compilerProgramme>): Ressources | null {
+    const { prog } = c;
+    if (!gl!.getProgramParameter(prog, gl!.LINK_STATUS)) {
+      console.error(
+        "L'eau du miroir ne peut pas s'afficher :",
+        gl!.getShaderInfoLog(c.fragments) || gl!.getShaderInfoLog(c.sommets) || gl!.getProgramInfoLog(prog),
+      );
+      return null;
+    }
     gl!.useProgram(prog);
     const tampon = gl!.createBuffer();
     gl!.bindBuffer(gl!.ARRAY_BUFFER, tampon);
@@ -183,8 +212,7 @@ export function creerEau(o: Options): Eau | null {
     };
   }
 
-  let r = initialiser();
-  if (!r) return null;
+  let r: Ressources | null = null;
 
   // Le motif d'étoiles (déjà demandé par le CSS : il vient du cache)
   const etoiles = new Image();
@@ -199,6 +227,7 @@ export function creerEau(o: Options): Eau | null {
   let pret = false;
   let perdu = false;
   let fini = false;
+  let premiere = true;
 
   function echec(erreur?: unknown) {
     if (erreur) console.error("L'eau du miroir ne peut pas s'afficher :", erreur);
@@ -240,6 +269,29 @@ export function creerEau(o: Options): Eau | null {
     const c = toile.getContext("2d")!;
     c.imageSmoothingQuality = "high";
     c.drawImage(o.logo, 0, 0, toile.width, toile.height);
+    // Quelques points bien clairs des lettres, pour vérifier après le premier
+    // dessin que le titre est bien dans l'eau (sinon on garde le vrai titre)
+    temoins = [];
+    verifiable = true;
+    try {
+      const px = c.getImageData(0, 0, toile.width, toile.height).data;
+      const pas = Math.max(3, Math.round(toile.width / 60));
+      for (let y = pas; y < toile.height; y += pas)
+        for (let x = pas; x < toile.width; x += pas) {
+          const k = (y * toile.width + x) * 4;
+          if (px[k + 3] > 245 && px[k] + px[k + 1] + px[k + 2] > 600) temoins.push(x, y);
+        }
+      // une douzaine de points répartis sur tout le titre
+      const n = temoins.length / 2;
+      const choisis: number[] = [];
+      for (let i = 0; i < Math.min(12, n); i++) {
+        const j = Math.floor(((i + 0.5) * n) / Math.min(12, n));
+        choisis.push(Math.round(lx + temoins[j * 2]), Math.round(o.canvas.height - 1 - (ly + temoins[j * 2 + 1])));
+      }
+      temoins = choisis;
+    } catch {
+      verifiable = false; // lecture impossible : on fait confiance
+    }
     gl!.activeTexture(gl!.TEXTURE0);
     gl!.bindTexture(gl!.TEXTURE_2D, r.texture);
     gl!.texImage2D(gl!.TEXTURE_2D, 0, gl!.RGBA, gl!.RGBA, gl!.UNSIGNED_BYTE, toile);
@@ -266,6 +318,22 @@ export function creerEau(o: Options): Eau | null {
     return true;
   }
 
+  // Points des lettres du titre, en coordonnées du canvas (origine en bas)
+  let temoins: number[] = [];
+  let verifiable = false;
+  function titreDessine() {
+    if (!verifiable) return true;
+    // aucun point clair : le logo n'a même pas pu être recopié
+    if (temoins.length < 6) return false;
+    const p = new Uint8Array(4);
+    let clairs = 0;
+    for (let i = 0; i < temoins.length; i += 2) {
+      gl!.readPixels(temoins[i], temoins[i + 1], 1, 1, gl!.RGBA, gl!.UNSIGNED_BYTE, p);
+      if (p[0] + p[1] + p[2] > 480) clairs++;
+    }
+    return clairs >= temoins.length / 4;
+  }
+
   let boucle = 0;
   function image() {
     boucle = 0;
@@ -280,6 +348,13 @@ export function creerEau(o: Options): Eau | null {
       return;
     }
     if (!pret && !gl!.isContextLost()) {
+      if (!titreDessine()) {
+        // Le titre n'est pas dans l'eau (texture refusée par le téléphone) :
+        // l'eau reste cachée et on voit le vrai titre
+        fini = true;
+        echec(new Error("titre absent de l'eau"));
+        return;
+      }
       pret = true;
       o.surPret();
     }
@@ -297,13 +372,24 @@ export function creerEau(o: Options): Eau | null {
     relancer();
   }
 
+  // Gouttes demandées pendant que l'eau se prépare : elles tombent dès qu'elle est prête
+  const enAttente: (() => void)[] = [];
+
   function goutte(x: number, y: number, force = 1) {
+    if (!demarre) {
+      enAttente.push(() => goutte(x, y, force));
+      return;
+    }
     const rc = o.canvas.getBoundingClientRect();
     // coordonnées dans le canvas, même pendant le zoom de la traversée
     ajouter(((x - rc.left) / rc.width) * o.canvas.width, ((y - rc.top) / rc.height) * o.canvas.height, force);
   }
 
   function goutteAuCentre(force = 1) {
+    if (!demarre) {
+      enAttente.push(() => goutteAuCentre(force));
+      return;
+    }
     ajouter(o.canvas.width * 0.5, o.canvas.height * 0.5, force);
   }
 
@@ -312,7 +398,9 @@ export function creerEau(o: Options): Eau | null {
   const tactile = window.matchMedia("(hover: none)").matches;
   let minuteur = 0;
   function gouttePlusTard() {
-    const delai = tactile ? 1800 + Math.random() * 1800 : 3500 + Math.random() * 3000;
+    let delai = tactile ? 1800 + Math.random() * 1800 : 3500 + Math.random() * 3000;
+    if (premiere && o.premiereGoutte !== undefined) delai = o.premiereGoutte;
+    premiere = false;
     minuteur = window.setTimeout(() => {
       if (!document.hidden && pret) {
         const a = Math.random() * Math.PI * 2;
@@ -344,8 +432,11 @@ export function creerEau(o: Options): Eau | null {
   }
   function surRetour() {
     perdu = false;
-    r = initialiser();
-    if (r) dessinerDeNouveau();
+    const c = compilerProgramme();
+    quandCompile(c, () => {
+      r = initialiser(c);
+      if (r) dessinerDeNouveau();
+    });
   }
   function surVisibilite() {
     if (!document.hidden) relancer();
@@ -369,15 +460,25 @@ export function creerEau(o: Options): Eau | null {
     }
     demarre = true;
     observateur.observe(o.canvas);
+    enAttente.splice(0).forEach((f) => f());
     relancer();
     gouttePlusTard();
   }
-  if (o.logo.complete && o.logo.naturalWidth > 0) demarrer();
-  else o.logo.addEventListener("load", demarrer, { once: true });
+  const compilation = compilerProgramme();
+  quandCompile(compilation, () => {
+    r = initialiser(compilation);
+    if (!r) {
+      echec();
+      return;
+    }
+    if (o.logo.complete && o.logo.naturalWidth > 0) demarrer();
+    else o.logo.addEventListener("load", demarrer, { once: true });
+  });
 
   return {
     goutte,
     goutteAuCentre,
+    estPrete: () => pret,
     detruire() {
       fini = true;
       cancelAnimationFrame(boucle);

@@ -1,6 +1,7 @@
 ---
-// Vidéo YouTube chargée seulement au clic (pas de cookie YouTube avant :
-// respect de la vie privée et page plus légère). Sans lien : « bientôt ».
+// Vidéo YouTube chargée seulement au clic (rien de YouTube avant, pas même
+// la miniature, qui transmettait l'adresse IP du visiteur à Google : respect
+// de la vie privée et page plus légère). Sans lien : « bientôt ».
 import { idYouTube } from "../lib/medias";
 
 interface Props {
@@ -15,18 +16,23 @@ const id = idYouTube(lien);
 
 {
   id ? (
-    <div class="video" data-video={id}>
-      <button class="video__lancer" type="button" aria-label={`Lancer la vidéo : ${titre}`}>
-        <img src={`https://i.ytimg.com/vi/${id}/hqdefault.jpg`} alt="" loading="lazy" width="480" height="360" />
-        <span class="video__icone" aria-hidden="true" />
-      </button>
-      <p class="video__note">La vidéo est hébergée par YouTube, qui peut déposer des cookies quand vous la lancez.</p>
+    <div class="video-bloc">
+      <div class="video" data-video={id}>
+        <button class="video__lancer" type="button" aria-label={`Lancer la vidéo : ${titre}`}>
+          <span class="video__icone" aria-hidden="true" />
+          <span class="video__titre video__titre--lancer" aria-hidden="true">{titre}</span>
+        </button>
+      </div>
+      <p class="video__note">
+        La vidéo est hébergée par YouTube, qui peut déposer des cookies quand vous la lancez.{" "}
+        <a href={`https://www.youtube.com/watch?v=${id}`} rel="noopener">Voir sur YouTube</a>
+      </p>
     </div>
   ) : (
     <div class="video video--bientot">
       <p>
         <span class="video__titre">{titre}</span>
-        <span>{bientot}</span>
+        <span class="video__bientot">{bientot}</span>
       </p>
     </div>
   )
@@ -41,6 +47,8 @@ const id = idYouTube(lien);
       cadre.allow = "accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen";
       cadre.allowFullscreen = true;
       bloc.replaceChildren(cadre);
+      // Le bouton qui avait le focus a disparu : le focus passe au lecteur
+      cadre.addEventListener("load", () => cadre.focus(), { once: true });
     });
   });
 </script>
@@ -51,41 +59,48 @@ const id = idYouTube(lien);
     aspect-ratio: 16 / 9;
     border-radius: var(--rayon);
     overflow: hidden;
-    border: 1.5px solid rgba(243, 226, 176, 0.45);
+    border: 1px solid var(--trait-fort);
     background: var(--vert-nuit);
   }
 
   .video :global(iframe),
-  .video__lancer,
-  .video__lancer img {
+  .video__lancer {
     display: block;
     width: 100%;
     height: 100%;
     border: 0;
   }
 
+  /* Le bouton : le rond et le titre centrés ensemble (sur un téléphone, le
+     titre ne passe plus sous la mention YouTube, qui est sous le cadre) */
   .video__lancer {
     position: relative;
-    padding: 0;
-    background: #000;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: clamp(0.75rem, 2.5vw, 1.25rem);
+    padding: 1rem;
+    background:
+      radial-gradient(ellipse at 50% 40%, rgba(44, 122, 111, 0.6), transparent 70%),
+      var(--vert-nuit);
     cursor: pointer;
   }
 
-  .video__lancer img {
-    object-fit: cover;
-    opacity: 0.85;
+  .video__titre--lancer {
+    max-width: 22em;
+    text-align: center;
+    line-height: 1.2;
+    text-wrap: balance;
   }
 
   .video__icone {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    width: 4.5rem;
-    height: 4.5rem;
-    margin: -2.25rem 0 0 -2.25rem;
+    position: relative;
+    width: clamp(3.5rem, 11vw, 4.5rem);
+    aspect-ratio: 1;
     border-radius: 50%;
     background: var(--rose);
     box-shadow: 0 0 2rem rgba(255, 160, 203, 0.5);
+    transition: transform 0.25s ease;
   }
 
   .video__icone::after {
@@ -104,38 +119,74 @@ const id = idYouTube(lien);
     transform: scale(1.08);
   }
 
+  /* (lignes de 24 px : le lien « Voir sur YouTube » reste facile à toucher) */
   .video__note {
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    margin: 0;
-    padding: 0.4rem 0.8rem;
-    font-size: 0.75rem;
+    margin: 0.6rem 0 0;
+    font-size: 0.8125rem;
+    line-height: 1.85;
     color: var(--creme-doux);
-    background: linear-gradient(to top, rgba(0, 0, 0, 0.75), transparent);
-    pointer-events: none;
   }
 
+  /* Pas encore de vidéo : un bandeau fin (et non un grand cadre vide, qui
+     faisait croire à une vidéo cassée) */
+  /* En attente : un écran sombre au format de la vidéo, avec son titre (pas
+     de bouton « lecture » : rien ne se lancerait) */
+  /* vidéo pas encore en ligne : un bandeau compact (pas un grand cadre
+     vide, qui ferait « site pas fini ») */
   .video--bientot {
+    overflow: visible;
+    aspect-ratio: auto;
     display: grid;
-    place-items: center;
+    place-content: center;
+    padding: clamp(1.75rem, 5vw, 2.75rem) clamp(1.25rem, 4vw, 2.5rem);
     text-align: center;
     background:
-      radial-gradient(ellipse at 50% 40%, rgba(44, 122, 111, 0.6), transparent 70%),
-      var(--vert-nuit);
+      radial-gradient(ellipse 70% 90% at 50% 120%, rgba(44, 122, 111, 0.4), transparent 70%),
+      radial-gradient(ellipse 50% 60% at 50% 0%, rgba(255, 246, 216, 0.05), transparent 70%),
+      var(--surface);
+    color: var(--creme-doux);
   }
 
   .video--bientot p {
     margin: 0;
     display: grid;
-    gap: 0.35rem;
-    padding: 1rem;
+    justify-items: center;
+    gap: 0.85rem;
+  }
+
+  .video--bientot .video__titre {
+    font-size: clamp(1.5rem, 4vw, 2.25rem);
+    font-weight: 600;
+    line-height: 1.1;
+    text-wrap: balance;
+  }
+
+  .video__bientot {
+    max-width: 30em;
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.2em;
+    line-height: 1.7;
+    text-transform: uppercase;
+    text-wrap: balance;
+  }
+
+  @media (forced-colors: active) {
+    .video__icone {
+      border: 2px solid ButtonText;
+    }
+
+    .video__icone::after {
+      forced-color-adjust: none;
+      border-left-color: ButtonText;
+    }
   }
 
   .video__titre {
     font-family: var(--font-titre);
     font-size: clamp(1.3rem, 3vw, 1.8rem);
+    font-weight: 600;
+    letter-spacing: -0.02em;
     color: var(--creme);
   }
 </style>

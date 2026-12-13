@@ -14,7 +14,7 @@ export async function getStaticPaths() {
 const { lettre } = Astro.props;
 const l = lettre.data;
 const absolu = (chemin: string) => (chemin ? new URL(chemin, SITE).href : "");
-const date = l.date.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
+const date = l.date.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 const enLigne = `${SITE}/lettres/${lettre.id}/`;
 
 // Le texte écrit dans l'administration, avec des styles en ligne pour les e-mails
@@ -109,8 +109,8 @@ const corps = (lettre.rendered?.html ?? "")
               <td align="center" style={`padding:20px 24px 28px;border-top:1px solid #1d5a55;${police}font-size:13px;line-height:1.6;color:#e6dfc6;`}>
                 <strong style="color:#fff6d8;">{festival.nom}</strong> · Festival de musique et de magie<br />
                 {festival.dates.affichage} · {festival.lieu.nom}, {festival.lieu.commune} ({festival.lieu.departement})<br />
-                <a href={SITE} style="color:#ffa0cb;">lesragondinsfarfelus.com</a> ·
-                <a href={`${SITE}/billetterie/`} style="color:#ffa0cb;">Billetterie</a> ·
+                <a href={SITE} style="color:#ffa0cb;">lesragondinsfarfelus.com</a>{" · "}
+                <a href={`${SITE}/billetterie/`} style="color:#ffa0cb;">Billetterie</a>{" · "}
                 <a href={`${SITE}/programmation/`} style="color:#ffa0cb;">Programmation</a>
                 <br /><br />
                 Vous recevez cet e-mail car vous êtes inscrit à la newsletter du festival.<br />

@@ -1,0 +1,19 @@
+Morceaux de la police des titres (premier écran du cabinet)
+==========================================================
+
+Chaque fichier <page>.woff2 est un morceau de la police Fraunces (Undercase
+Type, Phaedra Charles et Flavia Zimbardi, « The Fraunces Project Authors »),
+sous licence SIL Open Font License 1.1 (https://openfontlicense.org), la même
+que le site utilise partout (paquet @fontsource-variable/fraunces).
+
+Il ne contient que les lettres écrites en Fraunces dans le premier écran de
+la page (≈ 35 Ko au lieu de 120), avec tous ses axes (opsz, wght, SOFT, WONK)
+et toutes ses fonctions OpenType : le dessin est exactement celui de la
+police entière, qui prend le relais au premier geste du visiteur
+(src/components/cabinet/PolicePremierEcran.astro). La licence permet ce
+découpage ; le nom et l'avis de droits d'auteur sont gardés dans chaque
+fichier.
+
+Pour les refaire après avoir changé un titre, un nom ou une étiquette du haut
+d'une page du cabinet : npm run build, puis node outils/polices-cabinet.mjs,
+puis reconstruire.
