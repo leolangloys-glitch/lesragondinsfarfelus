@@ -557,6 +557,29 @@ depuis les gares : à l'étude »), jamais « à compléter ».
     rideaux (WebGL), tiroir, tour de page du grimoire, boutique, loupe de la
     collection ; à juger sur un vrai téléphone. Non testés ici : Safari,
     vrais téléphones, Windows en contraste élevé.
+  - **Réactivité des gestes (13/12/2026, branche `claude/cabinet-vitesse`,
+    rendu inchangé)** : INP sur téléphone simulé (390×844, processeur × 4,
+    sans carte graphique, médiane de 5 parties alternées avant/après, avec
+    le temps de lire) : rideaux 480 → 96 ms, ouvrir le tiroir 352 → 224,
+    choisir un signe (boule) 192 → 120, partager l'album 352 → 256, loupe
+    416 → 352, page du grimoire 408 → 352 ; le reste ne bouge pas (40 à
+    180 ms). Deux règles : **ce qui coûte cher attend l'image qui suit le
+    geste** (`apresAffichage()`) : WebGL des rideaux, poussière d'or,
+    police des titres (`titres.ts`), images à partager, petit son
+    « active » ; **ce qui peut se préparer se prépare au repos** : feuille
+    de la page suivante du grimoire et intérieur de la couverture
+    (invisibles : `feuille--reserve`, opacité nulle), chaîne audio
+    (`prechauffer`, `cabinet-sons.ts`), calendriers du navigateur (dates de
+    la boule et de la loupe : 45 ms à la première utilisation). La toile de
+    poussière d'or suit la taille de la pièce 180 ms plus tard (ses grains
+    ne sautent plus). Vérifié : 74 captures avant/après (390 et 1280 px,
+    normal, contraste, animations réduites) identiques, sauf ce qui dépend
+    du hasard (poussière, image pas encore chargée) ; LCP, CLS et TBT
+    inchangés. **Restent au-dessus de 200 ms ici**, à cause du dessin sans
+    carte graphique : page du grimoire (bandes 3D), loupe (flou de
+    l'arrière-plan), boutique (verre givré), tiroir (toile de poussière
+    d'or haute comme la pièce : 40 à 55 ms à chaque image) ; sur un vrai
+    téléphone, la carte graphique s'en charge.
 - **Finitions du cabinet (10/12/2026)** : Lighthouse téléphone 97-98 sur les
   7 pages (mesuré avec un serveur qui compresse, comme GitHub Pages ; sans
   compression les notes sont trop basses), accessibilité, bonnes pratiques et
