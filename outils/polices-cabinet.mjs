@@ -150,8 +150,10 @@ for (const [page, { lettres: plus = "", selecteur }, adresse, dossier] of TOUTES
       for (const e of document.querySelectorAll("body *")) {
         for (const pseudo of ["::before", "::after"]) {
           const s = getComputedStyle(e, pseudo);
-          if (/^".+"$/.test(s.content) && fraunces(s) && e.checkVisibility({ contentVisibilityAuto: true }) && dansEcran(e.getBoundingClientRect())) {
-            const t = JSON.parse(s.content);
+          // (« "x" / "" » : texte décoratif avec un texte de remplacement vide)
+          const contenu = /^("(?:[^"\\]|\\.)+")/.exec(s.content);
+          if (contenu && fraunces(s) && e.checkVisibility({ contentVisibilityAuto: true }) && dansEcran(e.getBoundingClientRect())) {
+            const t = JSON.parse(contenu[1]);
             vus.push(t, t.toUpperCase(), t.toLowerCase());
           }
         }

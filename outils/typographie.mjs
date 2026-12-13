@@ -33,13 +33,16 @@ export function typographier(texte) {
 
 // Un mot court à trait d'union (« close-up », « e-mail », « au-delà »,
 // « Seine-et-Marne ») ne se coupe pas en fin de ligne : il est entouré d'un
-// <span class="insecable"> (global.css). Seulement dans le texte courant des
-// pages du festival : jamais dans <title>, une liste, un SVG ou un grand
-// titre (un mot qui ne se coupe pas pourrait y déborder d'un petit écran).
+// <span class="insecable"> (global.css). Seulement dans le texte des pages
+// du festival : jamais dans <title>, une liste, un SVG ; dans un grand titre,
+// seulement les mots courts (voir TITRES).
 const MOT_COMPOSE = /(^|[\s(«\u00a0\u202f;'’])((?:[A-Za-zÀ-ÖØ-öø-ÿŒœ]{1,9}-){1,2}[A-Za-zÀ-ÖØ-öø-ÿŒœ]{1,9})(?=[\s.,;:!?)»…\u00a0\u202f&]|$)/g;
 // (ni dans un lien ni une question de FAQ : souvent en flex, où les espaces
 // autour d'un <span> disparaissent : « Leweek-enddans le Loiret »)
-const SANS_COMPOSES = /^<\/?(title|option|select|svg|math|h1|h2|button|label|a|summary|textarea|template|noscript|head)\b/i;
+const SANS_COMPOSES = /^<\/?(title|option|select|svg|math|button|label|a|summary|textarea|template|noscript|head)\b/i;
+// Dans un grand titre, seulement les mots courts (« au-delà », « week-end »,
+// « Rendez-vous ») : un mot plus long pourrait déborder d'un petit écran
+const TITRES = /^<\/?(h1|h2)\b/i;
 
 // L'apostrophe typographique (’) au lieu de l'apostrophe droite (') entre
 // deux lettres : « l’éveil », « aujourd’hui ». Seulement dans le corps des
@@ -49,9 +52,9 @@ const SANS_COMPOSES = /^<\/?(title|option|select|svg|math|h1|h2|button|label|a|s
 const APOSTROPHE = /(?<=[A-Za-zÀ-ÖØ-öø-ÿŒœ])(?:'|&#39;|&#x27;|&apos;)(?=[A-Za-zÀ-ÖØ-öø-ÿŒœ0-9])/g;
 export const apostrophes = (texte) => texte.replace(APOSTROPHE, "’");
 
-function proteger(texte) {
+function proteger(texte, longueurMax = 14) {
   return texte.replace(MOT_COMPOSE, (tout, avant, mot) =>
-    mot.length > 14 ? tout : `${avant}<span class="insecable">${mot}</span>`,
+    mot.length > longueurMax ? tout : `${avant}<span class="insecable">${mot}</span>`,
   );
 }
 
@@ -62,6 +65,7 @@ export function typographierPage(html) {
   // cabinet, dont les scripts réécrivent parfois le texte lettre à lettre)
   const composes = /<body\b[^>]*\bsite-festival\b/.test(html);
   let horsTexte = 0; // profondeur dans les balises où l'on ne met pas de <span>
+  let dansTitre = 0;
   let dansCorps = false;
   return morceaux
     .map((morceau, i) => {
@@ -70,11 +74,12 @@ export function typographierPage(html) {
         const apresEnLigne = i > 0 && /^<\/(a|strong|em|b|i|span|abbr|time|small|cite|q|mark)>$/i.test(morceaux[i - 1]);
         const texte = apresEnLigne ? morceau.replace(/^ ([:;?!»])(?=\s|$|[.,)…]|&)/, `${INSECABLE}$1`) : morceau;
         const corrige = composes && dansCorps ? apostrophes(typographier(texte)) : typographier(texte);
-        return composes && dansCorps && horsTexte === 0 ? proteger(corrige) : corrige;
+        return composes && dansCorps && horsTexte === 0 ? proteger(corrige, dansTitre > 0 ? 12 : 14) : corrige;
       }
       if (/^<body\b/i.test(morceau)) dansCorps = true;
       const special = SANS_COMPOSES.exec(morceau);
       if (special && !morceau.endsWith("/>")) horsTexte = Math.max(0, horsTexte + (morceau[1] === "/" ? -1 : 1));
+      if (TITRES.test(morceau)) dansTitre = Math.max(0, dansTitre + (morceau[1] === "/" ? -1 : 1));
       if (/^<(!--|script|style|pre|code|textarea)/i.test(morceau)) return morceau;
       const courbe = composes && dansCorps;
       return morceau.replace(ATTRIBUTS, (_, nom, valeur) => `${nom}="${courbe ? apostrophes(typographier(valeur)) : typographier(valeur)}"`);

@@ -111,6 +111,7 @@ const ressources = [
                   {a.data.lien ? (
                     <a href={a.data.lien} rel="noopener">
                       {a.data.titre}
+                      <span class="revue__fleche" aria-hidden="true">↗</span>
                     </a>
                   ) : (
                     a.data.titre
@@ -199,10 +200,23 @@ const ressources = [
   }
 
   .revue__article {
+    position: relative;
     padding: 1.5rem;
     border-radius: var(--rayon);
     border: 1px solid var(--trait);
     background: var(--surface);
+    transition: border-color 0.25s ease, background-color 0.25s ease;
+  }
+
+  /* Toute la carte mène à l'article (le lien du titre s'étend sur la carte) */
+  .revue__article:has(h3 a):hover {
+    border-color: var(--trait-fort);
+    background: rgba(255, 246, 216, 0.06);
+  }
+
+  .revue__article:has(h3 a:focus-visible) {
+    outline: 3px solid var(--rose);
+    outline-offset: 3px;
   }
 
   .revue__media {
@@ -234,6 +248,36 @@ const ressources = [
 
   .revue__article h3 a {
     color: var(--creme);
+    text-decoration: none;
+  }
+
+  .revue__article h3 a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+
+  .revue__article h3 a:focus-visible {
+    outline: none;
+  }
+
+  .revue__fleche {
+    display: inline-block;
+    margin-left: 0.3em;
+    color: var(--rose);
+    font-size: 0.85em;
+    transition: transform 0.25s ease;
+  }
+
+  .revue__article:hover .revue__fleche {
+    transform: translate(2px, -2px);
+  }
+
+  @media (forced-colors: active) {
+    .revue__article:has(h3 a:focus-visible) {
+      outline-color: Highlight;
+    }
   }
 
   .revue__date {

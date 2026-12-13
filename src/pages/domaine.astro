@@ -205,13 +205,13 @@ const schemaDomaine = {
         <h2 id="titre-annee">Le domaine, au-delà du festival</h2>
         <p class="intro">Le reste de l'année, le Domaine de Briquemault accueille&nbsp;:</p>
       </div>
-      <div class="grille">
-        <article class="carte"><h3>Mariages</h3><p class="texte-doux">Des réceptions dans un cadre d'exception.</p></article>
-        <article class="carte"><h3>Événements d'entreprise</h3><p class="texte-doux">Séminaires, soirées et séjours d'équipe.</p></article>
-        <article class="carte"><h3>Chambres d'hôtes</h3><p class="texte-doux">Pour prolonger le séjour, au festival comme toute l'année.</p></article>
-        <article class="carte"><h3>Dîners-spectacles</h3><p class="texte-doux">Gastronomie et magie à la même table.</p></article>
-      </div>
-      <div class="boutons">
+      <ul class="usages">
+        <li><h3>Mariages</h3><p>Des réceptions dans un cadre d'exception.</p></li>
+        <li><h3>Événements d'entreprise</h3><p>Séminaires, soirées et séjours d'équipe.</p></li>
+        <li><h3>Chambres d'hôtes</h3><p>Pour prolonger le séjour, au festival comme toute l'année.</p></li>
+        <li><h3>Dîners-spectacles</h3><p>Gastronomie et magie à la même table.</p></li>
+      </ul>
+      <div class="boutons boutons--pile">
         <a class="bouton bouton--contour" href={festival.lieu.site} rel="noopener">Le site du domaine</a>
         <a class="bouton bouton--contour" href="/venir/">Comment venir</a>
         <a class="bouton bouton--contour" href="/week-end-loiret/">Que voir autour du domaine</a>
@@ -221,6 +221,43 @@ const schemaDomaine = {
 </Base>
 
 <style>
+  /* Le domaine toute l'année : une liste sobre, sans cartes (textes courts) */
+  .usages {
+    list-style: none;
+    margin: 0 0 2.5rem;
+    padding: 0;
+    display: grid;
+    gap: 1.5rem 2.5rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  }
+
+  .usages li {
+    padding-top: 1.1rem;
+    border-top: 1px solid var(--trait-fort);
+  }
+
+  .usages h3 {
+    margin: 0 0 0.4rem;
+    font-size: 1.25rem;
+  }
+
+  .usages p {
+    margin: 0;
+    color: var(--creme-doux);
+    font-size: 0.9375rem;
+  }
+
+  /* Trois liens empilés sur téléphone : même largeur, bien alignés */
+  @media (max-width: 39.99rem) {
+    .boutons--pile {
+      display: grid;
+    }
+
+    .boutons--pile .bouton {
+      justify-content: center;
+    }
+  }
+
   .panorama {
     margin: 0;
   }

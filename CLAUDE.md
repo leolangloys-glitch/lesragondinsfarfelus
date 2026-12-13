@@ -198,7 +198,58 @@ n°2 pas encore commencée). Tout ce qui suit est provisoire.
   - **tout mouvement s'arrête avec « réduire les animations »** (ruban
     immobile sur plusieurs lignes, pas de lucioles ni de lumière à la
     souris) ; en « contraste renforcé », lumières, lucioles et étoiles des
-    cartes s'effacent.
+    cartes s'effacent ;
+  - **relecture visuelle (13/12/2026, session de 8 h)** :
+    - **jamais une carte seule sur sa ligne** : `.grille` choisit ses
+      colonnes selon le nombre de cartes (2/4/6/8 → 2 colonnes dès 40rem,
+      3 et 6 → 3 colonnes dès 56rem, 4 et 8 → 4 colonnes dès 64rem) ; même
+      chose pour toute liste qui a la classe **`equilibre`** (avantages et
+      étapes des Bénévoles, pass et « Dans tous les pass » de la
+      Billetterie, lieux du week-end) ; logos partenaires : 3 par ligne sur
+      téléphone, 6 dès 48rem, dernière ligne centrée ;
+    - sections plus aérées (`clamp(3.75rem, 8vw, 6.5rem)`), contenu à
+      1240 px sur les très grands écrans (≥ 100rem), barre de l'en-tête
+      alignée sur le contenu ; **flou de l'en-tête** : écrire seulement
+      `backdrop-filter` (avec `-webkit-backdrop-filter` à côté, le
+      minifieur ne garde que la version préfixée, que Chrome ignore) ;
+    - **en-têtes en photo de nuit** (`photo` + `cadrage` d'`EnTetePage`,
+      rendue par `Photo.astro`, donc en AVIF) : Programmation, Billetterie,
+      Édition 2026 (manoir aux projections orange), Bénévoles (cours
+      illuminées), Partenaires (régie), Presse (forteresse de nuit), Infos
+      (manoir aux projections bleues) ; jamais une photo déjà présente sur
+      la même page ; Billetterie : « Voir les pass » et « Être prévenu »
+      dans l'en-tête ;
+    - **un ou deux mots en italique rose par page** (au lieu de 3 à 7 :
+      l'effet s'use), là où le mot compte (« l'illusion », « miroir »,
+      « tout près », « toutes et tous »…) ; grands titres à
+      `letter-spacing: -0.02em` ;
+    - **apostrophe typographique** (’) posée à la construction par
+      `outils/typographie.mjs`, seulement dans le corps des pages du
+      festival (texte et attributs lus : alt, aria-label, title…) ; le
+      `<title>`, les balises de partage et les données structurées gardent
+      l'apostrophe droite (comparées par Google et la batterie), et le
+      cabinet aussi (ses scripts écrivent avec l'apostrophe droite) ;
+    - pied de page : colonnes « Le festival / Rejoindre l'aventure / Nous
+      trouver », liens légaux sur une ligne à part (`liensLegaux` dans
+      `site.ts`), étoiles de la graphiste répétées jusqu'en bas ;
+    - en-tête du téléphone : pilule Billetterie plus fine (36 px, zone de
+      toucher de 44 px par une marge invisible), cachée quand le menu est
+      ouvert (le menu a sa grande Billetterie) ;
+    - **jamais un séparateur seul en bout de ligne** (sommaire d'Infos,
+      noms des artistes 2026) : le losange ou le point est posé *avant*
+      chaque élément et celui du début de ligne tombe hors du cadre, qui le
+      coupe (`overflow`) ;
+    - Programmation : compteurs seulement quand des artistes sont publiés,
+      cartes des plateaux alignées (sous-grille), liens du rappel 2026
+      harmonisés ; Domaine : chiffres sur une ligne, « au-delà du
+      festival » en liste sobre, trois liens de même largeur sur
+      téléphone ; Billetterie : « Tarif à venir » en petite étiquette ;
+      Presse : toute la carte d'un article est cliquable ; aftermovie pas
+      encore publié : un bandeau au lieu d'un grand cadre vide ; « à
+      compléter » (`.a-completer`) en petite note italique dorée ;
+      newsletters : une enveloppe scellée « La première lettre arrive très
+      bientôt » ; 404 : « Cette page s'est égarée dans le monde des
+      Ragondins ».
   Les règles visent `:where(.site-festival)` (classe du `<body>` hors
   `/cabinet`), ou `:global(.site-festival)` dans les composants partagés ;
   le cabinet garde son style. Le minifieur fond `animation-timeline` dans le
