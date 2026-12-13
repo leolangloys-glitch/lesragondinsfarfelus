@@ -834,8 +834,7 @@ depuis les gares : à l'étude »), jamais « à compléter ».
     la nuit », comme l'accueil, jamais « au petit matin ») ; scène sur
     pilotis « au pied des tours » (page Domaine) ; les FAQ disent exactement
     ce que le navigateur garde. **À trancher par l'équipe** : la scène qui
-    « surgit des douves » dans le conte, les horaires tardifs suggérés par le
-    quiz (« deux heures du matin »), les gobelets dessinés sur la carte
+    « surgit des douves » dans le conte, les gobelets dessinés sur la carte
     Illusionniste, le masculin générique hors horoscope (« Toujours pas
     convaincu ? », « Patience, curieux »), « très chatouilleux » ambigu dans
     le grimoire ;
@@ -916,8 +915,10 @@ depuis les gares : à l'étude »), jamais « à compléter ».
     des rideaux (voulue : on voit la pièce entre les fils) ; bouton
     « Commencer le tour » sous le premier écran sur portable de 720 px
     (l'en-tête de la curiosité passe d'abord, comme sur toutes les pages).
-    **À trancher par l'équipe** (quiz) : « Il est deux heures du matin »
-    et « Le dernier DJ set de la grande nuit » (lie les DJ sets au samedi).
+    Quiz, pour ne promettre aucun horaire ni lier les DJ sets au samedi :
+    « Il est deux heures du matin » devient « Au cœur de la nuit » et « Le
+    dernier DJ set de la grande nuit » devient « Le dernier DJ set, au bout
+    de la nuit ».
     0 erreur axe et console sur les 8 pages.
 - **Finitions du cabinet (10/12/2026)** : Lighthouse téléphone 97-98 sur les
   7 pages (mesuré avec un serveur qui compresse, comme GitHub Pages ; sans

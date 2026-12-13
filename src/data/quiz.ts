@@ -146,7 +146,7 @@ export const questionsQuiz: QuestionQuiz[] = [
   },
   {
     icone: "lune",
-    question: "Il est deux heures du matin. Où êtes-vous ?",
+    question: "Au cœur de la nuit. Où êtes-vous ?",
     reponses: [
       { texte: "Devant les platines, évidemment. Où d'autre ?", points: { noctambule: 2 } },
       { texte: "Au bord des douves, à discuter avec une grenouille", points: { explorateur: 2 } },
@@ -190,7 +190,7 @@ export const questionsQuiz: QuestionQuiz[] = [
     reponses: [
       { texte: "Le dernier morceau, tous ensemble, bras dessus bras dessous", points: { gardien: 2, rockeur: 1 } },
       { texte: "Le tour qui m'a retourné le cerveau (il l'est toujours)", points: { illusionniste: 2 } },
-      { texte: "Le dernier DJ set de la grande nuit", points: { noctambule: 2 } },
+      { texte: "Le dernier DJ set, au bout de la nuit", points: { noctambule: 2 } },
       { texte: "Mon costume, élu le plus farfelu (par moi, mais quand même)", points: { costume: 2 } },
     ],
   },
