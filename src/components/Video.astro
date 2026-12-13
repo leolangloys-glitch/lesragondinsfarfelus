@@ -23,7 +23,10 @@ const id = idYouTube(lien);
           <span class="video__titre video__titre--lancer" aria-hidden="true">{titre}</span>
         </button>
       </div>
-      <p class="video__note">La vidéo est hébergée par YouTube, qui peut déposer des cookies quand vous la lancez.</p>
+      <p class="video__note">
+        La vidéo est hébergée par YouTube, qui peut déposer des cookies quand vous la lancez.{" "}
+        <a href={`https://www.youtube.com/watch?v=${id}`} rel="noopener">Voir sur YouTube</a>
+      </p>
     </div>
   ) : (
     <div class="video video--bientot">
@@ -117,9 +120,11 @@ const id = idYouTube(lien);
     transform: scale(1.08);
   }
 
+  /* (lignes de 24 px : le lien « Voir sur YouTube » reste facile à toucher) */
   .video__note {
     margin: 0.6rem 0 0;
     font-size: 0.8125rem;
+    line-height: 1.85;
     color: var(--creme-doux);
   }
 
