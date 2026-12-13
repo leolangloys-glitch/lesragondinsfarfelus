@@ -43,13 +43,19 @@ const description = (a.accroche || `${a.nom}, ${plateau.toLowerCase()} au festiv
 const schema = {
   "@context": "https://schema.org",
   "@type": a.plateau === "musique" ? "MusicGroup" : "Person",
+  // (le même @id que dans les données du festival, evenementSchema)
+  "@id": `${SITE}/artistes/${artiste.id}/#artiste`,
   name: a.nom,
   url: `${SITE}/artistes/${artiste.id}/`,
   ...(a.accroche ? { description: a.accroche } : {}),
   ...(a.photo ? { image: new URL(a.photo, SITE).href } : {}),
   ...(a.style ? (a.plateau === "musique" ? { genre: a.style } : { jobTitle: a.style }) : {}),
   ...(liens.length ? { sameAs: liens.map((l) => l.href) } : {}),
-  performerIn: { "@id": `${SITE}/#festival` },
+  // son jour au festival (« performerIn » n'existe que pour une personne ;
+  // un groupe est une organisation : « event »)
+  ...(a.plateau === "musique"
+    ? { event: { "@id": `${SITE}/#festival-${a.jour}` } }
+    : { performerIn: { "@id": `${SITE}/#festival-${a.jour}` } }),
 };
 ---
 

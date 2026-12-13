@@ -21,6 +21,7 @@ import {
   organisationSchema,
   politiqueSecurite,
   siteWebSchema,
+  sujetsDePage,
   verification,
 } from "../data/site";
 
@@ -105,7 +106,8 @@ const pageWeb =
         description,
         inLanguage: "fr-FR",
         isPartOf: { "@id": `${SITE}/#site` },
-        about: { "@id": `${SITE}/#festival` },
+        // (le festival 2027 ; ou le lieu, l'édition 2026, l'organisateur… selon la page)
+        about: sujetsDePage(Astro.url.pathname),
         publisher: { "@id": `${SITE}/#organisation` },
         ...(typePage === "AboutPage" ? { mainEntity: { "@id": `${SITE}/#organisation` } } : {}),
         primaryImageOfPage: { "@type": "ImageObject", url: imageAbsolue, width: 1200, height: 630 },
