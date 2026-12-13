@@ -9,6 +9,8 @@ const actif = Boolean(liensExternes.newsletter);
 const instagram = liensExternes.instagram;
 // Les formulaires Brevo attendent le champ « EMAIL » et deux champs cachés
 const brevo = /sibforms\.com/.test(liensExternes.newsletter);
+// Pas de lien vers la page où l'on se trouve déjà
+const ici = Astro.url.pathname;
 ---
 
 <section class="newsletter" aria-labelledby="titre-newsletter">
@@ -53,7 +55,9 @@ const brevo = /sibforms\.com/.test(liensExternes.newsletter);
           </div>
           <p class="newsletter__note">
             Un e-mail de temps en temps, jamais de spam. Désinscription en un clic.&#32;
-            <a href="/confidentialite/">Confidentialité</a> · <a href="/lettres/">Les lettres précédentes</a>
+            {ici !== "/confidentialite/" && <a href="/confidentialite/">Confidentialité</a>}
+            {ici !== "/confidentialite/" && ici !== "/lettres/" && " · "}
+            {ici !== "/lettres/" && <a href="/lettres/">Les lettres précédentes</a>}
           {instagram && (
             <>
               {" · "}

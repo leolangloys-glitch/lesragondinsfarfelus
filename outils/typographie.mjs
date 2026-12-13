@@ -52,10 +52,15 @@ const TITRES = /^<\/?(h1|h2)\b/i;
 const APOSTROPHE = /(?<=[A-Za-zÀ-ÖØ-öø-ÿŒœ])(?:'|&#39;|&#x27;|&apos;)(?=[A-Za-zÀ-ÖØ-öø-ÿŒœ0-9])/g;
 export const apostrophes = (texte) => texte.replace(APOSTROPHE, "’");
 
+// Le nom de la commune, trop long pour MOT_COMPOSE, ne se coupe pas non plus
+// dans le texte (« Sainte- / Geneviève-des-Bois ») ; jamais dans un grand titre
+const COMMUNE = /(^|[\s(«\u00a0\u202f;,'’])(Sainte-Geneviève-des-Bois)(?=[\s.,;:!?)»…\u00a0\u202f&]|$)/g;
+
 function proteger(texte, longueurMax = 14) {
-  return texte.replace(MOT_COMPOSE, (tout, avant, mot) =>
+  const mots = texte.replace(MOT_COMPOSE, (tout, avant, mot) =>
     mot.length > longueurMax ? tout : `${avant}<span class="insecable">${mot}</span>`,
   );
+  return longueurMax < 14 ? mots : mots.replace(COMMUNE, '$1<span class="insecable">$2</span>');
 }
 
 /** Corrige une page HTML entière (texte et attributs lus à voix haute) */

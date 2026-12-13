@@ -811,6 +811,11 @@ html:not(.tout-dessiner) main:has(> .ouverture-page) > .section:not(:first-of-ty
   color: var(--creme-doux);
 }
 
+/* Un paragraphe qui suit une liste ne s'y colle pas */
+.texte-long :is(ul, ol) + p {
+  margin-top: 1.25rem;
+}
+
 /* ==========================================================================
    Style « Minuit au domaine » v3 (13/12/2026, retours de Léo sur la v2 :
    « rends-le plus beau, ça manque de vie », « la typo d'avant je préfère »,
