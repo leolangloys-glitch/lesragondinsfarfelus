@@ -104,18 +104,6 @@ const schemaDomaine = {
     </div>
   </EnTetePage>
 
-  <figure class="panorama">
-    <Photo
-      src="/medias/domaine/panorama.webp"
-      largeur={1600}
-      largeurs={[480, 720, 960, 1600]}
-      sizes="100vw"
-      alt="Vue d'ensemble du domaine : la prairie, le manoir et ses dépendances sous les arbres"
-      width="2000"
-      height="924"
-      fetchpriority="high"
-    />
-  </figure>
 
   <section class="section fond-nuit" aria-labelledby="titre-histoire">
     <div class="contenu histoire">
@@ -164,6 +152,7 @@ const schemaDomaine = {
           qui accueille les Ragondins Farfelus.
         </p>
       </div>
+      <div class="lieux-defile" data-defile role="region" aria-label="Les lieux du domaine">
       <ul class="lieux">
         {
           lieux.map((l) => (
@@ -186,9 +175,24 @@ const schemaDomaine = {
           ))
         }
       </ul>
+      </div>
       <p class="credit">Photos&nbsp;: Domaine de Briquemault et équipe du festival.</p>
     </div>
   </section>
+
+  <figure class="panorama">
+    <Photo
+      src="/medias/domaine/panorama.webp"
+      largeur={1600}
+      largeurs={[480, 720, 960, 1600]}
+      sizes="100vw"
+      alt="Vue d'ensemble du domaine : la prairie, le manoir et ses dépendances sous les arbres"
+      width="2000"
+      height="924"
+      loading="lazy"
+      decoding="async"
+    />
+  </figure>
 
   <section class="section fond-vert" aria-labelledby="titre-annee">
     <div class="contenu">
@@ -211,6 +215,20 @@ const schemaDomaine = {
     </div>
   </section>
 </Base>
+
+<script>
+  // La rangée des lieux n'est sélectionnable au clavier (pour défiler avec
+  // les flèches) que quand elle défile vraiment, c'est-à-dire sur téléphone
+  const defile = document.querySelector<HTMLElement>("[data-defile]");
+  if (defile) {
+    const maj = () => {
+      if (defile.scrollWidth > defile.clientWidth + 2) defile.setAttribute("tabindex", "0");
+      else defile.removeAttribute("tabindex");
+    };
+    maj();
+    addEventListener("resize", maj, { passive: true });
+  }
+</script>
 
 <style>
   /* Le domaine toute l'année : une liste sobre, sans cartes (textes courts) */
@@ -291,6 +309,14 @@ const schemaDomaine = {
     border-radius: var(--rayon-carte);
   }
 
+  /* Tablette : la photo en bandeau plutôt qu'un grand bloc presque carré */
+  @media (min-width: 37.5rem) and (max-width: 55.99rem) {
+    .histoire__photo img {
+      aspect-ratio: 16 / 9;
+      object-position: 50% 60%;
+    }
+  }
+
   .histoire .chiffres {
     margin-top: 2.5rem;
   }
@@ -341,6 +367,38 @@ const schemaDomaine = {
     margin: 0;
     font-size: 0.95rem;
     color: var(--creme-doux);
+  }
+
+  /* Téléphone : les neuf lieux en une rangée qui défile au doigt (au lieu de
+     neuf cartes empilées sur près de 4 000 px), la carte suivante dépasse
+     pour montrer qu'il y en a d'autres */
+  @media (max-width: 47.99rem) {
+    .lieux-defile {
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      margin-inline: calc(-1 * var(--marge));
+      padding: 0 var(--marge) 0.75rem;
+      scroll-padding-inline: var(--marge);
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255, 246, 216, 0.25) transparent;
+    }
+
+    .lieux-defile:focus-visible {
+      outline: 2px solid var(--rose);
+      outline-offset: -2px;
+    }
+
+    .lieux {
+      display: flex;
+      gap: 0.875rem;
+      width: max-content;
+    }
+
+    .lieu {
+      flex: none;
+      width: min(80vw, 20rem);
+      scroll-snap-align: start;
+    }
   }
 
   /* La forteresse illuminée, nouveauté 2027 : en grand */
