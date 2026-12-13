@@ -22,7 +22,7 @@ const photos = souvenirs.photosMagie ?? [];
             et sous les projecteurs.
           </p>
         </div>
-        <div class="grille">
+        <div class="grille grille--filets">
           <article class="carte">
             <span class="magie-2026__quand">Pendant les deux jours</span>
             <h3>La magie en close-up</h3>
@@ -66,7 +66,7 @@ const photos = souvenirs.photosMagie ?? [];
 
   .magie-2026__quand {
     display: block;
-    margin-bottom: 2rem;
+    margin-bottom: 0.5rem;
     color: var(--rose);
     font-size: 0.6875rem;
     font-weight: 500;
@@ -101,6 +101,7 @@ const photos = souvenirs.photosMagie ?? [];
   }
 
   .magie-2026__suite {
+    max-width: 62ch;
     margin: 2rem 0 1rem;
     color: var(--creme-doux);
   }

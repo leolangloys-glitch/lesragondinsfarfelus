@@ -210,7 +210,7 @@ const questions = [
                     ><span class="formule__morceau">{j.date}</span
                     >{j.ruban !== j.ambiance && (
                       <>
-                        {" · "}<span class="formule__morceau">{j.ruban}</span>
+                        <span class="sr-only"> · </span><span class="formule__morceau">{j.ruban}</span>
                       </>
                     )}</span
                   >
@@ -462,7 +462,8 @@ const questions = [
   }
 
   /* Petite étiquette (« Le plus magique », « La soirée d'ouverture ») :
-     lettres dorées précédées d'un losange, plus une pilule. */
+     lettres dorées précédées du petit trait doré des surtitres du site
+     (plus de losange : il rappelait les puces ✦ jugées enfantines). */
   .pass3__ruban,
   .formule__ruban {
     display: inline-flex;
@@ -480,11 +481,9 @@ const questions = [
   .formule__ruban::before {
     content: "";
     flex: none;
-    width: 0.45rem;
-    height: 0.45rem;
-    transform: rotate(45deg);
-    background: var(--or-degrade, var(--or));
-    box-shadow: 0 0 0.75rem rgba(230, 200, 140, 0.45);
+    width: 1.6rem;
+    height: 1px;
+    background: linear-gradient(90deg, var(--or-fonce), var(--or-clair));
   }
 
   .pass3__ruban {
@@ -492,8 +491,7 @@ const questions = [
   }
 
   .pass3__ruban::before {
-    background: var(--rose);
-    box-shadow: 0 0 0.9rem var(--neon, rgba(255, 160, 203, 0.55));
+    background: linear-gradient(90deg, rgba(255, 160, 203, 0.4), var(--rose));
   }
 
   .pass3__date {
@@ -596,16 +594,19 @@ const questions = [
     padding: 1.5rem 1.5rem 1.75rem;
   }
 
-  /* Une seule ligne au-dessus du titre : la date et le nom de la soirée */
+  /* Au-dessus du titre : la date, puis le nom de la soirée en dessous
+     (toujours sur deux lignes : avant, le « · » restait seul en bout de
+     ligne dans deux cartes sur trois) ; le trait suit la première ligne */
   .formule .formule__ruban {
     align-self: flex-start;
-    align-items: baseline;
+    align-items: flex-start;
     letter-spacing: 0.18em;
-    text-wrap: balance;
+    line-height: 1.6;
   }
 
   .formule .formule__ruban::before {
-    transform: translateY(-0.1em) rotate(45deg);
+    margin-top: 0.8em;
+    margin-top: calc(0.5lh - 0.5px);
   }
 
   /* Côte à côte, les trois pass s'alignent ligne à ligne : titre, ambiance,
@@ -629,10 +630,8 @@ const questions = [
     }
   }
 
-  /* Le retour à la ligne se fait au « · », jamais au milieu
-     de « La soirée d'ouverture ». */
   .formule__morceau {
-    display: inline-block;
+    display: block;
   }
 
   .formule h3 {
@@ -766,6 +765,7 @@ const questions = [
   }
 
   .autres-formules {
+    max-width: 62ch;
     margin: 0 0 clamp(2.5rem, 6vw, 4rem);
     color: var(--creme-doux);
   }

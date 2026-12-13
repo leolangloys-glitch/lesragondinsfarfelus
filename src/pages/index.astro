@@ -301,7 +301,7 @@ const billetterieOuverte = Boolean(liensExternes.billetterie);
         </p>
       </div>
 
-      <Carrousel etiquette="Musique, magie et nature" largeur="min(78vw, 22rem)">
+      <Carrousel etiquette="Musique, magie et nature" largeur="min(78vw, 22rem)" class="carrousel--trois">
         {
           univers.map((u) => (
             <li>
@@ -356,7 +356,7 @@ const billetterieOuverte = Boolean(liensExternes.billetterie);
         <a class="bouton bouton--contour" href="/programmation/">Toute la programmation</a>
       </div>
 
-      <Carrousel etiquette="Les trois jours du festival" largeur="min(82vw, 22rem)" class="carrousel--empile">
+      <Carrousel etiquette="Les trois jours du festival" largeur="min(82vw, 22rem)" class="carrousel--empile carrousel--trois">
         {
           jours.map((j) => (
             <li>
@@ -401,8 +401,8 @@ const billetterieOuverte = Boolean(liensExternes.billetterie);
         </div>
         <ul class="billetterie__pass">
           <li><a href="/billetterie/#pass-3-jours"><strong>Pass 3 jours</strong> <span>Le plus magique · avec camping</span></a></li>
-          <li><a href="/billetterie/#pass-vendredi"><strong>Pass 1 jour</strong> <span>Vendredi, samedi ou dimanche</span></a></li>
           <li><a href="/billetterie/#pass-2-jours"><strong>Pass 2 jours</strong> <span>Au choix</span></a></li>
+          <li><a href="/billetterie/#pass-vendredi"><strong>Pass 1 jour</strong> <span>Vendredi, samedi ou dimanche</span></a></li>
         </ul>
       </div>
       <p class="billetterie__gratuit">
@@ -1476,25 +1476,27 @@ const billetterieOuverte = Boolean(liensExternes.billetterie);
       margin-bottom: 0;
     }
 
-    /* sur la rangée du titre seulement (jamais plus haut que le surtitre),
-       calée sur son bas */
+    /* à droite, sur la hauteur du surtitre et du titre, calée sur le bas du
+       titre ; le surtitre reste collé au titre (avant, le paragraphe, plus
+       haut que le titre, étirait sa rangée et laissait 120 px entre les
+       deux) */
     .experience__tete .intro {
       grid-column: 2;
-      grid-row: 2;
+      grid-row: 1 / span 2;
       align-self: end;
       padding-bottom: 0.6rem;
     }
+
+    .experience__tete {
+      margin-bottom: clamp(2.75rem, 5vw, 4rem);
+    }
   }
 
-  /* Le festival en bref : une fiche, une ligne par information */
+  /* Le festival en bref : une fiche, une ligne par information, à filets
+     (plus de boîte encadrée : chaque ligne a déjà son filet ; même
+     étiquette que la fiche « En bref » de la Presse) */
   .en-bref {
     margin-top: clamp(3.5rem, 8vw, 5.5rem);
-    padding: clamp(1.5rem, 4vw, 2.5rem);
-    border-radius: var(--rayon);
-    border: 1px solid var(--trait);
-    background:
-      radial-gradient(ellipse 60% 80% at 100% 0%, rgba(8, 61, 61, 0.55), transparent 70%),
-      rgba(255, 246, 216, 0.02);
   }
 
   .en-bref h3 {
@@ -1531,7 +1533,9 @@ const billetterieOuverte = Boolean(liensExternes.billetterie);
       grid-template-columns: 9rem minmax(0, 1fr);
     }
 
-    .en-bref dl > div:first-child {
+    /* « Pour qui » (le plus long) sur toute la largeur : 2 + 2, 1, 2,
+       sans case vide */
+    .en-bref dl > div:nth-child(5) {
       grid-column: 1 / -1;
     }
   }
@@ -1596,6 +1600,14 @@ const billetterieOuverte = Boolean(liensExternes.billetterie);
   .jour--dimanche {
     --lueur: rgba(201, 161, 95, 0.32);
     --lisere: rgba(243, 226, 176, 0.55);
+  }
+
+  /* focus au clavier : le contour du lien était coupé par overflow: hidden ;
+     il se dessine sur la carte, à l'intérieur (la piste du carrousel ne le
+     coupe pas non plus) */
+  .jour:has(a:focus-visible) {
+    outline: 3px solid var(--rose);
+    outline-offset: -3px;
   }
 
   .jour:hover,
@@ -1927,8 +1939,10 @@ const billetterieOuverte = Boolean(liensExternes.billetterie);
       gap: clamp(3rem, 5vw, 5rem);
     }
 
+    /* 4:3 et non carré : la photo (1000 × 563) n'est presque plus agrandie,
+       donc nette (en carré, ×1,3 à 1440 px) */
     .lieu__photo {
-      aspect-ratio: 1;
+      aspect-ratio: 4 / 3;
     }
 
     .lieu__contenu {
@@ -2180,8 +2194,7 @@ const billetterieOuverte = Boolean(liensExternes.billetterie);
 
     .jour,
     .billetterie__panneau,
-    .rejoindre__liens a,
-    .en-bref {
+    .rejoindre__liens a {
       border: 2px solid CanvasText;
     }
 

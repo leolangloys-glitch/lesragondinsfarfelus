@@ -386,6 +386,35 @@ n°2 pas encore commencée). Tout ce qui suit est provisoire.
       raccourcir les textes de vente des pass (écrits pour l'équipe),
       photos dans l'en-tête des pages pratiques, harmoniser « en bref » de
       la Presse ;
+    - **cinquième relecture visuelle (13/12/2026, 4e relecteur, ordinateur
+      et tablette, 768 à 1920 px)** : menu de l'accueil centré au-dessus du
+      grand logo (en-tête en grille `1fr auto 1fr` dès 1100 px) ; focus
+      clavier visible sur les cartes des jours ; carrousels de 3 cartes
+      (`carrousel--trois`) sans carte coupée à 1024 ; sections moins hautes
+      (`clamp(3.5rem, 6.5vw, 5.5rem)`) ; **plus de boîtes pour ce qui ne se
+      clique pas** : étapes (Cashless, Bénévoles), « Deux plateaux » et
+      « Encore à révéler » (Programmation), lieux du Domaine (photo puis
+      texte, 2 puis 4 colonnes, jamais 3 + 3 + 2 ; la nouveauté 2027 garde
+      son cadre), « Dans votre sac », taux du mécénat (`carte--filet`,
+      global.css), fiche À propos, lieux et « Où dormir » du week-end
+      (offices de tourisme sur une ligne sous les cartes), magie 2026 ;
+      revue de presse en lignes pleine largeur (média, titre, date), type
+      en petites capitales (plus de pilule) ; « Le festival en bref » de
+      l'accueil sans cadre, « Pour qui » sur toute la largeur, mêmes
+      étiquettes dorées que la fiche de la Presse ; rubans des pass sur deux
+      lignes, trait doré au lieu du losange ; dates des jours de la
+      Programmation avec le trait des surtitres ; titres des FAQ équilibrés ;
+      lignes limitées à 62 caractères ; tableau des trajets aligné ; offres
+      des partenaires alignées (sous-grille) ; grilles de 3 en 1 ou 3
+      colonnes, de 4 en 2 ou 4 (jamais une carte seule) ; pass de l'accueil
+      dans l'ordre 3, 2, 1 jour ; boutons d'affichage du pied de page plus
+      légers. **Écartés** : retoucher la position des étoiles du pied de
+      page (travail de la graphiste), le bouton laiton du cabinet sur
+      l'accueil (style du cabinet, aimé de Léo), le parrain en arche et les
+      noms en billets (Édition 2026), le grand cadre de l'aftermovie ;
+      **en attente de l'équipe** : photos d'origine en haute définition
+      (panorama et tour du Domaine, en-têtes, magicien du dimanche, logos
+      des partenaires) ;
   Les règles visent `:where(.site-festival)` (classe du `<body>` hors
   `/cabinet`), ou `:global(.site-festival)` dans les composants partagés ;
   le cabinet garde son style. Le minifieur fond `animation-timeline` dans le

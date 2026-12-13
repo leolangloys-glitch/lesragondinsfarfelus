@@ -274,7 +274,20 @@ const schemaDomaine = {
     padding: 0;
     display: grid;
     gap: 1.5rem 2.5rem;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+    /* quatre usages : 1, 2 puis 4 colonnes (jamais 3 + 1) */
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  @media (min-width: 40rem) {
+    .usages {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .usages {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
   }
 
   .usages li {
@@ -301,7 +314,9 @@ const schemaDomaine = {
   .panorama img {
     display: block;
     width: 100%;
-    height: clamp(14rem, 42vw, 34rem);
+    /* moins haute sur ordinateur (photo de jour, en définition moyenne) */
+    height: clamp(14rem, 34vw, 28rem);
+    max-height: 50vh;
     object-fit: cover;
     mask-image: linear-gradient(180deg, transparent, #000 14%, #000 80%, transparent);
   }
@@ -357,8 +372,15 @@ const schemaDomaine = {
     margin: 0;
     padding: 0;
     display: grid;
-    gap: 1.25rem;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+    gap: 2.5rem 1.5rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* huit lieux : 2 colonnes sur tablette, 4 sur ordinateur (jamais 3 + 3 + 2) */
+  @media (min-width: 64rem) {
+    .lieux {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
   }
 
   .lieu {
@@ -380,6 +402,24 @@ const schemaDomaine = {
 
   .lieu__texte {
     padding: 1.1rem 1.25rem 1.35rem;
+  }
+
+  /* Les lieux comme dans un magazine : la photo, puis le nom et le texte,
+     sans boîte autour (rien ne s'y clique) ; seule la nouveauté 2027 garde
+     son cadre */
+  .lieu:not(.lieu--nouveau) {
+    overflow: visible;
+    border: 0;
+    border-radius: 0;
+    background: none;
+  }
+
+  .lieu:not(.lieu--nouveau) img {
+    border-radius: var(--rayon-carte);
+  }
+
+  .lieu:not(.lieu--nouveau) .lieu__texte {
+    padding: 1rem 0 0;
   }
 
   .lieu h3 {

@@ -174,13 +174,19 @@ const questions = [
   </section>
 
   <section class="section fond-vert" id="inscription" aria-labelledby="titre-inscription">
-    <div class="contenu">
-      <div class="titre-section">
-        <span class="surtitre">Inscriptions 2027 ouvertes</span>
-        <h2 id="titre-inscription">Le formulaire d'inscription</h2>
-        <p class="intro">
-          Quelques minutes suffisent. Pas besoin d'être parfait&nbsp;: on veut surtout vous connaître
-          un peu. Nous lisons chaque candidature et revenons vers vous par e-mail ou par téléphone.
+    <div class="contenu inscription-bloc">
+      <div class="inscription-bloc__texte">
+        <div class="titre-section">
+          <span class="surtitre">Inscriptions 2027 ouvertes</span>
+          <h2 id="titre-inscription">Le formulaire d'inscription</h2>
+          <p class="intro">
+            Quelques minutes suffisent. Pas besoin d'être parfait&nbsp;: on veut surtout vous connaître
+            un peu. Nous lisons chaque candidature et revenons vers vous par e-mail ou par téléphone.
+          </p>
+        </div>
+        <p class="note">
+          Vos réponses servent uniquement à constituer l'équipe bénévole du festival et ne sont jamais
+          transmises à des tiers. En savoir plus&nbsp;: <a href="/confidentialite/">politique de confidentialité</a>.
         </p>
       </div>
       <div class="carte inscription">
@@ -288,10 +294,6 @@ const questions = [
           ]}
         />
       </div>
-      <p class="note">
-        Vos réponses servent uniquement à constituer l'équipe bénévole du festival et ne sont jamais
-        transmises à des tiers. En savoir plus&nbsp;: <a href="/confidentialite/">politique de confidentialité</a>.
-      </p>
     </div>
   </section>
 
@@ -365,6 +367,44 @@ const questions = [
 
   .inscription {
     max-width: 52rem;
+  }
+
+  /* Sur grand écran : les explications à gauche (elles restent sous les
+     yeux), le long formulaire à droite, comme sur la page Partenaires
+     (avant : une carte de 830 px collée à gauche, le reste vide) */
+  .inscription-bloc {
+    display: grid;
+    gap: 0 clamp(2rem, 5vw, 4.5rem);
+    align-items: start;
+  }
+
+  .inscription-bloc__texte .titre-section {
+    margin-bottom: 0;
+  }
+
+  .inscription-bloc__texte .note {
+    margin: 1.25rem 0 2rem;
+  }
+
+  @media (min-width: 64rem) {
+    .inscription-bloc {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+    }
+
+    .inscription {
+      max-width: none;
+    }
+
+    .inscription-bloc__texte .note {
+      margin-bottom: 0;
+    }
+  }
+
+  @media (min-width: 64rem) and (min-height: 40rem) {
+    .inscription-bloc__texte {
+      position: sticky;
+      top: calc(var(--hauteur-entete) + 2.5rem);
+    }
   }
 
   .aftermovie-benevoles {

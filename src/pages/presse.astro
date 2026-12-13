@@ -201,28 +201,50 @@ const ressources = [
     margin-top: 1.5rem;
   }
 
+  /* La revue de presse : une ligne par article, pleine largeur, à filets
+     (média et type à gauche, titre et résumé, date à droite) ; toute la
+     ligne mène à l'article (avant : une carte seule au milieu d'une
+     section vide) */
   .revue {
     list-style: none;
     margin: 0;
     padding: 0;
-    display: grid;
-    gap: 1.25rem;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+    border-bottom: 1px solid var(--trait);
   }
 
   .revue__article {
     position: relative;
-    padding: 1.5rem;
-    border-radius: var(--rayon);
-    border: 1px solid var(--trait);
-    background: var(--surface);
-    transition: border-color 0.25s ease, background-color 0.25s ease;
+    padding: 1.5rem 0;
+    border-top: 1px solid var(--trait-fort);
+    transition: background-color 0.25s ease;
   }
 
-  /* Toute la carte mène à l'article (le lien du titre s'étend sur la carte) */
+  @media (min-width: 48rem) {
+    .revue__article {
+      display: grid;
+      grid-template-columns: minmax(0, 13rem) minmax(0, 1fr) auto;
+      column-gap: clamp(1.5rem, 4vw, 3rem);
+      align-items: baseline;
+    }
+
+    .revue__media {
+      grid-column: 1;
+      grid-row: 1 / span 2;
+    }
+
+    .revue__article > :is(h3, .texte-doux) {
+      grid-column: 2;
+    }
+
+    .revue__article > .revue__date {
+      grid-column: 3;
+      grid-row: 1;
+      margin: 0;
+    }
+  }
+
   .revue__article:has(h3 a):hover {
-    border-color: var(--trait-fort);
-    background: rgba(255, 246, 216, 0.06);
+    background: rgba(255, 246, 216, 0.03);
   }
 
   .revue__article:has(h3 a:focus-visible) {
@@ -232,10 +254,10 @@ const ressources = [
 
   .revue__media {
     display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.5rem;
-    margin: 0 0 0.9rem;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.3rem;
+    margin: 0 0 0.75rem;
     font-size: 0.75rem;
     font-weight: 500;
     letter-spacing: 0.24em;
@@ -244,10 +266,8 @@ const ressources = [
   }
 
   .revue__type {
-    padding: 0.15rem 0.6rem;
-    border-radius: 999px;
-    border: 1px solid var(--trait-fort);
-    font-size: 0.75rem;
+    font-size: 0.6875rem;
+    letter-spacing: 0.18em;
     color: var(--creme-doux);
   }
 
@@ -317,9 +337,13 @@ const ressources = [
     border-bottom: 1px solid var(--trait);
   }
 
+  /* Même étiquette que « Le festival en bref » de l'accueil */
   .fiche dt {
-    font-weight: 600;
-    color: var(--rose);
+    font-family: var(--font-titre);
+    font-size: 1.125rem;
+    font-weight: 400;
+    font-variation-settings: "SOFT" 0, "WONK" 0;
+    color: var(--or-clair);
   }
 
   .fiche dd {

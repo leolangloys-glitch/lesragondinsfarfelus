@@ -359,6 +359,18 @@ const groupe = (c: Champ) => c.type === "cases" || c.type === "choix";
     margin-top: 0.5rem;
   }
 
+  /* Sur deux colonnes, un nombre impair de choix laissait le dernier seul
+     dans sa rangée, à côté d'un trou : il prend toute la largeur */
+  @media (min-width: 40rem) {
+    .formulaire__options:has(> :nth-child(3)) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .formulaire__options > :last-child:nth-child(odd):not(:first-child) {
+      grid-column: 1 / -1;
+    }
+  }
+
   .formulaire .formulaire__option {
     display: flex;
     align-items: flex-start;
@@ -479,6 +491,7 @@ const groupe = (c: Champ) => c.type === "cases" || c.type === "choix";
 
   .formulaire__aide,
   .formulaire__legende {
+    max-width: 62ch;
     margin: 0;
     font-size: 0.875rem;
     color: var(--creme-doux);

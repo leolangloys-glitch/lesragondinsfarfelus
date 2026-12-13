@@ -207,6 +207,9 @@ const questions: Question[] = [
     margin: 0;
     display: grid;
     gap: 0.45rem;
+    /* dans une colonne plus courte (3 villes contre 5), les lignes restent
+       serrées en haut au lieu de s'étirer sur la hauteur des autres */
+    align-content: start;
   }
 
   .trajets div {

@@ -1120,8 +1120,9 @@ html:has(> body.site-festival) {
   position: relative;
   isolation: isolate;
   /* (resserré au tour 4 : sur la nuit continue, 270 à 400 px entre deux
-     contenus se lisaient comme des trous) */
-  padding-block: clamp(3.75rem, 8vw, 6.5rem);
+     contenus se lisaient comme des trous ; puis à la 4e relecture : encore
+     288 px sur ordinateur, les pages paraissaient minces) */
+  padding-block: clamp(3.5rem, 6.5vw, 5.5rem);
 }
 
 /* Le haut et le bas de chaque section se fondent dans la même nuit : plus
@@ -1193,6 +1194,13 @@ html:has(> body.site-festival) {
   :where(.site-festival) .contenu:has(> .titre-section + .faq) > :not(.titre-section) {
     grid-column: 2;
     max-width: none;
+  }
+
+  /* titre de la colonne étroite : lignes équilibrées, un peu moins grand
+     (« Le / programme / en questions » laissait « Le » seul en haut) */
+  :where(.site-festival) .contenu:has(> .titre-section + .faq) > .titre-section h2 {
+    font-size: clamp(2.25rem, 3.2vw, 3rem);
+    text-wrap: balance;
   }
 }
 
@@ -1374,6 +1382,32 @@ html:has(> body.site-festival) {
   box-shadow: none;
 }
 
+/* La même chose pour un encart seul (« Dans votre sac », les taux du
+   mécénat) */
+:where(.site-festival) .carte.carte--filet {
+  padding: 1.35rem 0 0;
+  border: 0;
+  border-top: 1px solid var(--trait-fort);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+:where(.site-festival) .carte.carte--filet::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 0;
+  width: 2.5rem;
+  height: 1px;
+  background: var(--or);
+}
+
+:where(.site-festival) .carte.carte--filet:hover {
+  border-color: var(--trait-fort);
+  box-shadow: none;
+}
+
 /* Côte à côte, les titres et les textes commencent à la même hauteur dans
    toutes les colonnes, même quand un titre tient sur deux lignes (chaque
    carte reprend les rangées de la grille : subgrid) */
@@ -1444,18 +1478,32 @@ html:has(> body.site-festival) {
   content: none;
 }
 
-/* Étapes numérotées : un grand numéro fin en doré */
+/* Étapes numérotées : un grand numéro fin en doré, en colonnes à filets
+   (rien ne s'y clique : plus de cadre, comme les autres informations) ;
+   quatre étapes : 1, 2 puis 4 colonnes, jamais 3 + 1 */
 :where(.site-festival) .etapes {
-  gap: 1rem;
+  gap: 2.5rem clamp(1.5rem, 3vw, 2.75rem);
+}
+
+@media (min-width: 40rem) {
+  :where(.site-festival) .etapes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 64rem) {
+  :where(.site-festival) .etapes:has(> li:nth-child(4):last-child) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 }
 
 :where(.site-festival) .etapes li {
-  border-radius: var(--rayon-carte);
-  border: 1px solid var(--trait);
-  background:
-    radial-gradient(120% 90% at 0% 0%, rgba(13, 90, 82, 0.2), transparent 60%),
-    linear-gradient(180deg, var(--surface-claire), var(--surface));
-  padding: 1.5rem 1.5rem 1.6rem;
+  border-radius: 0;
+  border: 0;
+  border-top: 1px solid var(--trait-fort);
+  /* le petit trait doré au début du filet */
+  background: linear-gradient(var(--or), var(--or)) 0 0 / 2.5rem 1px no-repeat border-box;
+  padding: 1.35rem 0 0;
 }
 
 :where(.site-festival) .etapes li::before {
@@ -1601,11 +1649,11 @@ html:has(> body.site-festival) {
    La position vient de scripts/lueur-souris.ts (--mx, --my). Ces cartes
    n'utilisent pas leur ::after par ailleurs. */
 @media (hover: hover) and (pointer: fine) {
-  :where(.site-festival) :is(.carte, .jour, .carte-photo, .rejoindre__liens a, .formule, .pass3, .etapes li, .plateau) {
+  :where(.site-festival) :is(.carte, .jour, .carte-photo, .rejoindre__liens a, .formule, .pass3, .plateau) {
     position: relative;
   }
 
-  :where(.site-festival) :is(.carte, .jour, .carte-photo, .rejoindre__liens a, .formule, .pass3, .etapes li, .plateau)::after {
+  :where(.site-festival) :is(.carte, .jour, .carte-photo, .rejoindre__liens a, .formule, .pass3, .plateau)::after {
     content: "";
     position: absolute;
     inset: 0;
@@ -1616,7 +1664,7 @@ html:has(> body.site-festival) {
     pointer-events: none;
   }
 
-  :where(.site-festival) :is(.carte, .jour, .carte-photo, .rejoindre__liens a, .formule, .pass3, .etapes li, .plateau):hover::after {
+  :where(.site-festival) :is(.carte, .jour, .carte-photo, .rejoindre__liens a, .formule, .pass3, .plateau):hover::after {
     opacity: 1;
   }
 }
@@ -1757,6 +1805,15 @@ html:has(> body.site-festival) {
   .carrousel--empile .carrousel__liste {
     display: grid;
     gap: 0.75rem;
+  }
+}
+
+/* Trois cartes (accueil) : sur ordinateur, elles tiennent toujours sur une
+   ligne (à 1024 px, la troisième était coupée et les flèches apparaissaient
+   pour 100 px) ; elles s'élargissent ensuite pour remplir la rangée */
+@media (min-width: 64rem) {
+  .carrousel--trois {
+    --carte-l: 17rem !important;
   }
 }
 
@@ -1946,7 +2003,7 @@ a.carte-photo:hover h3 {
   }
 
   .lucioles,
-  :where(.site-festival) :is(.carte, .jour, .carte-photo, .rejoindre__liens a, .formule, .pass3, .etapes li, .plateau)::after {
+  :where(.site-festival) :is(.carte, .jour, .carte-photo, .rejoindre__liens a, .formule, .pass3, .plateau)::after {
     display: none;
   }
 
@@ -2011,7 +2068,7 @@ a.carte-photo:hover h3 {
   /* les décors s'effacent derrière le texte */
   .ciel-nuit__lueur,
   .lucioles,
-  :where(.site-festival) :is(.carte, .jour, .carte-photo, .rejoindre__liens a, .formule, .pass3, .etapes li, .plateau)::after {
+  :where(.site-festival) :is(.carte, .jour, .carte-photo, .rejoindre__liens a, .formule, .pass3, .plateau)::after {
     display: none;
   }
 

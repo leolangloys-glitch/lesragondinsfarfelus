@@ -165,7 +165,7 @@ const questions: Question[] = [
         </p>
         <a class="bouton bouton--rose" href="/billetterie/">{liensExternes.billetterie ? "Réserver le camping" : "Voir les pass avec camping"}</a>
       </div>
-      <div class="carte">
+      <div class="carte carte--filet">
         <h3>Dans votre sac</h3>
         <ul class="liste">
           <li>Tente, duvet et tapis de sol</li>
@@ -335,7 +335,6 @@ const questions: Question[] = [
      (toute la ligne est cliquable) */
   .contacts {
     margin: 0;
-    max-width: 52rem;
     border-top: 1px solid var(--trait);
   }
 
@@ -379,13 +378,16 @@ const questions: Question[] = [
     transition: color 0.2s ease;
   }
 
-  /* l'adresse e-mail en écriture du texte : elle tient sur une ligne et se
-     lit comme une adresse */
-  .contacts a[href^="mailto:"] {
-    font-family: var(--font-texte);
-    font-size: clamp(1rem, 4vw, 1.15rem);
-    font-weight: 400;
-    letter-spacing: 0.01em;
+  /* sur téléphone, l'adresse e-mail en écriture du texte : elle tient sur
+     une ligne et se lit comme une adresse (sur ordinateur, même style que
+     les autres contacts) */
+  @media (max-width: 39.99rem) {
+    .contacts a[href^="mailto:"] {
+      font-family: var(--font-texte);
+      font-size: clamp(1rem, 4vw, 1.15rem);
+      font-weight: 400;
+      letter-spacing: 0.01em;
+    }
   }
 
   .contacts a::after {

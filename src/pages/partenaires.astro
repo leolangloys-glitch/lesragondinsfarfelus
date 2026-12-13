@@ -93,7 +93,7 @@ const offres = [
         </p>
       </div>
       <div class="fiscal">
-        <article class="carte fiscal__carte">
+        <article class="carte carte--filet fiscal__carte">
           <span class="surtitre">Entreprises</span>
           <p class="fiscal__taux">60&nbsp;%</p>
           <p>
@@ -103,7 +103,7 @@ const offres = [
           </p>
           <p class="fiscal__exemple">Un don de 1&nbsp;000&nbsp;€ ne vous coûte que 400&nbsp;€.</p>
         </article>
-        <article class="carte fiscal__carte">
+        <article class="carte carte--filet fiscal__carte">
           <span class="surtitre">Particuliers</span>
           <p class="fiscal__taux">66&nbsp;%</p>
           <p>
@@ -207,13 +207,52 @@ const offres = [
 </Base>
 
 <style>
+  /* Trois offres : l'une sous l'autre, puis côte à côte dès 60rem (jamais
+     2 + 1) ; côte à côte, surtitre, titre, texte, liste et bouton commencent
+     à la même hauteur dans les trois cartes (subgrid) */
   .offres {
     list-style: none;
     margin: 0;
     padding: 0;
     display: grid;
     gap: 1.25rem;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  @media (min-width: 60rem) {
+    .offres {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    /* (« .offres > » : plus fort que la règle de base plus bas) */
+    .offres > .offre {
+      display: grid;
+      grid-template-rows: subgrid;
+      grid-row: span 5;
+      row-gap: 0;
+      align-content: start;
+    }
+
+    .offres > .offre .bouton {
+      align-self: end;
+      justify-self: start;
+    }
+
+    /* une liste plus courte ne s'étire pas sur la hauteur des voisines */
+    .offres > .offre .liste {
+      align-content: start;
+    }
+  }
+
+  @media (min-width: 40rem) and (max-width: 59.99rem) {
+    .offre {
+      padding-inline: 2.25rem;
+    }
+
+    .offre .texte-doux,
+    .offre .liste {
+      max-width: 62ch;
+    }
   }
 
   .offre {
@@ -258,7 +297,7 @@ const offres = [
 
   .fiscal {
     display: grid;
-    gap: 1.25rem;
+    gap: 2.5rem clamp(1.5rem, 3vw, 2.75rem);
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
   }
 

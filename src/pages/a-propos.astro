@@ -226,18 +226,30 @@ const nbPartenaires = partenaires.liste.length;
     }
   }
 
+  /* une fiche à filets (plus de cadre) : un filet par information, le
+     premier commence par le trait doré */
   .a-propos__fiche {
+    position: relative;
     margin: 0;
-    padding: 1.5rem 1.75rem;
-    border: 1px solid var(--trait-fort);
-    border-radius: var(--rayon);
     display: grid;
-    gap: 0.9rem;
+    border-top: 1px solid var(--trait-fort);
+  }
+
+  .a-propos__fiche::before {
+    content: "";
+    position: absolute;
+    top: -1px;
+    left: 0;
+    width: 2.5rem;
+    height: 1px;
+    background: var(--or);
   }
 
   .a-propos__fiche div {
     display: grid;
     gap: 0.1rem;
+    padding: 0.9rem 0;
+    border-bottom: 1px solid var(--trait);
   }
 
   .a-propos__fiche dt {
@@ -258,7 +270,15 @@ const nbPartenaires = partenaires.liste.length;
     padding: 0;
     display: grid;
     gap: 1.5rem;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+    /* trois étapes : l'une sous l'autre, puis côte à côte dès 56rem (jamais
+       2 + 1 sur tablette) */
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  @media (min-width: 56rem) {
+    .a-propos__frise {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
   }
 
   .a-propos__frise li {

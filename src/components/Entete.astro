@@ -293,6 +293,40 @@ const estActif = (href: string) => cheminActuel === normaliser(href);
     }
   }
 
+  /* Ordinateur : le menu au centre exact de la page, le logo à gauche et la
+     Billetterie à droite (grille à trois colonnes ; le <nav> suit la grille
+     de la barre avec subgrid). Sur l'accueil, en haut de page, logo et
+     bouton s'effacent : le menu reste centré sous le grand logo (avant, il
+     était décalé à droite de 66 px à 1440 px). */
+  @media (min-width: 1100px) {
+    @supports (grid-template-columns: subgrid) {
+      .entete__barre {
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+      }
+
+      .entete__logo {
+        justify-self: start;
+      }
+
+      .entete__nav {
+        grid-column: 2 / 4;
+        display: grid;
+        grid-template-columns: subgrid;
+        align-items: center;
+      }
+
+      .entete__nav ul {
+        grid-column: 1;
+      }
+
+      .entete__billetterie {
+        grid-column: 2;
+        justify-self: end;
+      }
+    }
+  }
+
   /* Lien Instagram : seulement dans le menu du téléphone (place limitée sur ordinateur) */
   .entete__instagram {
     display: none;
