@@ -288,6 +288,56 @@ sup {
   white-space: nowrap;
 }
 
+/* Blocs repliés sur téléphone (scripts/replier.ts) : le texte du titre
+   passe dans ce bouton, qui prend toute la ligne (48 px de haut au moins),
+   avec un « + » doré qui devient « − » une fois ouvert. Le bouton garde la
+   police, la taille et la couleur du titre. */
+.repli__bouton {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  width: 100%;
+  min-height: 3rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.repli__signe {
+  flex: none;
+  width: 1rem;
+  font-family: var(--font-texte);
+  font-size: 1.35rem;
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1;
+  text-align: center;
+  color: var(--or-clair, #e6c88c);
+}
+
+.repli__signe::before {
+  content: "+";
+}
+
+.repli__bouton[aria-expanded="true"] .repli__signe::before {
+  content: "\2212";
+}
+
+/* Navigateurs sans « hidden=until-found » (le script le détecte et pose un
+   simple « hidden ») : le contenu replié disparaît vraiment, même si son
+   style lui donne un « display » */
+.repli__contenu[hidden]:not([hidden="until-found"]) {
+  display: none !important;
+}
+
 .sr-only {
   position: absolute;
   width: 1px;

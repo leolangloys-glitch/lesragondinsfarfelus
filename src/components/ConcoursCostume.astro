@@ -1,12 +1,7 @@
 ---
 // Concours du meilleur costume sur le thème de la magie (demande de l'équipe,
-// novembre 2026). Jour, déroulé et récompenses : à annoncer.
-// court = version courte pour l'accueil, qui renvoie vers la programmation.
-interface Props {
-  court?: boolean;
-}
-
-const { court = false } = Astro.props;
+// novembre 2026). Jour, déroulé et récompenses : à annoncer. L'accueil n'en
+// garde qu'une ligne (dans « Trois jours, trois ambiances », 13/12/2026).
 
 const astuces = [
   {
@@ -28,26 +23,6 @@ const astuces = [
 ];
 ---
 
-{
-  court ? (
-    <section class="section concours concours--court" aria-labelledby="titre-concours">
-      <div class="contenu concours__bandeau">
-        <div>
-          <span class="surtitre">Le grand concours</span>
-          <h2 id="titre-concours">
-            Venez <span class="accent">déguisés</span>
-          </h2>
-        </div>
-        <div class="concours__appel">
-          <p>
-            Concours du meilleur costume sur le thème de la magie, au sens large. LED, paillettes,
-            couleurs&nbsp;: les déguisements les plus créatifs seront choisis.
-          </p>
-          <a class="bouton bouton--contour" href="/programmation/#concours">Découvrir le concours</a>
-        </div>
-      </div>
-    </section>
-  ) : (
     <section class="section concours" id="concours" aria-labelledby="titre-concours">
       <div class="contenu">
         <div class="concours__grille">
@@ -91,8 +66,6 @@ const astuces = [
         </div>
       </div>
     </section>
-  )
-}
 
 <style>
   /* Style v3 : le rose néon et le violet en lueurs, comme sous les projecteurs */
@@ -101,31 +74,6 @@ const astuces = [
       radial-gradient(ellipse 55% 60% at 0% 50%, rgba(255, 160, 203, 0.15), transparent 70%),
       radial-gradient(ellipse 45% 45% at 96% 36%, rgba(61, 29, 99, 0.5), transparent 70%),
       var(--nuit);
-  }
-
-  /* Version courte (accueil) */
-  .concours__bandeau {
-    display: grid;
-    gap: 1.5rem 5rem;
-    align-items: end;
-  }
-
-  @media (min-width: 60rem) {
-    .concours__bandeau {
-      grid-template-columns: 1.2fr 1fr;
-    }
-  }
-
-  .concours--court h2 {
-    margin: 0;
-    font-size: clamp(2.4rem, 7vw, 4.5rem);
-    font-weight: 600;
-    letter-spacing: -0.035em;
-  }
-
-  .concours__appel p {
-    margin: 0 0 1.5rem;
-    color: var(--creme-doux);
   }
 
   /* Version complète (programmation) */

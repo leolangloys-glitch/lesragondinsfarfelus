@@ -76,7 +76,8 @@ mêmes informations.
 - **Concours du meilleur costume** (demande de l'équipe, novembre 2026) : thème
   de la magie au sens large, ingéniosité et créativité, LED, paillettes,
   couleurs ; « les déguisements les plus créatifs seront choisis ». Section
-  complète sur Programmation (`#concours`), carte courte sur l'accueil, FAQ
+  complète sur Programmation (`#concours`), une ligne sous les trois jours de
+  l'accueil (« Venez déguisés ! », depuis le 13/12/2026), FAQ
   Infos, `llms.txt` (`src/components/ConcoursCostume.astro`). **À confirmer** :
   jour, déroulé, jury, récompenses (le site dit « annoncés très bientôt »).
 - **Nouveauté 2027 (donnée par l'équipe, novembre 2026)** : le château fort
@@ -534,7 +535,7 @@ week-end dans le Loiret, Presse, À propos, Contact, Le Domaine de Briquemault
 
 | Page | Fichier |
 | --- | --- |
-| Accueil : entrée par le miroir, puis le haut sur fond noir (titre, infos), le festival en bref, trois arches musique / magie / nature **avec une photo chacune** (concert guitare 2026, magicien sur scène 2026, cascade du domaine : aucune n'est répétée ailleurs sur l'accueil), programme (chaque carte de jour mène à `/programmation/#vendredi`…), billetterie, invitation au cabinet de curiosités, retour 2026 (4 photos + lien), le lieu | `src/pages/index.astro` |
+| Accueil : entrée par le miroir, puis le haut sur fond noir (titre, infos), le festival en bref, trois arches musique / magie / nature **avec une photo chacune** (concert guitare 2026, magicien sur scène 2026, cascade du domaine : aucune n'est répétée ailleurs sur l'accueil), programme (chaque carte de jour mène à `/programmation/#vendredi`…), billetterie, invitation au cabinet de curiosités, retour 2026 (carte musique + magie + lien), le lieu. **Allégé le 13/12/2026** (voir « Accueil plus court sur téléphone ») | `src/pages/index.astro` |
 | Programmation (compte à rebours « Prochaine révélation », 3 jours, plateaux musique/magie : les artistes publiés, puis le bloc « Encore à révéler » de chaque jour) | `programmation.astro` |
 | Une page par artiste (photo, texte, écoute, clip, liens), créée toute seule pour chaque fiche publiée | `artistes/[slug].astro` |
 | Billetterie : « Pass 3 jours » et « Pass 2 jours » (vendredi + samedi ou samedi + dimanche), **avec ou sans camping** (camping gratuit), mis en avant côte à côte (13/12/2026, Léo : « tu as oublié le pass 2 jours »), puis pass vendredi / samedi / dimanche **sans camping** en arches (ambiance, accroche, chiffres du programme, « pour qui », bouton « Être prévenu » vers la newsletter tant que la billetterie n'est pas ouverte, « Réserver » ensuite), « Dans tous les pass », gratuités, module du prestataire, FAQ. Textes vendeurs (novembre 2026) : les 3 jours aussi désirables, surprises chaque jour, dimanche « Le grand final » ; pass 1, 2 et 3 jours confirmés, camping gratuit avec les pass 2 et 3 jours seulement, **tarifs à venir** | `billetterie.astro` |
@@ -1234,9 +1235,9 @@ depuis les gares : à l'étude »), jamais « à compléter ».
   mille décors » (la forteresse illuminée en grand, « Nouveauté 2027 »).
   Photos envoyées par l'équipe ensuite : cours illuminées rose et vert (carte
   « Les cours illuminées »), concert de jour, régie, allée illuminée
-  (photothèque 2026 ; ordre de `souvenirs.photos` = les 4 premières sur
-  l'accueil). Projections lumineuses sur le manoir : carte « Le Manoir » (photo
-  orange) et photothèque 2026 (photo bleue, 2e, donc aussi sur l'accueil).
+  (photothèque 2026 ; l'accueil ne montre plus ces photos depuis le
+  13/12/2026). Projections lumineuses sur le manoir : carte « Le Manoir » (photo
+  orange) et photothèque 2026 (photo bleue).
   Photo de nuit de l'Orangerie : à renvoyer (non reçue en fichier).
 - **Édition 2026** : aucun chiffre de fréquentation publié (« vous avez été
   nombreux »). Aftermovies « bientôt publiés ».
@@ -1295,7 +1296,7 @@ depuis les gares : à l'étude »), jamais « à compléter ».
   dorée, noms en « billets », photos, puis « en 2027 : 24 groupes, artistes et
   DJ… têtes d'affiche » pour ne pas laisser croire à une programmation
   identique) ; carte d'accueil commune musique + magie (`Artistes2026.astro`,
-  photo de concert absente des 4 photos de l'accueil) ; rappel sur la
+  seule carte de « Retour sur 2026 » depuis le 13/12/2026) ; rappel sur la
   Programmation, `llms.txt`, données `Festival` 2026 (`performer`). La
   photothèque de la page Édition 2026 n'y répète pas les photos des sections
   musique et magie. Pas de genre musical attribué aux artistes de 2026 (non
@@ -1555,8 +1556,8 @@ depuis les gares : à l'étude »), jamais « à compléter ».
     champs de l'administration (« Liens et contact »), balises `meta` ajoutées
     automatiquement (`verification` dans `site.ts`) ;
   - photos vérifiées sans doublon (comparaison visuelle de toutes les images ;
-    seules reprises voulues : logos partenaires sur 2 pages, 4 photos 2026
-    sur l'accueil).
+    seule reprise voulue : logos partenaires sur 2 pages ; les 4 photos 2026
+    de l'accueil ont été retirées le 13/12/2026).
 - **SEO/GEO encore plus loin (13/12/2026, Léo : « améliore tout »)** :
   - **le lieu sans ambiguïté** : Sainte-Geneviève-des-Bois existe aussi dans
     l'Essonne (91), au sud de Paris (`festival.lieu.homonyme`). FAQ Venir
@@ -1663,6 +1664,36 @@ depuis les gares : à l'étude »), jamais « à compléter ».
     étaient collés (« Farfelus ·Édité ») : `{" "}` après chaque morceau ;
   - non testable ici : Safari sur un vrai iPhone (la batterie n'a que
     Chromium) : **à confirmer par Léo sur son téléphone**.
+- **Accueil plus court sur téléphone (13/12/2026, Léo : « c'est ultra long
+  sur téléphone… il y a trop de choses »)** : 16,7 → 11,7 écrans d'iPhone 13
+  (11 100 → 7 700 px). Rien n'est perdu : chaque contenu retiré reste sur sa
+  page (menu, pied de page) :
+  - « Le festival en bref » se replie sur téléphone (une ligne « + » ; tout
+    reste dans le HTML pour Google), ouvert sur ordinateur ;
+  - les trois jours défilent de côté sur téléphone (plus empilés) ;
+  - concours du costume : une ligne « Venez déguisés ! » sous les trois jours
+    (la section complète reste sur Programmation ; prop `court` de
+    `ConcoursCostume.astro` supprimée) ;
+  - « Retour sur 2026 » sans les 4 photos (photothèque sur Édition 2026),
+    seulement la carte musique + magie ;
+  - section « Rejoindre l'aventure » (bénévoles, partenaires, presse)
+    retirée de l'accueil ;
+  - chiffres du lieu masqués sur téléphone ;
+  - **pied de page en accordéon sur téléphone** (Le festival, Nous
+    rejoindre, Nous trouver, Affichage) : 820 → 550 px. Ordinateur
+    inchangé. Outil commun `src/scripts/replier.ts` : un bloc
+    `data-replie-telephone` avec un titre `.repli__titre` et un
+    `.repli__contenu` ; sous 40rem, le texte du titre passe dans un bouton
+    (`aria-expanded`, `aria-controls`, « + »/« − » doré, styles
+    `.repli__bouton` dans global.css) et le contenu est replié en
+    `hidden="until-found"` (la recherche dans la page l'ouvre ; simple
+    `hidden` forcé là où le navigateur ne le connaît pas, Safari) ;
+    au-dessus de 40rem et sans JavaScript, titre et contenu normaux.
+    **Pas de `<details>`/`<summary>`** : un titre dans un `summary` perd son
+    rôle de titre pour certains lecteurs d'écran (VoiceOver sur iPhone) ;
+    ici le titre reste un titre qui contient un bouton (modèle accordéon
+    recommandé). Ne pas replier le groupe des réglages lui-même : son
+    script le rend visible (d'où la boîte `.repli__contenu` autour).
 - **Pages intérieures plus rapides sur téléphone (12/12/2026)** : les
   sections après la première (`main:has(> .ouverture-page) > .section`) sont
   en `content-visibility: auto` (global.css) : le haut s'affiche plus tôt et

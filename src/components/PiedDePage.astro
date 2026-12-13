@@ -61,11 +61,12 @@ const ICONE = `<svg class="icone-instagram" viewBox="0 0 24 24" width="20" heigh
       }
     </div>
 
+    {/* Téléphone : chaque groupe de liens se replie (scripts/replier.ts) */}
     {
       menuPied.map((colonne, i) => (
-        <nav class={`pied__colonne pied__colonne--${i + 1}`} aria-label={colonne.titre}>
-          <h2 class="pied__titre">{colonne.titre}</h2>
-          <ul>
+        <nav class={`pied__colonne pied__colonne--${i + 1} pied__repli`} aria-label={colonne.titre} data-replie-telephone>
+          <h2 class="pied__titre repli__titre">{colonne.titre}</h2>
+          <ul class="repli__contenu">
             {colonne.liens.map((lien) => (
               <li>
                 <a href={lien.href}>{lien.libelle}</a>
@@ -77,7 +78,15 @@ const ICONE = `<svg class="icone-instagram" viewBox="0 0 24 24" width="20" heigh
     }
   </div>
 
-  <ReglagesAffichage class="pied__reglages" />
+  <!-- data-reglages : caché sans JavaScript, comme les réglages eux-mêmes ;
+       le contenu replié est une boîte à part (le script des réglages rend
+       visible son propre groupe) -->
+  <div class="pied__repli pied__affichage" data-replie-telephone data-reglages>
+    <h2 class="pied__titre repli__titre">Affichage</h2>
+    <div class="repli__contenu">
+      <ReglagesAffichage class="pied__reglages" titreVisible={false} />
+    </div>
+  </div>
 
   <nav class="pied__legal" aria-label="Informations légales">
     <ul>
@@ -110,6 +119,10 @@ const ICONE = `<svg class="icone-instagram" viewBox="0 0 24 24" width="20" heigh
     }
   </p>
 </footer>
+
+<script>
+  import "../scripts/replier";
+</script>
 
 <style>
   /* Style v3 « Minuit au domaine » (pied de page commun, cabinet compris) :
@@ -275,18 +288,15 @@ const ICONE = `<svg class="icone-instagram" viewBox="0 0 24 24" width="20" heigh
     text-decoration: underline;
   }
 
-  /* (élément du composant ReglagesAffichage : sélecteur global) */
-  .pied :global(.pied__reglages) {
+  /* Groupes repliés sur téléphone seulement (scripts/replier.ts, bouton
+     .repli__bouton dans global.css) : ailleurs, un simple titre */
+  .pied__affichage {
     max-width: var(--largeur-max);
     margin: 3rem auto 0;
   }
 
-  /* Hors cabinet : le titre « Affichage » comme les autres titres du pied */
-  :global(.site-festival) .pied :global(.pied__reglages .reglages__titre) {
-    font-size: 0.6875rem;
-    font-weight: 500;
-    letter-spacing: 0.28em;
-    color: var(--creme-doux);
+  .pied__affichage .pied__titre {
+    margin-bottom: 0.75rem;
   }
 
   .pied__legal {
@@ -369,13 +379,45 @@ const ICONE = `<svg class="icone-instagram" viewBox="0 0 24 24" width="20" heigh
       padding-block: 0.4rem;
     }
 
+    /* les groupes de liens et l'affichage : une ligne chacun, qu'on
+       ouvre d'un toucher (Léo, 13/12/2026 : « réduire le pied de page
+       pour le téléphone ») */
     .pied__grille {
-      gap: 1.5rem 1rem;
-      grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas:
+        "marque"
+        "festival"
+        "rejoindre"
+        "trouver";
+      gap: 0;
     }
 
-    .pied__titre {
-      margin-bottom: 0.25rem;
+    .pied__marque {
+      margin-bottom: 1.5rem;
+    }
+
+    .pied__repli {
+      border-top: 1px solid rgba(255, 246, 216, 0.12);
+    }
+
+    .pied__affichage {
+      margin-top: 0;
+      border-bottom: 1px solid rgba(255, 246, 216, 0.12);
+    }
+
+    /* Replié (script actif) : le titre devient une ligne à toucher de
+       48 px avec son « + » (global.css) ; sans script, titre et liens
+       restent comme avant */
+    .pied__repli.repli--actif .pied__titre {
+      margin: 0;
+    }
+
+    .pied__repli:not(.repli--actif) {
+      padding-top: 1rem;
+    }
+
+    .pied__repli .repli__contenu:not([hidden]) {
+      padding-bottom: 0.75rem;
     }
 
     .pied__colonne ul {
@@ -384,10 +426,6 @@ const ICONE = `<svg class="icone-instagram" viewBox="0 0 24 24" width="20" heigh
 
     .pied__colonne a {
       line-height: 1.3;
-    }
-
-    .pied :global(.pied__reglages) {
-      margin-top: 1.75rem;
     }
 
     .pied :global(.pied__reglages.reglages) {
