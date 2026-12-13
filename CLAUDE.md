@@ -249,7 +249,18 @@ n°2 pas encore commencée). Tout ce qui suit est provisoire.
       compléter » (`.a-completer`) en petite note italique dorée ;
       newsletters : une enveloppe scellée « La première lettre arrive très
       bientôt » ; 404 : « Cette page s'est égarée dans le monde des
-      Ragondins ».
+      Ragondins » ;
+    - Domaine : l'histoire en deux colonnes sur ordinateur (texte et
+      chiffres à gauche, grande photo des tours à droite), panorama fondu
+      en haut et en bas ; menu du téléphone en Fraunces sur le ciel étoilé
+      de la graphiste, liens qui montent l'un après l'autre (rien avec
+      « réduire les animations », fond uni en « contraste renforcé ») ;
+      accueil : pass en liste alignée, « Billetterie 2027 » ;
+    - **mots composés jamais coupés** (`.insecable`, posé par
+      `typographie.mjs`) : 14 caractères au plus dans le texte, 12 dans les
+      `h1`/`h2` (« au-delà » oui, « Sainte-Geneviève-des-Bois » non : trop
+      long pour une ligne de téléphone). `outils/polices-cabinet.mjs` lit
+      aussi les contenus décoratifs écrits `"·" / ""`.
   Les règles visent `:where(.site-festival)` (classe du `<body>` hors
   `/cabinet`), ou `:global(.site-festival)` dans les composants partagés ;
   le cabinet garde son style. Le minifieur fond `animation-timeline` dans le
