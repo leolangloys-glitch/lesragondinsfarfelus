@@ -1,0 +1,83 @@
+---
+// Bouton « Mettre les animations en pause » des hauts de page animés (étoiles,
+// lumières, lucioles, ruban de mots) : tout ce qui bouge en continu doit
+// pouvoir être arrêté (WCAG 2.2.2). Il allume le même réglage que « Réduire
+// les animations » du pied de page (scripts/preferences.ts) : tout le site
+// s'arrête, et le choix est retenu. Caché sans JavaScript et quand le
+// réglage de l'appareil coupe déjà les animations. Placé en bas à droite du
+// bloc qui le contient (position: absolute).
+---
+
+<button class="pause-animations" type="button" data-pause-animations hidden aria-pressed="false" aria-label="Mettre les animations en pause" title="Mettre les animations en pause">
+  <span aria-hidden="true"></span>
+</button>
+
+<script>
+  import { actif, choisir, parAppareil, parSite, surChangement } from "../scripts/preferences";
+
+  const boutons = document.querySelectorAll<HTMLButtonElement>("[data-pause-animations]");
+  const maj = () =>
+    boutons.forEach((b) => {
+      b.hidden = parAppareil("mouvement");
+      b.setAttribute("aria-pressed", String(actif("mouvement")));
+      b.title = actif("mouvement") ? "Relancer les animations" : "Mettre les animations en pause";
+    });
+  boutons.forEach((b) => b.addEventListener("click", () => choisir("mouvement", !parSite("mouvement"))));
+  surChangement(maj);
+  maj();
+</script>
+
+<style>
+  .pause-animations {
+    position: absolute;
+    right: var(--marge);
+    bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    border-radius: 50%;
+    border: 1px solid var(--trait-fort);
+    background: rgba(4, 11, 10, 0.45);
+    color: var(--creme);
+    cursor: pointer;
+    transition: border-color 0.25s ease, background-color 0.25s ease;
+  }
+
+  .pause-animations[hidden] {
+    display: none;
+  }
+
+  .pause-animations:hover {
+    border-color: var(--creme);
+    background: rgba(255, 246, 216, 0.08);
+  }
+
+  /* Pause : deux barres ; animations arrêtées : un triangle « lecture » */
+  .pause-animations span {
+    width: 0.7rem;
+    height: 0.75rem;
+    border-inline: 0.22rem solid currentColor;
+  }
+
+  .pause-animations[aria-pressed="true"] span {
+    width: 0;
+    height: 0;
+    margin-left: 0.2rem;
+    border-block: 0.4rem solid transparent;
+    border-inline: 0.65rem solid currentColor;
+    border-inline-end: 0;
+  }
+
+  @media (forced-colors: active) {
+    .pause-animations {
+      border-color: ButtonText;
+    }
+
+    .pause-animations[aria-pressed="true"] span {
+      border-block-color: Canvas;
+    }
+  }
+</style>

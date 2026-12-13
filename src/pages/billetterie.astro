@@ -1,4 +1,5 @@
 ---
+import EnvoyerBande from "../components/EnvoyerBande.astro";
 import Base from "../layouts/Base.astro";
 import EnTetePage from "../components/EnTetePage.astro";
 import ModuleExterne from "../components/ModuleExterne.astro";
@@ -129,7 +130,7 @@ const questions = [
       <div class="titre-section formules__tete">
         <div>
           <span class="surtitre">Les formules</span>
-          <h2 id="titre-formules">Choisissez votre passage</h2>
+          <h2 id="titre-formules">Choisissez votre <span class="accent">passage</span></h2>
         </div>
         <p class="intro">
           Chaque jour a son ambiance, ses artistes et ses surprises. Impossible de choisir&nbsp;?
@@ -194,6 +195,8 @@ const questions = [
         <strong>Deux jours vous tentent&nbsp;?</strong> Un pass 2 jours sera aussi proposé. Et le
         camping est possible avec tous les pass, que vous veniez 1, 2 ou 3 jours.
       </p>
+
+      <EnvoyerBande ou="billetterie" />
 
       <div class="inclus">
         <h3 class="inclus__titre">Dans tous les pass</h3>
@@ -278,12 +281,28 @@ const questions = [
     grid-template-areas: "texte" "points" "achat";
     margin: 0 0 1rem;
     padding: clamp(1.75rem, 5vw, 3.5rem);
-    border-radius: 1.25rem;
-    border: 1px solid rgba(255, 160, 203, 0.35);
+    border-radius: 1.5rem;
+    border: 1px solid transparent;
     background:
-      radial-gradient(ellipse 60% 90% at 0% 0%, rgba(255, 160, 203, 0.14), transparent 70%),
-      radial-gradient(ellipse 50% 80% at 100% 100%, rgba(8, 61, 61, 0.85), transparent 70%),
-      var(--surface);
+      radial-gradient(ellipse 60% 90% at 0% 0%, rgba(255, 160, 203, 0.17), transparent 70%) padding-box,
+      radial-gradient(ellipse 50% 80% at 100% 100%, rgba(8, 61, 61, 0.9), transparent 70%) padding-box,
+      linear-gradient(var(--surface), var(--surface)) padding-box,
+      linear-gradient(120deg, rgba(255, 160, 203, 0.75), rgba(243, 226, 176, 0.3) 40%, rgba(44, 122, 111, 0.65)) border-box;
+    box-shadow: 0 0 4.5rem -1.5rem rgba(255, 160, 203, 0.35);
+    overflow: hidden;
+    isolation: isolate;
+  }
+
+  /* les étoiles de la graphiste dans le coin rose (sous le texte) */
+  .pass3::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0 45% 45% 0;
+    background: url("/brouillon/ciel-etoiles.webp") 20% 30% / 1916px auto;
+    opacity: 0.5;
+    mask-image: radial-gradient(ellipse at 0% 0%, #000, transparent 70%);
+    pointer-events: none;
   }
 
   .pass3__texte {
@@ -306,19 +325,39 @@ const questions = [
     }
   }
 
-  /* Petite étiquette en pilule (« Le plus magique », « La soirée d'ouverture ») */
+  /* Petite étiquette (« Le plus magique », « La soirée d'ouverture ») :
+     lettres dorées précédées d'un losange, plus une pilule. */
   .pass3__ruban,
   .formule__ruban {
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
     margin: 0 0 1.25rem;
-    padding: 0.35rem 0.8rem;
-    border-radius: 999px;
-    background: var(--rose);
-    color: var(--noir);
     font-size: 0.6875rem;
     font-weight: 600;
-    letter-spacing: 0.2em;
+    letter-spacing: 0.24em;
     text-transform: uppercase;
+    color: var(--or-clair);
+  }
+
+  .pass3__ruban::before,
+  .formule__ruban::before {
+    content: "";
+    flex: none;
+    width: 0.45rem;
+    height: 0.45rem;
+    transform: rotate(45deg);
+    background: var(--or-degrade, var(--or));
+    box-shadow: 0 0 0.75rem rgba(230, 200, 140, 0.45);
+  }
+
+  .pass3__ruban {
+    color: var(--rose);
+  }
+
+  .pass3__ruban::before {
+    background: var(--rose);
+    box-shadow: 0 0 0.9rem var(--neon, rgba(255, 160, 203, 0.55));
   }
 
   .pass3__date {
@@ -386,24 +425,32 @@ const questions = [
     position: relative;
     display: flex;
     flex-direction: column;
-    border-radius: var(--rayon-carte);
+    border-radius: var(--rayon);
     border: 1px solid var(--trait);
     background:
       radial-gradient(ellipse 100% 45% at 100% 0%, var(--lueur), transparent 70%),
       linear-gradient(180deg, var(--surface-claire), var(--surface));
-    transition: border-color 0.3s ease;
+    transition: border-color 0.35s ease, box-shadow 0.35s ease, transform 0.35s ease;
   }
 
   .formule:hover {
-    border-color: var(--trait-fort);
+    border-color: var(--lisere, var(--trait-fort));
+    box-shadow: 0 1.75rem 3rem -1.75rem rgba(0, 0, 0, 0.9), 0 0 2.75rem -1rem var(--lueur);
+    transform: translateY(-4px);
+  }
+
+  .formule--vendredi {
+    --lisere: rgba(110, 200, 185, 0.5);
   }
 
   .formule--samedi {
-    --lueur: rgba(255, 160, 203, 0.24);
+    --lueur: rgba(255, 160, 203, 0.3);
+    --lisere: rgba(255, 160, 203, 0.6);
   }
 
   .formule--dimanche {
-    --lueur: rgba(201, 161, 95, 0.28);
+    --lueur: rgba(201, 161, 95, 0.32);
+    --lisere: rgba(243, 226, 176, 0.55);
   }
 
   .formule__haut {
@@ -415,9 +462,6 @@ const questions = [
 
   .formule .formule__ruban {
     align-self: flex-start;
-    background: transparent;
-    border: 1px solid var(--trait-fort);
-    color: var(--creme);
   }
 
   .formule__jour {
@@ -584,9 +628,30 @@ const questions = [
     .formule {
       transition: none;
     }
+
+    .formule:hover {
+      transform: none;
+    }
+  }
+
+  @media (prefers-contrast: more) {
+    .pass3::before {
+      display: none;
+    }
+
+    .pass3 {
+      border-color: var(--or-clair);
+      background:
+        radial-gradient(ellipse 50% 80% at 100% 100%, rgba(8, 61, 61, 0.9), transparent 70%),
+        var(--surface);
+    }
   }
 
   @media (forced-colors: active) {
+    .pass3::before {
+      display: none;
+    }
+
     .pass3,
     .formule,
     .inclus li {
@@ -595,6 +660,13 @@ const questions = [
   }
 
   @media (forced-colors: active) {
+    .pass3__ruban::before,
+    .formule__ruban::before {
+      forced-color-adjust: none;
+      background: CanvasText;
+      box-shadow: none;
+    }
+
     .inclus__num {
       forced-color-adjust: none;
       background: none;

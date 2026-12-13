@@ -8,13 +8,18 @@
 import base64, re, sys, pathlib, shutil
 dist = pathlib.Path(sys.argv[1]); sortie = pathlib.Path(sys.argv[2])
 if sortie.exists(): shutil.rmtree(sortie)
-for dossier in ("brouillon", "medias", "monde", "photos", "sons", "grimoire", "cabinet/rideaux", "cabinet/gravures", "cabinet/cartes", "cabinet/polices", "polices/premier-ecran"):
+for dossier in ("brouillon", "medias", "monde", "photos", "sons", "grimoire", "cabinet/rideaux", "cabinet/gravures", "cabinet/cartes", "cabinet/polices", "polices/premier-ecran", "textures"):
     if (dist / dossier).exists():
         shutil.copytree(dist / dossier, sortie / dossier)
 # Polices : les CSS sont écrites dans les pages (url(/_astro/…woff2)) -> copiées à côté
 (sortie / "polices").mkdir(parents=True, exist_ok=True)
 for police in (dist / "_astro").glob("*.woff2"):
     shutil.copy(police, sortie / "polices" / police.name)
+for police in (dist / "polices").glob("*.woff2") if (dist / "polices").exists() else []:
+    shutil.copy(police, sortie / "polices" / police.name)  # italique allégée (public/polices)
+# Fichier d'agenda (« Ajouter à mon agenda »)
+for ics in dist.glob("*.ics"):
+    shutil.copy(ics, sortie / ics.name)
 # Le service d'aperçu limite le nombre de fichiers (511 par version) : les photos y
 # restent en WebP seulement (même image), les variantes AVIF ne sont pas publiées
 for avif in (sortie / "medias").rglob("*.avif") if (sortie / "medias").exists() else []:
@@ -104,7 +109,8 @@ def reecrire(html, principale):
     html = re.sub(r'<source type="image/avif" srcset="/medias/[^"]*"[^>]*>', "", html)  # voir plus haut (AVIF)
     html = html.replace("/brouillon/", "brouillon/").replace("/photos/", "photos/").replace('"/medias/', '"medias/').replace('href="/favicon.svg"', 'href="data:,"')
     # Fichiers du site en chemins relatifs, partout (attributs, srcset, url(), scripts)
-    html = re.sub(r"(?<=[\s\"'`(,])/(medias|sons|grimoire|cabinet/rideaux|cabinet/gravures|cabinet/cartes|cabinet/polices|polices/premier-ecran)/", r"\1/", html)
+    html = re.sub(r"(?<=[\s\"'`(,])/(medias|sons|grimoire|cabinet/rideaux|cabinet/gravures|cabinet/cartes|cabinet/polices|polices/premier-ecran|polices|textures)/", r"\1/", html)
+    html = re.sub(r'href="/([a-z0-9-]+\.ics)"', r'href="\1"', html)  # fichier d'agenda
     # Le service d'aperçu ne sert pas les .glb : on les publie en .glb.wasm (données binaires brutes)
     html = html.replace(".glb`", ".glb.wasm`")
     html = html.replace('"/monde"', '"monde"').replace('`/monde`', '`monde`').replace("/monde/", "monde/")

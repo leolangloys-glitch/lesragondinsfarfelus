@@ -27,7 +27,7 @@ const photos = souvenirs.photosMusique ?? [];
   <div class="contenu">
     <div class="titre-section">
       <span class="surtitre">La musique en 2026</span>
-      <h2 id="titre-musique-2026">Deux jours de concerts, de jour comme de nuit</h2>
+      <h2 id="titre-musique-2026">Deux jours de concerts, de jour comme de <span class="accent">nuit</span></h2>
       <p class="intro">
         Pour la première édition, les concerts se sont enchaînés au cœur du domaine, des premières
         notes de l'après-midi jusqu'aux lumières de la nuit.
@@ -169,6 +169,7 @@ const photos = souvenirs.photosMusique ?? [];
 
   .musique-2026__affiche h3 {
     margin: 0 0 1.25rem;
+    font-family: var(--font-texte);
     font-size: 0.6875rem;
     font-weight: 500;
     letter-spacing: 0.28em;

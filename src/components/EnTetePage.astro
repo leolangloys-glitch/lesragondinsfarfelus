@@ -5,6 +5,7 @@
 // qui dérivent (global.css, « ciel-nuit ») et, si on la donne, une photo bord
 // à bord, assombrie pour que le texte reste lisible.
 import { srcsetPhoto, vignette } from "../lib/medias";
+import PauseAnimations from "./PauseAnimations.astro";
 
 interface Props {
   surtitre: string;
@@ -48,6 +49,7 @@ const { surtitre, titre, intro, photo, cadrage = "50% 50%" } = Astro.props;
     {intro && <p class="intro">{intro}</p>}
     <slot />
   </div>
+  <PauseAnimations />
 </header>
 
 <script>
@@ -153,6 +155,13 @@ const { surtitre, titre, intro, photo, cadrage = "50% 50%" } = Astro.props;
   .intro {
     margin: 0;
     color: var(--creme-doux);
+  }
+
+  /* Le bouton pause, en haut à droite, sous l'en-tête du site (en bas, il
+     gênerait les boutons de certaines pages sur téléphone) */
+  .ouverture-page :global(.pause-animations) {
+    top: calc(var(--hauteur-entete) + env(safe-area-inset-top, 0px) + 0.75rem);
+    bottom: auto;
   }
 </style>
 

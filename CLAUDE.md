@@ -112,56 +112,83 @@ n°2 pas encore commencée). Tout ce qui suit est provisoire.
   Maquette « nuit de festival haut de gamme » faite (accueil après le
   miroir, Programmation, Billetterie, en-tête, pied de page) sur la branche
   **`claude/proposition-style`** (aperçu séparé, page privée « Proposition de
-  style »), puis la **v2** ci-dessous sur toutes les pages, **à valider par
-  Léo** avant de la fusionner ici. Le cabinet garde son style (Léo l'aime).
-- **Style v2 « niveau Tomorrowland » (13/12/2026, à valider par Léo)** :
-  Léo, après la 1re maquette : « que ça ressemble encore moins à quelque
-  chose d'enfantin, prends exemple sur le site de Tomorrowland ». On reprend
-  seulement le **niveau** et les grands principes d'un site de grand
-  festival (jamais son design, ses textes, ses images ni son code). Appliqué
-  à **toutes les pages hors cabinet** sur la branche
-  `claude/proposition-style` :
-  - une seule famille, **Outfit**, en minuscules normales, graisse 400-500
-    pour les titres, 200-300 pour les grands chiffres (dates, compteurs,
-    taux) ; `.site-festival { --font-titre: var(--font-texte) }` : Fraunces
-    ne se télécharge plus hors cabinet (les morceaux
-    `public/polices/premier-ecran/` des pages intérieures ne servent plus :
-    à retirer de `polices-cabinet.mjs` si la v2 est validée) ;
-  - petites étiquettes en capitales espacées (0,6875rem, 0,28em,
-    `--creme-doux`, rose pour les infos « vivantes ») au lieu des pastilles
-    et étiquettes mignonnes ; numéros « 01, 02… » au lieu des icônes ;
-  - fond presque noir `--noir: #050807`, éclairé de lueurs vertes et roses
-    (dégradés radiaux), surfaces `--surface`, traits fins `--trait` /
-    `--trait-fort`, cartes aux coins arrondis `--rayon-carte` ;
-  - boutons en pilule, capitales espacées, petit chevron (`a.bouton::after`),
-    rose pour billetterie et actions principales, crème plein
-    (`bouton--vert`) ou contour ;
-  - **carrousels** (`src/components/Carrousel.astro`) pour les univers et les
-    trois jours de l'accueil : défilement au doigt avec aimantation, flèches
-    et barre de progression qui n'apparaissent que si ça déborde, clavier,
-    « réduire les animations » respecté ; cartes photo `.carte-photo` ;
-  - **plus aucune** arche, étoile ✦, icône dans un rond, bandeau défilant,
-    bordure dorée épaisse, capitales Archivo ni accent en Fraunces
-    italique (1re maquette abandonnée : `archivo-etroit.woff2`,
-    `fraunces-italique.woff2` et `outils/polices-site.py` supprimés) ;
-  - Édition 2026 : noms des artistes 2026 en grande ligne « affiche de
-    festival » (séparés par un point rose), parrain et coup de cœur en
-    grandes cartes ; photothèques aux coins arrondis.
+  style »), puis la **v2** et la **v3** ci-dessous sur toutes les pages,
+  **à valider par Léo** avant de la fusionner ici. Le cabinet garde son style (Léo l'aime).
+- **Style v2 « niveau Tomorrowland » (13/12/2026)** : une seule famille
+  (Outfit), lueurs sur fond noir, pilules, carrousels. Léo l'a vu et a
+  répondu : « rends-le plus beau, ça manque de vie, la typo je préfère celle
+  d'avant, copie pas le site de Tomorrowland, fais ton propre style en
+  prenant en compte toute la DA de notre festival », puis « fais un style qui
+  plaît aux gens de 25-30 ans ». D'où la v3. Gardé de la v2 : carrousels
+  (`Carrousel.astro`, photos demandées dès que le carrousel approche),
+  cartes photo `.carte-photo`, petites étiquettes en capitales espacées,
+  boutons en pilule à chevron, pas d'arches, d'étoiles ✦ ni d'icônes dans
+  des ronds, barres masquées « Encore à révéler » (`.barre`).
+- **Style v3 « Minuit au domaine » (13/12/2026, à valider par Léo)** : notre
+  propre style, tiré de la DA (aucun site copié), sur **toutes les pages hors
+  cabinet** (branche `claude/proposition-style`). Bloc à la fin de
+  `src/styles/global.css` :
+  - **Fraunces revient pour les titres** (h1, h2 en graisse 330, h3 en 400,
+    `"SOFT" 0, "WONK" 0` : nette, allure magazine de soirée), un mot en
+    **italique rose** (`<span class="accent">`, police « Fraunces
+    Italique » déclarée dans `Base.astro`, jamais dans le premier écran des
+    pages intérieures ; fichier allégé `public/polices/fraunces-italique-300.woff2`,
+    graisse 300 seule et lettres du français, 39 Ko au lieu de 79, refait
+    par `python3 -I outils/police-italique.py`) ; textes, boutons et
+    étiquettes en Outfit ; un petit filet doré devant chaque étiquette
+    (`.surtitre::before`) ; plus de pilule rose pour les étiquettes des pass
+    (« Le plus magique », « La soirée d'ouverture ») : un losange doré ;
+  - **grands chiffres en Fraunces dorée** (dégradé `--or-degrade` en
+    `background-clip: text` : dates, compteurs, taux, numéros des étapes),
+    avec une règle `forced-colors` pour chacun (sinon invisibles en contraste
+    élevé de Windows) ;
+  - **la nuit verte de l'affiche** : fond `--nuit: #040b0a`, lueurs vertes,
+    **violet mystique** (`rgba(61, 29, 99, …)`) et **rose néon** en dégradés
+    radiaux ; grain : celui de `body::before` (un seul) + `--grain`
+    (`public/textures/grain.svg`, bruit dessiné en code, 329 octets) sur les
+    fonds verts et le ruban ;
+  - **de la vie** : les **étoiles de la graphiste** (`ciel-etoiles.webp`,
+    telles quelles) scintillent dans le haut de l'accueil, des pages
+    intérieures (`EnTetePage.astro`), des cartes des jours et du panneau
+    billetterie, et dans le pied de page (fixes) ; des **lumières qui
+    dérivent** (`.ciel-nuit__lueur`) ; des **lucioles** dans le haut de
+    l'accueil (`.lucioles`, inspiration envoyée par l'équipe) ; un **ruban
+    de mots** qui défile sous le haut de l'accueil (`.defile`, décor
+    `aria-hidden`) ; le ciel s'éloigne plus lentement au défilement ; les
+    cartes s'élèvent et s'éclairent au survol, avec une **lumière qui suit
+    la souris** (`scripts/lueur-souris.ts`, ordinateur seulement) ; les
+    en-têtes de section et les cartes des grilles **glissent en place** au
+    défilement (`animation-timeline: view()`, **sans transparence** : le
+    texte garde son contraste) ; jamais dans un carrousel ;
+  - accueil : dates « 28 — 30 » dorées et « mai 2027 » en italique,
+    « Ouverture du portail dans N jours » (date de Paris, une seule ligne,
+    le texte change sans rien déplacer), filets dorés autour de « Festival
+    de musique et de magie » ; sous le miroir, le haut s'écrit avec la
+    police de secours et son décor est à l'arrêt (Fraunces et l'italique
+    sont chargées au premier geste, `auBonMoment`) ; le ruban n'est pas
+    dessiné sous le miroir ;
+  - **bouton « pause »** rond (`PauseAnimations.astro`) dans le haut de
+    l'accueil et de chaque page intérieure : il arrête tout ce qui bouge
+    (critère WCAG 2.2.2 « Pause, arrêt, masquage ») ; c'est le même réglage
+    que « Réduire les animations » du pied de page (`choisir("mouvement")`),
+    caché quand l'appareil le demande déjà ;
+  - **fondu enchaîné entre les pages** (`@view-transition`, 0,4 s) avec
+    l'en-tête qui reste immobile (`view-transition-name: entete`) ; sauté
+    avec « réduire les animations » (événement `pagereveal`, Base.astro) ;
+  - finitions : paragraphes sans mot orphelin (`text-wrap: pretty`), texte
+    sélectionné en rose, curseur des champs rose, barre de défilement
+    sombre ;
+  - **tout mouvement s'arrête avec « réduire les animations »** (ruban
+    immobile sur plusieurs lignes, pas de lucioles ni de lumière à la
+    souris) ; en « contraste renforcé », lumières, lucioles et étoiles des
+    cartes s'effacent.
   Les règles visent `:where(.site-festival)` (classe du `<body>` hors
-  `/cabinet`), ou `:global(.site-festival)` dans les composants partagés
-  (`Faq.astro`) : le cabinet garde son style. Le logo, le miroir, le damier,
-  l'escalier et les étoiles de la graphiste ne bougent pas. « Encore à
-  révéler » (Programmation) = barres masquées (`.barre`, pointillés pour les
-  fourchettes). Le minifieur fond `animation-timeline` dans le raccourci
-  `animation` : toujours l'écrire dans une règle à part. Les photos d'un
-  carrousel sont toutes demandées dès qu'il approche de l'écran (sinon la
-  carte de droite arrive vide au premier glissement).
-  Contrôles du 13/12/2026 : batterie (pages, clics, formulaires, miroir,
-  référencement) sans échec après 2 corrections ; Lighthouse **100 / 100 /
-  100 / 100 sur toutes les pages hors cabinet, téléphone et ordinateur**
-  (Fraunces en moins : les pages intérieures gagnent en vitesse) ; accueil
-  téléphone 98 (le cadre doré du miroir, image de la graphiste, est
-  l'élément le plus long à s'afficher), cabinet 97-99 comme avant.
+  `/cabinet`), ou `:global(.site-festival)` dans les composants partagés ;
+  le cabinet garde son style. Le minifieur fond `animation-timeline` dans le
+  raccourci `animation` : toujours l'écrire dans une règle à part. Les
+  morceaux de Fraunces du premier écran (`public/polices/premier-ecran/`)
+  servent de nouveau : après un changement de titre, refaire
+  `node outils/polices-cabinet.mjs`.
 
 ## Décisions prises
 
@@ -689,6 +716,20 @@ depuis les gares : à l'étude »), jamais « à compléter ».
   désinscription `{{ unsubscribe }}`). La lettre reste aussi en ligne sur
   `/lettres/NOM/` (archives). Les versions e-mail sont `noindex` et hors du
   plan du site.
+
+## Agenda et partage (13/12/2026, session de 8 h)
+
+- **« Ajouter à mon agenda »** (`AjouterAgenda.astro`) : accueil (« Le
+  festival en bref », ligne « Quand ») et Infos (« Dates et horaires ») ;
+  un fichier iCalendar `/les-ragondins-farfelus-2027.ics` (trois jours en
+  « journée entière », lieu, coordonnées, lien du site ; fabriqué depuis
+  `festival` de `site.ts` par `src/lib/agenda.ts`, rien à recopier si une
+  date change) et un lien Google Agenda déjà rempli. Rien n'est envoyé avant
+  le clic.
+- **« Envoyer à ma bande »** (`EnvoyerBande.astro`) : Billetterie (sous les
+  pass) et Programmation (« Préparer sa venue ») ; feuille de partage du
+  téléphone (WhatsApp, Messages…), sinon le lien est copié avec une phrase
+  (« On y va ? … »). Caché sans JavaScript et hors des versions Markdown.
 
 ## Mesure d'audience
 

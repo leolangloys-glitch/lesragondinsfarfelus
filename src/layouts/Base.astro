@@ -7,9 +7,9 @@ import "../styles/global.css";
 // texte quand elles arrivent)
 import policeTexte from "@fontsource-variable/outfit/files/outfit-latin-wght-normal.woff2?url";
 import policeTitres from "@fontsource-variable/fraunces/files/fraunces-latin-full-normal.woff2?url";
-import policeItalique from "@fontsource-variable/fraunces/files/fraunces-latin-opsz-italic.woff2?url";
 import Entete from "../components/Entete.astro";
 import PiedDePage from "../components/PiedDePage.astro";
+import LueurSouris from "../components/LueurSouris.astro";
 import PolicePremierEcran from "../components/cabinet/PolicePremierEcran.astro";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
@@ -142,6 +142,12 @@ const altImage =
         if (localStorage.getItem("ragondins-mouvement") === "reduit") document.documentElement.dataset.mouvement = "reduit";
         if (localStorage.getItem("ragondins-contraste") === "renforce") document.documentElement.dataset.contraste = "renforce";
       } catch (e) {}
+      // Fondu enchaîné entre les pages (@view-transition, global.css) : sauté
+      // avec le bouton « Réduire les animations » (le réglage de l'appareil,
+      // lui, est suivi par la feuille de style)
+      addEventListener("pagereveal", function (e) {
+        if (e.viewTransition && document.documentElement.dataset.mouvement === "reduit") e.viewTransition.skipTransition();
+      });
       // Pages intérieures : les sections du bas ne sont dessinées qu'à leur
       // approche (content-visibility, global.css), avec une hauteur estimée.
       // Pour arriver au bon endroit, toute la page est dessinée tout de suite
@@ -179,10 +185,13 @@ const altImage =
       /* L'italique de Fraunces, pour un mot mis en valeur dans les grands
          titres (classe .accent) : déclarée hors du cabinet seulement, sous un
          nom à part, et téléchargée par le navigateur seulement quand un mot en
-         italique s'affiche (jamais dans le premier écran) */
+         italique s'affiche (sur l'accueil : la date du haut, chargée pendant le
+         miroir, voir index.astro). Fichier allégé
+         (graisse 300 seule, lettres du français : 39 Ko au lieu de 79),
+         fabriqué par outils/police-italique.py, qui donne aussi la plage. */
       !cabinet && (
         <style
-          set:html={`@font-face{font-family:"Fraunces Italique";font-style:italic;font-weight:100 900;font-display:swap;src:url(${policeItalique}) format("woff2-variations");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}`}
+          set:html={`@font-face{font-family:"Fraunces Italique";font-style:italic;font-weight:100 900;font-display:swap;src:url(/polices/fraunces-italique-300.woff2) format("woff2");unicode-range:U+0020-007E,U+00A0-00FF,U+0152-0153,U+0178,U+2010-2014,U+2018-201D,U+2026,U+202F,U+20AC}`}
         />
       )
     }
@@ -253,5 +262,6 @@ const altImage =
       <slot />
     </main>
     {!epure && <PiedDePage miseAJour={indexer ? modifiee : undefined} />}
+    {!cabinet && !epure && <LueurSouris />}
   </body>
 </html>

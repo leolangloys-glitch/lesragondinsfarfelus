@@ -1,4 +1,5 @@
 ---
+import AjouterAgenda from "../components/AjouterAgenda.astro";
 import Base from "../layouts/Base.astro";
 import EnTetePage from "../components/EnTetePage.astro";
 import Faq, { type Question } from "../components/Faq.astro";
@@ -72,6 +73,7 @@ const questions: Question[] = [
       <div class="titre-section">
         <span class="surtitre">Dates et horaires</span>
         <h2 id="titre-dates">Les 28, 29 et 30 mai 2027</h2>
+        <AjouterAgenda ou="infos" />
       </div>
       <div class="grille">
         <article class="carte">
@@ -103,7 +105,7 @@ const questions: Question[] = [
     <div class="contenu">
       <div class="titre-section">
         <span class="surtitre">Comment venir</span>
-        <h2 id="titre-venir">Le chemin jusqu'au portail</h2>
+        <h2 id="titre-venir">Le chemin jusqu'au <span class="accent">portail</span></h2>
         <p class="intro">
           <strong>{festival.lieu.nom}</strong><br />
           {festival.lieu.codePostal} {festival.lieu.commune} ({festival.lieu.departement})
@@ -145,7 +147,7 @@ const questions: Question[] = [
     <div class="contenu deux-colonnes">
       <div>
         <span class="surtitre">Camping</span>
-        <h2 id="titre-camping">Dormir au cœur du monde</h2>
+        <h2 id="titre-camping">Dormir au cœur du <span class="accent">monde</span></h2>
         <p class="intro">
           Le camping ouvre le vendredi après-midi. Plantez votre tente à deux pas des scènes et
           réveillez-vous dans le monde des Ragondins.
@@ -175,7 +177,7 @@ const questions: Question[] = [
     <div class="contenu deux-colonnes">
       <div>
         <span class="surtitre">Accessibilité</span>
-        <h2 id="titre-accessibilite">Un monde ouvert à toutes et tous</h2>
+        <h2 id="titre-accessibilite">Un monde ouvert à <span class="accent">toutes et tous</span></h2>
         <p class="intro">
           Nous tenons à ce que chacun puisse profiter de la fête.
         </p>

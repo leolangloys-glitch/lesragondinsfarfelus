@@ -757,9 +757,54 @@ html:not(.tout-dessiner) main:has(> .ouverture-page) > .section:not(:first-of-ty
   --grain: url("/textures/grain.svg");
 }
 
+/* Fondu enchaîné d'une page à l'autre (navigateurs récents ; le cabinet a le
+   sien, cabinet.css). Coupé avec « réduire les animations » (ici pour le
+   réglage de l'appareil, dans Base.astro pour le bouton du site). */
+@view-transition {
+  navigation: auto;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.4s;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* L'en-tête ne clignote pas : il reste en place pendant le fondu. */
+:where(.site-festival) .entete {
+  view-transition-name: entete;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
+  }
+}
+
 /* (body.site-festival : plus fort que la règle « body » du haut du fichier) */
 body.site-festival {
-  background: var(--grain), var(--nuit);
+  background: var(--nuit);
+}
+
+/* Barre de défilement sombre, aux couleurs de la nuit (ordinateur) */
+html:has(> body.site-festival) {
+  scrollbar-color: rgba(255, 246, 216, 0.28) var(--nuit);
+}
+
+/* Paragraphes sans mot orphelin en dernière ligne (navigateurs récents) */
+:where(.site-festival) :is(p, li, dd, figcaption) {
+  text-wrap: pretty;
+}
+
+/* Texte sélectionné : rose de la graphiste */
+:where(.site-festival) ::selection {
+  background: rgba(255, 160, 203, 0.38);
+  color: var(--creme);
+}
+
+/* Curseur des champs : rose */
+:where(.site-festival) :is(input, textarea) {
+  caret-color: var(--rose);
 }
 
 /* ---------- Typographie : Fraunces fine pour les titres, Outfit pour le reste ---------- */
@@ -851,7 +896,6 @@ body.site-festival {
 
 :where(.site-festival) .fond-nuit {
   background:
-    var(--grain),
     radial-gradient(ellipse 55% 45% at 100% 0%, rgba(13, 90, 82, 0.28), transparent 70%),
     var(--nuit);
 }
@@ -1203,7 +1247,31 @@ body.site-festival {
   }
 }
 
-/* ---------- Ruban de mots qui défile (accueil, billetterie) ---------- */
+/* ---------- Lueur qui suit la souris sur les cartes (ordinateur) ----------
+   La position vient de scripts/lueur-souris.ts (--mx, --my). Ces cartes
+   n'utilisent pas leur ::after par ailleurs. */
+@media (hover: hover) and (pointer: fine) {
+  :where(.site-festival) :is(.carte, .jour, .carte-photo, .rejoindre__liens a, .formule, .pass3, .etapes li, .inclus li, .plateau) {
+    position: relative;
+  }
+
+  :where(.site-festival) :is(.carte, .jour, .carte-photo, .rejoindre__liens a, .formule, .pass3, .etapes li, .inclus li, .plateau)::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: radial-gradient(circle 15rem at var(--mx, 50%) var(--my, 30%), rgba(255, 246, 216, 0.075), transparent 70%);
+    opacity: 0;
+    transition: opacity 0.4s ease;
+    pointer-events: none;
+  }
+
+  :where(.site-festival) :is(.carte, .jour, .carte-photo, .rejoindre__liens a, .formule, .pass3, .etapes li, .inclus li, .plateau):hover::after {
+    opacity: 1;
+  }
+}
+
+/* ---------- Ruban de mots qui défile (accueil) ---------- */
 .defile {
   position: relative;
   overflow: hidden;
@@ -1520,7 +1588,8 @@ a.carte-photo:hover h3 {
     animation: none;
   }
 
-  .lucioles {
+  .lucioles,
+  :where(.site-festival) :is(.carte, .jour, .carte-photo, .rejoindre__liens a, .formule, .pass3, .etapes li, .inclus li, .plateau)::after {
     display: none;
   }
 
@@ -1584,7 +1653,8 @@ a.carte-photo:hover h3 {
 
   /* les décors s'effacent derrière le texte */
   .ciel-nuit__lueur,
-  .lucioles {
+  .lucioles,
+  :where(.site-festival) :is(.carte, .jour, .carte-photo, .rejoindre__liens a, .formule, .pass3, .etapes li, .inclus li, .plateau)::after {
     display: none;
   }
 

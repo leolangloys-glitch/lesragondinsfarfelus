@@ -1,0 +1,130 @@
+---
+// « Envoyer à ma bande » : partage l'adresse de la page avec la feuille de
+// partage du téléphone (WhatsApp, Messages, Instagram…) ; sinon, le lien est
+// copié. Rien n'est envoyé par le site. Caché sans JavaScript.
+interface Props {
+  /** Phrase d'accroche au-dessus du bouton */
+  accroche?: string;
+  /** Texte proposé avec le lien */
+  message?: string;
+  /** Adresse partagée (par défaut : la page) */
+  adresse?: string;
+  /** Pour compter les clics si la mesure est un jour activée */
+  ou: string;
+}
+const {
+  accroche = "Le festival, c'est mieux à plusieurs.",
+  message = "On y va ? Les Ragondins Farfelus, festival de musique et de magie, 28, 29 et 30 mai 2027 dans le Loiret.",
+  adresse,
+  ou,
+} = Astro.props;
+const url = adresse ?? new URL(Astro.url.pathname, Astro.site).href;
+---
+
+<div class="bande" data-bande hidden>
+  <p class="bande__accroche">{accroche}</p>
+  <button
+    class="bouton bouton--contour bande__bouton"
+    type="button"
+    data-url={url}
+    data-message={message}
+    data-goatcounter-click={`partage-${ou}`}
+  >
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path
+        d="M8.5 13.5l7-4M8.5 10.5l7 4M18 7a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0zM8.5 12a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0zM18 17a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0z"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.5"
+        stroke-linecap="round"></path>
+    </svg>
+    <span>Envoyer à ma bande</span>
+  </button>
+  <p class="bande__retour" role="status" aria-live="polite"></p>
+</div>
+
+<script>
+  for (const bloc of document.querySelectorAll<HTMLElement>("[data-bande]")) {
+    const bouton = bloc.querySelector<HTMLButtonElement>("button")!;
+    const retour = bloc.querySelector<HTMLElement>(".bande__retour")!;
+    const peutPartager = typeof navigator.share === "function";
+    const peutCopier = !!navigator.clipboard?.writeText;
+    if (!peutPartager && !peutCopier) continue; // rien à proposer : le bloc reste caché
+    bloc.hidden = false;
+    const url = bouton.dataset.url!;
+    const message = bouton.dataset.message!;
+    let minuterie = 0;
+    const dire = (texte: string) => {
+      retour.textContent = texte;
+      clearTimeout(minuterie);
+      minuterie = window.setTimeout(() => (retour.textContent = ""), 4000);
+    };
+    bouton.addEventListener("click", async () => {
+      if (peutPartager) {
+        try {
+          await navigator.share({ title: document.title, text: message, url });
+          return;
+        } catch (e) {
+          if ((e as DOMException)?.name === "AbortError") return; // fenêtre fermée
+        }
+      }
+      try {
+        await navigator.clipboard.writeText(`${message} ${url}`);
+        dire("Lien copié : il n'y a plus qu'à le coller dans votre conversation.");
+      } catch {
+        dire(`Copiez ce lien : ${url}`);
+      }
+    });
+  }
+</script>
+
+<style>
+  .bande {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.25rem;
+    margin: 2rem 0 0;
+  }
+
+  .bande[hidden] {
+    display: none;
+  }
+
+  .bande__accroche {
+    margin: 0;
+    font-family: "Fraunces Italique", var(--font-titre);
+    font-style: italic;
+    font-weight: 300;
+    font-size: 1.25rem;
+    color: var(--creme);
+  }
+
+  .bande__bouton {
+    gap: 0.6rem;
+  }
+
+  .bande__bouton svg {
+    flex: none;
+    width: 1.1rem;
+    height: 1.1rem;
+  }
+
+  .bande__retour {
+    flex-basis: 100%;
+    margin: 0;
+    min-height: 1.5em;
+    font-size: 0.9375rem;
+    color: var(--rose);
+  }
+
+  .bande__retour:empty {
+    min-height: 0;
+  }
+
+  @media (forced-colors: active) {
+    .bande__bouton svg {
+      color: ButtonText;
+    }
+  }
+</style>

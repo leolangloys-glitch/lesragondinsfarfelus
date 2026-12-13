@@ -1,4 +1,5 @@
 ---
+import EnvoyerBande from "../components/EnvoyerBande.astro";
 import Base from "../layouts/Base.astro";
 import ConcoursCostume from "../components/ConcoursCostume.astro";
 import EnTetePage from "../components/EnTetePage.astro";
@@ -136,7 +137,7 @@ const questions: Question[] = [
     <div class="contenu">
       <div class="titre-section">
         <span class="surtitre">Deux plateaux</span>
-        <h2 id="titre-plateaux">La musique et la magie, main dans la main</h2>
+        <h2 id="titre-plateaux">La musique et la magie, <span class="accent">main dans la main</span></h2>
       </div>
       <div class="plateaux__liste">
         <article class="plateau">
@@ -276,6 +277,9 @@ const questions: Question[] = [
         <a class="bouton bouton--rose" href="/billetterie/">{liensExternes.billetterie ? "Réserver mon billet" : "Voir les pass"}</a>
         <a class="bouton bouton--contour" href="/infos/">Infos pratiques</a>
       </div>
+      <div class="venue__bande">
+        <EnvoyerBande ou="programmation" accroche="Trois jours, ça se prépare à plusieurs." />
+      </div>
     </div>
   </section>
 
@@ -344,10 +348,57 @@ const questions: Question[] = [
   }
 
   .plateau {
+    position: relative;
     padding: clamp(1.5rem, 3vw, 2rem);
-    border-radius: var(--rayon-carte);
+    border-radius: var(--rayon);
     border: 1px solid var(--trait);
-    background: linear-gradient(180deg, var(--surface-claire), var(--surface));
+    background:
+      radial-gradient(ellipse 90% 55% at 100% 0%, var(--lueur, rgba(44, 122, 111, 0.4)), transparent 70%),
+      linear-gradient(180deg, var(--surface-claire), var(--surface));
+    transition: border-color 0.35s ease, box-shadow 0.35s ease, transform 0.35s ease;
+  }
+
+  .plateau:nth-child(2) {
+    --lueur: rgba(255, 160, 203, 0.24);
+  }
+
+  .plateau:nth-child(3) {
+    --lueur: rgba(61, 29, 99, 0.6);
+  }
+
+  .plateau:hover {
+    border-color: rgba(243, 226, 176, 0.3);
+    box-shadow: 0 1.5rem 3rem -1.75rem rgba(0, 0, 0, 0.9), 0 0 2.5rem -1rem var(--lueur, rgba(44, 122, 111, 0.4));
+    transform: translateY(-3px);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .plateau {
+      transition: none;
+    }
+
+    .plateau:hover {
+      transform: none;
+    }
+  }
+
+  /* Chaque jour a sa lumière : vert le vendredi, rose le samedi, or le dimanche */
+  .jour-prog {
+    overflow: hidden;
+  }
+
+  #samedi.jour-prog {
+    background:
+      radial-gradient(ellipse 60% 55% at 100% 0%, rgba(255, 160, 203, 0.14), transparent 70%),
+      radial-gradient(ellipse 50% 50% at 0% 100%, rgba(61, 29, 99, 0.45), transparent 70%),
+      var(--nuit);
+  }
+
+  #dimanche.jour-prog {
+    background:
+      radial-gradient(ellipse 60% 55% at 100% 0%, rgba(201, 161, 95, 0.2), transparent 70%),
+      radial-gradient(ellipse 55% 50% at 0% 100%, rgba(8, 61, 61, 0.75), transparent 70%),
+      var(--nuit);
   }
 
   .plateau__chiffre {
@@ -420,10 +471,10 @@ const questions: Question[] = [
 
   .jour-prog h2 {
     margin: 0;
-    font-size: clamp(2.6rem, 7.5vw, 5rem);
-    font-weight: 400;
+    font-size: clamp(2.8rem, 8vw, 5.5rem);
+    font-weight: 300;
     line-height: 1;
-    letter-spacing: -0.04em;
+    letter-spacing: -0.035em;
   }
 
   .jour-prog .intro {
@@ -618,6 +669,10 @@ const questions: Question[] = [
 
   .venue .titre-section {
     margin-bottom: 0;
+  }
+
+  .venue__bande {
+    grid-column: 1 / -1;
   }
 
   .venue .boutons {

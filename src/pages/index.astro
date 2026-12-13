@@ -1,4 +1,6 @@
 ---
+import AjouterAgenda from "../components/AjouterAgenda.astro";
+import PauseAnimations from "../components/PauseAnimations.astro";
 import Base from "../layouts/Base.astro";
 import { evenementSchema, festival, liensExternes, pseudoInstagram, serieSchema } from "../data/site";
 import Phototheque from "../components/Phototheque.astro";
@@ -239,6 +241,7 @@ const jours = [
         <span class="haut__jours"><time datetime="2027-05-28">28</time><span class="haut__tiret"> — </span><time datetime="2027-05-30">30</time></span>
         <span class="haut__mois">mai 2027</span>
       </p>
+      <p class="haut__compte" data-compte>Ouverture du portail le vendredi 28 mai</p>
       <p class="haut__lieu">
         Domaine de Briquemault
         <!-- coupé seulement à « Sainte-Geneviève- / des-Bois », jamais avant « Bois » -->
@@ -268,14 +271,15 @@ const jours = [
     <a class="haut__suite" href="#experience" aria-label="Découvrir le festival">
       <span aria-hidden="true"></span>
     </a>
+    <PauseAnimations />
   </section>
 
   <!-- Ruban de mots qui défile (décor : les mêmes informations sont écrites
        plus haut et plus bas ; immobile avec « réduire les animations ») -->
   <div class="defile" aria-hidden="true">
     <div class="defile__piste">
-      <span>Musique <b></b> <em>magie</em> <b></b> DJ sets <b></b> <em>close-up</em> <b></b> Pop, rock, électro <b></b> <em>illusions</em> <b></b> Trois nuits <b></b> <em>surprises</em> <b></b> 28 — 30 mai 2027 <b></b></span>
-      <span>Musique <b></b> <em>magie</em> <b></b> DJ sets <b></b> <em>close-up</em> <b></b> Pop, rock, électro <b></b> <em>illusions</em> <b></b> Trois nuits <b></b> <em>surprises</em> <b></b> 28 — 30 mai 2027 <b></b></span>
+      <span>Musique <b></b> <em>magie</em> <b></b> DJ sets <b></b> <em>close-up</em> <b></b> Pop, rock, électro <b></b> <em>costumes</em> <b></b> Trois jours <b></b> <em>surprises</em> <b></b> 28 — 30 mai 2027 <b></b></span>
+      <span>Musique <b></b> <em>magie</em> <b></b> DJ sets <b></b> <em>close-up</em> <b></b> Pop, rock, électro <b></b> <em>costumes</em> <b></b> Trois jours <b></b> <em>surprises</em> <b></b> 28 — 30 mai 2027 <b></b></span>
     </div>
   </div>
 
@@ -325,7 +329,7 @@ const jours = [
         <h3 id="titre-en-bref" class="surtitre">Le festival en bref</h3>
         <dl>
           <div><dt>Quoi</dt><dd>Festival de musique (DJ sets, pop, rock, électro) et de magie (fun, impressionnante et pleine de surprises, sur scène et en close-up)</dd></div>
-          <div><dt>Quand</dt><dd>Vendredi 28, samedi 29 et dimanche 30 mai 2027 · 2<sup>e</sup> édition</dd></div>
+          <div><dt>Quand</dt><dd>Vendredi 28, samedi 29 et dimanche 30 mai 2027 · 2<sup>e</sup> édition<AjouterAgenda ou="accueil" /></dd></div>
           <div><dt>Où</dt><dd><a href="/domaine/">{festival.lieu.nom}</a>, {festival.lieu.codePostal} {festival.lieu.commune} (Loiret, Centre-Val de Loire)</dd></div>
           <div><dt>À combien</dt><dd>1&nbsp;h&nbsp;30 de Paris, 1&nbsp;h&nbsp;15 d'Orléans, 25&nbsp;min de Montargis et de Gien · <a href="/venir/">Comment venir</a></dd></div>
           <div><dt>Pour qui</dt><dd>Vendredi et samedi&nbsp;: plutôt un public adulte. Dimanche&nbsp;: journée des familles, ouverte aux plus jeunes, avec des spectacles de magie pour les enfants. Entrée gratuite pour les moins de 11&nbsp;ans et les personnes en situation de handicap</dd></div>
@@ -496,6 +500,21 @@ const jours = [
 <script>
   import { creerEau, type Eau } from "../scripts/miroir-eau";
   import { mouvementReduit, surChangement } from "../scripts/preferences";
+  import { maintenantAParis, numeroDuJour } from "../scripts/heure-paris";
+
+  // Le compte à rebours du haut de l'accueil, à la date de Paris (sans script :
+  // « Ouverture du portail le vendredi 28 mai »). Une seule ligne, toujours :
+  // le texte change sans rien déplacer.
+  {
+    const compte = document.querySelector<HTMLElement>("[data-compte]");
+    if (compte) {
+      const reste = numeroDuJour("2027-05-28") - maintenantAParis().jour;
+      if (reste > 1) compte.textContent = `Ouverture du portail dans ${reste}\u00a0jours`;
+      else if (reste === 1) compte.textContent = "Ouverture du portail demain\u00a0!";
+      else if (reste > -3) compte.textContent = "Le portail est ouvert\u00a0!";
+      else compte.textContent = "Merci d'avoir traversé le miroir\u00a0!";
+    }
+  }
 
   const racine = document.documentElement;
   const entree = document.querySelector<HTMLElement>(".entree");
@@ -720,6 +739,10 @@ const jours = [
 
   html.avec-miroir :is(.ciel-nuit, .lucioles, .defile) * {
     animation-play-state: paused;
+  }
+
+  html.avec-miroir :is(.haut__compte, .haut__mois) {
+    font-family: var(--font-titre);
   }
 
   /* Pendant l'entrée par le miroir, la page ne défile pas */
@@ -1323,6 +1346,38 @@ const jours = [
     }
   }
 
+  /* En descendant, le ciel du haut s'éloigne plus lentement que la page :
+     un peu de profondeur (navigateurs récents, sans script) */
+  @supports (animation-timeline: scroll()) {
+    .haut .ciel-nuit {
+      animation: ciel-profondeur linear both;
+    }
+
+    /* règle à part (voir « apparait » dans global.css) */
+    .haut .ciel-nuit:where(*) {
+      animation-timeline: scroll(root);
+      animation-range: 0 100svh;
+    }
+
+    @keyframes ciel-profondeur {
+      to {
+        transform: translateY(35svh);
+      }
+    }
+  }
+
+  /* « Ouverture du portail dans 166 jours » (mis à jour par le script) */
+  .haut__compte {
+    margin: clamp(0.5rem, 1.4vh, 0.8rem) 0 0;
+    font-family: "Fraunces Italique", var(--font-titre);
+    font-style: italic;
+    font-size: clamp(1.05rem, 3.6vw, 1.3rem);
+    font-weight: 300;
+    line-height: 1.3;
+    white-space: nowrap;
+    color: var(--rose);
+  }
+
   /* Le ruban de mots : pas dessiné sous le miroir (sa police vient après) */
   :global(html.avec-miroir) .defile {
     content-visibility: hidden;
@@ -1423,22 +1478,20 @@ const jours = [
       radial-gradient(ellipse 110% 60% at 100% 0%, var(--lueur), transparent 70%),
       linear-gradient(180deg, var(--surface-claire), var(--surface));
     overflow: hidden;
+    isolation: isolate;
     transition: border-color 0.35s ease, box-shadow 0.35s ease, transform 0.35s ease;
   }
 
-  /* les étoiles de la graphiste, au loin, dans le coin éclairé */
+  /* les étoiles de la graphiste, au loin, dans le coin éclairé (sous le texte) */
   .jour::before {
     content: "";
     position: absolute;
+    z-index: -1;
     inset: 0 0 45% 30%;
     background: url("/brouillon/ciel-etoiles.webp") 70% 10% / 1916px auto;
     opacity: 0.55;
     mask-image: radial-gradient(ellipse at 100% 0%, #000, transparent 70%);
     pointer-events: none;
-  }
-
-  .jour > * {
-    position: relative;
   }
 
   .jour--samedi {
@@ -1577,21 +1630,19 @@ const jours = [
       linear-gradient(120deg, rgba(255, 160, 203, 0.7), rgba(243, 226, 176, 0.25) 40%, rgba(44, 122, 111, 0.6)) border-box;
     box-shadow: 0 0 4rem -1.5rem rgba(255, 160, 203, 0.35);
     overflow: hidden;
+    isolation: isolate;
   }
 
   /* les étoiles de la graphiste, dans le coin éclairé de rose */
   .billetterie__panneau::before {
     content: "";
     position: absolute;
+    z-index: -1;
     inset: 0 40% 40% 0;
     background: url("/brouillon/ciel-etoiles.webp") 20% 30% / 1916px auto;
     opacity: 0.5;
     mask-image: radial-gradient(ellipse at 0% 0%, #000, transparent 70%);
     pointer-events: none;
-  }
-
-  .billetterie__panneau > * {
-    position: relative;
   }
 
   @media (min-width: 56rem) {
@@ -1832,6 +1883,10 @@ const jours = [
 
   /* ---------- Réduire les animations ---------- */
   @media (prefers-reduced-motion: reduce) {
+    .haut .ciel-nuit {
+      animation: none;
+    }
+
     .haut__suite span::after {
       animation: none;
       transform: translateY(60%);
