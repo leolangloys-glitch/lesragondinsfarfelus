@@ -324,6 +324,17 @@ const accueil = cheminActuel === "/";
   /* ----- Téléphone et tablette (menu burger) : 7 rubriques + Billetterie ne
      tiennent sur une ligne qu'à partir de 1100 px ----- */
   @media (max-width: 1099px) {
+    /* Téléphone : barre noire unie, sans flou. Safari 26 (iPhone) prolonge
+       sous l'heure et la batterie la couleur d'un en-tête fixe ; avec une
+       barre translucide et floutée, il ne le faisait pas et la page défilait
+       au-dessus de l'en-tête (« il n'est pas jusqu'en haut », Léo,
+       13/12/2026). Sans flou, le défilement est aussi plus léger. Tout en
+       haut de l'accueil, la barre reste transparente sur le ciel. */
+    .entete {
+      background-color: var(--nuit, #040b0a);
+      backdrop-filter: none;
+    }
+
     .entete__barre {
       gap: 0.5rem;
     }
