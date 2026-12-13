@@ -114,7 +114,7 @@
     {
       "video": "/medias/benevoles/2026-bar-salut.mp4",
       "affiche": "/medias/benevoles/2026-bar-salut.webp",
-      "legende": "Coucou de la troupe !",
+      "legende": "Au bar, la troupe vous salue",
       "format": "portrait"
     }
   ],
@@ -131,7 +131,7 @@
     },
     {
       "image": "/medias/benevoles/2026-epluchage.webp",
-      "legende": "Atelier épluchage : les frites maison commencent ici",
+      "legende": "En cuisine : les frites maison, épluchées par la troupe",
       "credit": ""
     },
     {

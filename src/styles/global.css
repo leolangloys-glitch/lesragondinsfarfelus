@@ -270,6 +270,18 @@ p {
   margin: 0 0 1em;
 }
 
+/* Ordinaux en exposant (« 2<sup>e</sup> », posés par outils/typographie.mjs)
+   sans écarter les lignes */
+sup {
+  position: relative;
+  top: -0.45em;
+  font-size: 0.68em;
+  line-height: 0;
+  vertical-align: baseline;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
 /* Mot court à trait d'union protégé par outils/typographie.mjs (« close-up »,
    « e-mail ») : il ne se coupe pas en fin de ligne */
 .insecable {
@@ -809,6 +821,19 @@ html:not(.tout-dessiner) main:has(> .ouverture-page) > .section:not(:first-of-ty
 .texte-long li {
   max-width: 52ch;
   color: var(--creme-doux);
+}
+
+/* Une carte qui finit par une petite note (« Navettes : à l'étude ») : la
+   note se cale en bas, à la même hauteur dans toutes les cartes d'une rangée */
+:where(.site-festival) .carte:has(> p:last-child > .a-completer:only-child) {
+  display: flex;
+  flex-direction: column;
+}
+
+:where(.site-festival) .carte > p:last-child:has(> .a-completer:only-child) {
+  margin-top: auto;
+  margin-bottom: 0;
+  padding-top: 0.5rem;
 }
 
 /* Un paragraphe qui suit une liste ne s'y colle pas */

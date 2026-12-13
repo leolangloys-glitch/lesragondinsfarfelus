@@ -229,7 +229,7 @@ n°2 pas encore commencée). Tout ce qui suit est provisoire.
       `<title>`, les balises de partage et les données structurées gardent
       l'apostrophe droite (comparées par Google et la batterie), et le
       cabinet aussi (ses scripts écrivent avec l'apostrophe droite) ;
-    - pied de page : colonnes « Le festival / Rejoindre l'aventure / Nous
+    - pied de page : colonnes « Le festival / Nous rejoindre / Nous
       trouver », liens légaux sur une ligne à part (`liensLegaux` dans
       `site.ts`), étoiles de la graphiste répétées jusqu'en bas ;
     - en-tête du téléphone : pilule Billetterie plus fine (36 px, zone de

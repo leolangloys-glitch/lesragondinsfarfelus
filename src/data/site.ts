@@ -196,7 +196,7 @@ export const menuPied: { titre: string; liens: Lien[] }[] = [
     ],
   },
   {
-    titre: "Rejoindre l'aventure",
+    titre: "Nous rejoindre",
     liens: [
       { libelle: "Devenir bénévole", href: "/benevoles/" },
       { libelle: "Devenir partenaire", href: "/partenaires/" },

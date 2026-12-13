@@ -380,12 +380,95 @@ const groupe = (c: Champ) => c.type === "cases" || c.type === "choix";
     background: rgba(255, 160, 203, 0.12);
   }
 
+  /* Cases et boutons radio dessinés aux couleurs du site (au lieu des
+     contrôles gris du système, qui juraient sur la nuit) */
   .formulaire__option input {
+    appearance: none;
     flex: none;
-    width: 1.15rem;
-    height: 1.15rem;
-    margin: 0.15rem 0 0;
+    display: grid;
+    place-content: center;
+    width: 1.25rem;
+    height: 1.25rem;
+    margin: 0.1rem 0 0;
+    border: 1.5px solid var(--or);
+    border-radius: 0.3rem;
+    background: rgba(5, 8, 7, 0.55);
     accent-color: var(--rose);
+    transition:
+      background-color 0.2s ease,
+      border-color 0.2s ease;
+  }
+
+  .formulaire__option input[type="radio"] {
+    border-radius: 50%;
+  }
+
+  .formulaire__option input::before {
+    content: "";
+    width: 0.75rem;
+    height: 0.75rem;
+    background: var(--noir);
+    clip-path: polygon(12% 46%, 0 62%, 42% 100%, 100% 18%, 84% 4%, 40% 70%);
+    transform: scale(0);
+    transition: transform 0.15s ease;
+  }
+
+  .formulaire__option input[type="radio"]::before {
+    width: 0.5rem;
+    height: 0.5rem;
+    clip-path: circle(50%);
+  }
+
+  .formulaire__option input:checked {
+    border-color: var(--rose);
+    background: var(--rose);
+  }
+
+  .formulaire__option input:checked::before {
+    transform: scale(1);
+  }
+
+  /* La liste déroulante : sa propre petite flèche dorée */
+  .formulaire select {
+    appearance: none;
+    padding-right: 2.75rem;
+    background-image:
+      linear-gradient(45deg, transparent 50%, var(--or) 50%),
+      linear-gradient(135deg, var(--or) 50%, transparent 50%);
+    background-position:
+      calc(100% - 1.35rem) 55%,
+      calc(100% - 1rem) 55%;
+    background-size: 0.36rem 0.36rem;
+    background-repeat: no-repeat;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .formulaire__option input,
+    .formulaire__option input::before {
+      transition: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .formulaire__option input {
+      border-color: CanvasText;
+    }
+
+    .formulaire__option input:checked {
+      border-color: Highlight;
+      background: Highlight;
+    }
+
+    .formulaire__option input::before {
+      forced-color-adjust: none;
+      background: HighlightText;
+    }
+
+    .formulaire select {
+      appearance: auto;
+      background-image: none;
+      padding-right: 1rem;
+    }
   }
 
   .formulaire__option:has(input:focus-visible) {

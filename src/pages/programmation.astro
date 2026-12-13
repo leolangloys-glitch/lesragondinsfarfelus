@@ -129,7 +129,13 @@ const questions: Question[] = [
     <nav class="jours-nav" aria-label="Choisir un jour">
       {
         jours.map((j) => (
-          <a href={`#${j.id}`}>{j.jour}</a>
+          <a href={`#${j.id}`}>
+            <span class="sr-only">{j.jour}</span>
+            <span class="jours-nav__visuel" aria-hidden="true">
+              <span class="jours-nav__jour">{j.jour.split(" ")[0]}</span>
+              <span class="jours-nav__date">{j.jour.split(" ").slice(1).join(" ")}</span>
+            </span>
+          </a>
         ))
       }
     </nav>
@@ -162,7 +168,7 @@ const questions: Question[] = [
           </p>
         </article>
         <article class="plateau">
-          <p class="plateau__chiffre"><strong>Sous vos yeux</strong> à quelques centimètres</p>
+          <p class="plateau__chiffre plateau__chiffre--mots"><strong>Sous vos yeux</strong> à quelques centimètres</p>
           <h3>La magie en close-up</h3>
           <p class="texte-doux">
             La magie de tout près&nbsp;: les magiciens viennent à votre rencontre, au milieu du public,
@@ -314,6 +320,8 @@ const questions: Question[] = [
     margin-top: 2rem;
   }
 
+  /* Sur téléphone : trois petits billets, le jour en capitales au-dessus de
+     la date (au lieu d'un libellé coupé en deux dans une pilule) */
   @media (max-width: 30rem) {
     .jours-nav {
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -321,13 +329,37 @@ const questions: Question[] = [
 
     .jours-nav a {
       justify-content: center;
-      padding-inline: 0.5rem;
+      min-height: 3.75rem;
+      padding: 0.6rem 0.25rem;
+      border-radius: 0.875rem;
     }
-  }
 
-  @media (max-width: 22rem) {
     .jours-nav a::after {
       display: none;
+    }
+
+    .jours-nav__visuel {
+      flex-direction: column;
+      align-items: center;
+      gap: 0.2rem;
+    }
+
+    .jours-nav__jour {
+      font-size: 0.6875rem;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--creme-doux);
+    }
+
+    .jours-nav__date {
+      font-family: var(--font-titre);
+      font-size: 1.25rem;
+      line-height: 1.05;
+    }
+
+    .jours-nav a:hover .jours-nav__jour {
+      color: inherit;
     }
   }
 
@@ -346,8 +378,15 @@ const questions: Question[] = [
     transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
   }
 
+  .jours-nav__visuel {
+    display: inline-flex;
+    gap: 0.3em;
+    white-space: nowrap;
+  }
+
   .jours-nav a::after {
     content: "";
+    flex: none;
     width: 0.4em;
     height: 0.4em;
     border: solid currentColor;
@@ -842,6 +881,17 @@ const questions: Question[] = [
     .dos--peut-etre {
       border-style: dashed;
     }
+  }
+
+  /* « Sous vos yeux » : des mots à la place d'un chiffre, sur une seule ligne,
+     posés sur la même ligne de base que les chiffres des cartes voisines */
+  .plateau__chiffre--mots strong {
+    display: flex;
+    align-items: flex-end;
+    min-height: clamp(3rem, 6.5vw, 4.5rem);
+    font-size: clamp(2.25rem, 3.4vw, 2.75rem);
+    letter-spacing: -0.025em;
+    white-space: nowrap;
   }
 
   @media (forced-colors: active) {

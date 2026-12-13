@@ -97,9 +97,8 @@ const questions = [
       </div>
       <ul class="avantages equilibre">
         {
-          avantages.map((v, i) => (
+          avantages.map((v) => (
             <li class="avantage">
-              <span class="avantage__num" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
               <h3>{v.titre}</h3>
               <p>{v.texte}</p>
             </li>
@@ -118,8 +117,8 @@ const questions = [
         <span class="surtitre">Ils l'ont vécu en 2026</span>
         <h2 id="titre-troupe-2026">La troupe 2026 en action</h2>
         <p class="intro">
-          Des sourires, des fous rires et beaucoup de frites&nbsp;: la première édition vue des
-          coulisses, par celles et ceux qui l'ont fait vivre.{" "}
+          Montage, bar, cuisine, accueil&nbsp;: la première édition vue des coulisses, par celles et
+          ceux qui l'ont fait vivre.{" "}
           <a href="/edition-2026/">Revivre l'édition 2026</a>
         </p>
       </div>
@@ -132,7 +131,7 @@ const questions = [
             <Video lien={souvenirs.aftermovieBenevoles} titre="L'aftermovie des bénévoles 2026" />
           </div>
         ) : (
-          <p class="note">L'aftermovie complet des bénévoles arrive bientôt&nbsp;: restez connectés&nbsp;!</p>
+          <p class="note">L'aftermovie complet des bénévoles sera publié ici.</p>
         )
       }
     </div>
@@ -328,13 +327,14 @@ const questions = [
       var(--surface);
   }
 
-  .avantage__num {
-    display: block;
-    margin-bottom: 2.5rem;
-    font-size: 0.6875rem;
-    font-weight: 500;
-    letter-spacing: 0.28em;
-    color: var(--creme-doux);
+  /* Pas de numéro : les avantages ne sont pas des étapes (les étapes, plus
+     bas, ont leurs grands chiffres dorés). Un trait doré en tête de carte. */
+  .avantage::before {
+    content: "";
+    width: 2rem;
+    height: 1px;
+    margin-bottom: 1.5rem;
+    background: var(--or);
   }
 
   .avantage h3 {

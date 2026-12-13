@@ -155,15 +155,27 @@ const id = idYouTube(lien);
     height: 3.25rem;
     margin: 0;
     background: transparent;
-    border: 1.5px solid var(--rose);
+    border: 1.5px dashed var(--or);
     box-shadow: none;
-    opacity: 0.85;
+    opacity: 0.9;
   }
 
+  /* En attente : un cercle en pointillés et un losange doré, pas un bouton
+     « lecture » (rien ne se lancerait) */
   .video__icone--attente::after {
-    border-left: 0.85rem solid var(--rose);
-    border-top-width: 0.55rem;
-    border-bottom-width: 0.55rem;
+    left: 50%;
+    width: 0.5rem;
+    height: 0.5rem;
+    border: 0;
+    background: var(--or);
+    transform: translate(-50%, -50%) rotate(45deg);
+  }
+
+  @media (forced-colors: active) {
+    .video__icone--attente::after {
+      forced-color-adjust: none;
+      background: CanvasText;
+    }
   }
 
   .video__titre {

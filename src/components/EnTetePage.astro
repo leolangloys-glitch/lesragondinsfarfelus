@@ -114,6 +114,17 @@ const { surtitre, titre, intro, photo, cadrage = "50% 50%" } = Astro.props;
     object-fit: cover;
   }
 
+  /* Grand écran : la photo occupe la droite et se fond dans la nuit à gauche,
+     là où est le titre. Moins agrandie (plusieurs photos ne font que 1000 px
+     de large), elle reste nette, et le texte garde son fond sombre. */
+  @media (min-width: 80rem) {
+    .ouverture-page__photo {
+      left: auto;
+      width: min(66%, 78rem);
+      mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.55) 22%, #000 46%);
+    }
+  }
+
   .ouverture-page--photo::after {
     content: "";
     position: absolute;

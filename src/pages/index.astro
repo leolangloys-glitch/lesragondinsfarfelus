@@ -332,7 +332,7 @@ const jours = [
           <div><dt>Quand</dt><dd>Vendredi 28, samedi 29 et dimanche 30 mai 2027 · 2<sup>e</sup> édition<AjouterAgenda ou="accueil" /></dd></div>
           <div><dt>Où</dt><dd><a href="/domaine/">{festival.lieu.nom}</a>, {festival.lieu.codePostal} {festival.lieu.commune} (Loiret, Centre-Val de Loire)</dd></div>
           <div><dt>À quelle distance</dt><dd>1&nbsp;h&nbsp;30 de Paris, 1&nbsp;h&nbsp;15 d'Orléans, 25&nbsp;min de Montargis et de Gien · <a href="/venir/">Comment venir</a></dd></div>
-          <div><dt>Pour qui</dt><dd>Vendredi et samedi&nbsp;: plutôt un public adulte. Dimanche&nbsp;: journée des familles, ouverte aux plus jeunes, avec des spectacles de magie pour les enfants. Entrée gratuite pour les moins de 11&nbsp;ans et les personnes en situation de handicap</dd></div>
+          <div><dt>Pour qui</dt><dd>Vendredi et samedi&nbsp;: plutôt un public adulte. Dimanche&nbsp;: journée des familles, ouverte aux plus jeunes, avec des spectacles de magie pour les enfants. Entrée gratuite pour les moins de 11&nbsp;ans et les personnes en situation de handicap.</dd></div>
           <div><dt>Dormir</dt><dd>Camping sur place dès le vendredi après-midi, possible avec tous les pass · <a href="/week-end-loiret/">Le week-end dans le Loiret</a></dd></div>
           <div><dt>Organisé par</dt><dd>L'association {festival.editeur} · <a href="/a-propos/">À propos du festival</a></dd></div>
         </dl>
@@ -349,7 +349,7 @@ const jours = [
           <h2 id="titre-programme">Trois jours, trois ambiances</h2>
           <p>Les groupes, artistes et DJ sont dévoilés au fil des semaines.</p>
         </div>
-        <a class="bouton bouton--vert" href="/programmation/">Toute la programmation</a>
+        <a class="bouton bouton--rose" href="/programmation/">Toute la programmation</a>
       </div>
 
       <Carrousel etiquette="Les trois jours du festival" largeur="min(82vw, 22rem)">
@@ -471,7 +471,7 @@ const jours = [
       </dl>
 
       <div class="boutons">
-        <a class="bouton bouton--vert" href="/domaine/">Découvrir le domaine</a>
+        <a class="bouton bouton--rose" href="/domaine/">Découvrir le domaine</a>
         <a class="bouton bouton--contour" href="/venir/">Comment venir</a>
       </div>
     </div>
@@ -1274,9 +1274,15 @@ const jours = [
     gap: 0.75rem;
   }
 
+  .haut__boutons .bouton {
+    min-width: min(100%, 13.5rem);
+    justify-content: center;
+  }
+
   .haut__instagram {
     margin: 1.25rem 0 0;
     font-size: 0.875rem;
+    text-align: center;
     color: var(--creme-doux);
   }
 
@@ -1416,6 +1422,32 @@ const jours = [
     font-weight: 500;
   }
 
+  /* Sur grand écran : le titre à gauche, la présentation à droite, calée sur
+     le bas du titre (plus de grande moitié vide) */
+  @media (min-width: 64rem) {
+    .experience__tete {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+      column-gap: clamp(3rem, 6vw, 6rem);
+      align-items: end;
+      max-width: none;
+    }
+
+    .experience__tete > :not(.intro) {
+      grid-column: 1;
+    }
+
+    .experience__tete h2 {
+      margin-bottom: 0;
+    }
+
+    .experience__tete .intro {
+      grid-column: 2;
+      grid-row: 1 / span 2;
+      padding-bottom: 0.6rem;
+    }
+  }
+
   /* Le festival en bref : une fiche, une ligne par information */
   .en-bref {
     margin-top: clamp(3.5rem, 8vw, 5.5rem);
@@ -1445,6 +1477,24 @@ const jours = [
   @media (min-width: 44rem) {
     .en-bref dl > div {
       grid-template-columns: 11rem minmax(0, 1fr);
+    }
+  }
+
+  /* Sur grand écran : deux colonnes de fiches (la première sur toute la
+     largeur), au lieu d'une moitié droite vide */
+  @media (min-width: 64rem) {
+    .en-bref dl {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: clamp(2.5rem, 5vw, 4.5rem);
+    }
+
+    .en-bref dl > div {
+      grid-template-columns: 9rem minmax(0, 1fr);
+    }
+
+    .en-bref dl > div:first-child {
+      grid-column: 1 / -1;
     }
   }
 
@@ -1863,7 +1913,7 @@ const jours = [
     align-items: flex-end;
     justify-content: space-between;
     gap: 1rem;
-    min-height: 10rem;
+    min-height: 8.5rem;
     padding: 1.6rem;
     border-radius: var(--rayon);
     border: 1px solid var(--trait);

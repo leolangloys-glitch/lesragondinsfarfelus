@@ -90,12 +90,10 @@ const questions: Question[] = [
             Ouverture du camping l'après-midi, premiers concerts et tours de magie en fin
             d'après-midi, puis DJ sets tard dans la nuit.
           </p>
-          <p><em class="a-completer">Horaires dévoilés avec la programmation</em></p>
         </article>
         <article class="carte">
           <h3>Samedi 29 mai</h3>
           <p class="texte-doux">Concerts et magie toute la journée, grande soirée têtes d'affiche.</p>
-          <p><em class="a-completer">Horaires dévoilés avec la programmation</em></p>
         </article>
         <article class="carte">
           <h3>Dimanche 30 mai</h3>
@@ -103,9 +101,9 @@ const questions: Question[] = [
             Journée des familles&nbsp;: de la musique, et des spectacles de magie sur scène pour les
             enfants.
           </p>
-          <p><em class="a-completer">Horaires dévoilés avec la programmation</em></p>
         </article>
       </div>
+      <p class="note-grille"><em class="a-completer">Horaires dévoilés avec la programmation</em></p>
     </div>
   </section>
 
@@ -328,5 +326,41 @@ const questions: Question[] = [
 
   .contacts dd {
     margin: 0;
+  }
+
+  /* Toute la carte est cliquable (le lien s'étend sur la carte) */
+  .contacts .carte {
+    position: relative;
+    transition: border-color 0.25s ease;
+  }
+
+  .contacts a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+
+  .contacts .carte:hover {
+    border-color: var(--rose);
+  }
+
+  .contacts .carte:has(a:focus-visible) {
+    outline: 2px solid var(--rose);
+    outline-offset: 3px;
+  }
+
+  .contacts a:focus-visible {
+    outline: none;
+  }
+
+  .note-grille {
+    margin: 1.25rem 0 0;
+  }
+
+  @media (forced-colors: active) {
+    .contacts .carte:has(a:focus-visible) {
+      outline-color: Highlight;
+    }
   }
 </style>

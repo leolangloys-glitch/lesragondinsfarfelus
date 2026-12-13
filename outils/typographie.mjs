@@ -57,6 +57,11 @@ export const apostrophes = (texte) => texte.replace(APOSTROPHE, "’");
 // jamais dans un titre (trop larges pour une carte étroite ou un téléphone)
 const COMMUNE = /(^|[\s(«\u00a0\u202f;,'’])(Sainte-Geneviève-des-Bois|Châtillon-Coligny|Nogent-sur-Vernisson|Rogny-les-Sept-Écluses|Évry-Courcouronnes)(?=[\s.,;:!?)»…\u00a0\u202f&]|$)/g;
 
+// Les ordinaux en exposant, comme en typographie française : « 2<sup>e</sup>
+// édition », « XIII<sup>e</sup> siècle », « 1<sup>re</sup> édition »
+const ORDINAL = /(^|[\s(«\u00a0\u202f;,'’>-])(\d{1,3}|[IVX]{1,6})(re|er|e)(?=[\s.,;:!?)»…\u00a0\u202f&<-]|$)/g;
+export const ordinaux = (texte) => texte.replace(ORDINAL, "$1$2<sup>$3</sup>");
+
 function proteger(texte, longueurMax = 14, lieux = true) {
   const mots = texte.replace(MOT_COMPOSE, (tout, avant, mot) =>
     mot.length > longueurMax ? tout : `${avant}<span class="insecable">${mot}</span>`,
@@ -81,7 +86,7 @@ export function typographierPage(html) {
         const apresEnLigne = i > 0 && /^<\/(a|strong|em|b|i|span|abbr|time|small|cite|q|mark)>$/i.test(morceaux[i - 1]);
         const texte = apresEnLigne ? morceau.replace(/^ ([:;?!»])(?=\s|$|[.,)…]|&)/, `${INSECABLE}$1`) : morceau;
         const corrige = composes && dansCorps ? apostrophes(typographier(texte)) : typographier(texte);
-        return composes && dansCorps && horsTexte === 0 ? proteger(corrige, dansTitre > 0 ? 12 : 14, dansTitre + dansSousTitre === 0) : corrige;
+        return composes && dansCorps && horsTexte === 0 ? ordinaux(proteger(corrige, dansTitre > 0 ? 12 : 14, dansTitre + dansSousTitre === 0)) : corrige;
       }
       if (/^<body\b/i.test(morceau)) dansCorps = true;
       const special = SANS_COMPOSES.exec(morceau);
