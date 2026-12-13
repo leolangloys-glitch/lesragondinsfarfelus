@@ -54,7 +54,11 @@ mêmes informations.
   aux plus jeunes (pas « tout public »).
 - Billetterie : **pass 1 jour (vendredi, samedi, dimanche), pass 2 jours et
   pass 3 jours avec camping** (confirmé par l'équipe, novembre 2026) ;
-  **camping possible avec tous les pass** (1, 2 ou 3 jours) ; tarifs « à
+  **camping possible avec tous les pass** (1, 2 ou 3 jours) et **gratuit**
+  (Léo, 13/12/2026 : « avec camping ou sans camping, et dis bien que le
+  camping est gratuit » ; écrit « gratuit avec tous les pass », y compris le
+  pass 1 jour : **à confirmer par Léo**) ; jours du pass 2 jours pas encore
+  connus (« dévoilés avec la billetterie ») ; tarifs « à
   venir » (pas encore fixés). « Disponibles très prochainement ».
 - Ton de la billetterie (demande de l'équipe) : donner envie à des
   **25-30 ans** sur **chacun des trois jours**, pas seulement le samedi ;
@@ -520,7 +524,7 @@ week-end dans le Loiret, Presse, À propos, Contact, Le Domaine de Briquemault
 | Accueil : entrée par le miroir, puis le haut sur fond noir (titre, infos), le festival en bref, trois arches musique / magie / nature **avec une photo chacune** (concert guitare 2026, magicien sur scène 2026, cascade du domaine : aucune n'est répétée ailleurs sur l'accueil), programme (chaque carte de jour mène à `/programmation/#vendredi`…), billetterie, invitation au cabinet de curiosités, retour 2026 (4 photos + lien), le lieu | `src/pages/index.astro` |
 | Programmation (compte à rebours « Prochaine révélation », 3 jours, plateaux musique/magie : les artistes publiés, puis le bloc « Encore à révéler » de chaque jour) | `programmation.astro` |
 | Une page par artiste (photo, texte, écoute, clip, liens), créée toute seule pour chaque fiche publiée | `artistes/[slug].astro` |
-| Billetterie : « Pass 3 jours + camping » mis en avant (grande carte), puis pass vendredi / samedi / dimanche en arches (ambiance, accroche, chiffres du programme, « pour qui », bouton « Être prévenu » vers la newsletter tant que la billetterie n'est pas ouverte, « Réserver » ensuite), « Dans tous les pass », gratuités, module du prestataire, FAQ. Textes vendeurs (novembre 2026) : les 3 jours aussi désirables, surprises chaque jour, dimanche « Le grand final » ; pass 1, 2 et 3 jours confirmés, camping avec tous les pass, **tarifs à venir** | `billetterie.astro` |
+| Billetterie : « Pass 3 jours » et « Pass 2 jours », **avec ou sans camping** (camping gratuit), mis en avant côte à côte (13/12/2026, Léo : « tu as oublié le pass 2 jours »), puis pass vendredi / samedi / dimanche en arches (ambiance, accroche, chiffres du programme, « pour qui », bouton « Être prévenu » vers la newsletter tant que la billetterie n'est pas ouverte, « Réserver » ensuite), « Dans tous les pass », gratuités, module du prestataire, FAQ. Textes vendeurs (novembre 2026) : les 3 jours aussi désirables, surprises chaque jour, dimanche « Le grand final » ; pass 1, 2 et 3 jours confirmés, camping avec tous les pass, **tarifs à venir** | `billetterie.astro` |
 | Cashless (étapes, recharge en ligne, FAQ) | `cashless.astro` |
 | Infos pratiques (dates, accès, camping, accessibilité, sur place, FAQ, contact) | `infos.astro` |
 | Venir au festival (temps de trajet, train, covoiturage, FAQ) | `venir.astro` |
@@ -1731,7 +1735,7 @@ depuis les gares : à l'étude »), jamais « à compléter ».
   - Programmation : FAQ structurée (qui joue, styles mélangés les trois jours,
     close-up, enfants, concours, horaires). **Jamais deux fois la même
     question de FAQ sur deux pages.**
-  - Questions sans réponse (à demander à l'équipe) : tarifs, prix du camping,
+  - Questions sans réponse (à demander à l'équipe) : tarifs, jours du pass 2 jours,
     horaires, navettes, détails PMR, animaux, nourriture et boissons, pluie,
     âge minimum, gratuités 2027.
 - **Typographie automatique** (décembre 2026) : `outils/typographie.mjs` pose

@@ -63,9 +63,20 @@ const pass3jours = {
   points: [
     "Les 3 jours, de la soirée d'ouverture au grand final",
     "24 groupes, artistes et DJ et 13 à 15 magiciens",
-    "Le camping au cœur du domaine, dès le vendredi après-midi",
+    "Avec ou sans camping : le camping est gratuit, au cœur du domaine",
     "Nouveauté 2027 : la forteresse illuminée et sa scène sur pilotis",
     "Toutes les surprises des trois jours (et il y en aura)",
+  ],
+};
+
+// Le pass 2 jours (confirmé par l'équipe ; les jours seront précisés à
+// l'ouverture de la billetterie : ne pas les inventer)
+const pass2jours = {
+  points: [
+    "Deux jours de festival, deux ambiances",
+    "Les deux plateaux : la musique et la magie",
+    "Avec ou sans camping : le camping est gratuit",
+    "Les jours du pass dévoilés avec la billetterie",
   ],
 };
 
@@ -73,7 +84,7 @@ const pass3jours = {
 const inclus = [
   { titre: "Les deux plateaux", texte: "La musique et la magie, sans supplément." },
   { titre: "Des surprises partout", texte: "Des magiciens au milieu de la foule, et d'autres secrets." },
-  { titre: "Le camping", texte: "Possible avec tous les pass : 1, 2 ou 3 jours." },
+  { titre: "Le camping gratuit", texte: "Avec ou sans camping, à vous de choisir, quel que soit le pass : 1, 2 ou 3 jours." },
   { titre: "Le concours de costume", texte: "Venez déguisés : les plus créatifs seront choisis." },
 ];
 
@@ -87,12 +98,12 @@ const questions = [
     q: "Combien coûtent les pass ?",
     // (la réponse change toute seule quand le lien de la billetterie est réglé)
     r: billetterieOuverte
-      ? "Les tarifs 2027 sont affichés sur la billetterie, au moment de réserver. Au choix : pass 1 jour (vendredi, samedi ou dimanche), pass 2 jours ou pass 3 jours avec camping."
-      : `Les tarifs 2027 ne sont pas encore fixés : ils seront dévoilés à l'ouverture de la billetterie, très prochainement. Au choix : pass 1 jour (vendredi, samedi ou dimanche), pass 2 jours ou pass 3 jours avec camping. Pour être prévenu de l'ouverture, ${restezInformes}.`,
+      ? "Les tarifs 2027 sont affichés sur la billetterie, au moment de réserver. Au choix : pass 1 jour (vendredi, samedi ou dimanche), pass 2 jours ou pass 3 jours, avec ou sans camping (le camping est gratuit)."
+      : `Les tarifs 2027 ne sont pas encore fixés : ils seront dévoilés à l'ouverture de la billetterie, très prochainement. Au choix : pass 1 jour (vendredi, samedi ou dimanche), pass 2 jours ou pass 3 jours, avec ou sans camping (le camping est gratuit). Pour être prévenu de l'ouverture, ${restezInformes}.`,
   },
   {
     q: "Peut-on camper avec un pass 1 jour ?",
-    r: "Oui : le camping est possible avec tous les pass, que vous veniez 1, 2 ou 3 jours. Il ouvre le vendredi après-midi, au cœur du domaine.",
+    r: "Oui : le camping est gratuit et possible avec tous les pass, que vous veniez 1, 2 ou 3 jours. Avec ou sans camping, c'est vous qui choisissez. Il ouvre le vendredi après-midi, au cœur du domaine.",
   },
   {
     q: "Où acheter mes billets ?",
@@ -122,12 +133,12 @@ const questions = [
   nomCourt="Billetterie"
   image="/partage/billetterie.jpg"
   donneesStructurees={faqSchema(questions)}
-  description="Billets du festival Les Ragondins Farfelus 2027 : pass 1, 2 ou 3 jours, camping possible avec tous les pass. Musique et magie du 28 au 30 mai (Loiret)."
+  description="Billets du festival Les Ragondins Farfelus 2027 : pass 1, 2 ou 3 jours, avec ou sans camping (gratuit). Musique et magie du 28 au 30 mai (Loiret)."
 >
   <EnTetePage
     surtitre="Billetterie du festival 2027"
     titre="Votre billet pour l'autre monde"
-    intro="Trois jours, trois ambiances, des surprises à chaque coin du domaine. Pass 1, 2 ou 3 jours, camping possible avec tous les pass."
+    intro="Trois jours, trois ambiances, des surprises à chaque coin du domaine. Pass 1, 2 ou 3 jours, avec ou sans camping : le camping est gratuit."
     photo="/medias/souvenirs/2026-concert-nuit.webp"
     cadrage="50% 40%"
   >
@@ -163,9 +174,10 @@ const questions = [
         </p>
       </div>
 
-      <!-- Sur téléphone : les quatre pass d'un coup d'œil, chacun mène à sa carte -->
+      <!-- Sur téléphone : tous les pass d'un coup d'œil, chacun mène à sa carte -->
       <nav class="pass-nav" aria-label="Les pass">
-        <a href="#pass-3-jours"><strong>3 jours</strong><span>+ camping</span></a>
+        <a href="#pass-3-jours"><strong>3 jours</strong><span>Avec ou sans camping</span></a>
+        <a href="#pass-2-jours"><strong>2 jours</strong><span>Avec ou sans camping</span></a>
         {
           jours.map((j) => (
             <a href={`#pass-${j.id}`}>
@@ -176,16 +188,18 @@ const questions = [
         }
       </nav>
 
-      <!-- Le pass 3 jours, mis en avant -->
+      <!-- Les pass 3 jours et 2 jours, mis en avant (avec ou sans camping :
+           le camping est gratuit, confirmé par Léo le 13/12/2026) -->
+      <div class="pass-duo">
       <article class="pass3" id="pass-3-jours" aria-labelledby="titre-pass3">
         <div class="pass3__texte">
           <p class="pass3__ruban">Le plus magique</p>
           <p class="pass3__date">Du vendredi 28 au dimanche 30 mai</p>
-          <h3 id="titre-pass3">Pass 3 jours <span class="pass3__plus">+ camping</span></h3>
+          <h3 id="titre-pass3">Pass 3 jours <span class="pass3__plus">avec ou sans camping</span></h3>
           <p class="pass3__accroche">
             Trois jours, zéro regret&nbsp;: la soirée d'ouverture, la nuit des têtes d'affiche, le
-            grand final, et toutes les surprises entre les trois. Vous vivez tout, et vous dormez au
-            cœur du domaine.
+            grand final, et toutes les surprises entre les trois. Et si vous restez dormir au cœur du
+            domaine, le camping est gratuit.
           </p>
         </div>
         <ul class="pass3__points">
@@ -198,6 +212,28 @@ const questions = [
           </a>
         </div>
       </article>
+
+      <article class="pass3 pass3--deux" id="pass-2-jours" aria-labelledby="titre-pass2">
+        <div class="pass3__texte">
+          <p class="pass3__ruban">Deux jours, deux ambiances</p>
+          <p class="pass3__date">Deux des trois jours du festival</p>
+          <h3 id="titre-pass2">Pass 2 jours <span class="pass3__plus">avec ou sans camping</span></h3>
+          <p class="pass3__accroche">
+            Deux jours pour vivre le festival à votre rythme&nbsp;: la musique, la magie, les
+            surprises. Et si vous restez dormir au cœur du domaine, le camping est gratuit.
+          </p>
+        </div>
+        <ul class="pass3__points">
+          {pass2jours.points.map((p) => <li>{p}</li>)}
+        </ul>
+        <div class="pass3__achat">
+          {billetterieOuverte && <p class="formule__prix formule__prix--attente">Tarif sur la billetterie</p>}
+          <a class="bouton bouton--contour" href={lienBouton} rel={billetterieOuverte ? "noopener" : undefined} data-goatcounter-click="clic-pass-2-jours">
+            {billetterieOuverte ? "Réserver le pass 2 jours" : <>Être prévenu<span class="sr-only"> de l'ouverture du pass 2 jours</span></>}
+          </a>
+        </div>
+      </article>
+      </div>
 
       <!-- Les pass jour : trois billets -->
       <ul class="formules equilibre">
@@ -247,9 +283,9 @@ const questions = [
         }
       </ul>
 
-      <p class="autres-formules" id="pass-2-jours">
-        <strong>Deux jours vous tentent&nbsp;?</strong> Un pass 2 jours sera aussi proposé. Et le
-        camping est possible avec tous les pass, que vous veniez 1, 2 ou 3 jours.
+      <p class="autres-formules" id="camping">
+        <strong>Le camping est gratuit.</strong> Avec ou sans camping, c'est vous qui choisissez,
+        quel que soit votre pass&nbsp;: 1, 2 ou 3 jours.
       </p>
 
       <EnvoyerBande ou="billetterie" />
@@ -380,9 +416,32 @@ const questions = [
   /* Les quatre pass d'un coup d'œil (téléphone et petite tablette) */
   .pass-nav {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(6, minmax(0, 1fr));
     gap: 0.5rem;
     margin: 0 0 1.75rem;
+  }
+
+  /* 3 jours et 2 jours : une demi-ligne chacun ; les pass jour : un tiers */
+  .pass-nav a {
+    grid-column: span 2;
+  }
+
+  .pass-nav a:nth-child(-n + 2) {
+    grid-column: span 3;
+  }
+
+  /* les trois pass jour, plus étroits : sans la petite flèche, texte plus
+     petit (« Dimanche » tient jusqu'à 320 px) */
+  .pass-nav a:nth-child(n + 3) {
+    padding: 0.6rem 0.65rem;
+  }
+
+  .pass-nav a:nth-child(n + 3)::after {
+    display: none;
+  }
+
+  .pass-nav a:nth-child(n + 3) strong {
+    font-size: clamp(0.95rem, 4.2vw, 1.15rem);
   }
 
   .pass-nav a {
@@ -400,7 +459,7 @@ const questions = [
     transition: border-color 0.2s ease;
   }
 
-  .pass-nav a:first-child {
+  .pass-nav a:nth-child(-n + 2) {
     border-color: rgba(255, 160, 203, 0.45);
   }
 
@@ -428,7 +487,7 @@ const questions = [
     color: var(--creme-doux);
   }
 
-  .pass-nav a:first-child span {
+  .pass-nav a:nth-child(-n + 2) span {
     color: var(--rose);
   }
 
@@ -453,12 +512,51 @@ const questions = [
     }
   }
 
-  @media (min-width: 56rem) {
-    .pass3 {
-      grid-template-columns: 1.15fr 1fr;
-      grid-template-areas: "texte points" "achat points";
-      align-items: center;
+  /* Les pass 3 jours et 2 jours : l'un sous l'autre, puis côte à côte sur
+     grand écran (chaque carte reprend alors sa colonne unique) */
+  .pass-duo {
+    display: grid;
+    gap: 1rem;
+    margin: 0 0 1rem;
+  }
+
+  .pass-duo .pass3 {
+    margin: 0;
+  }
+
+  @media (min-width: 64rem) {
+    .pass-duo {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
+
+    .pass-duo .pass3 {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto 1fr auto;
+      grid-template-areas: "texte" "points" "achat";
+      align-items: start;
+    }
+
+    .pass-duo .pass3 h3 {
+      font-size: clamp(2.6rem, 4.2vw, 3.6rem);
+    }
+  }
+
+  /* Le pass 2 jours : la même carte, plus discrète (le rose reste au 3 jours) */
+  .pass3--deux {
+    background:
+      radial-gradient(ellipse 60% 90% at 0% 0%, rgba(243, 226, 176, 0.1), transparent 70%) padding-box,
+      radial-gradient(ellipse 50% 80% at 100% 100%, rgba(8, 61, 61, 0.9), transparent 70%) padding-box,
+      linear-gradient(var(--surface), var(--surface)) padding-box,
+      linear-gradient(120deg, rgba(243, 226, 176, 0.55), rgba(243, 226, 176, 0.15) 40%, rgba(44, 122, 111, 0.65)) border-box;
+    box-shadow: none;
+  }
+
+  .pass3--deux .pass3__ruban {
+    color: var(--or-clair);
+  }
+
+  .pass3--deux .pass3__ruban::before {
+    background: linear-gradient(90deg, var(--or-fonce), var(--or-clair));
   }
 
   /* Petite étiquette (« Le plus magique », « La soirée d'ouverture ») :
@@ -508,12 +606,19 @@ const questions = [
     font-size: clamp(2.6rem, 7vw, 4.5rem);
     font-weight: 600;
     line-height: 1;
-    letter-spacing: -0.04em;
+    letter-spacing: -0.01em;
   }
 
+  /* « avec ou sans camping » : en Outfit, sous le nom du pass */
   .pass3__plus {
     display: block;
+    margin-top: 0.6rem;
+    font-family: var(--font-texte);
+    font-size: clamp(0.8rem, 2.6vw, 0.95rem);
     font-weight: 600;
+    letter-spacing: 0.08em;
+    line-height: 1.3;
+    text-transform: uppercase;
     color: var(--rose);
   }
 

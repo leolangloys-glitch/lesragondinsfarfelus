@@ -425,7 +425,7 @@ export interface ArtistePublie {
 export function evenementSchema(siteUrl = SITE, artistes: ArtistePublie[] = []) {
   const organisateur = organisationRef();
   // Les pass confirmés par l'équipe (novembre 2026), sans prix tant que les
-  // tarifs ne sont pas fixés ; camping possible avec tous les pass.
+  // tarifs ne sont pas fixés ; camping gratuit, possible avec tous les pass.
   const pass = (name: string, description: string) => ({
     "@type": "Offer",
     name,
@@ -436,9 +436,9 @@ export function evenementSchema(siteUrl = SITE, artistes: ArtistePublie[] = []) 
     availability: liensExternes.billetterie ? "https://schema.org/InStock" : "https://schema.org/PreOrder",
   });
   const pass1Jour = (jour?: string) =>
-    pass(jour ? `Pass 1 jour · ${jour}` : "Pass 1 jour", `Accès au festival ${jour ? `le ${jour}` : "le vendredi, le samedi ou le dimanche"}, camping possible.`);
-  const pass2Jours = pass("Pass 2 jours", "Accès au festival deux jours, camping possible.");
-  const pass3Jours = pass("Pass 3 jours avec camping", "Accès aux trois jours du festival, du vendredi 28 au dimanche 30 mai 2027, avec le camping.");
+    pass(jour ? `Pass 1 jour · ${jour}` : "Pass 1 jour", `Accès au festival ${jour ? `le ${jour}` : "le vendredi, le samedi ou le dimanche"}, avec ou sans camping (camping gratuit).`);
+  const pass2Jours = pass("Pass 2 jours", "Accès à deux jours du festival, avec ou sans camping (camping gratuit).");
+  const pass3Jours = pass("Pass 3 jours", "Accès aux trois jours du festival, du vendredi 28 au dimanche 30 mai 2027, avec ou sans camping (camping gratuit).");
   const artiste = (a: ArtistePublie) => ({
     "@type": a.plateau === "musique" ? "MusicGroup" : "Person",
     // (le même @id que la page de l'artiste)
