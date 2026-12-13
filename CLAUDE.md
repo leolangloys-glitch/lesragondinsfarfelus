@@ -747,6 +747,12 @@ depuis les gares : à l'étude »), jamais « à compléter ».
   pass) et Programmation (« Préparer sa venue ») ; feuille de partage du
   téléphone (WhatsApp, Messages…), sinon le lien est copié avec une phrase
   (« On y va ? … »). Caché sans JavaScript et hors des versions Markdown.
+- **Pages préparées au survol** (13/12/2026) : `<script type="speculationrules">`
+  dans Base.astro (Chrome, Edge ; ignoré ailleurs) : `prefetch` des liens du
+  site, `eagerness: "moderate"` (survol, approche du doigt), sauf fichiers
+  (`/*.*`), `[download]`, nouvel onglet et `nofollow`. Avec le fondu
+  enchaîné, le changement de page paraît instantané. Autorisé par la CSP
+  (`'unsafe-inline'`).
 - **Mode hors ligne** (le réseau peut manquer au domaine) : un « service
   worker » `/sw.js`, fabriqué à chaque construction par `src/pages/sw.js.ts`
   (une faute de syntaxe arrête la construction). Pages du site : le réseau
@@ -1057,8 +1063,49 @@ depuis les gares : à l'étude »), jamais « à compléter ».
   `html[data-mouvement="reduit"]` / `[data-contraste="renforce"]` ; en JS,
   toujours `mouvementReduit()` et `surChangement()`
   (`src/scripts/preferences.ts`), jamais `matchMedia` directement.
-- Contraste renforcé : rose #ffc8e0, or #e6c88c, textes doux crème, liens
-  soulignés (0 échec AAA). Mode normal : couleurs de la graphiste (AA).
+- Contraste renforcé : rose #ffc8e0, or #e6c88c, or foncé #c9a066, textes
+  doux crème, liens soulignés. Mode normal : couleurs de la graphiste (AA).
+  Les ors en dégradé (dates, chiffres) restent un peu sous AAA (≈ 6:1) en
+  contraste renforcé.
+- **Audit « au-delà d'axe » (13/12/2026)**, corrigé :
+  - photothèques : contour du focus posé sur la case (`li:has(…:focus-visible)`),
+    le bouton rognait le sien ; nom « Agrandir la photo : … » ;
+  - carrousel : `aria-disabled` au lieu de `disabled` (un bouton désactivé
+    perdait le focus au bout de la rangée) ;
+  - **2e lien d'évitement « Réduire les animations »** (Base.astro, visible
+    au focus, même réglage que le pied de page ; un seul écouteur de clic
+    dans `ReglagesAffichage.astro` pour tous les `[data-reglage]`) ; ruban
+    en pause au survol ;
+  - contenus décoratifs en CSS : toujours `content: "x"; content: "x" / "";`
+    (sinon le « + » des FAQ entrait dans le nom lu) ;
+  - confirmations : zone `role="status"` **toujours présente et vide**,
+    remplie à l'envoi (newsletter : `.newsletter__merci:empty` caché ;
+    formulaires : `.formulaire__annonce` en sr-only, le bloc d'aide hors de
+    la zone) ; idem bandeau « Curiosité découverte » (`data-decouverte-annonce`) ;
+  - formulaires : « Les champs marqués d'une étoile (*) sont obligatoires »
+    avant le premier champ ; bordure des champs crème à 0,4 (3,9:1) ;
+  - liens : « Demander par e-mail : <ressource> » (Presse), « Ça
+    m'intéresse : <offre> » (Partenaires, au lieu du masculin « Je suis
+    intéressé »), cartes des jours « L'éveil : le programme du vendredi
+    28 mai » ; dates lues « 28 au 30 » ; vitrines lues en chiffres
+    (« Vitrine 6 sur 6 ») ;
+  - cabinet au niveau AA : sceau de la boutique en cire `#a83068`, note du
+    registre `#5b4a2c`, plaques `#1a1005` ;
+  - compte à rebours : une mise à jour par minute, sans secondes, avec
+    « réduire les animations » ; vidéos : le focus passe au lecteur ;
+    légende des clips lue une seule fois (`aria-labelledby`) ;
+  - zoom 400 % (moins de 288 px de haut) : en-tête non fixe ; débordements
+    à 320 px avec texte espacé (étagère du cabinet, Musique 2026, rareté de
+    l'album) ; Windows contraste élevé : texte des cartes photo sur `Canvas`.
+  - **Bug trouvé au passage** : `preferences-css.mjs` recopiait
+    `@view-transition { navigation: none }` sans condition, ce qui coupait
+    le fondu enchaîné **pour tout le monde**, sur tout le site. Il ne le
+    recopie plus (le bouton du site saute le fondu par `pagereveal`, Base.astro).
+  - **Choix laissés tels quels** : gouttes automatiques de l'eau du miroir et
+    indice qui respire (écran du miroir, on n'y touche pas ; coupés avec
+    « réduire les animations » de l'appareil) ; pas de la platine 22-23 px
+    (AA respecté par l'espacement, pas AAA) ; `touch-action: none` sur la
+    grille du tour pendant le tour (le pincement marche ailleurs).
 - Contraste élevé de Windows (`forced-colors`) : règles dans global.css et dans
   les composants (burger, platine, boutique, points des cartes, fenêtre de
   partage). Un nouvel indicateur dessiné en fond, dégradé ou ombre disparaît

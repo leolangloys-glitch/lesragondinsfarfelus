@@ -255,6 +255,28 @@ const altImage =
     <meta name="twitter:image:alt" content={altImage} />
 
     {jsonLd && <script type="application/ld+json" set:html={jsonLd} />}
+    {/* Pages suivantes préparées au survol ou à l'approche du doigt (Chrome,
+        Edge) : avec le fondu enchaîné, le passage d'une page à l'autre paraît
+        instantané. Seulement les pages du site, ni téléchargements ni nouvel
+        onglet ; ignoré par les autres navigateurs. */}
+    <script
+      type="speculationrules"
+      set:html={JSON.stringify({
+        prefetch: [
+          {
+            source: "document",
+            where: {
+              and: [
+                { href_matches: "/*" },
+                { not: { href_matches: "/*.*" } },
+                { not: { selector_matches: "[download], [target=_blank], [rel~=nofollow]" } },
+              ],
+            },
+            eagerness: "moderate",
+          },
+        ],
+      })}
+    />
     <slot name="tete" />
   </head>
   <body class:list={{ epure, "site-festival": !cabinet }}>
