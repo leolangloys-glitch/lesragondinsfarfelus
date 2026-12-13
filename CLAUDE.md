@@ -408,7 +408,9 @@ n°2 pas encore commencée). Tout ce qui suit est provisoire.
       des partenaires alignées (sous-grille) ; grilles de 3 en 1 ou 3
       colonnes, de 4 en 2 ou 4 (jamais une carte seule) ; pass de l'accueil
       dans l'ordre 3, 2, 1 jour ; boutons d'affichage du pied de page plus
-      légers. **Écartés** : retoucher la position des étoiles du pied de
+      légers ; bouton pause du haut de l'accueil au bas du premier écran
+      dès 768 px (le haut dépasse 900 px : il était coupé ; sur téléphone
+      il reste en bas de la section, sinon il recouvre les boutons). **Écartés** : retoucher la position des étoiles du pied de
       page (travail de la graphiste), le bouton laiton du cabinet sur
       l'accueil (style du cabinet, aimé de Léo), le parrain en arche et les
       noms en billets (Édition 2026), le grand cadre de l'aftermovie ;
