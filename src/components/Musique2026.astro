@@ -52,11 +52,13 @@ const photos = souvenirs.photosMusique ?? [];
         artistes.length > 0 && (
           <div class="musique-2026__affiche">
             <h3>Ils étaient aussi sur scène</h3>
-            <ul class="musique-2026__noms">
-              {artistes.map((a) => (
-                <li>{a}</li>
-              ))}
-            </ul>
+            <div class="musique-2026__cadre-noms">
+              <ul class="musique-2026__noms">
+                {artistes.map((a) => (
+                  <li>{a}</li>
+                ))}
+              </ul>
+            </div>
             <p class="texte-doux">
               Des groupes et des artistes à découvrir, qui ont fait danser le domaine pendant deux
               jours.
@@ -182,9 +184,17 @@ const photos = souvenirs.photosMusique ?? [];
   }
 
   /* Les noms en grand, à la suite, comme une affiche de festival */
+  /* Le point rose est posé avant chaque nom ; celui du premier nom de chaque
+     ligne tombe hors du cadre, qui le coupe : jamais de point seul en bout de
+     ligne. */
+  .musique-2026__cadre-noms {
+    overflow-x: clip;
+    margin: 0 0 1.5rem;
+  }
+
   .musique-2026__noms {
     list-style: none;
-    margin: 0 0 1.5rem;
+    margin: 0 0 0 -1.1em;
     padding: 0;
     display: flex;
     flex-wrap: wrap;
@@ -198,10 +208,18 @@ const photos = souvenirs.photosMusique ?? [];
     color: var(--creme);
   }
 
-  .musique-2026__noms li:not(:last-child)::after {
+  .musique-2026__noms li {
+    position: relative;
+    margin-left: 1.1em;
+  }
+
+  .musique-2026__noms li::before {
     content: "·";
     content: "·" / "";
-    margin: 0 0.45em;
+    position: absolute;
+    left: -1.1em;
+    width: 1.1em;
+    text-align: center;
     color: var(--rose);
   }
 

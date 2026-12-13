@@ -159,7 +159,7 @@ const questions = [
           {pass3jours.points.map((p) => <li>{p}</li>)}
         </ul>
         <div class="pass3__achat">
-          <p class="formule__prix">Tarif à venir</p>
+          <p class="formule__prix formule__prix--attente">Tarif à venir</p>
           <a class="bouton bouton--rose" href={lienBouton} rel={billetterieOuverte ? "noopener" : undefined} data-goatcounter-click="clic-pass-3-jours">
             {billetterieOuverte ? "Réserver le pass 3 jours" : <>Être prévenu<span class="sr-only"> de l'ouverture</span></>}
           </a>
@@ -167,7 +167,7 @@ const questions = [
       </article>
 
       <!-- Les pass jour : trois billets -->
-      <ul class="formules">
+      <ul class="formules equilibre">
         {
           jours.map((j) => (
             <li class:list={["formule", `formule--${j.id}`]}>
@@ -185,7 +185,7 @@ const questions = [
               </div>
               <div class="formule__talon">
                 <p class="formule__pourqui">{j.pourQui}</p>
-                <p class="formule__prix">Tarif à venir</p>
+                <p class="formule__prix formule__prix--attente">Tarif à venir</p>
                 <a class="bouton bouton--contour formule__bouton" href={lienBouton} rel={billetterieOuverte ? "noopener" : undefined} data-goatcounter-click={`clic-pass-${j.id}`}>
                   {billetterieOuverte ? texteBouton : <>Être prévenu<span class="sr-only"> de l'ouverture</span></>}
                 </a>
@@ -204,7 +204,7 @@ const questions = [
 
       <div class="inclus">
         <h3 class="inclus__titre">Dans tous les pass</h3>
-        <ul>
+        <ul class="equilibre">
           {
             inclus.map((i, n) => (
               <li>
@@ -534,6 +534,17 @@ const questions = [
     line-height: 1.1;
     letter-spacing: -0.02em;
     color: var(--creme);
+  }
+
+  /* Tant que le prix n'est pas fixé : une petite mention, le bouton passe devant */
+  .formule__prix--attente {
+    font-family: var(--font-texte);
+    font-variation-settings: normal;
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--creme-doux);
   }
 
   .formule__bouton {

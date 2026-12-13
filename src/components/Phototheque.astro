@@ -142,12 +142,12 @@ const disposition = colonnes ? `phototheque--c${colonnes}` : avecVedette ? `phot
     }
   }
 
-  /* Sur téléphone (2 colonnes), une photo seule sur sa ligne est centrée */
+  /* Sur téléphone (2 colonnes), avec un nombre impair de photos, la première
+     prend toute la largeur (en paysage) : jamais de photo seule en bas */
   @media (max-width: 40rem) {
-    .phototheque li:last-child:nth-child(odd) {
+    .phototheque:where(:has(> li:last-child:nth-child(odd))) li:first-child {
       grid-column: 1 / -1;
-      justify-self: center;
-      width: calc(50% - 0.25rem);
+      aspect-ratio: 3 / 2;
     }
   }
 

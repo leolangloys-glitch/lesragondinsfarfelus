@@ -339,7 +339,7 @@ async function verifierElements({ navigateur, base }, r) {
   {
     const { ctx, page, pb } = await ouvrirPage(navigateur, base, "/accessibilite/", { largeur: ordi });
     for (const [reglage, attr, valeur] of [["mouvement", "mouvement", "reduit"], ["contraste", "contraste", "renforce"]]) {
-      const b = page.locator(`[data-reglage="${reglage}"]`).first();
+      const b = page.locator(`[data-reglages] [data-reglage="${reglage}"]`).first();
       await b.click();
       await attendre(150);
       const on = await page.evaluate(([a, r]) => ({ attr: document.documentElement.dataset[a], presses: [...document.querySelectorAll(`[data-reglage="${r}"]`)].map((x) => x.getAttribute("aria-pressed")), stocke: localStorage.getItem(`ragondins-${r}`) }), [attr, reglage]);
@@ -348,7 +348,7 @@ async function verifierElements({ navigateur, base }, r) {
       const garde = await page.evaluate((a) => document.documentElement.dataset[a], attr);
       r.verifier(`réglage « ${reglage} » : gardé sur une autre page`, garde === valeur, String(garde));
       await page.goto(base + "/accessibilite/", { waitUntil: "load" });
-      await page.locator(`[data-reglage="${reglage}"]`).first().click();
+      await page.locator(`[data-reglages] [data-reglage="${reglage}"]`).first().click();
       await attendre(150);
       const off = await page.evaluate((a) => document.documentElement.dataset[a], attr);
       r.verifier(`réglage « ${reglage} » : désactivé au second clic`, !off, String(off));

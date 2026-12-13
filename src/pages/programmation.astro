@@ -194,6 +194,9 @@ const questions: Question[] = [
             </div>
             <div>
               <p class="intro">{j.texte}</p>
+              {/* Tant que rien n'est publié, les chiffres sont dans « Tout reste
+                  à révéler », juste en dessous (pas deux fois de suite) */}
+              {j.publies.length > 0 && (
               <ul class="compteurs" aria-label={`Au programme le ${j.jour.split(" ")[0].toLowerCase()}`}>
                 <li>
                   <strong>{j.musique}</strong> groupes, artistes et DJ
@@ -202,6 +205,7 @@ const questions: Question[] = [
                   <strong>{j.magieTexte}</strong> magiciens, sur scène et en close-up
                 </li>
               </ul>
+              )}
             </div>
           </div>
           {j.publies.length > 0 && (
@@ -232,7 +236,7 @@ const questions: Question[] = [
               <ul class="a-reveler__liste">
                 {j.resteMusique > 0 && (
                   <li>
-                    <span class="a-reveler__jeu" aria-hidden="true">
+                    <span class:list={["a-reveler__jeu", { "a-reveler__jeu--serre": j.resteMusique > 8 }]} aria-hidden="true">
                       {Array.from({ length: j.resteMusique }, (_, n) => (
                         <span class="dos" style={eventail(n, j.resteMusique)} />
                       ))}
@@ -244,7 +248,7 @@ const questions: Question[] = [
                 )}
                 {j.resteMagie[1] > 0 && (
                   <li>
-                    <span class="a-reveler__jeu" aria-hidden="true">
+                    <span class:list={["a-reveler__jeu", { "a-reveler__jeu--serre": j.resteMagie[1] > 8 }]} aria-hidden="true">
                       {Array.from({ length: j.resteMagie[1] }, (_, n) => (
                         <span
                           class:list={["dos", "dos--magie", { "dos--peut-etre": n >= j.resteMagie[0] }]}
@@ -302,11 +306,29 @@ const questions: Question[] = [
   /* Maquette « nuit de festival » v2 */
 
   /* ----- Choisir un jour (dans le haut de la page) : des pilules ----- */
+  /* trois pilules de même largeur, toujours sur une ligne */
   .jours-nav {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, max-content));
     gap: 0.5rem;
     margin-top: 2rem;
+  }
+
+  @media (max-width: 30rem) {
+    .jours-nav {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .jours-nav a {
+      justify-content: center;
+      padding-inline: 0.5rem;
+    }
+  }
+
+  @media (max-width: 22rem) {
+    .jours-nav a::after {
+      display: none;
+    }
   }
 
   .jours-nav a {
@@ -345,9 +367,20 @@ const questions: Question[] = [
     gap: 1rem;
   }
 
+  /* Sur ordinateur, les trois cartes partagent leurs rangées (sous-grille) :
+     les titres restent alignés même quand un chiffre passe sur deux lignes */
   @media (min-width: 56rem) {
     .plateaux__liste {
       grid-template-columns: repeat(3, minmax(0, 1fr));
+      column-gap: 1rem;
+      row-gap: 0;
+    }
+
+    .plateau {
+      display: grid;
+      grid-row: span 3;
+      grid-template-rows: subgrid;
+      align-content: start;
     }
   }
 
@@ -444,11 +477,20 @@ const questions: Question[] = [
     max-width: 52ch;
     margin: 2rem 0 0;
     color: var(--creme-doux);
+    line-height: 1.8;
   }
 
-  .rappel-2026 a {
-    display: inline-block;
-    padding: 0.3rem 0;
+  /* liens dans le texte : tous pareils, sans bloc qui écarte les lignes
+     (un lien dans une phrase n'a pas besoin de 24 px : exception « en ligne ») */
+  .rappel-2026 :global(a) {
+    color: var(--creme);
+    text-decoration-color: var(--rose);
+    text-underline-offset: 0.28em;
+    padding-block: 0.25rem;
+  }
+
+  .rappel-2026 :global(a:hover) {
+    color: var(--rose);
   }
 
   /* ----- Les trois jours ----- */
@@ -643,7 +685,7 @@ const questions: Question[] = [
     }
 
     .a-reveler__jeu {
-      font-size: 1.4rem;
+      font-size: clamp(1.6rem, 2.4vw, 1.9rem);
     }
   }
 
@@ -651,7 +693,12 @@ const questions: Question[] = [
     display: flex;
     align-items: flex-start;
     padding: 0.35rem 0 0.6rem 0.4rem;
-    font-size: clamp(1rem, 2.4vw, 1.2rem);
+    font-size: 1.25rem;
+  }
+
+  /* beaucoup de cartes (13 le samedi) : un jeu plus serré */
+  .a-reveler__jeu--serre .dos:not(:first-child) {
+    margin-left: -0.95em;
   }
 
   /* Dos de carte dessiné en CSS : vert profond, filet doré, losange au centre */

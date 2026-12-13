@@ -89,13 +89,6 @@ const photos = souvenirs.photosMagie ?? [];
     aspect-ratio: 3 / 2;
   }
 
-  /* La 5e photo n'est pas « seule sur sa ligne » ici : elle complète le 2 × 2 */
-  .magie-2026__photos :global(.phototheque li:last-child:nth-child(odd)) {
-    grid-column: auto;
-    justify-self: stretch;
-    width: auto;
-  }
-
   @media (min-width: 60rem) {
     .magie-2026__photos :global(.phototheque) {
       grid-template-columns: repeat(5, minmax(0, 1fr));

@@ -25,6 +25,7 @@ const id = idYouTube(lien);
     </div>
   ) : (
     <div class="video video--bientot">
+      <span class="video__icone video__icone--attente" aria-hidden="true" />
       <p>
         <span class="video__titre">{titre}</span>
         <span>{bientot}</span>
@@ -125,20 +126,44 @@ const id = idYouTube(lien);
     pointer-events: none;
   }
 
+  /* Pas encore de vidéo : un bandeau fin (et non un grand cadre vide, qui
+     faisait croire à une vidéo cassée) */
   .video--bientot {
-    display: grid;
-    place-items: center;
-    text-align: center;
+    aspect-ratio: auto;
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    padding: clamp(1.25rem, 3vw, 1.75rem) clamp(1.25rem, 4vw, 2rem);
     background:
-      radial-gradient(ellipse at 50% 40%, rgba(44, 122, 111, 0.6), transparent 70%),
-      var(--vert-nuit);
+      radial-gradient(ellipse 60% 120% at 0% 50%, rgba(44, 122, 111, 0.45), transparent 70%),
+      var(--surface);
+    color: var(--creme-doux);
   }
 
   .video--bientot p {
     margin: 0;
     display: grid;
-    gap: 0.35rem;
-    padding: 1rem;
+    gap: 0.2rem;
+  }
+
+  .video__icone--attente {
+    position: relative;
+    left: auto;
+    top: auto;
+    flex: none;
+    width: 3.25rem;
+    height: 3.25rem;
+    margin: 0;
+    background: transparent;
+    border: 1.5px solid var(--rose);
+    box-shadow: none;
+    opacity: 0.85;
+  }
+
+  .video__icone--attente::after {
+    border-left: 0.85rem solid var(--rose);
+    border-top-width: 0.55rem;
+    border-bottom-width: 0.55rem;
   }
 
   .video__titre {

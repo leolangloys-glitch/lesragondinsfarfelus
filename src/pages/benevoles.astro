@@ -93,7 +93,7 @@ const questions = [
         <span class="surtitre">De l'autre côté du rideau</span>
         <h2 id="titre-avantages">Ce que vous y <span class="accent">gagnez</span></h2>
       </div>
-      <ul class="avantages">
+      <ul class="avantages equilibre">
         {
           avantages.map((v, i) => (
             <li class="avantage">
@@ -163,7 +163,7 @@ const questions = [
         <span class="surtitre">Comment ça se passe</span>
         <h2 id="titre-deroule">De l'inscription au grand <span class="accent">week-end</span></h2>
       </div>
-      <ol class="etapes">
+      <ol class="etapes equilibre">
         <li><h3>Inscrivez-vous</h3><p>Remplissez le formulaire en quelques minutes.</p></li>
         <li><h3>On vous rappelle</h3><p>Nous choisissons ensemble votre mission et vos créneaux.</p></li>
         <li><h3>Le briefing</h3><p>Avant le festival, on vous explique tout et on rencontre l'équipe.</p></li>
@@ -226,7 +226,7 @@ const questions = [
               libelle: "Les missions qui vous tentent",
               type: "cases",
               aide: "Plusieurs choix possibles. Rien n'est figé : on en parle ensemble.",
-              options: [...missions.map((m) => m.titre), "Peu importe, je suis partant pour tout !"],
+              options: [...missions.map((m) => m.titre), "Peu importe : tout me va !"],
             },
             {
               nom: "qualites",

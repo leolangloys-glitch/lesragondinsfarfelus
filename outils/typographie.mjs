@@ -41,6 +41,14 @@ const MOT_COMPOSE = /(^|[\s(«\u00a0\u202f;'’])((?:[A-Za-zÀ-ÖØ-öø-ÿŒœ]
 // autour d'un <span> disparaissent : « Leweek-enddans le Loiret »)
 const SANS_COMPOSES = /^<\/?(title|option|select|svg|math|h1|h2|button|label|a|summary|textarea|template|noscript|head)\b/i;
 
+// L'apostrophe typographique (’) au lieu de l'apostrophe droite (') entre
+// deux lettres : « l’éveil », « aujourd’hui ». Seulement dans le corps des
+// pages du festival : le <title> et les balises de partage gardent la même
+// écriture (Google et les réseaux les comparent), et dans le cabinet, les
+// scripts réécrivent du texte avec l'apostrophe droite.
+const APOSTROPHE = /(?<=[A-Za-zÀ-ÖØ-öø-ÿŒœ])(?:'|&#39;|&#x27;|&apos;)(?=[A-Za-zÀ-ÖØ-öø-ÿŒœ0-9])/g;
+export const apostrophes = (texte) => texte.replace(APOSTROPHE, "’");
+
 function proteger(texte) {
   return texte.replace(MOT_COMPOSE, (tout, avant, mot) =>
     mot.length > 14 ? tout : `${avant}<span class="insecable">${mot}</span>`,
@@ -61,14 +69,15 @@ export function typographierPage(html) {
         // « … la <a>page bénévoles</a> : quelques minutes » : le signe suit un lien
         const apresEnLigne = i > 0 && /^<\/(a|strong|em|b|i|span|abbr|time|small|cite|q|mark)>$/i.test(morceaux[i - 1]);
         const texte = apresEnLigne ? morceau.replace(/^ ([:;?!»])(?=\s|$|[.,)…]|&)/, `${INSECABLE}$1`) : morceau;
-        const corrige = typographier(texte);
+        const corrige = composes && dansCorps ? apostrophes(typographier(texte)) : typographier(texte);
         return composes && dansCorps && horsTexte === 0 ? proteger(corrige) : corrige;
       }
       if (/^<body\b/i.test(morceau)) dansCorps = true;
       const special = SANS_COMPOSES.exec(morceau);
       if (special && !morceau.endsWith("/>")) horsTexte = Math.max(0, horsTexte + (morceau[1] === "/" ? -1 : 1));
       if (/^<(!--|script|style|pre|code|textarea)/i.test(morceau)) return morceau;
-      return morceau.replace(ATTRIBUTS, (_, nom, valeur) => `${nom}="${typographier(valeur)}"`);
+      const courbe = composes && dansCorps;
+      return morceau.replace(ATTRIBUTS, (_, nom, valeur) => `${nom}="${courbe ? apostrophes(typographier(valeur)) : typographier(valeur)}"`);
     })
     .join("");
 }

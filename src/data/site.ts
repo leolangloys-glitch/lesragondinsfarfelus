@@ -211,11 +211,15 @@ export const menuPied: { titre: string; liens: Lien[] }[] = [
       { libelle: "Le Domaine de Briquemault", href: "/domaine/" },
       { libelle: "Comment venir", href: "/venir/" },
       { libelle: "Le week-end dans le Loiret", href: "/week-end-loiret/" },
-      { libelle: "Mentions légales", href: "/mentions-legales/" },
-      { libelle: "Confidentialité", href: "/confidentialite/" },
-      { libelle: "Accessibilité", href: "/accessibilite/" },
     ],
   },
+];
+
+// Liens légaux : sur une ligne, dans la barre du bas du pied de page
+export const liensLegaux: Lien[] = [
+  { libelle: "Mentions légales", href: "/mentions-legales/" },
+  { libelle: "Confidentialité", href: "/confidentialite/" },
+  { libelle: "Accessibilité", href: "/accessibilite/" },
 ];
 
 // ---------------------------------------------------------------------------

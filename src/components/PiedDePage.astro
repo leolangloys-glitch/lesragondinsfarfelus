@@ -1,7 +1,7 @@
 ---
 import Newsletter from "./Newsletter.astro";
 import ReglagesAffichage from "./ReglagesAffichage.astro";
-import { festival, liensExternes, menuPied, pseudoInstagram } from "../data/site";
+import { festival, liensExternes, liensLegaux, menuPied, pseudoInstagram } from "../data/site";
 
 interface Props {
   /** Date de la dernière modification de la page (absente sur la 404) */
@@ -62,8 +62,8 @@ const ICONE = `<svg class="icone-instagram" viewBox="0 0 24 24" width="20" heigh
     </div>
 
     {
-      menuPied.map((colonne) => (
-        <nav aria-label={colonne.titre}>
+      menuPied.map((colonne, i) => (
+        <nav class={`pied__colonne pied__colonne--${i + 1}`} aria-label={colonne.titre}>
           <h2 class="pied__titre">{colonne.titre}</h2>
           <ul>
             {colonne.liens.map((lien) => (
@@ -78,6 +78,18 @@ const ICONE = `<svg class="icone-instagram" viewBox="0 0 24 24" width="20" heigh
   </div>
 
   <ReglagesAffichage class="pied__reglages" />
+
+  <nav class="pied__legal" aria-label="Informations légales">
+    <ul>
+      {
+        liensLegaux.map((lien) => (
+          <li>
+            <a href={lien.href}>{lien.libelle}</a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
 
   <p class="pied__bas">
     © {annee} {festival.nom} · Festival de musique et de magie · Édité par l'association {festival.editeur}
@@ -99,7 +111,7 @@ const ICONE = `<svg class="icone-instagram" viewBox="0 0 24 24" width="20" heigh
      la nuit, les étoiles de la graphiste en haut, une lueur verte au loin */
   .pied {
     background:
-      url("/brouillon/ciel-etoiles.webp") 50% 0 / max(100%, 1916px) auto no-repeat,
+      url("/brouillon/ciel-etoiles.webp") 50% 0 / max(100%, 1916px) auto repeat-y,
       radial-gradient(ellipse 60% 40% at 50% 34%, rgba(8, 61, 61, 0.45), transparent 70%),
       var(--nuit, #040b0a);
     border-top: 1px solid rgba(255, 246, 216, 0.08);
@@ -153,12 +165,43 @@ const ICONE = `<svg class="icone-instagram" viewBox="0 0 24 24" width="20" heigh
     color: var(--creme-doux);
   }
 
+  /* Téléphone et tablette : la marque en haut, puis deux colonnes de liens
+     (« Le festival » d'un côté, « Rejoindre » et « Nous trouver » de
+     l'autre). Ordinateur : tout sur une rangée. */
   .pied__grille {
     max-width: var(--largeur-max);
     margin: 0 auto;
     display: grid;
-    gap: 2.5rem;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+    gap: 2.25rem 1.5rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas:
+      "marque marque"
+      "festival rejoindre"
+      "festival trouver";
+  }
+
+  .pied__marque {
+    grid-area: marque;
+  }
+
+  .pied__colonne--1 {
+    grid-area: festival;
+  }
+
+  .pied__colonne--2 {
+    grid-area: rejoindre;
+  }
+
+  .pied__colonne--3 {
+    grid-area: trouver;
+  }
+
+  @media (min-width: 64rem) {
+    .pied__grille {
+      grid-template-columns: 1.4fr repeat(3, minmax(0, 1fr));
+      grid-template-areas: "marque festival rejoindre trouver";
+      gap: 2.5rem;
+    }
   }
 
   .pied__marque img {
@@ -241,11 +284,30 @@ const ICONE = `<svg class="icone-instagram" viewBox="0 0 24 24" width="20" heigh
     color: var(--creme-doux);
   }
 
-  .pied__bas {
+  .pied__legal {
     max-width: var(--largeur-max);
     margin: 3rem auto 0;
-    padding-top: 1.5rem;
+    padding-top: 1.25rem;
     border-top: 1px solid rgba(255, 246, 216, 0.1);
+  }
+
+  .pied__legal ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.5rem;
+  }
+
+  .pied__legal a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    font-size: 0.8125rem;
+  }
+
+  .pied__bas {
+    max-width: var(--largeur-max);
+    margin: 0.5rem auto 0;
+    padding-top: 0;
     font-size: 0.8125rem;
   }
 

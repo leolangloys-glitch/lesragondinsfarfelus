@@ -162,6 +162,14 @@
   color-scheme: dark;
 }
 
+/* Très grands écrans : une colonne un peu plus large (sinon 400 px de noir
+   de chaque côté à 1920 px) */
+@media (min-width: 100rem) {
+  :root {
+    --largeur-max: 1240px;
+  }
+}
+
 *,
 *::before,
 *::after {
@@ -499,7 +507,6 @@ html:not(.tout-dessiner) main:has(> .ouverture-page) > .section:not(:first-of-ty
   .bouton-laiton,
   .carte,
   .encart,
-  .a-completer,
   .etapes li {
     border: 2px solid CanvasText;
   }
@@ -570,6 +577,55 @@ html:not(.tout-dessiner) main:has(> .ouverture-page) > .section:not(:first-of-ty
 
 .grille--large {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+}
+
+/* Des rangées toujours complètes selon le nombre de cartes (sinon 3 + 1 ou
+   2 + 1 à certaines largeurs). :where() : une page qui dispose sa grille
+   autrement garde la main. */
+@media (min-width: 40rem) {
+  .grille:where(:has(> :last-child:nth-child(2)), :has(> :last-child:nth-child(4)), :has(> :last-child:nth-child(6)), :has(> :last-child:nth-child(8))) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .grille:where(:has(> :last-child:nth-child(3))) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (min-width: 56rem) {
+  .grille:where(:has(> :last-child:nth-child(3)), :has(> :last-child:nth-child(6))) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 64rem) {
+  .grille:where(:has(> :last-child:nth-child(4)), :has(> :last-child:nth-child(8))) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* Même chose pour une grille propre à une page : ajouter la classe
+   « equilibre » (elle passe devant les colonnes de la page) */
+@media (min-width: 40rem) {
+  .equilibre.equilibre:is(:has(> :last-child:nth-child(2)), :has(> :last-child:nth-child(4)), :has(> :last-child:nth-child(6)), :has(> :last-child:nth-child(8))) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .equilibre.equilibre:has(> :last-child:nth-child(3)) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (min-width: 56rem) {
+  .equilibre.equilibre:is(:has(> :last-child:nth-child(3)), :has(> :last-child:nth-child(6)), :has(> :last-child:nth-child(9))) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 64rem) {
+  .equilibre.equilibre:is(:has(> :last-child:nth-child(4)), :has(> :last-child:nth-child(8))) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 }
 
 .carte {
@@ -726,7 +782,17 @@ html:not(.tout-dessiner) main:has(> .ouverture-page) > .section:not(:first-of-ty
   margin-top: 2rem;
 }
 
+/* Textes longs (mentions, confidentialité…) : colonne étroite, mais calée
+   sur le même bord gauche que le titre de la page (et non centrée) */
 .texte-long {
+  max-width: 46rem;
+}
+
+.contenu.texte-long {
+  max-width: var(--largeur-max);
+}
+
+.contenu.texte-long > * {
   max-width: 46rem;
 }
 
@@ -915,7 +981,9 @@ html:has(> body.site-festival) {
 :where(.site-festival) .section {
   position: relative;
   isolation: isolate;
-  padding-block: clamp(4.5rem, 11vw, 8.5rem);
+  /* (resserré au tour 4 : sur la nuit continue, 270 à 400 px entre deux
+     contenus se lisaient comme des trous) */
+  padding-block: clamp(3.75rem, 8vw, 6.5rem);
 }
 
 /* Le haut et le bas de chaque section se fondent dans la même nuit : plus
@@ -1125,24 +1193,23 @@ html:has(> body.site-festival) {
   background: rgba(255, 160, 203, 0.05);
 }
 
-/* Information à venir : une petite étiquette, un point doré qui respire */
+/* Information à venir : une simple note en italique dorée (plus d'étiquette
+   à bordure : sept pastilles « … » donnaient au site un air de chantier) */
 :where(.site-festival) .a-completer {
-  padding: 0.15rem 0.7rem;
-  border-color: rgba(243, 226, 176, 0.35);
-  background: transparent;
-  font-size: 0.8125rem;
-  letter-spacing: 0.01em;
+  display: inline;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  font-family: "Fraunces Italique", var(--font-titre);
+  font-size: 1em;
+  font-weight: 350;
+  letter-spacing: 0;
+  color: var(--or-clair);
 }
 
 :where(.site-festival) .a-completer::before {
-  content: "";
-  display: inline-block;
-  width: 0.4em;
-  height: 0.4em;
-  margin: 0 0.5em 0.12em 0;
-  border-radius: 50%;
-  background: var(--or-clair);
-  box-shadow: 0 0 0.5em var(--or);
+  content: none;
 }
 
 /* Étapes numérotées : un grand numéro fin en doré */
