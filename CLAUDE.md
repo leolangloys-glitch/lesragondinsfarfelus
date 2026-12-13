@@ -142,8 +142,13 @@ n°2 pas encore commencée). Tout ce qui suit est provisoire.
     l'affiche de la graphiste), genres en rose, compte à rebours en Outfit.
     Le logo ne change pas. La police « Fraunces Italique » ne sert plus
     qu'aux cartes du cabinet (`Carte.astro`, `carte.ts`). Ne pas revenir aux
-    titres fins ni à l'italique sans demande de Léo. Ce qui suit décrit la
-    v3 avant ce changement ;
+    titres fins ni à l'italique sans demande de Léo. Vérifié : batterie
+    complète 0 échec (un seul échec isolé du miroir, « eau lancée avant le
+    premier mouvement », non reproduit en 5 passages), aucun texte en
+    Fraunces fine ou italique hors cabinet (390 et 1280 px), haut de
+    l'accueil complet de 320 px à 1280×720 ; Lighthouse téléphone accueil
+    98, Programmation 99, Billetterie 99, Domaine 98, À propos 99,
+    ordinateur 100 partout. Ce qui suit décrit la v3 avant ce changement ;
   - **Fraunces revient pour les titres** (h1, h2 en graisse 330, h3 en 400,
     `"SOFT" 0, "WONK" 0` : nette, allure magazine de soirée ; **remplacé
     le 13/12/2026 par la typo d'avant**, voir plus haut), un mot en
