@@ -110,12 +110,12 @@ Domaine historique de 10 hectares au bord du Loing, entre Montargis et Gien. Sit
 
 ## L'édition 2026
 
-La 1re édition a eu lieu les 30 et 31 mai 2026 au Domaine de Briquemault : concerts, DJ sets, magie, projections lumineuses sur le manoir. ${souvenirs.musique2026?.parrain ? `Côté musique : deux jours de concerts, avec ${souvenirs.musique2026.parrain} (${souvenirs.musique2026.parrainPrecision || "parrain du festival"})${souvenirs.musique2026.coupDeCoeur?.nom ? `, ${souvenirs.musique2026.coupDeCoeur.nom} (coup de cœur de l'équipe)` : ""}${(souvenirs.musique2026.artistes ?? []).length ? ` et, sur scène, ${souvenirs.musique2026.artistes.join(", ")}` : ""}. ` : ""}Côté magie : du close-up pendant les deux jours (à table, dans les allées, au milieu du public) et un spectacle de magie sur scène par Antonio et Mao la magicienne. Ce sont les artistes de 2026 : la programmation 2027 est annoncée à part. Photos et aftermovie : ${SITE}/edition-2026/
+La 1re édition a eu lieu les 30 et 31 mai 2026 au Domaine de Briquemault : concerts, magie, projections lumineuses sur le manoir. ${souvenirs.musique2026?.parrain ? `Côté musique : deux jours de concerts, avec ${souvenirs.musique2026.parrain} (${souvenirs.musique2026.parrainPrecision || "parrain du festival"})${souvenirs.musique2026.coupDeCoeur?.nom ? `, ${souvenirs.musique2026.coupDeCoeur.nom} (coup de cœur de l'équipe)` : ""}${(souvenirs.musique2026.artistes ?? []).length ? ` et, sur scène, ${souvenirs.musique2026.artistes.join(", ")}` : ""}. ` : ""}Côté magie : du close-up pendant les deux jours (à table, dans les allées, au milieu du public) et un spectacle de magie sur scène par Antonio et Mao la magicienne. Ce sont les artistes de 2026 : la programmation 2027 est annoncée à part. Photos et aftermovie : ${SITE}/edition-2026/
 
 ## Le cabinet de curiosités (expériences en ligne)
 
 Avant le festival, le site propose un cabinet de curiosités : six expériences gratuites à vivre sur téléphone ou ordinateur, sans application ni compte (rien n'est envoyé : la progression reste dans le navigateur). ${SITE}/cabinet/
-${curiosites.map((c) => `- [${c.nom}](${SITE}/cabinet/${c.slug}/) : ${c.description}`).join("\n")}
+${curiosites.map((c) => `- [${c.nom}](${SITE}/cabinet/${c.slug}/) — ${c.description.replace(/ Le cabinet de curiosités des Ragondins Farfelus\.$/, "")}`).join("\n")}
 - [Ma collection](${SITE}/cabinet/collection/) : l'album des ${TOTAL_CARTES} cartes à collectionner gagnées dans le cabinet (72 festivaliers du quiz, en six familles de douze : les réponses choisissent la famille, la carte est tirée au sort, de commune à introuvable, en finition normale, brillante, holographique ou dorée ; 12 arcanes du zodiaque de la boule de cristal, dont la carte du jour change chaque jour avec la vraie phase de la lune, un décor du ciel et le porte-bonheur du jour ; la carte du tour de cartes et une carte légendaire cachée dans le tiroir secret), gardé dans le navigateur et partageable en image.
 
 Les résultats du quiz, de l'horoscope et du tour de cartes prennent la forme de cartes à collectionner, à partager en story. Quand on a découvert les six curiosités, un tiroir secret s'ouvre : il offre la carte légendaire et un fond d'écran de téléphone aux couleurs du festival.
@@ -138,8 +138,8 @@ Le festival recrute des bénévoles (accueil et billetterie, bar et restauration
 - Peut-on y aller en famille ? Oui, surtout le dimanche, journée des familles avec des spectacles de magie pour les enfants. Vendredi et samedi s'adressent plutôt aux adultes.
 - Qu'est-ce qui distingue les trois jours ? Vendredi, la soirée d'ouverture (DJ sets jusque tard) ; samedi, la nuit des têtes d'affiche ; dimanche, le grand final, entre amis ou en famille. Des surprises chaque jour, et les styles de musique se mélangent les trois jours.
 - Peut-on y aller depuis Paris pour le week-end ? Oui : environ 1 h 30 de route (140 km), ou le train jusqu'à Montargis (environ 1 h depuis Paris-Bercy) ; camping sur place avec tous les pass, et de quoi visiter autour (Montargis, Gien, le pont-canal de Briare, Guédelon).
-- Comment venir en train ? Gares de Montargis, Nogent-sur-Vernisson et Gien, depuis Paris-Bercy ou Paris-Gare de Lyon (ligne R) ; covoiturage conseillé.
-- L'entrée est-elle gratuite pour certains ? Oui pour les moins de 11 ans et les personnes en situation de handicap (règle de l'édition 2026, reprise sur la billetterie 2027).
+- Comment venir en train ? Gares de Montargis, Nogent-sur-Vernisson et Gien, depuis Paris-Bercy (TER vers Nevers) ; Montargis aussi par la ligne R depuis Paris-Gare de Lyon ; covoiturage conseillé.
+- L'entrée est-elle gratuite pour certains ? Oui, pour les moins de 11 ans et les personnes en situation de handicap (règle de l'édition 2026, reprise sur la billetterie 2027).
 - Quels sont les horaires ? Ils seront publiés avec la programmation complète.
 
 ## Autour du festival (week-end dans le Loiret)

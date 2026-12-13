@@ -417,6 +417,22 @@ n°2 pas encore commencée). Tout ce qui suit est provisoire.
       **en attente de l'équipe** : photos d'origine en haute définition
       (panorama et tour du Domaine, en-têtes, magicien du dimanche, logos
       des partenaires) ;
+    - **relecture des textes (13/12/2026, agent relecteur)** : plus aucun
+      horaire promis (« vous repartez au bout de la nuit », « Le dernier DJ
+      set de la grande nuit » au lieu du lever du soleil) ; vendredi : « le
+      portail et le camping ouvrent l'après-midi, premiers concerts et
+      premiers tours de magie en fin d'après-midi » ; pas de DJ sets
+      attribués à 2026 (non confirmés) ; trajets depuis Montargis et Gien
+      « 10 à 25 minutes » ; train : Paris-Bercy (TER vers Nevers) et ligne R
+      jusqu'à Montargis ; « coupe-vent » (pas une marque) ; FAQ du cabinet :
+      tout ce que le navigateur garde, écrit en entier ; cinq questions de
+      FAQ qui doublaient une autre page reformulées (**jamais deux fois la
+      même question**) ; bloc « Prochaine révélation » : la newsletter avant
+      Instagram quand elle est branchée. **À trancher par l'équipe** :
+      gratuités 2027 (la FAQ Programmation dit « règle 2026, à
+      reconfirmer », les autres pages l'affirment), photo du « Théâtre de
+      Verdure » (des bâtiments au bord de l'eau, pas un amphithéâtre ?),
+      cascade « naturelle » / « du Loing » à confirmer ;
   Les règles visent `:where(.site-festival)` (classe du `<body>` hors
   `/cabinet`), ou `:global(.site-festival)` dans les composants partagés ;
   le cabinet garde son style. Le minifieur fond `animation-timeline` dans le
@@ -1623,7 +1639,13 @@ depuis les gares : à l'étude »), jamais « à compléter ».
     `<link rel="alternate" type="text/markdown">` (`Base.astro`) et listées
     dans `llms.txt` ; `robots.txt` les interdit aux moteurs classiques
     (Googlebot, Bingbot, DuckDuckBot, Qwantbot, YandexBot : pas de doublons),
-    les robots des assistants IA y ont accès.
+    les robots des assistants IA y ont accès. **Séparateurs (13/12/2026)** :
+    deux éléments en ligne collés (« <span>JDS</span><span>Agenda</span> »,
+    numéro et nom d'une vitrine) sont séparés par « · » si le texte suivant
+    commence par une majuscule ou un chiffre (« 28 au 30 mai »,
+    « Sainte-Geneviève-des-Bois » restent d'un seul tenant) ; un texte
+    `sr-only` (« au », « · ») fait la liaison ; texte alternatif des logos
+    partenaires repris ; « (nouvel onglet) » et réglages du cabinet retirés.
   - Données structurées : `organisationRef()` (organisateur complet) partout,
     jamais un organisateur réduit à son nom ; `autresNoms` = noms alternatifs
     du festival, de l'organisation et du site ; `lieuSchema()` toujours

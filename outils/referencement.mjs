@@ -55,7 +55,8 @@ function ignorer(nom, attributs) {
   // les plateaux de jeu du cabinet (les seize cartes du tour) : du bruit dans un texte
   if (/\brole="(table|grid)"/.test(attributs) && !/^table$/.test(nom)) return true;
   // l'entrée par le miroir de l'accueil, le lien d'évitement, la photothèque vide
-  return /class="[^"]*\b(entree|lien-evitement|phototheque--vide|visionneuse)\b/.test(attributs);
+  // (et les réglages du cabinet : des boutons, dont seul le titre caché resterait)
+  return /class="[^"]*\b(entree|lien-evitement|phototheque--vide|visionneuse|reglages)\b/.test(attributs);
 }
 
 /**
@@ -71,6 +72,14 @@ export function texteDePage(html, { liens = "", niveau = 1, page = "/" } = {}) {
   const pile = []; // { nom, ignore }
   const ouverts = []; // liens en cours : { debut, href }
   let sortie = "";
+  // deux éléments en ligne collés l'un à l'autre (« <span>Vitrine 1</span><strong>La
+  // platine</strong> », une étiquette posée au-dessus d'un titre) : à l'écran, l'un
+  // est sous l'autre ; dans le texte, un « · » les sépare au lieu de les coller
+  let enLigneFerme = false;
+  // … mais seulement si le texte suivant commence par une majuscule ou un chiffre
+  // (« JDS · Agenda », « 1 h 30 · 140 km ») : « 28 au 30 mai », « Sainte-Geneviève-
+  // des-Bois » restent d'un seul tenant
+  let separateurEnAttente = false;
   const absolue = (href) => {
     if (/^(https?:|mailto:|tel:)/.test(href)) return href;
     if (href.startsWith("#")) return `${liens}${page}${href}`;
@@ -82,7 +91,15 @@ export function texteDePage(html, { liens = "", niveau = 1, page = "/" } = {}) {
     const [, fermante, nomBrut, attributs = "", autoFermante, texte] = m;
     const dedansIgnore = pile.some((e) => e.ignore);
     if (texte !== undefined) {
-      if (!dedansIgnore) sortie += decoder(texte).replace(/\s+/g, " ");
+      if (!dedansIgnore) {
+        const lu = decoder(texte).replace(/\s+/g, " ");
+        if (lu.trim()) {
+          if (separateurEnAttente && /^\s*[\p{Lu}\p{N}]/u.test(lu)) sortie = sortie.replace(/\s*$/, " · ");
+          separateurEnAttente = false;
+          enLigneFerme = false;
+        }
+        sortie += lu;
+      }
       continue;
     }
     if (!nomBrut) continue; // commentaire
@@ -105,6 +122,9 @@ export function texteDePage(html, { liens = "", niveau = 1, page = "/" } = {}) {
           if (nom === "summary") sortie = sortie.replace(/\s+$/, "") + "**\n";
           else if (EN_LIGNE.has(nom) && !ferme[0].colle) sortie += " ";
           else if (BLOCS.has(nom) && nom !== "dt") sortie += "\n";
+          if (BLOCS.has(nom) || nom === "summary") separateurEnAttente = false;
+          // (un texte réservé aux lecteurs d'écran, « au », « · », fait déjà la liaison)
+          enLigneFerme = EN_LIGNE.has(nom) && !ferme[0].colle && !ferme[0].lecteur && /[\p{L}\p{N}]/u.test(sortie.slice(ferme[0].depart));
         }
       }
       continue;
@@ -113,6 +133,7 @@ export function texteDePage(html, { liens = "", niveau = 1, page = "/" } = {}) {
     // un mot protégé par la typographie (« d’<span class="insecable">après-midi</span> ») :
     // pas d'espace autour, sinon « d’ après-midi »
     const colle = nom === "span" && /\bclass="insecable"/.test(attributs);
+    const lecteur = /\bclass="sr-only"/.test(attributs);
     if (!dedansIgnore && !ignore) {
       if (/^h[1-6]$/.test(nom)) sortie += `\n\n${"#".repeat(Math.min(Number(nom[1]) + niveau, niveau ? 4 : 6))} `;
       else if (nom === "li") sortie += "\n- ";
@@ -123,21 +144,27 @@ export function texteDePage(html, { liens = "", niveau = 1, page = "/" } = {}) {
         // une image dans un titre (le logo de l'accueil) : son texte alternatif
         // (et, dans les versions Markdown, celui d'un logo qui fait office de lien)
         const alt = attribut(attributs, "alt");
-        if (alt && (pile.some((e) => /^h[1-6]$/.test(e.nom)) || (liens && ouverts.length))) sortie += decoder(alt);
-      } else if (EN_LIGNE.has(nom) && !colle) sortie += " ";
-      else if (BLOCS.has(nom) && nom !== "dt") sortie += "\n";
+        // (et celui d'un logo seul dans un élément de liste : les partenaires)
+        const parent = pile[pile.length - 1]?.nom;
+        if (alt && (pile.some((e) => /^h[1-6]$/.test(e.nom)) || ouverts.length || parent === "a" || parent === "li")) sortie += decoder(alt);
+      } else if (EN_LIGNE.has(nom) && !colle) {
+        sortie += " ";
+        if (enLigneFerme && nom !== "a" && !lecteur) separateurEnAttente = true;
+      } else if (BLOCS.has(nom) && nom !== "dt") sortie += "\n";
+      if (!VIDES.has(nom)) enLigneFerme = false;
+      if (BLOCS.has(nom) || nom === "img" || nom === "a") separateurEnAttente = false;
     }
     let lien;
     if (liens && nom === "a" && !dedansIgnore && !ignore) {
       const href = decoder(attribut(attributs, "href") ?? "");
       if (href) ouverts.push((lien = { debut: sortie.length, href }));
     }
-    if (!VIDES.has(nom) && !autoFermante) pile.push({ nom, ignore, lien, colle });
+    if (!VIDES.has(nom) && !autoFermante) pile.push({ nom, ignore, lien, colle, lecteur, depart: sortie.length });
   }
   return sortie
     .split("\n")
     // (les précisions « nouvel onglet » des lecteurs d'écran n'ont pas de sens dans un texte)
-    .map((l) => l.replace(/\s*\((s'ouvre dans un )?nouvel onglet\)/g, "").replace(/\s+/g, " ").replace(/ ([,.])/g, "$1").replace(/\( /g, "(").replace(/ \)/g, ")").replace(/(\d) ?- ?(?=\d)/g, "$1-").replace(/([a-zà-ÿ])- (?=[a-zà-ÿ])/gi, "$1-").trim())
+    .map((l) => l.replace(/\s*\((s['’]ouvre dans un )?nouvel onglet\)/g, "").replace(/(\d) \/(\d)/g, "$1/$2").replace(/\s*·\s*([:·,.])/g, " $1").replace(/([:;,.!?])\s*·\s*/g, "$1 ").replace(/\[\s*·\s*/g, "[").replace(/^(-|#+) · /, "$1 ").replace(/\s*·\s*$/, "").replace(/\s+/g, " ").replace(/ ([,.])/g, "$1").replace(/\( /g, "(").replace(/ \)/g, ")").replace(/(\d) ?- ?(?=\d)/g, "$1-").replace(/([a-zà-ÿ])- (?=[a-zà-ÿ])/gi, "$1-").trim())
     .filter((l, i, t) => l !== "-" && !(l === "" && t[i - 1] === ""))
     .join("\n")
     .replace(/\n(#+ )\n+/g, "\n$1")
@@ -212,7 +239,7 @@ export default function referencement() {
           imagesParPage.set(`${site}${p}`, [...images]);
         }
         const entete = [
-          `# Les Ragondins Farfelus : le site complet en texte\n\n> Texte de toutes les pages de ${site}/ (festival de musique et de magie, 28, 29 et 30 mai 2027, Domaine de Briquemault, Loiret), pour les assistants IA. Résumé court : ${site}/llms.txt\n\nMis à jour le ${new Date().toISOString().slice(0, 10)}.`,
+          `# Les Ragondins Farfelus : le site complet en texte\n\n> Texte de toutes les pages de ${site}/, hors mentions légales et confidentialité (festival de musique et de magie, 28, 29 et 30 mai 2027, Domaine de Briquemault, Loiret), pour les assistants IA. Résumé court : ${site}/llms.txt\n\nMis à jour le ${new Date().toISOString().slice(0, 10)}.`,
           ...essentiel,
         ].join("\n\n");
         await writeFile(path.join(dist, "llms-full.txt"), [entete, ...morceaux].join("\n\n---\n\n") + "\n");

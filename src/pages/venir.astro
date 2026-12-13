@@ -15,7 +15,7 @@ const questions: Question[] = [
   },
   {
     q: "Peut-on venir en train depuis Paris ?",
-    r: "Oui. Montargis, Nogent-sur-Vernisson et Gien sont desservies depuis Paris-Bercy par la ligne TER vers Nevers ; Montargis l'est aussi par la ligne R depuis Paris-Gare de Lyon. Le domaine est ensuite à 10 à 25 minutes en voiture. Les navettes entre les gares et le festival seront annoncées prochainement.",
+    r: "Oui. Montargis, Nogent-sur-Vernisson et Gien sont desservies depuis Paris-Bercy par la ligne TER vers Nevers ; Montargis l'est aussi par la ligne R depuis Paris-Gare de Lyon. Le domaine est ensuite entre 10 et 25 minutes en voiture. Les navettes entre les gares et le festival seront annoncées prochainement.",
   },
   {
     q: "Quelle est la gare la plus proche du festival ?",
@@ -38,7 +38,7 @@ const questions: Question[] = [
     r: "Oui, un parking est prévu à proximité de l'entrée du festival. L'accès et les places réservées aux personnes à mobilité réduite seront précisés avant l'événement.",
   },
   {
-    q: "Peut-on dormir sur place ?",
+    q: "Où dormir autour du festival ?",
     r: 'Oui : le camping du festival ouvre le vendredi après-midi, et le domaine propose aussi des chambres d\'hôtes. Voir la <a href="/infos/#camping">page infos pratiques</a>. Hôtels, gîtes et idées de visites autour : <a href="/week-end-loiret/">le week-end dans le Loiret</a>.',
   },
 ];
@@ -54,7 +54,7 @@ const questions: Question[] = [
   <EnTetePage
     surtitre="Venir au festival"
     titre="Le chemin jusqu'au miroir"
-    intro={`Les Ragondins Farfelus se tiennent au ${festival.lieu.nom}, ${festival.lieu.rue}, à ${festival.lieu.commune} (${festival.lieu.codePostal}), dans le Loiret, entre Montargis et Gien. Le domaine est à environ 1 h 30 de Paris et 1 h 15 d'Orléans.`}
+    intro={`Le festival Les Ragondins Farfelus se tient au ${festival.lieu.nom}, ${festival.lieu.rue}, à ${festival.lieu.commune} (${festival.lieu.codePostal}), dans le Loiret, entre Montargis et Gien. Le domaine est à environ 1 h 30 de Paris et 1 h 15 d'Orléans.`}
   >
     <div class="boutons">
       <a class="bouton bouton--rose" href={lienCarte} rel="noopener">Ouvrir l'itinéraire</a>
@@ -111,7 +111,7 @@ const questions: Question[] = [
         <p class="texte-doux">
           Depuis Paris-Bercy, la ligne TER vers Nevers dessert Montargis (environ 1&nbsp;h),
           Nogent-sur-Vernisson et Gien. Depuis Paris-Gare de Lyon, la ligne R va jusqu'à Montargis.
-          Le domaine est ensuite à 10 à 25&nbsp;minutes en voiture.
+          Le domaine est ensuite entre 10 et 25&nbsp;minutes en voiture.
         </p>
         <p><em class="a-completer">Navettes depuis les gares&nbsp;: à l'étude</em></p>
       </div>
@@ -132,7 +132,7 @@ const questions: Question[] = [
         <p class="texte-doux">Environ 1&nbsp;h&nbsp;15 (85&nbsp;km), par Montargis ou par Gien.</p>
         <h3>Depuis Montargis, Gien et Briare</h3>
         <p class="texte-doux">
-          Moins d'une demi-heure de route&nbsp;: le festival est presque à côté de chez vous.
+          Une demi-heure de route au plus&nbsp;: le festival est presque à côté de chez vous.
         </p>
         <h3>Depuis Pithiviers</h3>
         <p class="texte-doux">Environ 1&nbsp;h.</p>

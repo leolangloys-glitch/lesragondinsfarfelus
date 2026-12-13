@@ -41,7 +41,7 @@ export const curiosites: Curiosite[] = [
     surtitre: "Tour de cartes en ligne",
     titreSeo: "Tour de cartes en ligne : la prédiction",
     description:
-      "Un tour de magie en ligne : posez le doigt sur une carte, promenez-vous, les cartes disparaissent une à une jusqu'à la prédiction scellée. Gratuit.",
+      "Un tour de magie en ligne : posez le doigt sur une carte, promenez-vous, les cartes disparaissent vague après vague jusqu'à la prédiction scellée. Gratuit.",
     numero: "II",
   },
   {

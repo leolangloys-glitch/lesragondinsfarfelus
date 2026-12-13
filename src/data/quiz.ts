@@ -33,7 +33,7 @@ export const profils: Record<IdProfil, Profil> = {
     nom: "Noctambule de l'Éveil",
     devise: "Dormir ? Oui, en juin.",
     texte:
-      "Vous arrivez au coucher du soleil, vous repartez à son lever, et vous saluez la lune comme une vieille copine. Le vendredi, quand le portail s'ouvre, vous êtes déjà devant la scène : les DJ sets jusque tard dans la nuit sont votre habitat naturel. Votre lampe frontale ne vous sert qu'à une chose : retrouver la piste.",
+      "Vous arrivez au coucher du soleil, vous repartez au bout de la nuit, et vous saluez la lune comme une vieille copine. Le vendredi, quand le portail s'ouvre, vous êtes déjà devant la scène : les DJ sets jusque tard dans la nuit sont votre habitat naturel. Votre lampe frontale ne vous sert qu'à une chose : retrouver la piste.",
     traits: ["Infatigable (en apparence)", "Premier sur la piste", "Dernier à retrouver sa tente"],
     jour: "Vendredi · L'éveil",
     pourquoi: "La soirée d'ouverture : premiers concerts, puis DJ sets jusque tard dans la nuit.",
@@ -190,7 +190,7 @@ export const questionsQuiz: QuestionQuiz[] = [
     reponses: [
       { texte: "Le dernier morceau, tous ensemble, bras dessus bras dessous", points: { gardien: 2, rockeur: 1 } },
       { texte: "Le tour qui m'a retourné le cerveau (il l'est toujours)", points: { illusionniste: 2 } },
-      { texte: "Le lever du soleil après la grande nuit", points: { noctambule: 2 } },
+      { texte: "Le dernier DJ set de la grande nuit", points: { noctambule: 2 } },
       { texte: "Mon costume, élu le plus farfelu (par moi, mais quand même)", points: { costume: 2 } },
     ],
   },

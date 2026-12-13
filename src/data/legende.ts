@@ -20,7 +20,7 @@ export const chapitres: Chapitre[] = [
     titre: "Le domaine qui ronfle",
     vignette: 1,
     texte: [
-      "Au bord du Loing dort un très vieux domaine : deux tours rondes sans toit, un mur à arcades, des douves. Il dort 364 jours par an. Et il ronfle. Le 365ᵉ, il se passe quelque chose. Les grenouilles sont au courant, mais elles ne disent rien.",
+      "Au bord du Loing dort un très vieux domaine : deux tours rondes sans toit, un mur à arcades, des douves. Il dort presque toute l'année. Et il ronfle. Fin mai, il se passe quelque chose. Les grenouilles sont au courant, mais elles ne disent rien.",
     ],
   },
   {

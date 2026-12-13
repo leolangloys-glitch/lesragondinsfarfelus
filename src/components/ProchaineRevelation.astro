@@ -106,11 +106,14 @@ const unites = [
       {
         liensExternes.instagram && (
           <p class="revelation__suivre">
-            Pour la découvrir en premier, suivez&#32;
+            {/* les deux moyens au même endroit (le haut de la page dit
+                « inscrivez-vous à la newsletter » quand elle est branchée) */}
+            Pour la découvrir en premier&nbsp;:{" "}
+            {liensExternes.newsletter && (<><a href="#titre-newsletter">la newsletter</a> ou{" "}</>)}
             <a href={liensExternes.instagram} rel="noopener" data-goatcounter-click="clic-instagram-revelation">
               {pseudoInstagram}
             </a>
-            .
+            {liensExternes.newsletter && " sur Instagram"}.
           </p>
         )
       }
