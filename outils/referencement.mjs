@@ -103,13 +103,16 @@ export function texteDePage(html, { liens = "", niveau = 1, page = "/" } = {}) {
         if (!ferme.some((e) => e.ignore) && !pile.some((e) => e.ignore)) {
           // (la question d'une FAQ en accordéon, en gras)
           if (nom === "summary") sortie = sortie.replace(/\s+$/, "") + "**\n";
-          else if (EN_LIGNE.has(nom)) sortie += " ";
+          else if (EN_LIGNE.has(nom) && !ferme[0].colle) sortie += " ";
           else if (BLOCS.has(nom) && nom !== "dt") sortie += "\n";
         }
       }
       continue;
     }
     const ignore = ignorer(nom, attributs);
+    // un mot protégé par la typographie (« d’<span class="insecable">après-midi</span> ») :
+    // pas d'espace autour, sinon « d’ après-midi »
+    const colle = nom === "span" && /\bclass="insecable"/.test(attributs);
     if (!dedansIgnore && !ignore) {
       if (/^h[1-6]$/.test(nom)) sortie += `\n\n${"#".repeat(Math.min(Number(nom[1]) + niveau, niveau ? 4 : 6))} `;
       else if (nom === "li") sortie += "\n- ";
@@ -121,7 +124,7 @@ export function texteDePage(html, { liens = "", niveau = 1, page = "/" } = {}) {
         // (et, dans les versions Markdown, celui d'un logo qui fait office de lien)
         const alt = attribut(attributs, "alt");
         if (alt && (pile.some((e) => /^h[1-6]$/.test(e.nom)) || (liens && ouverts.length))) sortie += decoder(alt);
-      } else if (EN_LIGNE.has(nom)) sortie += " ";
+      } else if (EN_LIGNE.has(nom) && !colle) sortie += " ";
       else if (BLOCS.has(nom) && nom !== "dt") sortie += "\n";
     }
     let lien;
@@ -129,7 +132,7 @@ export function texteDePage(html, { liens = "", niveau = 1, page = "/" } = {}) {
       const href = decoder(attribut(attributs, "href") ?? "");
       if (href) ouverts.push((lien = { debut: sortie.length, href }));
     }
-    if (!VIDES.has(nom) && !autoFermante) pile.push({ nom, ignore, lien });
+    if (!VIDES.has(nom) && !autoFermante) pile.push({ nom, ignore, lien, colle });
   }
   return sortie
     .split("\n")
