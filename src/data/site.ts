@@ -27,9 +27,14 @@ export const festival = {
     region: "Centre-Val de Loire",
     pays: "FR",
     site: "https://domainedebriquemault.com",
-    // Coordonnées du bourg (le domaine est sur la commune) : à affiner avec l'entrée du domaine
-    latitude: 47.8181,
-    longitude: 2.8183,
+    // Point du n° 971 dans la Base Adresse Nationale (géocodeur de l'IGN,
+    // 13/12/2026), au hameau de Briquemault, à un peu plus de 2 km du bourg (l'ancien point,
+    // 47.8181 / 2.8183, était celui du bourg). À affiner avec l'entrée du festival.
+    latitude: 47.8038,
+    longitude: 2.8398,
+    // Une autre commune porte le même nom, dans l'Essonne (91), au sud de Paris :
+    // on la nomme pour que GPS, Google et assistants IA ne s'y trompent pas.
+    homonyme: "Sainte-Geneviève-des-Bois, dans l'Essonne (91), au sud de Paris",
   },
   // Association qui édite le site et organise le festival
   editeur: "7 DE COEUR",
@@ -226,6 +231,28 @@ const adressePostale = {
   addressCountry: festival.lieu.pays,
 };
 
+// La commune, le département et la région, reliés à Wikidata et Wikipédia
+// (identifiants vérifiés le 13/12/2026 : Q1423876 a bien le code postal 45230).
+// Ils lèvent l'ambiguïté avec Sainte-Geneviève-des-Bois dans l'Essonne.
+const commune = {
+  "@type": "City",
+  name: `${festival.lieu.commune} (${festival.lieu.departement})`,
+  sameAs: [
+    "https://www.wikidata.org/wiki/Q1423876",
+    "https://fr.wikipedia.org/wiki/Sainte-Genevi%C3%A8ve-des-Bois_(Loiret)",
+  ],
+  containedInPlace: {
+    "@type": "AdministrativeArea",
+    name: festival.lieu.departement,
+    sameAs: ["https://www.wikidata.org/wiki/Q12574", "https://fr.wikipedia.org/wiki/Loiret_(d%C3%A9partement)"],
+    containedInPlace: {
+      "@type": "AdministrativeArea",
+      name: festival.lieu.region,
+      sameAs: ["https://www.wikidata.org/wiki/Q13947", "https://fr.wikipedia.org/wiki/Centre-Val_de_Loire"],
+    },
+  },
+};
+
 export function lieuSchema() {
   return {
     // (le même nœud partout : un lieu, et un site à visiter, voir la page Domaine)
@@ -236,6 +263,8 @@ export function lieuSchema() {
       "Domaine historique de dix hectares au bord du Loing, à Sainte-Geneviève-des-Bois (Loiret), entre Montargis et Gien, à environ 1 h 30 de Paris.",
     address: adressePostale,
     geo: { "@type": "GeoCoordinates", latitude: festival.lieu.latitude, longitude: festival.lieu.longitude },
+    containedInPlace: commune,
+    hasMap: "https://www.google.com/maps/search/?api=1&query=Domaine+de+Briquemault+45230+Sainte-Genevi%C3%A8ve-des-Bois",
     url: `${SITE}/domaine/`,
     sameAs: [festival.lieu.site],
   };
@@ -270,16 +299,31 @@ export function organisationSchema() {
     ...organisationRef(),
     image: `${SITE}/brouillon/partage.jpg`,
     description: "Festival de musique et de magie dans le Loiret, à 1 h 30 de Paris, organisé par l'association 7 DE COEUR.",
+    // (la mission du festival, CLAUDE.md : « la musique rencontre l'illusion »)
+    slogan: "Là où la musique rencontre l'illusion",
     foundingDate: "2026",
     email: contact,
+    contactPoint: { "@type": "ContactPoint", contactType: "renseignements", email: contact, availableLanguage: "fr", areaServed: "FR" },
     address: adressePostale,
     areaServed: ["Loiret", "Centre-Val de Loire", "Île-de-France", "Paris"],
     knowsAbout: ["festival de musique", "magie", "close-up", "DJ set", "rock", "électro", "pop"],
     parentOrganization: {
       "@type": "NGO",
       name: festival.editeur,
+      legalName: festival.editeur,
       description: "Association déclarée (loi 1901), éditrice du site et organisatrice du festival.",
+      email: contact,
+      // siège : la mairie de la commune (voir les mentions légales)
+      address: {
+        "@type": "PostalAddress",
+        addressLocality: festival.lieu.commune,
+        postalCode: festival.lieu.codePostal,
+        addressRegion: festival.lieu.departement,
+        addressCountry: festival.lieu.pays,
+      },
       identifier: { "@type": "PropertyValue", propertyID: "SIRET", value: "10422772300012" },
+      // (0009 = le SIRET dans la norme ISO 6523, lue par Google)
+      iso6523Code: "0009:10422772300012",
     },
     ...(reseaux.length ? { sameAs: reseaux } : {}),
   };
@@ -294,9 +338,33 @@ export function siteWebSchema() {
     // (Google lit ces noms pour le « nom du site » affiché dans les résultats)
     alternateName: autresNoms.filter((n) => !/2027/.test(n)),
     url: `${SITE}/`,
+    description: `Site officiel du festival de musique et de magie ${festival.nom} (${festival.lieu.nom}, ${festival.lieu.commune}, ${festival.lieu.departement}).`,
     inLanguage: "fr-FR",
+    about: { "@id": `${SITE}/#serie` },
     publisher: { "@id": `${SITE}/#organisation` },
   };
+}
+
+/**
+ * Ce dont parle chaque page (propriété « about » de son nœud WebPage) : le
+ * festival 2027 par défaut, sinon le lieu, l'édition 2026, l'organisateur…
+ * Seulement des nœuds décrits ailleurs sur le site (@id).
+ */
+export function sujetsDePage(chemin: string) {
+  const ref = (id: string) => ({ "@id": `${SITE}${id}` });
+  if (/^\/artistes\/[^/]+\/$/.test(chemin)) return [ref(`${chemin}#artiste`), ref("/#festival")];
+  const sujets: Record<string, string[]> = {
+    "/domaine/": ["/domaine/#lieu", "/#festival"],
+    "/venir/": ["/#festival", "/domaine/#lieu"],
+    "/week-end-loiret/": ["/#festival", "/domaine/#lieu"],
+    "/edition-2026/": ["/edition-2026/#festival-2026"],
+    "/a-propos/": ["/#organisation", "/#serie"],
+    "/accessibilite/": ["/#site"],
+    "/mentions-legales/": ["/#site", "/#organisation"],
+    "/confidentialite/": ["/#site"],
+  };
+  const liste = (sujets[chemin] ?? ["/#festival"]).map(ref);
+  return liste.length === 1 ? liste[0] : liste;
 }
 
 /** Fil d'Ariane (Accueil › page) pour les pages intérieures. */
@@ -352,34 +420,52 @@ export interface ArtistePublie {
 // jamais de nom non confirmé. Pas de prix tant que les tarifs ne sont pas fixés.
 export function evenementSchema(siteUrl = SITE, artistes: ArtistePublie[] = []) {
   const organisateur = organisationRef();
-  const billets = {
+  // Les pass confirmés par l'équipe (novembre 2026), sans prix tant que les
+  // tarifs ne sont pas fixés ; camping possible avec tous les pass.
+  const pass = (name: string, description: string) => ({
     "@type": "Offer",
+    name,
+    description,
     url: `${siteUrl}/billetterie/`,
     priceCurrency: "EUR",
     // en vente dès que le lien de la billetterie est réglé dans l'administration
     availability: liensExternes.billetterie ? "https://schema.org/InStock" : "https://schema.org/PreOrder",
-  };
+  });
+  const pass1Jour = (jour?: string) =>
+    pass(jour ? `Pass 1 jour · ${jour}` : "Pass 1 jour", `Accès au festival ${jour ? `le ${jour}` : "le vendredi, le samedi ou le dimanche"}, camping possible.`);
+  const pass2Jours = pass("Pass 2 jours", "Accès au festival deux jours, camping possible.");
+  const pass3Jours = pass("Pass 3 jours avec camping", "Accès aux trois jours du festival, du vendredi 28 au dimanche 30 mai 2027, avec le camping.");
   const artiste = (a: ArtistePublie) => ({
     "@type": a.plateau === "musique" ? "MusicGroup" : "Person",
+    // (le même @id que la page de l'artiste)
+    "@id": `${siteUrl}/artistes/${a.slug}/#artiste`,
     name: a.nom,
     url: `${siteUrl}/artistes/${a.slug}/`,
     ...(a.plateau === "magie" ? { jobTitle: "Magicien" } : {}),
   });
   const artistesDu = (j: ArtistePublie["jour"]) => artistes.filter((a) => a.jour === j).map(artiste);
+  // Public de chaque jour (CLAUDE.md) : vendredi et samedi plutôt adulte,
+  // dimanche ouvert aux familles et aux plus jeunes
+  const publicAdulte = { "@type": "PeopleAudience", audienceType: "Public plutôt adulte" };
+  const publicFamilles = { "@type": "PeopleAudience", audienceType: "Familles, plus jeunes, entre amis" };
   // Chaque jour est décrit en entier (lieu avec adresse, image, organisateur,
   // billets) : Google lit chaque sous-événement comme un événement à part.
-  const jour = (date: string, nom: string, description: string, j: ArtistePublie["jour"]) => ({
+  const jour = (date: string, nom: string, description: string, j: ArtistePublie["jour"], audience: object) => ({
     "@type": "Event",
+    "@id": `${siteUrl}/#festival-${j}`,
     name: `${festival.nom} 2027 · ${nom}`,
     description,
+    url: `${siteUrl}/programmation/#${j}`,
     startDate: date,
     endDate: date,
     eventStatus: "https://schema.org/EventScheduled",
     eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
+    inLanguage: "fr-FR",
     location: lieuSchema(),
     image: [`${siteUrl}/partage/festival-16x9.jpg`, `${siteUrl}/partage/festival-4x3.jpg`, `${siteUrl}/partage/festival-1x1.jpg`],
     organizer: organisateur,
-    offers: billets,
+    audience,
+    offers: [pass1Jour(j), pass3Jours],
     ...(artistesDu(j).length ? { performer: artistesDu(j) } : {}),
   });
   return {
@@ -407,13 +493,13 @@ export function evenementSchema(siteUrl = SITE, artistes: ArtistePublie[] = []) 
     audience: { "@type": "Audience", audienceType: "Adultes le vendredi et le samedi ; familles et enfants le dimanche" },
     isAccessibleForFree: false,
     location: lieuSchema(),
-    offers: billets,
+    offers: [pass1Jour(), pass2Jours, pass3Jours],
     organizer: organisateur,
     ...(artistes.length ? { performer: artistes.map(artiste) } : {}),
     subEvent: [
-      jour("2027-05-28", "Vendredi : l'éveil, la soirée d'ouverture", "Ouverture du camping, 6 groupes, artistes et DJ (concerts puis DJ sets tard dans la nuit) et 3 à 4 magiciens sur scène et en close-up.", "vendredi"),
-      jour("2027-05-29", "Samedi : la grande nuit", "13 groupes, artistes et DJ, 5 à 6 magiciens sur scène et en close-up, soirée têtes d'affiche.", "samedi"),
-      jour("2027-05-30", "Dimanche : le grand final, entre amis ou en famille", "5 groupes, artistes et DJ et 5 magiciens, avec des spectacles de magie sur scène pour les enfants.", "dimanche"),
+      jour("2027-05-28", "Vendredi : l'éveil, la soirée d'ouverture", "Ouverture du camping, 6 groupes, artistes et DJ (concerts puis DJ sets tard dans la nuit) et 3 à 4 magiciens sur scène et en close-up.", "vendredi", publicAdulte),
+      jour("2027-05-29", "Samedi : la grande nuit", "13 groupes, artistes et DJ, 5 à 6 magiciens sur scène et en close-up, soirée têtes d'affiche.", "samedi", publicAdulte),
+      jour("2027-05-30", "Dimanche : le grand final, entre amis ou en famille", "5 groupes, artistes et DJ et 5 magiciens, avec des spectacles de magie sur scène pour les enfants.", "dimanche", publicFamilles),
     ],
   };
 }
@@ -434,6 +520,8 @@ export function serieSchema() {
       "Festival annuel de musique et de magie au Domaine de Briquemault, à Sainte-Geneviève-des-Bois (Loiret), créé en 2026 par l'association 7 DE COEUR : 1re édition les 30 et 31 mai 2026, 2e édition les 28, 29 et 30 mai 2027.",
     url: `${SITE}/`,
     startDate: "2026-05-30",
+    // une fois par an (« un monde qui s'éveille une fois par an »)
+    eventSchedule: { "@type": "Schedule", repeatFrequency: "P1Y" },
     eventStatus: "https://schema.org/EventScheduled",
     eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
     inLanguage: "fr-FR",

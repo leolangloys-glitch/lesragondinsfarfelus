@@ -101,7 +101,9 @@ export function texteDePage(html, { liens = "", niveau = 1, page = "/" } = {}) {
           }
         }
         if (!ferme.some((e) => e.ignore) && !pile.some((e) => e.ignore)) {
-          if (EN_LIGNE.has(nom)) sortie += " ";
+          // (la question d'une FAQ en accordéon, en gras)
+          if (nom === "summary") sortie = sortie.replace(/\s+$/, "") + "**\n";
+          else if (EN_LIGNE.has(nom)) sortie += " ";
           else if (BLOCS.has(nom) && nom !== "dt") sortie += "\n";
         }
       }
@@ -113,6 +115,7 @@ export function texteDePage(html, { liens = "", niveau = 1, page = "/" } = {}) {
       else if (nom === "li") sortie += "\n- ";
       else if (nom === "dd") sortie += " : ";
       else if (nom === "br") sortie += "\n";
+      else if (nom === "summary") sortie += "\n**";
       else if (nom === "img") {
         // une image dans un titre (le logo de l'accueil) : son texte alternatif
         // (et, dans les versions Markdown, celui d'un logo qui fait office de lien)
@@ -141,6 +144,14 @@ export function texteDePage(html, { liens = "", niveau = 1, page = "/" } = {}) {
     .trim();
 }
 
+/** Une section « ## titre » de llms.txt (jusqu'à la section suivante), ou "" */
+function sectionLlms(texte, titre) {
+  const debut = texte.indexOf(`\n## ${titre}\n`);
+  if (debut < 0) return "";
+  const fin = texte.indexOf("\n## ", debut + 4);
+  return texte.slice(debut + 1, fin < 0 ? undefined : fin).trim();
+}
+
 async function pagesDe(dossier, base = "") {
   const liste = [];
   for (const entree of await readdir(path.join(dossier, base), { withFileTypes: true })) {
@@ -162,6 +173,13 @@ export default function referencement() {
       },
       "astro:build:done": async ({ dir, logger }) => {
         const dist = fileURLToPath(dir);
+        // Le résumé de llms.txt (déjà écrit par src/pages/llms.txt.ts) : ses
+        // faits clés ouvrent llms-full.txt, et sa présentation du festival
+        // termine chaque version Markdown (une page lue seule par un assistant
+        // garde ainsi les dates, le lieu et l'organisateur)
+        const llms = existsSync(path.join(dist, "llms.txt")) ? await readFile(path.join(dist, "llms.txt"), "utf8") : "";
+        const presentation = ((llms.match(/^> (.+)$/m) ?? [])[1] ?? "").split(/(?<=\.) (?=[A-ZÀ-Ý])/).slice(0, 3).join(" ");
+        const essentiel = ["Faits clés", "Pas encore annoncé", "À ne pas confondre"].map((t) => sectionLlms(llms, t)).filter(Boolean);
         const toutes = (await pagesDe(dist)).filter((p) => !EXCLUS.test(p) && !existsSync(path.join(dist, p, "config.yml")));
         const pages = [...ORDRE.filter((p) => toutes.includes(p)), ...toutes.filter((p) => !ORDRE.includes(p)).sort()];
 
@@ -190,7 +208,10 @@ export default function referencement() {
           if (partage) images.add(partage);
           imagesParPage.set(`${site}${p}`, [...images]);
         }
-        const entete = `# Les Ragondins Farfelus : le site complet en texte\n\n> Texte de toutes les pages de ${site}/ (festival de musique et de magie, 28, 29 et 30 mai 2027, Domaine de Briquemault, Loiret), pour les assistants IA. Résumé court : ${site}/llms.txt\n\nMis à jour le ${new Date().toISOString().slice(0, 10)}.`;
+        const entete = [
+          `# Les Ragondins Farfelus : le site complet en texte\n\n> Texte de toutes les pages de ${site}/ (festival de musique et de magie, 28, 29 et 30 mai 2027, Domaine de Briquemault, Loiret), pour les assistants IA. Résumé court : ${site}/llms.txt\n\nMis à jour le ${new Date().toISOString().slice(0, 10)}.`,
+          ...essentiel,
+        ].join("\n\n");
         await writeFile(path.join(dist, "llms-full.txt"), [entete, ...morceaux].join("\n\n---\n\n") + "\n");
 
         // 2. photos dans le plan du site (sitemap-0.xml, écrit par @astrojs/sitemap)
@@ -228,7 +249,7 @@ export default function referencement() {
             description && `> ${description}`,
             `Page : ${site}${p}${modifiee ? ` · Mise à jour : ${modifiee}` : ""}`,
             corps,
-            `---\n\nSite officiel du festival Les Ragondins Farfelus : ${site}/ · Résumé pour les assistants IA : ${site}/llms.txt · Tout le site en texte : ${site}/llms-full.txt`,
+            `---\n\n${presentation ? `${presentation}\n\n` : ""}Site officiel du festival Les Ragondins Farfelus : ${site}/ · Résumé pour les assistants IA : ${site}/llms.txt · Tout le site en texte : ${site}/llms-full.txt`,
           ]
             .filter(Boolean)
             .join("\n\n");

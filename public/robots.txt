@@ -36,4 +36,7 @@ User-agent: YouBot
 User-agent: CCBot
 Allow: /
 
+# Résumé du festival pour les assistants IA : https://lesragondinsfarfelus.com/llms.txt
+# (tout le site en texte : https://lesragondinsfarfelus.com/llms-full.txt)
+
 Sitemap: https://lesragondinsfarfelus.com/sitemap-index.xml

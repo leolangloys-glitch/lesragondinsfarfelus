@@ -1068,7 +1068,8 @@ depuis les gares : à l'étude »), jamais « à compléter ».
   `Festival` avec les trois jours, lieu géolocalisé, `Place` (domaine, venir),
   `FAQPage` (infos, venir), fil d'Ariane sur toutes les pages intérieures.
 - Balises : robots, canonique, hreflang fr-FR, Open Graph et Twitter complets,
-  balises géographiques (FR-45, coordonnées du bourg, à affiner).
+  balises géographiques (FR-45, point de l'adresse depuis le 13/12/2026, voir
+  plus bas).
 - **GEO** (assistants IA) : `/llms.txt` (résumé du festival généré depuis
   `site.ts`, `src/pages/llms.txt.ts`) ; `robots.txt` autorise explicitement
   les robots des moteurs et des assistants (GPTBot, ClaudeBot, PerplexityBot…).
@@ -1110,6 +1111,42 @@ depuis les gares : à l'étude »), jamais « à compléter ».
   - photos vérifiées sans doublon (comparaison visuelle de toutes les images ;
     seules reprises voulues : logos partenaires sur 2 pages, 4 photos 2026
     sur l'accueil).
+- **SEO/GEO encore plus loin (13/12/2026, Léo : « améliore tout »)** :
+  - **le lieu sans ambiguïté** : Sainte-Geneviève-des-Bois existe aussi dans
+    l'Essonne (91), au sud de Paris (`festival.lieu.homonyme`). FAQ Venir
+    « Quelle Sainte-Geneviève-des-Bois : Loiret ou Essonne ? », section
+    « À ne pas confondre » de `llms.txt`, et le lieu relié (`containedInPlace`)
+    à la commune, au Loiret et à la région, avec leurs fiches Wikidata
+    (Q1423876, code postal 45230 vérifié ; Q12574 ; Q13947) et Wikipédia ;
+    `hasMap` partout. **Coordonnées** : le point du n° 971 dans la Base
+    Adresse Nationale (géocodeur de l'IGN), 47.8038 / 2.8398, au hameau de
+    Briquemault (avant : le bourg, à 2 km). À noter : la BAN nomme la voie
+    « chemin de Briquemault » (le domaine écrit « route ») ;
+  - **`llms.txt` réorganisé** : faits clés, nouveau en 2027 (trois jours au
+    lieu de deux, château fort illuminé), programme jour par jour, artistes
+    publiés listés tout seuls (sinon « aucun nom annoncé »), **« Pas encore
+    annoncé »** (noms, tarifs, horaires, concours, navettes, gratuités,
+    animaux : pour qu'aucun assistant n'invente un prix ou un nom ; noms et
+    tarifs en sortent tout seuls à la publication d'un artiste ou du lien de
+    billetterie, **les autres lignes sont à retirer à la main** quand
+    l'information est publiée), « À ne pas confondre », FAQ (prix, Essonne,
+    close-up, week-end depuis Paris, horaires). Ces trois sections ouvrent
+    aussi `llms-full.txt` ; chaque version Markdown se termine par la
+    présentation du festival (dates, lieu, organisateur) et ses questions de
+    FAQ sont en gras (`outils/referencement.mjs`) ;
+  - **données structurées** : les pass nommés (`offers`, sans prix), chaque
+    jour avec `@id` (`/#festival-vendredi`…), `url`
+    (`/programmation/#vendredi`) et public (`audience`) ; artistes avec
+    `@id` `/artistes/<slug>/#artiste`, reliés à leur jour (groupe : `event`,
+    magicien : `performerIn`, qui n'existe que pour une personne) ;
+    organisation : `slogan`, `contactPoint`, association avec siège,
+    `legalName` et `iso6523Code` (SIRET) ; site : `description`, `about` ;
+    série : `eventSchedule` annuel ; `about` de chaque page selon son sujet
+    (`sujetsDePage`, `site.ts`). Validé contre le vocabulaire schema.org
+    (types, propriétés, domaines) : 0 erreur ;
+  - **FAQ ajoutées** : Billetterie « Combien coûtent les pass ? » (tarifs pas
+    encore fixés), À propos « Qu'est-ce qui change en 2027 ? », Venir (Essonne).
+    `robots.txt` : un commentaire mène à `llms.txt`.
 
 ## À décider
 

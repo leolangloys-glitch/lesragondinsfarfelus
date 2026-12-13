@@ -22,6 +22,10 @@ const questions = [
     r: `Le festival est organisé par l'association ${festival.editeur} et se déroule au ${festival.lieu.nom}, partenaire du festival depuis la première édition. Le domaine a son propre site : ${festival.lieu.site.replace("https://", "")}.`,
   },
   {
+    q: "Qu'est-ce qui change en 2027 ?",
+    r: "Le festival passe de deux à trois jours, du vendredi au dimanche, avec 24 groupes, artistes et DJ et 13 à 15 magiciens, sur scène et en close-up. Nouveauté : le château fort du domaine sera illuminé, avec une scène sur pilotis.",
+  },
+  {
     q: "Comment être sûr d'être sur le site officiel ?",
     r: `Le seul site officiel du festival de musique et de magie du Domaine de Briquemault est lesragondinsfarfelus.com, et son compte Instagram officiel est ${pseudoInstagram || "@lesragondinsfarfelus"}. D'autres événements portent un nom proche : vérifiez toujours le lieu (Loiret) et les dates (${festival.dates.affichage}).`,
   },
