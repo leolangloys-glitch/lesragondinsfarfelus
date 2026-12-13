@@ -85,7 +85,10 @@ const texteBouton = billetterieOuverte ? "Réserver ce pass" : "Être prévenu d
 const questions = [
   {
     q: "Combien coûtent les pass ?",
-    r: `Les tarifs 2027 ne sont pas encore fixés : ils seront dévoilés à l'ouverture de la billetterie, très prochainement. Au choix : pass 1 jour (vendredi, samedi ou dimanche), pass 2 jours ou pass 3 jours avec camping. Pour être prévenu de l'ouverture, ${restezInformes}.`,
+    // (la réponse change toute seule quand le lien de la billetterie est réglé)
+    r: billetterieOuverte
+      ? "Les tarifs 2027 sont affichés sur la billetterie, au moment de réserver. Au choix : pass 1 jour (vendredi, samedi ou dimanche), pass 2 jours ou pass 3 jours avec camping."
+      : `Les tarifs 2027 ne sont pas encore fixés : ils seront dévoilés à l'ouverture de la billetterie, très prochainement. Au choix : pass 1 jour (vendredi, samedi ou dimanche), pass 2 jours ou pass 3 jours avec camping. Pour être prévenu de l'ouverture, ${restezInformes}.`,
   },
   {
     q: "Peut-on camper avec un pass 1 jour ?",
@@ -151,8 +154,12 @@ const questions = [
         </div>
         <p class="intro">
           Chaque jour a son ambiance, ses artistes et ses surprises. Impossible de choisir&nbsp;?
-          Prenez les trois. Tarifs dévoilés très bientôt&nbsp;: {restezInformes} pour être prévenu en
-          premier.
+          Prenez les trois.{" "}
+          {
+            billetterieOuverte
+              ? "La billetterie est ouverte : tarifs et places au moment de réserver."
+              : `Tarifs dévoilés très bientôt : ${restezInformes} pour être prévenu en premier.`
+          }
         </p>
       </div>
 
@@ -172,7 +179,7 @@ const questions = [
           {pass3jours.points.map((p) => <li>{p}</li>)}
         </ul>
         <div class="pass3__achat">
-          <p class="formule__prix formule__prix--attente">Tarif à venir</p>
+          <p class="formule__prix formule__prix--attente">{billetterieOuverte ? "Tarif sur la billetterie" : "Tarif à venir"}</p>
           <a class="bouton bouton--rose" href={lienBouton} rel={billetterieOuverte ? "noopener" : undefined} data-goatcounter-click="clic-pass-3-jours">
             {billetterieOuverte ? "Réserver le pass 3 jours" : <>Être prévenu<span class="sr-only"> de l'ouverture</span></>}
           </a>
@@ -206,7 +213,7 @@ const questions = [
               </div>
               <div class="formule__talon">
                 <p class="formule__pourqui">{j.pourQui}</p>
-                <p class="formule__prix formule__prix--attente">Tarif à venir</p>
+                <p class="formule__prix formule__prix--attente">{billetterieOuverte ? "Tarif sur la billetterie" : "Tarif à venir"}</p>
                 <a class="bouton bouton--contour formule__bouton" href={lienBouton} rel={billetterieOuverte ? "noopener" : undefined} data-goatcounter-click={`clic-pass-${j.id}`}>
                   {billetterieOuverte ? texteBouton : <>Être prévenu<span class="sr-only"> de l'ouverture</span></>}
                 </a>
@@ -252,7 +259,11 @@ const questions = [
       <h2 id="titre-reserver" class="sr-only">Réserver</h2>
       <ModuleExterne
         titre="Réservez vos places"
-        texte={`La billetterie s'ouvrira ici : ${restezInformes} pour être prévenu dès l'ouverture.`}
+        texte={
+          billetterieOuverte
+            ? "La billetterie est ouverte : choisissez votre pass et réservez en quelques minutes."
+            : `La billetterie s'ouvrira ici : ${restezInformes} pour être prévenu dès l'ouverture.`
+        }
         lien={liensExternes.billetterie}
         libelleBouton="Prendre mes billets"
         attente={{ lien: "#titre-newsletter", libelle: "Être prévenu", complement: " de l'ouverture" }}

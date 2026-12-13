@@ -316,6 +316,15 @@ n°2 pas encore commencée). Tout ce qui suit est provisoire.
       lettre en grand (image à gauche, texte à droite), les autres en
       cartes ; listes écrites dans l'administration (Markdown) : puces en
       or ;
+    - **les annonces suivent les réglages** (vu en réglant un lien de
+      billetterie et de recharge d'essai, jamais enregistrés) : lien de
+      billetterie réglé → Billetterie « La billetterie est ouverte », « Tarif
+      sur la billetterie », FAQ des prix et module à jour, accueil « Réserver
+      mon pass » ; lien de recharge réglé → Cashless « La recharge en ligne
+      est ouverte » ; un artiste publié → accueil « Les premiers artistes
+      sont dévoilés » ; aftermovie en ligne → « Revivez-la en vidéo ».
+      Restent à changer à la main : les notes « à compléter » d'Infos
+      (tarif du camping…) ;
   Les règles visent `:where(.site-festival)` (classe du `<body>` hors
   `/cabinet`), ou `:global(.site-festival)` dans les composants partagés ;
   le cabinet garde son style. Le minifieur fond `animation-timeline` dans le

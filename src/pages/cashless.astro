@@ -71,7 +71,11 @@ const questions = [
       <h2 id="titre-recharger" class="sr-only">Recharger en ligne</h2>
       <ModuleExterne
         titre="Rechargez votre bracelet"
-        texte="La recharge en ligne ouvrira quelques semaines avant le festival."
+        texte={
+          liensExternes.rechargeCashless
+            ? "La recharge en ligne est ouverte : créditez votre bracelet avant de venir, sans attendre sur place."
+            : "La recharge en ligne ouvrira quelques semaines avant le festival."
+        }
         lien={liensExternes.rechargeCashless}
         libelleBouton="Recharger en ligne"
       />

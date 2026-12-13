@@ -64,13 +64,17 @@ const jours = [
     chiffres: "5 groupes, artistes et DJ · 5 magiciens",
   },
 ];
+// Ce que l'équipe règle dans l'administration change les annonces toutes
+// seules : artistes publiés, billetterie ouverte, aftermovie en ligne
+const artistes = await artistesPublies();
+const billetterieOuverte = Boolean(liensExternes.billetterie);
 ---
 
 <Base
   accueil
   titre="Les Ragondins Farfelus · Festival musique et magie, Loiret 2027"
   description="Festival de musique et de magie les 28, 29 et 30 mai 2027 au Domaine de Briquemault (Loiret), à 1 h 30 de Paris : concerts, DJ sets, magiciens, camping."
-  donneesStructurees={[evenementSchema(undefined, await artistesPublies()), serieSchema()]}
+  donneesStructurees={[evenementSchema(undefined, artistes), serieSchema()]}
 >
   <!--
     Le miroir s'affiche à chaque ouverture (ou rechargement) de l'accueil.
@@ -251,7 +255,7 @@ const jours = [
     </div>
 
     <div class="haut__actions">
-      <p class="haut__affiche">Têtes d'affiche dévoilées très bientôt</p>
+      <p class="haut__affiche">{artistes.length ? "Les premiers artistes sont dévoilés" : "Têtes d'affiche dévoilées très bientôt"}</p>
       <div class="haut__boutons">
         <a class="bouton bouton--rose" href="/billetterie/" data-goatcounter-click="clic-billetterie-accueil">Billetterie</a>
         <a class="bouton bouton--contour" href="/programmation/">La programmation</a>
@@ -390,9 +394,9 @@ const jours = [
         <div class="billetterie__titre">
           <span class="surtitre">Billetterie 2027</span>
           <h2 id="titre-billetterie">Votre pass pour l'autre côté du <span class="accent">miroir</span></h2>
-          <p>Camping possible avec tous les pass. Disponibles très prochainement.</p>
+          <p>Camping possible avec tous les pass. {billetterieOuverte ? "La billetterie est ouverte." : "Disponibles très prochainement."}</p>
           <div class="boutons">
-            <a class="bouton bouton--rose" href="/billetterie/">Voir les pass</a>
+            <a class="bouton bouton--rose" href="/billetterie/">{billetterieOuverte ? "Réserver mon pass" : "Voir les pass"}</a>
           </div>
         </div>
         <ul class="billetterie__pass">
@@ -420,7 +424,8 @@ const jours = [
           <h2 id="titre-retour">La première fois que le portail s'est ouvert</h2>
           <p>
             Les 30 et 31 mai 2026, le Domaine de Briquemault accueillait la toute première édition des
-            Ragondins Farfelus. Vous avez été nombreux&nbsp;: merci encore. L'aftermovie arrive bientôt.
+            Ragondins Farfelus. Vous avez été nombreux&nbsp;: merci encore.{" "}
+            {souvenirs.aftermovie ? "Revivez-la en vidéo sur la page de l'édition 2026." : "L'aftermovie arrive bientôt."}
           </p>
         </div>
       </div>
