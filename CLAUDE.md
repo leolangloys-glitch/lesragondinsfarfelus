@@ -112,25 +112,48 @@ n°2 pas encore commencée). Tout ce qui suit est provisoire.
   Maquette « nuit de festival haut de gamme » faite (accueil après le
   miroir, Programmation, Billetterie, en-tête, pied de page) sur la branche
   **`claude/proposition-style`** (aperçu séparé, page privée « Proposition de
-  style »), **à valider par Léo** avant de l'étendre aux autres pages et de
-  la fusionner ici. Le cabinet garde son style (Léo l'aime).
-- **Maquette « nuit de festival » (12/12/2026, à valider par Léo)** : titres
-  en Archivo étroite (OFL, `public/polices/archivo-etroit.woff2`, capitales
-  serrées, `--font-affiche`), accents en Fraunces italique
-  (`fraunces-italique.woff2`, `--font-accent`, un mot par titre), polices
-  fabriquées par `python3 -I outils/polices-site.py` (depuis les paquets
-  `@fontsource-variable`). Fond noir `--noir` avec le vert en profondeur,
-  rose en néon, traits fins (`--trait`), boutons carrés, photos bord à bord ;
-  plus de pilules, d'arches, de puces ✦ ni d'icônes dans des ronds. Les
-  règles visent `:where(.site-festival)` (classe du `<body>` hors
-  `/cabinet`) : le cabinet garde son style. « Encore à révéler » = barres
-  masquées (`.barre`, pointillés pour les fourchettes) au lieu des arches ;
-  pass d'un jour en billets à talon. Pied de page : grande ligne
-  « 28 — 30 mai 2027 ». Le minifieur fond `animation-timeline` dans le
-  raccourci `animation` : toujours l'écrire dans une règle à part. Pour
-  étendre aux autres pages : une `photo` dans `EnTetePage`, retirer les
-  `var(--font-titre)`, coins arrondis et arches propres à chaque composant,
-  pastilles `a-completer` carrées.
+  style »), puis la **v2** ci-dessous sur toutes les pages, **à valider par
+  Léo** avant de la fusionner ici. Le cabinet garde son style (Léo l'aime).
+- **Style v2 « niveau Tomorrowland » (13/12/2026, à valider par Léo)** :
+  Léo, après la 1re maquette : « que ça ressemble encore moins à quelque
+  chose d'enfantin, prends exemple sur le site de Tomorrowland ». On reprend
+  seulement le **niveau** et les grands principes d'un site de grand
+  festival (jamais son design, ses textes, ses images ni son code). Appliqué
+  à **toutes les pages hors cabinet** sur la branche
+  `claude/proposition-style` :
+  - une seule famille, **Outfit**, en minuscules normales, graisse 400-500
+    pour les titres, 200-300 pour les grands chiffres (dates, compteurs,
+    taux) ; `.site-festival { --font-titre: var(--font-texte) }` : Fraunces
+    ne se télécharge plus hors cabinet (les morceaux
+    `public/polices/premier-ecran/` des pages intérieures ne servent plus :
+    à retirer de `polices-cabinet.mjs` si la v2 est validée) ;
+  - petites étiquettes en capitales espacées (0,6875rem, 0,28em,
+    `--creme-doux`, rose pour les infos « vivantes ») au lieu des pastilles
+    et étiquettes mignonnes ; numéros « 01, 02… » au lieu des icônes ;
+  - fond presque noir `--noir: #050807`, éclairé de lueurs vertes et roses
+    (dégradés radiaux), surfaces `--surface`, traits fins `--trait` /
+    `--trait-fort`, cartes aux coins arrondis `--rayon-carte` ;
+  - boutons en pilule, capitales espacées, petit chevron (`a.bouton::after`),
+    rose pour billetterie et actions principales, crème plein
+    (`bouton--vert`) ou contour ;
+  - **carrousels** (`src/components/Carrousel.astro`) pour les univers et les
+    trois jours de l'accueil : défilement au doigt avec aimantation, flèches
+    et barre de progression qui n'apparaissent que si ça déborde, clavier,
+    « réduire les animations » respecté ; cartes photo `.carte-photo` ;
+  - **plus aucune** arche, étoile ✦, icône dans un rond, bandeau défilant,
+    bordure dorée épaisse, capitales Archivo ni accent en Fraunces
+    italique (1re maquette abandonnée : `archivo-etroit.woff2`,
+    `fraunces-italique.woff2` et `outils/polices-site.py` supprimés) ;
+  - Édition 2026 : noms des artistes 2026 en grande ligne « affiche de
+    festival » (séparés par un point rose), parrain et coup de cœur en
+    grandes cartes ; photothèques aux coins arrondis.
+  Les règles visent `:where(.site-festival)` (classe du `<body>` hors
+  `/cabinet`), ou `:global(.site-festival)` dans les composants partagés
+  (`Faq.astro`) : le cabinet garde son style. Le logo, le miroir, le damier,
+  l'escalier et les étoiles de la graphiste ne bougent pas. « Encore à
+  révéler » (Programmation) = barres masquées (`.barre`, pointillés pour les
+  fourchettes). Le minifieur fond `animation-timeline` dans le raccourci
+  `animation` : toujours l'écrire dans une règle à part.
 
 ## Décisions prises
 

@@ -92,7 +92,7 @@ const ICONE = `<svg class="icone-instagram" viewBox="0 0 24 24" width="20" heigh
 </footer>
 
 <style>
-  /* Maquette « nuit de festival » (pied de page commun, cabinet compris) */
+  /* Maquette « nuit de festival » v2 (pied de page commun, cabinet compris) */
   .pied {
     background: var(--noir);
     border-top: 1px solid rgba(255, 246, 216, 0.12);
@@ -111,23 +111,24 @@ const ICONE = `<svg class="icone-instagram" viewBox="0 0 24 24" width="20" heigh
     flex-wrap: wrap;
     align-items: baseline;
     justify-content: space-between;
-    gap: 0.5rem 2rem;
-    font-family: var(--font-affiche);
-    font-weight: 800;
-    line-height: 0.9;
-    text-transform: uppercase;
+    gap: 0.75rem 2rem;
+    font-family: var(--font-texte);
+    line-height: 1;
     color: var(--creme);
   }
 
   .pied__affiche span:first-child {
-    font-size: clamp(2.6rem, 9vw, 6rem);
+    font-size: clamp(2.4rem, 8vw, 5.25rem);
+    font-weight: 200;
+    letter-spacing: -0.04em;
   }
 
   .pied__affiche span:last-child {
-    font-size: clamp(1rem, 2.4vw, 1.5rem);
-    font-weight: 600;
-    letter-spacing: 0.1em;
-    color: var(--or-clair);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--creme-doux);
   }
 
   .pied__grille {
@@ -145,11 +146,11 @@ const ICONE = `<svg class="icone-instagram" viewBox="0 0 24 24" width="20" heigh
 
   .pied__titre {
     font-family: var(--font-texte);
-    font-size: 0.75rem;
-    font-weight: 600;
-    letter-spacing: 0.26em;
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.28em;
     text-transform: uppercase;
-    color: var(--or-clair);
+    color: var(--creme-doux);
     margin-bottom: 1rem;
   }
 
@@ -181,11 +182,12 @@ const ICONE = `<svg class="icone-instagram" viewBox="0 0 24 24" width="20" heigh
     align-items: center;
     gap: 0.5rem;
     min-height: 2.75rem;
-    padding: 0.5rem 1rem;
-    border: 1px solid rgba(255, 246, 216, 0.4);
+    padding: 0.5rem 1.15rem;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 246, 216, 0.3);
     font-size: 0.8125rem;
-    font-weight: 600;
-    letter-spacing: 0.06em;
+    font-weight: 500;
+    letter-spacing: 0.02em;
   }
 
   .pied__reseaux a:hover {

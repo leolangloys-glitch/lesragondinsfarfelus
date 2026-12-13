@@ -1,8 +1,8 @@
 ---
 // Bandeau d'ouverture des pages intérieures (toutes sauf l'accueil).
-// Maquette « nuit de festival » : un grand titre en capitales étroites sur le
-// noir, le vert de la graphiste en profondeur et, si on la donne, une photo
-// bord à bord, assombrie pour que le texte reste lisible.
+// Maquette « nuit de festival » v2 : une petite étiquette, un grand titre
+// sobre sur le noir, le vert de la graphiste en lueur au loin et, si on la
+// donne, une photo bord à bord, assombrie pour que le texte reste lisible.
 import { srcsetPhoto, vignette } from "../lib/medias";
 
 interface Props {
@@ -51,8 +51,8 @@ const { surtitre, titre, intro, photo, cadrage = "50% 50%" } = Astro.props;
     overflow: hidden;
     padding: calc(var(--hauteur-entete) + clamp(3.5rem, 10vw, 7rem)) var(--marge) clamp(3rem, 8vw, 5.5rem);
     background:
-      radial-gradient(ellipse 60% 80% at 88% 10%, rgba(8, 61, 61, 0.95), transparent 70%),
-      radial-gradient(ellipse 45% 60% at 0% 100%, rgba(44, 122, 111, 0.16), transparent 70%),
+      radial-gradient(ellipse 60% 80% at 88% 0%, rgba(8, 61, 61, 0.85), transparent 70%),
+      radial-gradient(ellipse 40% 55% at 0% 100%, rgba(255, 160, 203, 0.06), transparent 70%),
       var(--noir);
     border-bottom: 1px solid var(--trait);
   }
@@ -77,8 +77,8 @@ const { surtitre, titre, intro, photo, cadrage = "50% 50%" } = Astro.props;
     inset: 0;
     z-index: -1;
     background:
-      linear-gradient(0deg, var(--noir) 0%, rgba(2, 6, 5, 0.82) 38%, rgba(2, 6, 5, 0.35) 100%),
-      linear-gradient(90deg, rgba(2, 6, 5, 0.6), transparent 70%);
+      linear-gradient(0deg, var(--noir) 0%, rgba(5, 8, 7, 0.82) 38%, rgba(5, 8, 7, 0.3) 100%),
+      linear-gradient(90deg, rgba(5, 8, 7, 0.6), transparent 70%);
   }
 
   .ouverture-page__contenu {
@@ -87,36 +87,29 @@ const { surtitre, titre, intro, photo, cadrage = "50% 50%" } = Astro.props;
     margin: 0 auto;
   }
 
-  /* Le titre en très grand, coupé proprement (text-wrap: balance). Largeur en
-     em (et non en ch) : la police de secours, réglée à la largeur d'Archivo
-     étroit, coupe les lignes au même endroit et rien ne saute à son arrivée. */
+  /* Le titre en grand, coupé proprement (text-wrap: balance) */
   h1 {
-    margin: 0 0 1.5rem;
-    max-width: 7.5em;
-    font-size: clamp(3.1rem, 12vw, 8rem);
+    margin: 0 0 1.25rem;
+    max-width: 15em;
+    font-size: clamp(2.5rem, 7.5vw, 4.75rem);
+    font-weight: 400;
+    line-height: 1.04;
+    letter-spacing: -0.035em;
     text-wrap: balance;
   }
 
   /* Le surtitre est dans le h1 (bon pour Google), mais garde son style */
   h1 .surtitre {
-    display: flex;
-    width: max-content;
     max-width: 90vw;
-    margin-bottom: 1.5rem;
-    line-height: 1.5;
+    margin-bottom: 1.25rem;
+    line-height: 1.6;
+    letter-spacing: 0.28em;
     text-wrap: wrap;
   }
 
   .intro {
     margin: 0;
-    color: var(--creme);
+    color: var(--creme-doux);
   }
 </style>
 
-<script>
-  // La police entière des titres prend le relais du petit morceau du premier
-  // écran (Base.astro) au premier geste ; sinon, elle est retenue sur
-  // l'appareil pour les pages suivantes (scripts/titres.ts)
-  import { titresApresAffichage } from "../scripts/titres";
-  titresApresAffichage();
-</script>

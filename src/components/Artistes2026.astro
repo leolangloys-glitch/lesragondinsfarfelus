@@ -54,7 +54,7 @@ const une =
 </div>
 
 <style>
-  /* Maquette « nuit de festival » : la photo bord à bord, le texte à côté */
+  /* Maquette « nuit de festival » v2 : la photo, le texte à côté */
   .artistes-2026 {
     display: grid;
     gap: 1.5rem 3rem;
@@ -72,6 +72,7 @@ const une =
 
   .artistes-2026__photo {
     display: block;
+    border-radius: var(--rayon-carte);
     width: 100%;
     height: auto;
     aspect-ratio: 3 / 2;
@@ -80,9 +81,8 @@ const une =
 
   .artistes-2026__texte h3 {
     margin: 0 0 0.75rem;
-    font-size: clamp(2rem, 4.5vw, 3rem);
-    font-weight: 800;
-    line-height: 0.92;
+    font-size: clamp(1.6rem, 3.4vw, 2.25rem);
+    line-height: 1.1;
   }
 
   .artistes-2026__texte p {

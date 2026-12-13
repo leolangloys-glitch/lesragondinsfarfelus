@@ -197,8 +197,8 @@ const ressources = [
   .revue__article {
     padding: 1.5rem;
     border-radius: var(--rayon);
-    border: 1.5px solid rgba(243, 226, 176, 0.35);
-    background: rgba(5, 40, 40, 0.55);
+    border: 1px solid var(--trait);
+    background: var(--surface);
   }
 
   .revue__media {
@@ -206,9 +206,10 @@ const ressources = [
     flex-wrap: wrap;
     align-items: center;
     gap: 0.5rem;
-    margin: 0 0 0.6rem;
-    font-weight: 700;
-    letter-spacing: 0.06em;
+    margin: 0 0 0.9rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.24em;
     text-transform: uppercase;
     color: var(--rose);
   }
@@ -216,14 +217,15 @@ const ressources = [
   .revue__type {
     padding: 0.15rem 0.6rem;
     border-radius: 999px;
-    border: 1px solid rgba(243, 226, 176, 0.5);
+    border: 1px solid var(--trait-fort);
     font-size: 0.75rem;
     color: var(--creme-doux);
   }
 
   .revue__article h3 {
     margin: 0 0 0.5rem;
-    font-size: 1.15rem;
+    font-size: 1.2rem;
+    font-weight: 500;
   }
 
   .revue__article h3 a {
@@ -245,7 +247,7 @@ const ressources = [
     display: grid;
     gap: 0;
     max-width: 52rem;
-    border-top: 1px solid rgba(243, 226, 176, 0.2);
+    border-top: 1px solid var(--trait);
   }
 
   .fiche div {
@@ -253,7 +255,7 @@ const ressources = [
     grid-template-columns: minmax(7rem, 12rem) 1fr;
     gap: 1rem;
     padding: 1rem 0;
-    border-bottom: 1px solid rgba(243, 226, 176, 0.2);
+    border-bottom: 1px solid var(--trait);
   }
 
   .fiche dt {

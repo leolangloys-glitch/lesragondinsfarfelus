@@ -124,20 +124,6 @@ const questions = [
     cadrage="50% 40%"
   />
 
-  <div class="bandeau" aria-hidden="true">
-    <div class="bandeau__piste">
-      {
-        [0, 1].map(() => (
-          <ul>
-            {["Pass 1 jour", "Pass 2 jours", "Pass 3 jours + camping", "Vendredi · L'éveil", "Samedi · La grande nuit", "Dimanche · Le grand final"].map((mot) => (
-              <li>{mot}</li>
-            ))}
-          </ul>
-        ))
-      }
-    </div>
-  </div>
-
   <section class="section fond-nuit" aria-labelledby="titre-formules">
     <div class="contenu">
       <div class="titre-section formules__tete">
@@ -182,11 +168,9 @@ const questions = [
             <li class:list={["formule", `formule--${j.id}`]}>
               <div class="formule__haut">
                 {j.ruban !== j.ambiance && <p class="formule__ruban">{j.ruban}</p>}
-                <p class="formule__jour">
-                  <span>{j.date.split(" ")[0]}</span> {j.date.split(" ").slice(1).join(" ")}
-                </p>
+                <p class="formule__jour">{j.date}</p>
                 <h3>{j.nom}</h3>
-                <p class="formule__ambiance accent">{j.ambiance}</p>
+                <p class="formule__ambiance">{j.ambiance}</p>
                 <p class="formule__accroche">{j.accroche}</p>
                 <ul class="formule__points">
                   {j.points.map((p) => (
@@ -264,7 +248,7 @@ const questions = [
 </Base>
 
 <style>
-  /* Maquette « nuit de festival » */
+  /* Maquette « nuit de festival » v2 */
   .formules__tete {
     display: grid;
     gap: 1.5rem 4rem;
@@ -282,20 +266,24 @@ const questions = [
     margin: 0;
   }
 
-  /* ----- Le pass 3 jours : un grand billet, liseré rose ----- */
+  .formules__tete .intro {
+    color: var(--creme-doux);
+  }
+
+  /* ----- Le pass 3 jours : un grand panneau, éclairé de rose ----- */
   .pass3 {
     position: relative;
     display: grid;
     gap: 2rem clamp(2rem, 5vw, 4rem);
     grid-template-areas: "texte" "points" "achat";
-    margin: 0 0 clamp(2.5rem, 6vw, 4rem);
+    margin: 0 0 1rem;
     padding: clamp(1.75rem, 5vw, 3.5rem);
-    border: 1px solid var(--rose);
+    border-radius: 1.25rem;
+    border: 1px solid rgba(255, 160, 203, 0.35);
     background:
-      radial-gradient(ellipse 60% 90% at 0% 0%, rgba(255, 160, 203, 0.16), transparent 70%),
-      radial-gradient(ellipse 50% 80% at 100% 100%, rgba(8, 61, 61, 0.9), transparent 70%),
-      var(--noir-vert);
-    box-shadow: 0 0 4rem rgba(255, 160, 203, 0.1);
+      radial-gradient(ellipse 60% 90% at 0% 0%, rgba(255, 160, 203, 0.14), transparent 70%),
+      radial-gradient(ellipse 50% 80% at 100% 100%, rgba(8, 61, 61, 0.85), transparent 70%),
+      var(--surface);
   }
 
   .pass3__texte {
@@ -310,8 +298,7 @@ const questions = [
     grid-area: achat;
   }
 
-  /* Sur grand écran : le texte et le bouton à gauche, les avantages à droite */
-  @media (min-width: 52rem) {
+  @media (min-width: 56rem) {
     .pass3 {
       grid-template-columns: 1.15fr 1fr;
       grid-template-areas: "texte points" "achat points";
@@ -319,37 +306,41 @@ const questions = [
     }
   }
 
+  /* Petite étiquette en pilule (« Le plus magique », « La soirée d'ouverture ») */
   .pass3__ruban,
   .formule__ruban {
     display: inline-block;
     margin: 0 0 1.25rem;
-    padding: 0.3rem 0.7rem;
+    padding: 0.35rem 0.8rem;
+    border-radius: 999px;
     background: var(--rose);
     color: var(--noir);
-    font-size: 0.7rem;
-    font-weight: 700;
+    font-size: 0.6875rem;
+    font-weight: 600;
     letter-spacing: 0.2em;
     text-transform: uppercase;
   }
 
   .pass3__date {
     margin: 0 0 0.75rem;
-    font-size: 0.75rem;
-    font-weight: 600;
-    letter-spacing: 0.2em;
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.28em;
     text-transform: uppercase;
-    color: var(--or-clair);
+    color: var(--creme-doux);
   }
 
   .pass3 h3 {
     margin: 0 0 1rem;
-    font-size: clamp(3rem, 9vw, 6rem);
-    font-weight: 800;
-    line-height: 0.88;
+    font-size: clamp(2.6rem, 7vw, 4.5rem);
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: -0.04em;
   }
 
   .pass3__plus {
     display: block;
+    font-weight: 200;
     color: var(--rose);
   }
 
@@ -373,44 +364,46 @@ const questions = [
   .pass3__points li {
     padding: 0.9rem 0;
     border-bottom: 1px solid var(--trait);
-    font-size: 1.02rem;
+    font-size: 1rem;
   }
 
   .pass3 .formule__prix {
     margin-bottom: 1.25rem;
   }
 
-  /* ----- Les pass jour : trois billets avec leur talon ----- */
+  /* ----- Les pass jour : trois cartes, chacune éclairée de sa couleur ----- */
   .formules {
     list-style: none;
     margin: 0 0 2.5rem;
     padding: 0;
     display: grid;
-    gap: 1.25rem;
+    gap: 1rem;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
   }
 
   .formule {
-    --accent: var(--rose);
+    --lueur: rgba(44, 122, 111, 0.38);
     position: relative;
     display: flex;
     flex-direction: column;
-    border: 1px solid var(--trait-fort);
-    border-top: 3px solid var(--accent);
-    background: linear-gradient(180deg, rgba(255, 246, 216, 0.04), rgba(255, 246, 216, 0.01));
-    transition: border-color 0.3s ease, transform 0.3s ease;
+    border-radius: var(--rayon-carte);
+    border: 1px solid var(--trait);
+    background:
+      radial-gradient(ellipse 100% 45% at 100% 0%, var(--lueur), transparent 70%),
+      linear-gradient(180deg, var(--surface-claire), var(--surface));
+    transition: border-color 0.3s ease;
   }
 
   .formule:hover {
-    border-color: var(--accent);
+    border-color: var(--trait-fort);
   }
 
   .formule--samedi {
-    --accent: var(--or-clair);
+    --lueur: rgba(255, 160, 203, 0.24);
   }
 
   .formule--dimanche {
-    --accent: #8fd6c4;
+    --lueur: rgba(201, 161, 95, 0.28);
   }
 
   .formule__haut {
@@ -422,40 +415,34 @@ const questions = [
 
   .formule .formule__ruban {
     align-self: flex-start;
-    background: var(--accent);
+    background: transparent;
+    border: 1px solid var(--trait-fort);
+    color: var(--creme);
   }
 
   .formule__jour {
-    display: flex;
-    align-items: baseline;
-    gap: 0.6rem;
-    margin: 0 0 0.25rem;
-    font-size: 0.8125rem;
-    font-weight: 600;
-    letter-spacing: 0.16em;
+    margin: 0 0 0.6rem;
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.28em;
     text-transform: uppercase;
-    color: var(--accent);
-  }
-
-  .formule__jour span {
-    font-family: var(--font-affiche);
-    font-size: 1.5rem;
-    font-weight: 800;
-    letter-spacing: 0.02em;
+    color: var(--creme-doux);
   }
 
   .formule h3 {
     margin: 0;
-    font-size: clamp(2.4rem, 5vw, 3.1rem);
-    font-weight: 800;
-    line-height: 0.9;
+    font-size: clamp(1.9rem, 4vw, 2.4rem);
+    font-weight: 400;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
   }
 
   .formule__ambiance {
-    margin: 0.4rem 0 1rem;
-    font-size: 1.5rem;
-    line-height: 1.1;
-    color: var(--accent);
+    margin: 0.35rem 0 1rem;
+    font-size: 1.15rem;
+    font-weight: 300;
+    line-height: 1.2;
+    color: var(--rose);
   }
 
   .formule__accroche {
@@ -474,53 +461,26 @@ const questions = [
     font-size: 0.925rem;
   }
 
-  /* Le talon du billet, séparé par une ligne de découpe */
+  /* Le bas de la carte : pour qui, tarif, bouton */
   .formule__talon {
-    position: relative;
     display: grid;
     gap: 0.75rem;
     padding: 1.5rem;
-    border-top: 1px dashed rgba(255, 246, 216, 0.35);
-  }
-
-  .formule__talon::before,
-  .formule__talon::after {
-    content: "";
-    position: absolute;
-    top: -0.65rem;
-    width: 1.3rem;
-    height: 1.3rem;
-    border-radius: 50%;
-    background: var(--noir);
-    border: 1px solid var(--trait-fort);
-  }
-
-  .formule__talon::before {
-    left: -0.7rem;
-    clip-path: inset(0 0 0 50%);
-  }
-
-  .formule__talon::after {
-    right: -0.7rem;
-    clip-path: inset(0 50% 0 0);
+    border-top: 1px solid var(--trait);
   }
 
   .formule__pourqui {
     margin: 0;
-    font-size: 0.75rem;
-    font-weight: 600;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
+    font-size: 0.875rem;
     color: var(--creme-doux);
   }
 
   .formule__prix {
     margin: 0;
-    font-family: var(--font-affiche);
-    font-size: 1.9rem;
-    font-weight: 800;
-    line-height: 1;
-    text-transform: uppercase;
+    font-size: 1.5rem;
+    font-weight: 300;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
     color: var(--creme);
   }
 
@@ -528,7 +488,6 @@ const questions = [
     justify-content: center;
     padding-inline: 1rem;
     text-align: center;
-    letter-spacing: 0.12em;
   }
 
   .autres-formules {
@@ -538,6 +497,7 @@ const questions = [
 
   .autres-formules strong {
     color: var(--creme);
+    font-weight: 500;
   }
 
   /* ----- Inclus dans tous les pass ----- */
@@ -548,10 +508,11 @@ const questions = [
   .inclus__titre {
     margin: 0 0 1rem;
     font-family: var(--font-texte);
-    font-size: 0.75rem;
-    font-weight: 600;
-    letter-spacing: 0.3em;
-    color: var(--or-clair);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--creme-doux);
   }
 
   .inclus ul {
@@ -559,32 +520,32 @@ const questions = [
     margin: 0;
     padding: 0;
     display: grid;
+    gap: 1rem;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
-    border-top: 1px solid var(--trait-fort);
   }
 
   .inclus li {
     display: flex;
     flex-direction: column;
-    gap: 0.3rem;
-    padding: 1.25rem 1.25rem 1.25rem 0;
-    border-bottom: 1px solid var(--trait);
+    gap: 0.4rem;
+    padding: 1.4rem 1.4rem 1.5rem;
+    border-radius: var(--rayon-carte);
+    border: 1px solid var(--trait);
+    background: linear-gradient(180deg, var(--surface-claire), var(--surface));
   }
 
   .inclus__num {
-    font-family: var(--font-affiche);
-    font-size: 1.1rem;
-    font-weight: 700;
-    letter-spacing: 0.1em;
-    color: var(--rose);
+    margin-bottom: 1rem;
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.28em;
+    color: var(--creme-doux);
   }
 
   .inclus strong {
-    font-family: var(--font-affiche);
-    font-size: 1.5rem;
-    font-weight: 800;
-    line-height: 1;
-    text-transform: uppercase;
+    font-size: 1.15rem;
+    font-weight: 500;
+    line-height: 1.25;
     color: var(--creme);
   }
 
@@ -598,10 +559,12 @@ const questions = [
     padding: 1.25rem 0 0;
     border-top: 1px solid var(--trait-fort);
     font-size: 1.05rem;
+    color: var(--creme-doux);
   }
 
   .gratuit strong {
-    color: var(--rose);
+    color: var(--creme);
+    font-weight: 500;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -611,9 +574,10 @@ const questions = [
   }
 
   @media (forced-colors: active) {
-    .formule__talon::before,
-    .formule__talon::after {
-      display: none;
+    .pass3,
+    .formule,
+    .inclus li {
+      border: 2px solid CanvasText;
     }
   }
 </style>

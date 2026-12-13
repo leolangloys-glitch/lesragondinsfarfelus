@@ -68,9 +68,9 @@ const formatDate = (d: Date) => d.toLocaleDateString("fr-FR", { day: "numeric", 
     flex-direction: column;
     height: 100%;
     border-radius: var(--rayon);
-    border: 1.5px solid rgba(243, 226, 176, 0.35);
+    border: 1px solid var(--trait);
     overflow: hidden;
-    background: rgba(8, 61, 61, 0.6);
+    background: var(--surface);
     color: inherit;
     text-decoration: none;
     transition: border-color 0.2s ease, transform 0.2s ease;
@@ -95,17 +95,18 @@ const formatDate = (d: Date) => d.toLocaleDateString("fr-FR", { day: "numeric", 
   }
 
   .lettre__date {
-    font-size: 0.8rem;
-    font-weight: 600;
-    letter-spacing: 0.1em;
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.28em;
     text-transform: uppercase;
     color: var(--rose);
   }
 
   .lettre__titre {
     font-family: var(--font-titre);
-    font-size: 1.35rem;
-    font-weight: 600;
+    font-size: 1.4rem;
+    font-weight: 500;
+    letter-spacing: -0.015em;
     color: var(--creme);
   }
 </style>

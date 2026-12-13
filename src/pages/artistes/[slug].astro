@@ -70,7 +70,7 @@ const schema = {
             a.photo ? (
               <Photo src={a.photo} largeurs={[480, 720, 960, 1600]} sizes="(max-width: 48rem) 92vw, 520px" alt={`${a.nom}`} {...taillePhoto} />
             ) : (
-              <span class="artiste-page__mystere" aria-hidden="true">✦</span>
+              <span class="artiste-page__mystere" aria-hidden="true">Photo à venir</span>
             )
           }
         </figure>
@@ -186,17 +186,17 @@ const schema = {
     align-items: start;
   }
 
-  /* La photo dans une arche dorée, comme le miroir */
+  /* La photo en grand, coins arrondis, sur une lueur verte */
   .artiste-page__photo {
     margin: 0;
     aspect-ratio: 4 / 5;
-    border-radius: 999px 999px var(--rayon) var(--rayon);
-    border: 2px solid var(--or);
+    border-radius: var(--rayon-carte);
     overflow: hidden;
     display: grid;
     place-items: center;
-    background: radial-gradient(ellipse at 50% 30%, rgba(44, 122, 111, 0.6), rgba(5, 40, 40, 0.8));
-    box-shadow: 0 0 3rem rgba(243, 226, 176, 0.15);
+    background:
+      radial-gradient(80% 60% at 50% 30%, rgba(44, 122, 111, 0.45), transparent 70%),
+      var(--surface);
   }
 
   .artiste-page__photo img {
@@ -206,22 +206,25 @@ const schema = {
   }
 
   .artiste-page__mystere {
-    font-size: 6rem;
-    background: linear-gradient(180deg, var(--or-clair), var(--or-fonce));
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--creme-doux);
   }
 
   h1 {
-    margin: 0.4rem 0 0.25rem;
-    font-size: clamp(2.2rem, 6vw, 3.6rem);
+    margin: 0.75rem 0 0.5rem;
+    font-size: clamp(2.6rem, 7vw, 4.5rem);
+    font-weight: 400;
+    letter-spacing: -0.035em;
   }
 
   .artiste-page__style {
     margin: 0 0 1rem;
-    font-weight: 600;
-    letter-spacing: 0.08em;
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.24em;
     text-transform: uppercase;
     color: var(--rose);
   }
@@ -258,7 +261,7 @@ const schema = {
   }
 
   .autres a {
-    font-weight: 600;
+    font-weight: 500;
     color: var(--creme);
   }
 

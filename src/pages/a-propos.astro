@@ -225,7 +225,7 @@ const nbPartenaires = partenaires.liste.length;
   .a-propos__fiche {
     margin: 0;
     padding: 1.5rem 1.75rem;
-    border: 1.5px solid rgba(243, 226, 176, 0.45);
+    border: 1px solid var(--trait-fort);
     border-radius: var(--rayon);
     display: grid;
     gap: 0.9rem;
@@ -237,10 +237,11 @@ const nbPartenaires = partenaires.liste.length;
   }
 
   .a-propos__fiche dt {
-    font-size: 0.8rem;
-    letter-spacing: 0.08em;
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.28em;
     text-transform: uppercase;
-    color: var(--or, #f3e2b0);
+    color: var(--creme-doux);
   }
 
   .a-propos__fiche dd {
@@ -258,21 +259,23 @@ const nbPartenaires = partenaires.liste.length;
 
   .a-propos__frise li {
     position: relative;
-    padding: 1.5rem 1.5rem 1.5rem 1.75rem;
-    border-left: 3px solid var(--rose);
-    background: rgba(8, 61, 61, 0.45);
-    border-radius: 0 var(--rayon) var(--rayon) 0;
+    padding: 1.75rem 1.5rem;
+    border: 1px solid var(--trait);
+    background: var(--surface);
+    border-radius: var(--rayon-carte);
   }
 
   .a-propos__quand {
     margin: 0;
-    font-size: 0.85rem;
-    letter-spacing: 0.08em;
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.28em;
     text-transform: uppercase;
     color: var(--rose);
   }
 
   .a-propos__frise h3 {
-    margin: 0.35rem 0 0.5rem;
+    margin: 1.75rem 0 0.5rem;
+    font-weight: 500;
   }
 </style>

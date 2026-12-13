@@ -35,7 +35,7 @@ const astuces = [
         <div>
           <span class="surtitre">Le grand concours</span>
           <h2 id="titre-concours">
-            Venez <span class="accent">déguisés</span>
+            Venez déguisés
           </h2>
         </div>
         <div class="concours__appel">
@@ -54,7 +54,7 @@ const astuces = [
           <div class="concours__texte">
             <span class="surtitre">Le grand concours</span>
             <h2 id="titre-concours">
-              Le concours du meilleur <span class="accent">costume</span>
+              Le concours du meilleur costume
             </h2>
             <p class="intro">
               Cette année, la magie se porte aussi sur vous. Venez déguisés&nbsp;: un grand concours
@@ -95,16 +95,12 @@ const astuces = [
 }
 
 <style>
-  /* Maquette « nuit de festival » : un bandeau sobre, le rose en lueur */
+  /* Maquette « nuit de festival » v2 : un bandeau sobre, le rose en lueur */
   .concours {
     background:
-      radial-gradient(ellipse 50% 70% at 0% 50%, rgba(255, 160, 203, 0.12), transparent 70%),
+      radial-gradient(ellipse 50% 70% at 0% 50%, rgba(255, 160, 203, 0.1), transparent 70%),
       var(--noir);
     border-top: 1px solid var(--trait);
-  }
-
-  .concours h2 .accent {
-    color: var(--rose);
   }
 
   /* Version courte (accueil) */
@@ -122,7 +118,9 @@ const astuces = [
 
   .concours--court h2 {
     margin: 0;
-    font-size: clamp(3.2rem, 11vw, 7.5rem);
+    font-size: clamp(2.4rem, 7vw, 4.5rem);
+    font-weight: 400;
+    letter-spacing: -0.035em;
   }
 
   .concours__appel p {
@@ -154,17 +152,17 @@ const astuces = [
   .concours__note {
     margin: 1.5rem 0 0;
     padding-left: 1rem;
-    border-left: 2px solid var(--rose);
+    border-left: 1px solid var(--rose);
     font-size: 0.95rem;
   }
 
   .concours__sous-titre {
     margin: 0 0 1rem;
-    font-family: var(--font-texte);
-    font-size: 0.75rem;
-    font-weight: 600;
-    letter-spacing: 0.3em;
-    color: var(--or-clair);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--creme-doux);
   }
 
   .concours__astuces {
@@ -183,21 +181,18 @@ const astuces = [
   }
 
   .concours__num {
-    font-family: var(--font-affiche);
-    font-size: 1.9rem;
-    font-weight: 800;
-    line-height: 1;
-    color: var(--rose);
+    padding-top: 0.35rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.28em;
+    color: var(--creme-doux);
   }
 
   .concours__astuces h4 {
     margin: 0 0 0.35rem;
-    font-family: var(--font-affiche);
-    font-size: 1.35rem;
-    font-weight: 700;
-    letter-spacing: 0.02em;
-    line-height: 1.05;
-    text-transform: uppercase;
+    font-size: 1.2rem;
+    font-weight: 500;
+    line-height: 1.25;
   }
 
   .concours__astuces p {

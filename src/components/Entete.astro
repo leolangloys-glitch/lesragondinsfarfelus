@@ -107,9 +107,9 @@ const estActif = (href: string) => cheminActuel === normaliser(href);
 </script>
 
 <style>
-  /* Maquette « nuit de festival » : barre noire translucide, rubriques en
-     petites capitales espacées, billetterie en rectangle rose. Ces styles
-     valent partout, cabinet compris (en-tête commun). */
+  /* Maquette « nuit de festival » v2 : barre noire translucide, rubriques en
+     minuscules sobres, billetterie en pilule rose. Ces styles valent partout,
+     cabinet compris (en-tête commun). */
   .entete {
     position: fixed;
     inset: 0 0 auto;
@@ -164,17 +164,17 @@ const estActif = (href: string) => cheminActuel === normaliser(href);
     white-space: nowrap;
     color: var(--creme);
     text-decoration: none;
-    font-size: 0.75rem;
-    font-weight: 500;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
+    font-family: var(--font-texte);
+    font-size: 0.875rem;
+    font-weight: 400;
+    letter-spacing: 0.01em;
   }
 
   .entete__nav ul a::after {
     content: "";
     position: absolute;
     left: clamp(0.5rem, 0.7vw, 0.8rem);
-    right: calc(clamp(0.5rem, 0.7vw, 0.8rem) + 0.16em);
+    right: clamp(0.5rem, 0.7vw, 0.8rem);
     bottom: 0.25rem;
     height: 1px;
     background: var(--rose);
@@ -202,26 +202,33 @@ const estActif = (href: string) => cheminActuel === normaliser(href);
     gap: 1rem;
   }
 
-  /* Le bouton Billetterie : même dessin sur toutes les pages, cabinet compris */
+  /* Le bouton Billetterie : même dessin sur toutes les pages, cabinet compris
+     (une pilule rose, sans chevron) */
   .entete__billetterie,
   .entete__billetterie-mobile {
-    border-radius: 0;
+    border-radius: 999px;
     border: 1px solid var(--rose);
     background: var(--rose);
     color: var(--noir);
+    font-family: var(--font-texte);
     font-size: 0.75rem;
     font-weight: 600;
-    letter-spacing: 0.18em;
+    letter-spacing: 0.2em;
     text-transform: uppercase;
-    transition: box-shadow 0.25s ease;
+    transition: background-color 0.25s ease, border-color 0.25s ease;
+  }
+
+  .entete__billetterie::after,
+  .entete__billetterie-mobile::after {
+    content: none;
   }
 
   .entete__billetterie:hover,
   .entete__billetterie-mobile:hover {
     transform: none;
-    background: var(--rose);
+    background: var(--rose-pale);
+    border-color: var(--rose-pale);
     color: var(--noir);
-    box-shadow: 0 0 1.5rem rgba(255, 160, 203, 0.55);
   }
 
   .entete__billetterie {
@@ -246,12 +253,11 @@ const estActif = (href: string) => cheminActuel === normaliser(href);
 
     .entete__nav ul a {
       padding-inline: 0.45rem;
-      letter-spacing: 0.1em;
     }
 
     .entete__nav ul a::after {
       left: 0.45rem;
-      right: calc(0.45rem + 0.1em);
+      right: 0.45rem;
     }
 
     .entete__billetterie {
@@ -332,7 +338,7 @@ const estActif = (href: string) => cheminActuel === normaliser(href);
       transform: translateY(-0.45rem) rotate(-45deg);
     }
 
-    /* Le menu ouvert : tout l'écran, en grandes capitales étroites */
+    /* Le menu ouvert : tout l'écran, de grandes rubriques sobres */
     .entete__nav {
       position: absolute;
       top: calc(var(--hauteur-entete) + env(safe-area-inset-top, 0px));
@@ -370,12 +376,11 @@ const estActif = (href: string) => cheminActuel === normaliser(href);
     }
 
     .entete__nav ul a {
-      font-family: var(--font-affiche);
-      font-size: clamp(2rem, 8.5vw, 2.6rem);
-      font-weight: 800;
-      line-height: 1;
-      letter-spacing: 0.01em;
-      padding: 0.7rem 0;
+      font-size: clamp(1.6rem, 7vw, 2.1rem);
+      font-weight: 400;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      padding: 0.75rem 0;
     }
 
     .entete__nav ul a::after {

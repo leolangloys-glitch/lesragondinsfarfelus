@@ -64,12 +64,16 @@ const {
 } = Astro.props;
 
 const titreComplet = accueil ? titre : `${titre} · ${festival.nom}`;
-// Pages intérieures : le premier écran s'écrit avec un petit morceau de la
-// police des titres (seulement ses lettres, ≈ 25 Ko au lieu de 118) s'il a
-// été fabriqué (node outils/polices-cabinet.mjs, après npm run build), comme
-// dans le cabinet ; la police entière suit au premier geste (EnTetePage.astro)
+// Maquette « nuit de festival » : toutes les pages sauf le cabinet de
+// curiosités, qui garde exactement son style (classe site-festival du <body>)
+const cabinet = Astro.url.pathname.startsWith("/cabinet");
+// Cabinet : le premier écran s'écrit avec un petit morceau de la police des
+// titres (seulement ses lettres) s'il a été fabriqué (node
+// outils/polices-cabinet.mjs, après npm run build). Hors du cabinet, la
+// maquette v2 écrit les titres en Outfit : rien à précharger.
 const nomPage = Astro.url.pathname.replace(/^\/|\/$/g, "");
 const morceauTitres =
+  cabinet &&
   !accueil &&
   !sansPrechargerTitres &&
   /^[a-z0-9-]+$/.test(nomPage) &&
@@ -116,9 +120,6 @@ const pageWeb =
 const tout = [...communes, ...(pageWeb ? [pageWeb] : []), ...propres];
 const jsonLd = tout.length ? JSON.stringify(tout) : null;
 const { latitude, longitude } = festival.lieu;
-// Maquette « nuit de festival » : toutes les pages sauf le cabinet de
-// curiosités, qui garde exactement son style (classe site-festival du <body>)
-const cabinet = Astro.url.pathname.startsWith("/cabinet");
 // L'affiche (accueil) ou l'image de la page (photo + titre de la page)
 const altImage =
   imageAlt ??
@@ -171,9 +172,9 @@ const altImage =
       /* Sur l'accueil, rien de visible sur le miroir n'utilise la police des
          titres : elle est chargée pendant qu'on le regarde (voir index.astro).
          Même chose derrière les rideaux du cabinet (voir cabinet/index.astro). */
-      !accueil && !sansPrechargerTitres && !morceauTitres && cabinet && <link rel="preload" href={policeTitres} as="font" type="font/woff2" crossorigin />
+      cabinet && !accueil && !sansPrechargerTitres && !morceauTitres && <link rel="preload" href={policeTitres} as="font" type="font/woff2" crossorigin />
     }
-    {morceauTitres && cabinet && <PolicePremierEcran page={morceauTitres} dossier="/polices/premier-ecran" />}
+    {morceauTitres && <PolicePremierEcran page={morceauTitres} dossier="/polices/premier-ecran" />}
     <title>{titreComplet}</title>
     {
       /* Sécurité : seulement en ligne (le serveur de développement a besoin de plus) */
@@ -197,7 +198,7 @@ const altImage =
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
-    <meta name="theme-color" content={cabinet ? "#083d3d" : "#020605"} />
+    <meta name="theme-color" content={cabinet ? "#083d3d" : "#050807"} />
     {verification.google && <meta name="google-site-verification" content={verification.google} />}
     {verification.bing && <meta name="msvalidate.01" content={verification.bing} />}
     <link rel="alternate" type="text/plain" title="Résumé du festival pour les assistants IA" href="/llms.txt" />

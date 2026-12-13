@@ -59,19 +59,19 @@ const photos = souvenirs.photosMagie ?? [];
 <style>
   .magie-2026 {
     background:
-      radial-gradient(ellipse 60% 50% at 15% 10%, rgba(255, 160, 203, 0.14), transparent 70%),
-      var(--vert);
+      radial-gradient(ellipse 60% 50% at 15% 10%, rgba(255, 160, 203, 0.12), transparent 70%),
+      radial-gradient(ellipse 50% 40% at 90% 90%, rgba(44, 122, 111, 0.2), transparent 70%),
+      var(--noir);
   }
 
   .magie-2026__quand {
-    display: inline-block;
-    margin-bottom: 0.5rem;
-    font-family: var(--font-titre);
-    font-size: 1.2rem;
-    background: linear-gradient(180deg, var(--or-clair), var(--or-fonce));
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
+    display: block;
+    margin-bottom: 2rem;
+    color: var(--rose);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
   }
 
   .magie-2026__photos {
@@ -87,6 +87,13 @@ const photos = souvenirs.photosMagie ?? [];
   .magie-2026__photos :global(.phototheque li:first-child) {
     grid-column: 1 / -1;
     aspect-ratio: 3 / 2;
+  }
+
+  /* La 5e photo n'est pas « seule sur sa ligne » ici : elle complète le 2 × 2 */
+  .magie-2026__photos :global(.phototheque li:last-child:nth-child(odd)) {
+    grid-column: auto;
+    justify-self: stretch;
+    width: auto;
   }
 
   @media (min-width: 60rem) {

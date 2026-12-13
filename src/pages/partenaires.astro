@@ -218,16 +218,19 @@ const offres = [
     display: flex;
     flex-direction: column;
     gap: 0.25rem;
-    padding: 3.75rem 1.75rem 2rem;
-    border-radius: 999px 999px var(--rayon) var(--rayon);
-    border: 1.5px solid rgba(243, 226, 176, 0.45);
-    background: radial-gradient(ellipse at 50% 15%, rgba(44, 122, 111, 0.5), rgba(5, 40, 40, 0.7));
-    text-align: center;
+    padding: 2rem 1.75rem;
+    border-radius: var(--rayon-carte);
+    border: 1px solid var(--trait);
+    background:
+      radial-gradient(120% 70% at 0% 0%, rgba(44, 122, 111, 0.22), transparent 60%),
+      var(--surface);
   }
 
   .offre--vedette {
-    border: 2px solid var(--or);
-    background: radial-gradient(ellipse at 50% 15%, rgba(255, 160, 203, 0.22), rgba(5, 40, 40, 0.7));
+    border-color: var(--trait-fort);
+    background:
+      radial-gradient(120% 70% at 0% 0%, rgba(255, 160, 203, 0.16), transparent 60%),
+      var(--surface);
   }
 
   .offre .surtitre {
@@ -235,8 +238,10 @@ const offres = [
   }
 
   .offre h3 {
-    margin: 0.2rem 0 0.75rem;
-    font-size: clamp(1.4rem, 3vw, 1.7rem);
+    margin: 0.5rem 0 0.75rem;
+    font-size: clamp(1.5rem, 3vw, 1.85rem);
+    font-weight: 400;
+    letter-spacing: -0.02em;
   }
 
   .offre .liste {
@@ -246,7 +251,7 @@ const offres = [
 
   .offre .bouton {
     margin-top: auto;
-    align-self: center;
+    align-self: flex-start;
   }
 
   .fiscal {
@@ -255,24 +260,17 @@ const offres = [
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
   }
 
-  .fiscal__carte {
-    text-align: center;
-  }
-
   .fiscal__taux {
-    margin: 0.25rem 0 0.5rem;
-    font-family: var(--font-titre);
-    font-size: clamp(3rem, 9vw, 4.25rem);
+    margin: 0.75rem 0 0.75rem;
+    font-size: clamp(3.25rem, 10vw, 4.75rem);
+    font-weight: 200;
+    letter-spacing: -0.04em;
     line-height: 1;
-    background: linear-gradient(180deg, var(--or-clair), var(--or-fonce));
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
   }
 
   .fiscal__exemple {
     margin-top: 1rem;
-    font-weight: 600;
+    font-weight: 500;
     color: var(--rose);
   }
 

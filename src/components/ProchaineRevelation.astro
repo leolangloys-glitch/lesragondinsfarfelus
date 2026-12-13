@@ -126,8 +126,8 @@ const unites = [
 </script>
 
 <style>
-  /* Maquette « nuit de festival » : un compte à rebours d'affiche, en grands
-     chiffres étroits */
+  /* Maquette « nuit de festival » v2 : un compte à rebours sobre, en grands
+     chiffres fins */
   .revelation {
     padding: clamp(2.5rem, 6vw, 4rem) var(--marge);
     background:
@@ -163,11 +163,10 @@ const unites = [
 
   .revelation__quoi {
     margin: 0;
-    font-family: var(--font-affiche);
-    font-size: clamp(1.6rem, 4.5vw, 2.4rem);
-    font-weight: 800;
-    line-height: 0.95;
-    text-transform: uppercase;
+    font-size: clamp(1.5rem, 4vw, 2.2rem);
+    font-weight: 400;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
   }
 
   .revelation__date {
@@ -194,31 +193,30 @@ const unites = [
   }
 
   .revelation__chiffre {
-    font-family: var(--font-affiche);
-    font-size: clamp(2.8rem, 11vw, 5rem);
-    font-weight: 800;
-    line-height: 0.95;
+    font-size: clamp(2.4rem, 9vw, 3.75rem);
+    font-weight: 200;
+    line-height: 1;
+    letter-spacing: -0.03em;
     font-variant-numeric: tabular-nums;
     color: var(--creme);
   }
 
   .revelation__unite {
-    font-size: 0.7rem;
-    font-weight: 600;
-    letter-spacing: 0.18em;
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.24em;
     text-transform: uppercase;
-    color: var(--or-clair);
+    color: var(--creme-doux);
   }
 
   .revelation__maintenant,
   .revelation__bientot {
     margin: 0;
-    font-family: var(--font-affiche);
-    font-size: clamp(2.2rem, 7vw, 3.6rem);
-    font-weight: 800;
-    line-height: 0.95;
-    text-transform: uppercase;
-    color: var(--rose);
+    font-size: clamp(2rem, 6vw, 3rem);
+    font-weight: 300;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    color: var(--creme);
   }
 
   .revelation__suivre {
@@ -231,7 +229,6 @@ const unites = [
     display: inline-block;
     padding: 0.35rem 0;
     color: var(--creme);
-    font-weight: 600;
-    text-decoration-color: var(--rose);
+    font-weight: 500;
   }
 </style>

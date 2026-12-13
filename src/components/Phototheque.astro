@@ -1,5 +1,5 @@
 ---
-// Photothèque : grille de photos en arche ; un clic agrandit la photo.
+// Photothèque : grille de photos aux coins arrondis ; un clic agrandit la photo.
 // Les photos se gèrent dans l'administration (« Souvenirs 2026 »).
 // Sans photo : des cadres « à venir ».
 // Dans la grille, une version allégée de chaque photo ; l'originale s'ouvre en grand.
@@ -100,14 +100,15 @@ const liste = await Promise.all(
     margin: 0;
     padding: 0;
     display: grid;
-    gap: 4px;
+    gap: 0.5rem;
     grid-template-columns: repeat(auto-fill, minmax(min(46%, 14rem), 1fr));
   }
 
-  /* Maquette « nuit de festival » : des tirages bord à bord, angles droits */
+  /* Style v2 : des photos aux coins arrondis, serrées comme un mur d'images */
   .phototheque li {
     aspect-ratio: 4 / 5;
     overflow: hidden;
+    border-radius: 0.625rem;
     background: var(--noir-vert);
   }
 
@@ -116,7 +117,7 @@ const liste = await Promise.all(
     .phototheque li:last-child:nth-child(odd) {
       grid-column: 1 / -1;
       justify-self: center;
-      width: calc(50% - 2px);
+      width: calc(50% - 0.25rem);
     }
   }
 
@@ -155,6 +156,7 @@ const liste = await Promise.all(
     max-height: 92vh;
     padding: 0;
     border: 1px solid var(--trait-fort);
+    border-radius: var(--rayon-carte);
     background: var(--noir);
     color: var(--creme);
   }
