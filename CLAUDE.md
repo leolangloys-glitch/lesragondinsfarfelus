@@ -153,7 +153,15 @@ n°2 pas encore commencée). Tout ce qui suit est provisoire.
   l'escalier et les étoiles de la graphiste ne bougent pas. « Encore à
   révéler » (Programmation) = barres masquées (`.barre`, pointillés pour les
   fourchettes). Le minifieur fond `animation-timeline` dans le raccourci
-  `animation` : toujours l'écrire dans une règle à part.
+  `animation` : toujours l'écrire dans une règle à part. Les photos d'un
+  carrousel sont toutes demandées dès qu'il approche de l'écran (sinon la
+  carte de droite arrive vide au premier glissement).
+  Contrôles du 13/12/2026 : batterie (pages, clics, formulaires, miroir,
+  référencement) sans échec après 2 corrections ; Lighthouse **100 / 100 /
+  100 / 100 sur toutes les pages hors cabinet, téléphone et ordinateur**
+  (Fraunces en moins : les pages intérieures gagnent en vitesse) ; accueil
+  téléphone 98 (le cadre doré du miroir, image de la graphiste, est
+  l'élément le plus long à s'afficher), cabinet 97-99 comme avant.
 
 ## Décisions prises
 
