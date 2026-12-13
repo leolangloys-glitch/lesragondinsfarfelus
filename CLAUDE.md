@@ -835,9 +835,10 @@ depuis les gares : à l'étude »), jamais « à compléter ».
     pilotis « au pied des tours » (page Domaine) ; les FAQ disent exactement
     ce que le navigateur garde. **À trancher par l'équipe** : la scène qui
     « surgit des douves » dans le conte, les gobelets dessinés sur la carte
-    Illusionniste, le masculin générique hors horoscope (« Toujours pas
-    convaincu ? », « Patience, curieux »), « très chatouilleux » ambigu dans
-    le grimoire ;
+    Illusionniste, le masculin générique des profils du quiz (« le
+    Noctambule »…). Réglés le 13/12/2026 : « Encore un doute ? » (tour),
+    « Un peu de patience » (boutique), « efficace, mais ça chatouille »
+    (grimoire) ;
   - **Vitesse et réactivité (11/12/2026, « 100/100 et au-delà »)** :
     Lighthouse téléphone 98-99 sur les 8 pages du cabinet (pièce 95 → 99),
     CLS 0. **Polices du premier écran** : chaque curiosité charge d'abord un

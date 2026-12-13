@@ -64,7 +64,7 @@ export const repliquesVoile = [
   "Hé ! Pas avant l'ouverture.",
   "Les ragondins ont remis le voile.",
   "Vous avez vu quelque chose ? Non. Rien du tout.",
-  "Patience, curieux : c'est pour bientôt.",
+  "Un peu de patience : c'est pour bientôt.",
   "Puisque vous insistez : « Être prévenu de l'ouverture », juste en dessous.",
 ];
 

@@ -36,7 +36,7 @@ export const chapitres: Chapitre[] = [
     titre: "Le miroir chatouilleux",
     vignette: 3,
     texte: [
-      "Leur trésor ? Un miroir doré, caché entre deux mondes. Fin mai, les ragondins le lustrent avec leurs moustaches (efficace, mais très chatouilleux). Alors le miroir ondule comme l'eau, et qui le touche passe de l'autre côté. Vous l'avez fait en entrant sur ce site. Regardez vos doigts : un peu d'or ?",
+      "Leur trésor ? Un miroir doré, caché entre deux mondes. Fin mai, les ragondins le lustrent avec leurs moustaches (efficace, mais ça chatouille). Alors le miroir ondule comme l'eau, et qui le touche passe de l'autre côté. Vous l'avez fait en entrant sur ce site. Regardez vos doigts : un peu d'or ?",
     ],
   },
   {

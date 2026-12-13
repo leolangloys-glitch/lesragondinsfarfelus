@@ -256,7 +256,7 @@ export function tourDeCartes(racine: HTMLElement) {
       titre: `${Nom}.`,
       texte: premiere
         ? "Celui-là même qui est sous votre doigt. Petit clin d'œil&nbsp;: 7 DE COEUR, c'est aussi le nom de l'association qui organise le festival. Une coïncidence&nbsp;? Chez les Ragondins Farfelus, il n'y en a jamais."
-        : `Exactement la carte qui est sous votre doigt. Toujours pas convaincu&nbsp;? Rejouez&nbsp;: nouvelle donne, nouvelle prédiction.`,
+        : `Exactement la carte qui est sous votre doigt. Encore un doute&nbsp;? Rejouez&nbsp;: nouvelle donne, nouvelle prédiction.`,
       annonce: `L'enveloppe est ouverte\u00a0: la prédiction est ${nom}, la carte qui restait sous votre doigt.`,
     });
     bouton.hidden = true;
