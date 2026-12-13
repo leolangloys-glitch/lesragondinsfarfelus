@@ -112,3 +112,11 @@ const { surtitre, titre, intro, photo, cadrage = "50% 50%" } = Astro.props;
     color: var(--creme);
   }
 </style>
+
+<script>
+  // La police entière des titres prend le relais du petit morceau du premier
+  // écran (Base.astro) au premier geste ; sinon, elle est retenue sur
+  // l'appareil pour les pages suivantes (scripts/titres.ts)
+  import { titresApresAffichage } from "../scripts/titres";
+  titresApresAffichage();
+</script>

@@ -150,6 +150,10 @@ n°2 pas encore commencée). Tout ce qui suit est provisoire.
 Menu principal : Programmation · Le Domaine · Édition 2026 · Curiosités · Infos ·
 Cashless · Bénévoles · Partenaires + bouton Billetterie (« Curiosités » = le
 cabinet de curiosités, décembre 2026 ; tient encore sur une ligne à 1100 px ;
+**le logo de la graphiste ne rétrécit jamais** (`.entete__logo { flex-shrink:
+0 }`, 12/12/2026 : avec « Curiosités », le menu l'écrasait et le déformait
+au-delà de 1100 px, jusqu'à 1,5 px de large à 1920 px ; menu resserré ;
+contrôlé par la batterie de vérifications, « images déformées ») ;
 Domaine et Édition 2026 ajoutés à
 la demande de l'équipe, novembre 2026, qui ne les retrouvait pas ; menu burger
 en dessous de 1100 px de large, sinon le menu ne tient pas sur une ligne ; sous
@@ -255,7 +259,17 @@ depuis les gares : à l'étude »), jamais « à compléter ».
     crème, encres vert, rose et or, rose légèrement décalé comme à
     l'impression, trame sur les as ; grain `public/cabinet/cartes/grain.webp`.
     Taille des cartes selon la hauteur de l'écran (cartes, consigne et bouton
-    tiennent sur un téléphone). Lighthouse téléphone 99 ;
+    tiennent sur un téléphone). Pendant l'ouverture de l'enveloppe, le bouton
+    **garde sa place, invisible et inactif** (`tc__bouton--reserve`), jusqu'au
+    bilan (12/12/2026 : la page réagit dès que le doigt se lève ; si le
+    bouton disparaissait, « Retour au cabinet » remontait sous le doigt et un
+    second appui faisait quitter le jeu, vu 5 fois en 77 parties sur tablette
+    par la batterie). Et le « click » que le navigateur envoie après un
+    toucher du bouton est **annulé** (`touchend` + `preventDefault`) : la
+    page a déjà agi au lever du doigt, et ce clic tombait parfois sur le lien
+    venu sous le doigt (« Vitrine suivante »). Preuve : 360 parties, dont 100
+    sur tablette en temps accéléré, sans échec (avant : 6 sur 77).
+    Lighthouse téléphone 99 ;
   - **boule de cristal = l'horoscope du jour de la voyante** (10/12/2026,
     Léo : « c'est la même chose que le miroir », « plutôt lire l'avenir en
     mode horoscope ») : on choisit son signe (12 boutons) ou on donne jour et
@@ -368,7 +382,7 @@ depuis les gares : à l'étude »), jamais « à compléter ».
     IA… comme un graphiste… cartes Pokémon »)** : le résultat du quiz et de
     la boule est une vraie carte imprimée (`src/components/cabinet/Carte.astro`,
     classe `.lame`, données `src/data/cartes.ts` et `cartes-zodiaque.ts`) :
-    séries « Collection 2027 » (quiz, 6 cartes) et « Arcanes du zodiaque »
+    séries « Collection 2027 » (quiz, 72 cartes depuis le 12/12/2026) et « Arcanes du zodiaque »
     (boule, 12), gravures en SVG fabriquées à la construction
     (`/cabinet/gravures/<id>.svg`, `gravures.ts`, `symboles.ts`), statistiques,
     rareté, devise en Fraunces italique ; elle se retourne (0,65 s) avec un
@@ -384,9 +398,9 @@ depuis les gares : à l'étude »), jamais « à compléter ».
     découvertes, un fond d'écran de téléphone à télécharger, pour garder le
     festival sous les yeux jusqu'en mai.
   - **« Ma collection » (11/12/2026, Léo : « 17 c'est nul », esprit cartes
-    Pokémon)** : `/cabinet/collection/` (`collection.astro`), album de 20
-    cartes gardé dans le navigateur seulement (`ragondins-collection`,
-    `src/scripts/collection.ts`, `src/data/collection.ts`) : 6 festivaliers
+    Pokémon)** : `/cabinet/collection/` (`collection.astro`), album de 86
+    cartes (20 au départ) gardé dans le navigateur seulement (`ragondins-collection`,
+    `src/scripts/collection.ts`, `src/data/collection.ts`) : 72 festivaliers
     (quiz ; entre amis, toutes les cartes tirées sur le téléphone),
     12 arcanes (boule, lien d'un ami compris), « Secrets du cabinet »
     (`src/data/cartes-secretes.ts`) : le Sept de cœur (tour de cartes) et
@@ -395,13 +409,44 @@ depuis les gares : à l'étude »), jamais « à compléter ».
     `scripts/carte-legendaire.ts`). Silhouettes avec indice, loupe, partage
     d'une carte ou de l'album (story 1080×1920), FAQ + `CollectionPage`,
     image `public/partage/cabinet-collection.jpg`. Accès : ligne « Ma
-    collection de cartes X/20 » de la pièce, bandeau de fin, tiroir, FAQ du
+    collection de cartes X/86 » de la pièce, bandeau de fin, tiroir, FAQ du
     cabinet, `llms.txt`. **À décider par l'équipe : une surprise au festival
     pour qui montre la carte légendaire ?** (le site ne promet rien) ;
+  - **Beaucoup plus de cartes (12/12/2026, Léo : « très rare de tomber 2 fois
+    sur la même », « la carte du jour change chaque jour, sinon ça fonctionne
+    pas »)** : « Collection 2027 » = **72 cartes** (6 familles × 12 ; n° 1 =
+    l'ancienne carte du profil), données `src/data/festivaliers.ts`, gravures
+    `gravures-festivaliers.ts` + `motifs.ts` (en code, sans ragondin ni
+    visage). Raretés par famille : 5 Communes, 3 Peu communes, 2 Rares,
+    1 Très rare, 1 Introuvable (poids 8 / 6 / 3,5 / 1,5 / 0,6) ; finitions
+    normale 40 %, brillante 35 %, holographique 22 %, **dorée 3 %**
+    (`FINITIONS`), nommées sur la carte et sur l'image story, n° de tirage
+    imprimé. Tirage pondéré qui évite les cartes déjà dans l'album ; entre
+    amis, jamais deux fois la même carte. Preuve (simulation.mts, notes de
+    session) : mêmes réponses → même carte et même finition 1 fois sur 30 ;
+    deux inconnus 1 sur 169 (exigé : < 1/25 et < 1/150) : **en changeant un
+    poids, refaire la simulation**. Partage `?carte=noctambule-07-h0427`
+    (carte exacte de l'ami) ; anciens liens `?profil=` = carte n° 1 normale.
+    Album à **86 cartes** (72 + 12 + 2) ; l'ancienne clé `profil-<famille>`
+    devient `profil-<famille>-01` ; l'album garde la plus belle finition.
+    Carte dorée : son « légendaire » (cabinet-sons.ts).
+  - **Carte du jour de la boule** (`src/data/carte-du-jour.ts`) : même signe
+    + même jour = même carte, elle change à minuit (heure de Paris) : vraie
+    phase de la lune, un des 14 décors du ciel (deux jours qui se suivent
+    n'ont jamais le même), le porte-bonheur du jour gravé dans un médaillon
+    (36 dessins), finition du jour (62 % normale, 24 % brillante, 11 %
+    holographique, 3 % dorée ; **dorée les trois jours du festival**). Les
+    morceaux sont des SVG fabriqués à la construction
+    (`/cabinet/gravures/ciel-<id>.svg`, `pb-<id>.svg`) et assemblés dans le
+    navigateur (`svgGravure`, `carte.ts`). Un nouveau porte-bonheur dans
+    `horoscope.ts` doit avoir un dessin (`dessinPorteBonheur`), sinon la
+    construction échoue. Test : 12 signes × 60 jours rendus, chaque jour
+    différent de la veille (jours60.mts + jours60-pixels.cjs, notes de
+    session) ;
   - **bandeau de fin** (`Decouverte.astro`) : « Nouvelle carte dans votre
     collection », « Vitrine suivante : … » (prochaine vitrine fermée dans
     l'ordre du meuble, puis « Ouvrir le tiroir secret » → `/cabinet/#tiroir`),
-    « Ma collection (n/20) ». Son script n'importe rien (liens dans un
+    « Ma collection (n/86) ». Son script n'importe rien (liens dans un
     `<template>`) pour rester écrit dans la page ;
   - vibration très courte (Android, `vibrer()`) : prédiction du tour, carte
     gagnée ; jamais avec « réduire les animations » ;
@@ -440,7 +485,7 @@ depuis les gares : à l'étude »), jamais « à compléter ».
     vrai bouton, à l'heure de Paris) : chaque tour l'avance d'une heure avec
     une réplique ; au 7e (`TOURS_AVANT_CARILLON`), elle sonne midi,
     étincelles et vague de lumière sur les six vitrines. **Pas de carte en
-    plus** (collection à 20) ;
+    plus** (collection à 86) ;
   - **Relecture des textes (11/12/2026)** : tous les textes du cabinet relus
     (pages, FAQ, données structurées, scripts, images à partager,
     `llms.txt`), 23 corrections. Règles : textes des scripts sans accord qui
@@ -821,8 +866,17 @@ depuis les gares : à l'étude »), jamais « à compléter ».
   Copilot, Gemini, Mistral… : Google pénalise les écrans qui cachent le contenu,
   « interstitiels intrusifs »), et avec l'adresse `/#site`. **`/#miroir` force
   le miroir** (pour le montrer). Sans JavaScript : le site s'affiche
-  directement. Les 8 cas sont testés (`miroir-cas.cjs` dans les notes de
-  session).
+  directement. **Robots des moteurs et des assistants (12/12/2026)** :
+  Googlebot, Bingbot, DuckDuckBot, Applebot, Qwant, OAI-SearchBot, GPTBot,
+  PerplexityBot, ClaudeBot… (liste `robot` du script, reconnus à leur
+  `userAgent`) voient l'accueil **sans le miroir**, exactement comme un
+  visiteur venu de Google (même HTML, même texte : pas de « cloaking »).
+  Avant, Google ne voyait que le miroir, le reste de la page étant caché
+  (`content-visibility: hidden`) et inerte. Les visiteurs et Lighthouse
+  gardent le miroir (notes mesurées honnêtes). Un nom de téléphone qui
+  contient « bot » (CUBOT) garde le miroir : la liste ne contient que des
+  noms de robots complets. Les 9 cas sont testés (batterie, partie
+  « miroir »).
 - L'affiche est reproduite **au pixel près** : miroir doré, sol en damier,
   escalier, positions relevées sur l'affiche de 848 × 1200 (commentaires de
   `.affiche` dans `index.astro`). Dans le miroir, **seul le titre** (le logo),
@@ -1005,15 +1059,61 @@ depuis les gares : à l'étude »), jamais « à compléter ».
 - Poids : environ 1,3 Mo en tout (plus de 3D ni de Three.js).
 - **Photos allégées** (décembre 2026) : à chaque construction,
   `outils/vignettes.mjs` (bibliothèque `sharp`) fabrique pour chaque photo de
-  `public/medias/` (sauf `partenaires/`) des versions WebP de 480, 960 et
-  1600 px (`photo-480.webp`…, dans `dist/` seulement ; en `npm run dev`, à la
-  demande). Dans les pages : `vignette(src, largeur)` et `srcsetPhoto(src)`
-  (`src/lib/medias.ts`) avec un `sizes` adapté ; la visionneuse garde
-  l'originale ; le plan du site cite l'originale. Logo de l'accueil en trois
+  `public/medias/` (sauf `partenaires/`) des versions WebP de 480, 720, 960
+  et 1600 px (720 depuis le 12/12/2026 : la bonne taille pour une photo de
+  300 à 380 px sur téléphone ; `photo-480.webp`…, dans `dist/` seulement ; en
+  `npm run dev`, à la demande). **En AVIF aussi depuis le 12/12/2026**
+  (`photo-480.avif`…, qualité 50, effort 3 : à l'œil la même photo, 30 à
+  50 % plus légère ; toutes les photos 8,4 → 5,6 Mo ; panorama du Domaine
+  82 → 46 Ko). Les versions sont gardées dans `node_modules/.cache/vignettes`
+  (repérées par le contenu de la photo) et fabriquées 4 à la fois : une
+  construction complète prend ≈ 15 s de plus la première fois, rien
+  ensuite. **Dans les pages, toujours `Photo.astro`** (`<picture>` : AVIF,
+  sinon WebP), jamais un `<img>` avec `vignette()` à la main ; `<picture>`
+  est en `display: contents` et `<source>` en `display: none` (global.css),
+  donc la mise en page et les styles de la page restent ceux de l'`<img>`
+  (vérifié : 222 photos à la même place à 390, 1280 et 1920 px). Outils :
+  `vignette(src, largeur, format)` et `srcsetPhoto(src, largeurs, format)`
+  (`src/lib/medias.ts`) ; la visionneuse garde l'originale ; le plan du
+  site cite l'originale. Logo de l'accueil en trois
   tailles (`logo-petit` 564, `logo-moyen` 840, `logo` 1200). Poids d'une page
   entièrement parcourue sur téléphone : accueil 1,6 → 0,85 Mo, Édition 2026
   1,6 → 0,8 Mo, Bénévoles 4,1 → 1,8 Mo, Domaine 1,9 → 1,4 Mo.
 - Liens du pied de page : zone de toucher d'au moins 32 px de haut.
+- **Pages intérieures plus rapides sur téléphone (12/12/2026)** : les
+  sections après la première (`main:has(> .ouverture-page) > .section`) sont
+  en `content-visibility: auto` (global.css) : le haut s'affiche plus tôt et
+  les photos du bas ne passent plus avant lui. **Rien ne doit déborder d'une
+  section** (dessin coupé à son bord). Les hauteurs étant estimées, la tête
+  de page (Base.astro) pose `html.tout-dessiner` (tout est dessiné tout de
+  suite) sur une ancre à l'arrivée (`/infos/#contact`), un clic sur un lien
+  de la même page, `hashchange`, un rechargement et un retour : sinon on
+  tombait au mauvais endroit. À l'impression, tout est dessiné. Vidéos des
+  bénévoles (`Clips.astro`) : l'image d'attente n'est posée qu'à l'approche
+  (un `poster` se télécharge tout de suite). Lighthouse téléphone, machine
+  calme : Domaine 91 → 96, Bénévoles 93 → 95.
+- **Police des titres sur les pages intérieures (12/12/2026)** : comme dans
+  le cabinet, le premier écran s'écrit avec un petit morceau de Fraunces
+  (seulement ses lettres, 27 à 44 Ko au lieu de 118 ;
+  `public/polices/premier-ecran/<page>.woff2`, OFL, `LICENCES.txt`), repris
+  tout seul par `Base.astro` quand le fichier de la page existe ; la police
+  entière suit au premier geste (`scripts/titres.ts`, sorti de `cabinet.ts`,
+  appelé par `EnTetePage.astro`) et elle est retenue sur l'appareil
+  (`ragondins-titres`). Chaque morceau déclare ses lettres
+  (`unicode-range`, liste écrite par l'outil dans
+  `src/data/polices-premier-ecran.json`). Newsletters : tout l'alphabet (74 Ko ;
+  les titres des lettres, écrits dans l'administration, sont en haut).
+  Programmation : seulement ses lettres (30 Ko) ; le bloc « Prochaine
+  révélation » a la classe **`texte-administration`** (global.css) : une
+  lettre absente du morceau y fait charger la police entière, pour lui
+  seulement. **Ne jamais mettre « Fraunces Variable » dans la pile générale
+  du premier écran** (essayé le 12/12/2026 : les titres plus bas dans la page
+  la faisaient charger tout de suite sur 20 pages). **Après avoir changé le
+  titre ou le haut d'une page intérieure** : `npm run build`,
+  `node outils/polices-cabinet.mjs` (qui fait aussi le cabinet), puis
+  reconstruire. Lighthouse téléphone : Bénévoles 95 → 99, Édition 2026
+  97 → 99, Programmation 99-100 (morceau 74 → 30 Ko, le titre s'affiche à
+  1,7-1,8 s au lieu de 2,1).
 - **Audit du site en ligne (01/12/2026, Lighthouse téléphone)** : SEO 100 et
   accessibilité 100 partout ; performance 94 à 99 sur les pages intérieures,
   75 sur l'accueil (98 depuis le 10/12/2026, voir « Vitesse ») (l'eau du miroir en WebGL : en test, sans carte graphique,
@@ -1119,6 +1219,35 @@ depuis les gares : à l'étude »), jamais « à compléter ».
 - **Attention au nom** : un autre événement « Ragondin » existe (billetterie
   HelloAsso d'une autre association, août 2026). Toujours écrire le nom
   complet « Les Ragondins Farfelus » + « Loiret » / « Briquemault ».
+- **Référencement « au-delà de 100 » (12/12/2026, Léo : « fais un
+  référencement supérieur à 100 »)** : la note SEO de Lighthouse plafonne à
+  100 (atteinte partout) ; le travail porte sur ce qu'elle ne mesure pas :
+  - robots sans miroir sur l'accueil (voir « L'entrée par le miroir ») ;
+  - **festival en `EventSeries`** (`serieSchema()`, `#serie`, accueil et
+    À propos) : chaque édition (`#festival-2026`, `#festival`) a
+    `superEvent` ; aide Google et les assistants à relier 2026 et 2027 au
+    même festival ;
+  - **liens dans le contenu** (pas seulement menu et pied de page) vers les
+    pages qui n'en recevaient pas : « Le festival en bref » de l'accueil
+    (Domaine, week-end dans le Loiret, À propos, ligne « Organisé par »),
+    fiche de la Presse (Domaine, Programmation, 1re édition, À propos),
+    boutons en bas du Domaine (Comment venir, Que voir autour du domaine),
+    du Cashless (pass, Infos) et des Partenaires (Édition 2026), lien
+    « Revivre l'édition 2026 » chez les Bénévoles ;
+  - **constat (recherches du 12/12/2026)** : le site n'apparaît pas encore
+    dans un moteur de recherche testé, même sur son nom ; les assistants
+    citent surtout **la page festival du site du domaine**
+    (`domainedebriquemault.com/festival`), qui dit encore « deux jours »,
+    « été 2027 », « au profit de Handi'Chiens » et **ne renvoie pas vers
+    lesragondinsfarfelus.com** : texte de remplacement proposé à l'équipe
+    (le site du domaine n'est pas dans ce dépôt). Ensuite seulement,
+    ajouter cette page en `sameAs` de `#serie`. La fiche JDS 2026 (« Festival
+    de musique et de magie 2026 ») est aussi citée : à mettre à jour (kit
+    notoriété) ;
+  - **le plus gros gain reste la mise en ligne** : au 12/12/2026, 105
+    modifications de la branche (À propos, RSS, versions Markdown, photos
+    AVIF, robots sans miroir…) ne sont pas encore sur le site en ligne
+    (fusion seulement sur « mets en ligne »).
 - **Piège Astro** : un retour à la ligne entre un mot et un lien (ou un
   composant) en début de ligne suivante fait disparaître l'espace (« et<a »).
   Écrire `{" "}` en fin de ligne. Vérification : chercher dans `dist/` un
@@ -1126,6 +1255,30 @@ depuis les gares : à l'étude »), jamais « à compléter ».
 - Contenus éditables : collections Astro dans `src/content.config.ts`
   (artistes, lettres, presse) ; vidéos YouTube et lecteur Spotify chargés
   seulement au clic (RGPD) : `src/components/Video.astro`, `src/lib/medias.ts`.
+  Avant le clic, **aucune requête vers YouTube, pas même la miniature**
+  (12/12/2026 : fond aux couleurs du site avec le titre).
+- **Batterie de vérifications (12/12/2026, Léo : « teste tout… je ne veux
+  aucune erreur »)** : `npm run build` puis `node outils/verifier/tout.mjs`
+  (`--sans=lighthouse`, `--seulement=pages,clics,…`, `--parties=510`,
+  `--passages=3`), mode d'emploi dans `outils/verifier/LISEZMOI.md`. Elle
+  lance son propre serveur qui compresse, **n'envoie rien** (Brevo intercepté ;
+  pour les formulaires, on lit l'e-mail préparé) et écrit `verifier-rapport.md`
+  (ignoré par git). Huit parties : pages (390, 768, 1280 px × normal, réduire
+  les animations, contraste renforcé, + 1920 px : erreurs, CSP, 4xx/5xx,
+  défilement horizontal, **images déformées**, axe), liens et boutons,
+  formulaires et newsletter, les 9 cas du miroir, le cabinet de bout en bout
+  (rideaux, sons, partage), **le tour de cartes en boucle** (doigt simulé,
+  souris, clavier, doubles appuis, rafales ; preuve de tous les chemins ;
+  24 variantes), le référencement, Lighthouse (téléphone et ordinateur,
+  médiane de 3, cause de chaque note sous 100). **Lancer Lighthouse sur une
+  machine calme** (rien d'autre en parallèle : sous charge, les notes de
+  vitesse baissent de 5 à 8 points). Premier passage complet : 496 parties
+  du tour sans erreur, 0 violation axe, SEO et accessibilité 100. Ce qu'elle
+  ne peut pas tester : la vraie réception des e-mails (formulaires et
+  newsletter, à faire par l'équipe avec une vraie adresse), les vrais
+  téléphones, Safari et Firefox, Windows en contraste élevé, les lecteurs
+  d'écran. Le site ne peut pas lire la réponse de Brevo (envoi sans CORS) :
+  si Brevo refuse une adresse, « Merci » s'affiche quand même.
 - L'aperçu ignore l'administration et les versions e-mail des lettres (et
   retire la CSP, inutile dans l'aperçu).
 - **Sécurité (décembre 2026, demande de l'équipe)** :
@@ -1248,6 +1401,11 @@ depuis les gares : à l'étude »), jamais « à compléter ».
 
 ## Règles de travail
 
+- **Exigence de Léo (12/12/2026)** : « minimum 100/100 sur tout », le
+  référencement d'abord, une expérience parfaite, « je ne veux aucune
+  erreur ». Avant de montrer un changement : construire, lancer la batterie
+  de vérifications (`outils/verifier/tout.mjs`), et dire honnêtement chaque
+  note sous 100 et sa cause, et ce qui n'a pas pu être testé ici.
 - On s'inspire de la **structure** d'autres sites de festival, jamais de leur
   design, de leurs textes, de leurs images ni de leur code.
 - **Accessibilité** prioritaire (public du festival) : contrastes suffisants,

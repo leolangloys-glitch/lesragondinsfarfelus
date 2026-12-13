@@ -4,20 +4,30 @@
 // lieu de 120, fabriqué par outils/polices-cabinet.mjs), la page s'affiche
 // plus vite sur un téléphone. La police entière arrive juste après le premier
 // affichage et prend le relais sans que rien ne bouge : mêmes dessins, mêmes
-// approches (titresApresAffichage, scripts/cabinet.ts). Une fois la police
+// approches (titresApresAffichage, scripts/titres.ts). Une fois la police
 // entière chargée sur l'appareil (elle est alors dans le cache du navigateur),
 // les pages suivantes s'en servent tout de suite, comme le reste du site.
 // Sans JavaScript : la police entière.
-// La page passe `sansPrechargerTitres` à Base.
+// La page passe `sansPrechargerTitres` à Base. Aussi sur les pages intérieures
+// du site (Base.astro, dès que public/polices/premier-ecran/<page>.woff2 existe).
 import policeTitres from "@fontsource-variable/fraunces/files/fraunces-latin-full-normal.woff2?url";
+// Lettres de chaque morceau (écrites par outils/polices-cabinet.mjs) : le
+// navigateur sait ainsi d'avance ce que le morceau contient ; pour une lettre
+// absente, il prend la police entière (« Fraunces Variable », juste après dans
+// --font-titre, global.css), qu'il ne charge que dans ce cas.
+import plages from "../../data/polices-premier-ecran.json";
 
 interface Props {
   /** Nom du morceau : public/cabinet/polices/<page>.woff2 */
   page: string;
+  /** Dossier du morceau (pages intérieures du site : /polices/premier-ecran) */
+  dossier?: string;
 }
 
-const morceau = `/cabinet/polices/${Astro.props.page}.woff2`;
-const policeMorceau = `@font-face{font-family:"Fraunces premier écran";font-style:normal;font-display:swap;font-weight:100 900;src:url("${morceau}") format("woff2")}`;
+const { page, dossier = "/cabinet/polices" } = Astro.props;
+const morceau = `${dossier}/${page}.woff2`;
+const plage = (plages as Record<string, string>)[`${dossier}/${page}`];
+const policeMorceau = `@font-face{font-family:"Fraunces premier écran";font-style:normal;font-display:swap;font-weight:100 900;src:url("${morceau}") format("woff2")${plage ? `;unicode-range:${plage}` : ""}}`;
 ---
 
 <script is:inline define:vars={{ morceau, policeTitres }}>

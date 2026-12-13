@@ -2,7 +2,8 @@
 // remplir, les retourner (elles arrivent face cachée), faire glisser le reflet
 // holographique avec la souris, et les dessiner dans l'image à partager.
 
-import type { Carte } from "../data/cartes";
+import { NOMS_FINITIONS, type Carte } from "../data/cartes";
+import { traceLune } from "../data/carte-du-jour";
 import { CADRE, SYMBOLES, totalLu, traceSymbole, type IdSymbole } from "../components/cabinet/carte/symboles";
 import { attendre, moinsDAnimations } from "./cabinet";
 import { charger, espacement, lignes, TEXTE, TITRE } from "./cabinet-story";
@@ -15,6 +16,68 @@ const PAPIER = "#fff6d8";
 const ITALIQUE = '"Fraunces Italique", "Fraunces Variable", Georgia, serif';
 
 export const urlGravure = (id: string) => `/cabinet/gravures/${id}.svg`;
+
+/** « Finition holographique », ou « Gravure du cabinet » pour les cartes sans finition */
+export const legendeCarte = (c: Carte) => (c.finition ? `Finition ${NOMS_FINITIONS[c.finition]}` : "Gravure du cabinet");
+
+// ======================================================================
+// La carte du jour de la boule : la gravure du signe, plus la couche du jour
+// (vraie phase de la lune, décor du ciel, médaillon du porte-bonheur),
+// assemblée ici à partir des fichiers fabriqués à la construction.
+// ======================================================================
+
+const textes = new Map<string, Promise<string>>();
+function texteGravure(id: string) {
+  let t = textes.get(id);
+  if (!t) {
+    t = fetch(urlGravure(id)).then((r) => {
+      if (!r.ok) throw new Error(String(r.status));
+      return r.text();
+    });
+    t.catch(() => textes.delete(id));
+    textes.set(id, t);
+  }
+  return t;
+}
+
+/** Le morceau d'un fichier de couche entre deux repères */
+const morceau = (svg: string, debut: string, fin: string) => {
+  const i = svg.indexOf(debut);
+  const j = svg.indexOf(fin, i + debut.length);
+  return i < 0 || j < 0 ? "" : svg.slice(i + debut.length, j);
+};
+
+const echapper = (t: string) => t.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+
+/** Le SVG complet de la gravure d'une carte (avec la couche du jour s'il y en a une) */
+export async function svgGravure(c: Carte) {
+  const base = await texteGravure(c.gravure);
+  if (!c.jour) return base;
+  const [ciel, pb] = await Promise.all([
+    texteGravure(`ciel-${c.jour.ciel}`).catch(() => ""),
+    texteGravure(`pb-${c.jour.pb}`).catch(() => ""),
+  ]);
+  const p = `gv-${c.gravure}`;
+  // La lune du jour : la face sombre (trame dense), la partie éclairée en rose
+  // (imprimée un peu à côté, comme le reste), les deux anneaux
+  const lune =
+    `<circle cx="186" cy="46" r="27" fill="${VERT}"/><circle cx="186" cy="46" r="27" fill="url(#${p}-a)"/>` +
+    `<path d="${traceLune(c.jour.lune, 187.1, 46.7, 27)}" fill="${ROSE}"/>` +
+    `<circle cx="186" cy="46" r="27" fill="none" stroke="${ENCRE}" stroke-width="2.2"/>` +
+    `<circle cx="186" cy="46" r="23.4" fill="none" stroke="${ENCRE}" stroke-width=".6"/>`;
+  const defs = morceau(ciel, "<!--defs-->", "<!--/defs-->") + morceau(pb, "<!--defs-->", "<!--/defs-->");
+  return base
+    .replace(/<!--lune-->[\s\S]*?<!--\/lune-->/, () => lune)
+    .replace("</defs>", () => `${defs}</defs>`)
+    .replace("<!--ciel-->", () => morceau(ciel, "<!--fond-->", "<!--devant-->"))
+    .replace("<!--devant-->", () => morceau(ciel, "<!--devant-->", "<!--fin-->"))
+    .replace("<!--pb-->", () => morceau(pb, "<!--devant-->", "<!--fin-->"))
+    .replace(/aria-label="[^"]*"/, () => `aria-label="Gravure : ${echapper(c.alt)}"`);
+}
+
+/** Une image vide de la taille d'une gravure (le temps d'assembler la carte du jour) */
+const VIDE = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 150'/%3E";
+const assemblages = new WeakMap<HTMLElement, Promise<void>>();
 
 /** Espaces insécables avant : ; ? ! (le texte est posé par le script). */
 const fine = (t: string) => t.replace(/ ([:;?!»])/g, "\u00a0$1").replace(/« /g, "«\u00a0");
@@ -43,14 +106,32 @@ export function remplirCarte(carte: HTMLElement, c: Carte) {
   texte("pied", c.pied);
   texte("verso", c.verso);
   texte("rarete", c.rarete.nom);
+  texte("legende", legendeCarte(c));
   texte("total", c.total);
   texte("total-lu", totalLu(c.total));
   champ("symbole-serie")!.innerHTML = traceSymbole(c.symboleSerie);
   champ("symbole-famille")!.innerHTML = traceSymbole(c.famille);
   const img = champ<HTMLImageElement>("gravure")!;
   img.alt = `Gravure : ${c.alt}`;
-  img.src = urlGravure(c.gravure);
+  if (c.jour) {
+    img.src = VIDE;
+    assemblages.set(
+      carte,
+      svgGravure(c)
+        .then((svg) => {
+          img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+        })
+        .catch(() => {
+          img.src = urlGravure(c.gravure);
+        }),
+    );
+  } else {
+    assemblages.delete(carte);
+    img.src = urlGravure(c.gravure);
+  }
   carte.dataset.rarete = String(c.rarete.niveau);
+  if (c.finition) carte.dataset.finition = c.finition;
+  else delete carte.dataset.finition;
   champ("stats")!.replaceChildren(
     ...c.stats.map((s) => {
       const ligne = document.createElement("div");
@@ -88,7 +169,11 @@ export async function retourner(carte: HTMLElement, delai = 120) {
   }
   carte.dataset.face = "verso";
   void carte.offsetWidth;
-  await Promise.all([attendre(delai), Promise.race([img?.decode().catch(() => {}), attendre(1000)])]);
+  const pret = (async () => {
+    await assemblages.get(carte);
+    await img?.decode();
+  })().catch(() => {});
+  await Promise.all([attendre(delai), Promise.race([pret, attendre(1000)])]);
   carte.dataset.face = "recto";
   reflets(carte);
 }
@@ -129,9 +214,9 @@ export const chargerPolicesCarte = () =>
   ]).catch(() => {});
 
 /** La gravure en image, cadrée pour une fenêtre l × h (le décor déborde, comme sur la page). */
-async function gravure(id: string, l: number, h: number) {
+async function gravure(c: Carte, l: number, h: number) {
   try {
-    const svg = await (await fetch(urlGravure(id))).text();
+    const svg = await svgGravure(c);
     const r = l / h;
     const vb = r >= 1.6 ? `${(240 - 150 * r) / 2} 0 ${150 * r} 150` : `0 ${(150 - 240 / r) / 2} 240 ${240 / r}`;
     const pret = svg.replace(/viewBox="[^"]*"/, `viewBox="${vb}" width="${Math.round(l)}" height="${Math.round(h)}"`);
@@ -212,6 +297,79 @@ function motifGrain(ctx: CanvasRenderingContext2D) {
   return grain;
 }
 
+/** Le vernis de la finition sur la gravure (comme .lame__vernis, reflet au repos) */
+function vernis(ctx: CanvasRenderingContext2D, c: Carte, x: number, y: number, l: number, h: number, u: number) {
+  if (!c.finition || c.finition === "normale") return;
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(x, y, l, h);
+  ctx.clip();
+  // Les bandes suivent l'angle de la feuille de style (112°), sur une bande
+  // 2,6 fois plus large que la fenêtre, décalée comme au repos (--rx = 0,5)
+  const large = l * 2.6;
+  const dx = x - large * 0.3075;
+  const a = (22 * Math.PI) / 180;
+  const degrade = (stops: [number, string][]) => {
+    const g = ctx.createLinearGradient(dx, y + h, dx + large * Math.cos(a), y + h - large * Math.sin(a));
+    stops.forEach(([o, col]) => g.addColorStop(o, col));
+    return g;
+  };
+  if (c.finition === "brillante") {
+    ctx.globalCompositeOperation = "screen";
+    ctx.fillStyle = degrade([
+      [0.24, "rgba(255,255,255,0)"],
+      [0.31, "rgba(255,255,255,0.55)"],
+      [0.35, "rgba(255,255,255,0.16)"],
+      [0.39, "rgba(255,255,255,0)"],
+      [0.43, "rgba(255,255,255,0)"],
+      [0.45, "rgba(255,255,255,0.4)"],
+      [0.48, "rgba(255,255,255,0)"],
+    ]);
+    ctx.fillRect(x, y, l, h);
+  } else if (c.finition === "holographique") {
+    ctx.globalCompositeOperation = "overlay";
+    ctx.globalAlpha = 0.85;
+    const pas = 30 * u;
+    // Les couleurs se répètent : on pose la bande de 30 % de carte autant de fois qu'il faut
+    ctx.save();
+    ctx.translate(x, y + h);
+    ctx.rotate(-a);
+    const motif = document.createElement("canvas");
+    motif.width = Math.max(1, Math.round(pas));
+    motif.height = 1;
+    const m = motif.getContext("2d")!;
+    const gm = m.createLinearGradient(0, 0, motif.width, 0);
+    ["#ff7fc0", "#ffe08a", "#8affd8", "#9ab8ff", "#d79cff", "#ff7fc0"].forEach((col, i) => gm.addColorStop(i / 5, col));
+    m.fillStyle = gm;
+    m.fillRect(0, 0, motif.width, 1);
+    ctx.fillStyle = ctx.createPattern(motif, "repeat") ?? "transparent";
+    ctx.fillRect(-h, -l - h, l + 3 * h, l + 3 * h);
+    // Les fines rayures blanches
+    ctx.globalAlpha = 0.5;
+    ctx.fillStyle = "#fff";
+    for (let t = -h; t < l + 2 * h; t += 2.2 * u) ctx.fillRect(t + 0.7 * u, -l - h, 0.4 * u, l + 3 * h);
+    ctx.restore();
+  } else {
+    ctx.globalCompositeOperation = "soft-light";
+    ctx.fillStyle = degrade([
+      [0.22, "rgba(255,214,120,0)"],
+      [0.32, "rgba(255,214,120,0.9)"],
+      [0.37, "rgba(255,246,216,0.95)"],
+      [0.42, "rgba(255,214,120,0.9)"],
+      [0.52, "rgba(255,214,120,0)"],
+    ]);
+    ctx.fillRect(x, y, l, h);
+    ctx.globalCompositeOperation = "source-over";
+    ctx.lineWidth = 1.3 * u;
+    ctx.strokeStyle = ENCRE;
+    ctx.strokeRect(x, y, l, h);
+    ctx.lineWidth = 1 * u;
+    ctx.strokeStyle = OR;
+    ctx.strokeRect(x + 0.5 * u, y + 0.5 * u, l - u, h - u);
+  }
+  ctx.restore();
+}
+
 /** Ligne de base d'un texte de taille f (hauteur de ligne lh) posé à partir de y. */
 const base = (y: number, f: number, lh: number) => y + f * (lh / 2 + 0.365);
 
@@ -255,7 +413,7 @@ export async function preparerCarte(ctx: CanvasRenderingContext2D, c: Carte, lar
   const hBas =
     1.6 * u + 3.18 * u + 2 * u + 3 * hStat + 2 * 0.6 * u + 2.2 * u + 0.3 * u + 1.9 * u + lignesSaveur.length * fSaveur * 1.26 + 2 * u + 2 * 3.12 * u + 6.4 * u;
   const hFenetre = hauteur - yFenetre - hBas;
-  const image = await gravure(c.gravure, lc * 2, hFenetre * 2);
+  const image = await gravure(c, lc * 2, hFenetre * 2);
 
   return (cx: number, cy: number, angle = 0) => {
     ctx.save();
@@ -280,14 +438,30 @@ export async function preparerCarte(ctx: CanvasRenderingContext2D, c: Carte, lar
 
     ctx.save();
     ctx.clip(forme);
+    const doree = c.finition === "doree";
+    if (doree) {
+      // Le papier doré (mêmes teintes que la feuille de style)
+      const or = ctx.createLinearGradient(0, 0, largeur, hauteur * 0.7);
+      (
+        [
+          [0, "#f6e3a8"],
+          [0.28, "#e5c47f"],
+          [0.46, "#fbefc4"],
+          [0.64, "#dcb56e"],
+          [1, "#f3dc9c"],
+        ] as [number, string][]
+      ).forEach(([o, col]) => or.addColorStop(o, col));
+      ctx.fillStyle = or;
+      ctx.fillRect(0, 0, largeur, hauteur);
+    }
     ctx.fillStyle = motifGrain(ctx) ?? "transparent";
     ctx.fillRect(0, 0, largeur, hauteur);
 
     // Le cadre imprimé
     ctx.save();
     ctx.scale(largeur / 500, largeur / 500);
-    ctx.strokeStyle = ENCRE;
-    ctx.fillStyle = ENCRE;
+    ctx.strokeStyle = doree ? "#5c4115" : ENCRE;
+    ctx.fillStyle = doree ? "#5c4115" : ENCRE;
     ctx.lineWidth = 4.4;
     ctx.stroke(new Path2D(CADRE.gros));
     ctx.lineWidth = 1.3;
@@ -390,6 +564,7 @@ export async function preparerCarte(ctx: CanvasRenderingContext2D, c: Carte, lar
     ctx.fillStyle = VERT;
     ctx.fillRect(x0, yFenetre, lc, hFenetre);
     if (image) ctx.drawImage(image, x0, yFenetre, lc, hFenetre);
+    vernis(ctx, c, x0, yFenetre, lc, hFenetre, u);
     ctx.lineWidth = 0.7 * u;
     ctx.strokeStyle = ENCRE;
     ctx.strokeRect(x0 - 0.35 * u, yFenetre - 0.35 * u, lc + 0.7 * u, hFenetre + 0.7 * u);
@@ -399,7 +574,7 @@ export async function preparerCarte(ctx: CanvasRenderingContext2D, c: Carte, lar
     const fLeg = 2.65 * u;
     espacement(ctx, fLeg * 0.04);
     ctx.font = `italic 500 ${fLeg}px ${TEXTE}`;
-    ctx.fillText("Gravure du cabinet", x0, base(y, fLeg, 1.2));
+    ctx.fillText(legendeCarte(c), x0, base(y, fLeg, 1.2));
     ctx.font = `500 ${fLeg}px ${TEXTE}`;
     ctx.textAlign = "right";
     ctx.fillText(`${c.libelleFamille} : ${c.nomFamille}`, x0 + lc, base(y, fLeg, 1.2));
@@ -472,14 +647,15 @@ export async function preparerCarte(ctx: CanvasRenderingContext2D, c: Carte, lar
     x -= ctx.measureText(rarete).width + 1.1 * u + 0.4 * u;
     espacement(ctx, 0);
     ctx.textAlign = "left";
-    for (let i = 2; i >= 0; i--) {
-      const lx = x - 1.25 * u - (2 - i) * 4.4 * u;
+    const nbLosanges = c.rarete.niveau === 4 ? 4 : 3;
+    for (let i = nbLosanges - 1; i >= 0; i--) {
+      const lx = x - 1.25 * u - (nbLosanges - 1 - i) * 4.4 * u;
       const ly = bp - 0.95 * u;
       ctx.save();
       ctx.translate(lx, ly);
       ctx.rotate(Math.PI / 4);
       if (i < c.rarete.niveau) {
-        ctx.fillStyle = OR;
+        ctx.fillStyle = doree ? "#7a5418" : OR;
         ctx.fillRect(-1.25 * u, -1.25 * u, 2.5 * u, 2.5 * u);
       }
       ctx.lineWidth = 0.4 * u;

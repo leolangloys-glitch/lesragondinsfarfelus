@@ -62,6 +62,7 @@ interface Valeurs {
   n: number;
   reste: number;
   cartes: number;
+  sur: number;
   manque: number;
   j: number;
   absence: number;
@@ -146,9 +147,9 @@ export const MESSAGES: Record<Famille, Texte[]> = {
     "Les vitrines rêvent encore du dernier week-end de mai.",
     "Le cabinet reprend son souffle et rêve déjà de la suite.",
   ],
-  // les 20 cartes de l'album
+  // les 86 cartes de l'album
   complete: [
-    "Vingt cartes sur vingt. Je n'avais jamais vu ça. Si, une fois, en rêve.",
+    "Quatre-vingt-six cartes sur quatre-vingt-six. Je n'avais jamais vu ça. Si, une fois, en rêve.",
     "Collection complète ! Vous pourriez presque me remplacer. Presque.",
     "Tout le cabinet est à vous. Le reste de la magie vous attend au festival, en vrai.",
   ],
@@ -162,7 +163,7 @@ export const MESSAGES: Record<Famille, Texte[]> = {
   // tiroir ouvert, album pas encore complet
   album: [
     (v) => `Le Passe-Miroir est à vous. Il manque ${v.manque} ${pl(v.manque, "carte")} à votre album.`,
-    (v) => `${v.cartes} cartes sur 20 dans votre album : les autres jouent à cache-cache dans les vitrines.`,
+    (v) => `${v.cartes} cartes sur ${v.sur} dans votre album : les autres jouent à cache-cache dans les vitrines.`,
     "Vous avez ouvert le tiroir secret. Les autres cabinets en parlent encore.",
     "Le Passe-Miroir vous va très bien. Les vitrines ont encore quelques cartes en réserve.",
     (v) => `Votre album compte ${v.cartes} cartes. Je les ai toutes recomptées, par plaisir.`,
@@ -286,6 +287,7 @@ function valeurs(e: EtatVisite): Valeurs {
     n: e.decouvertes,
     reste: Math.max(0, e.total - e.decouvertes),
     cartes: e.cartes,
+    sur: e.sur,
     manque: Math.max(0, e.sur - e.cartes),
     j: Math.max(0, e.debut - e.jour),
     absence: e.absence ?? 0,

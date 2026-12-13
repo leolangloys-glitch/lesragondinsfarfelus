@@ -8,7 +8,7 @@
 import base64, re, sys, pathlib, shutil
 dist = pathlib.Path(sys.argv[1]); sortie = pathlib.Path(sys.argv[2])
 if sortie.exists(): shutil.rmtree(sortie)
-for dossier in ("brouillon", "medias", "monde", "photos", "sons", "grimoire", "cabinet/rideaux", "cabinet/gravures", "cabinet/cartes", "cabinet/polices"):
+for dossier in ("brouillon", "medias", "monde", "photos", "sons", "grimoire", "cabinet/rideaux", "cabinet/gravures", "cabinet/cartes", "cabinet/polices", "polices/premier-ecran"):
     if (dist / dossier).exists():
         shutil.copytree(dist / dossier, sortie / dossier)
 # Polices : les CSS sont écrites dans les pages (url(/_astro/…woff2)) -> copiées à côté
@@ -18,6 +18,10 @@ for police in (dist / "_astro").glob("*.woff2"):
 # Polices hébergées dans public/polices (Archivo étroite, Fraunces italique) : même dossier
 for police in (dist / "polices").glob("*.woff2") if (dist / "polices").exists() else []:
     shutil.copy(police, sortie / "polices" / police.name)
+# Le service d'aperçu limite le nombre de fichiers (511 par version) : les photos y
+# restent en WebP seulement (même image), les variantes AVIF ne sont pas publiées
+for avif in (sortie / "medias").rglob("*.avif") if (sortie / "medias").exists() else []:
+    avif.unlink()
 for glb in (sortie / "monde").glob("*.glb") if (sortie / "monde").exists() else []:
     glb.rename(glb.with_name(glb.name + ".wasm"))
 
@@ -100,6 +104,7 @@ def reecrire(html, principale):
     html = re.sub(r'"/_astro/([^"]+\.woff2)"', r'"polices/\1"', html)  # polices nommées dans les scripts
     html = re.sub(r'<link rel="stylesheet" href="([^"]+)">', lambda m: f"<style>{css_integre(m.group(1))}</style>", html)
     html = re.sub(r'<script type="module" src="([^"]+)"></script>', lambda m: js_integre(m.group(1)), html)
+    html = re.sub(r'<source type="image/avif" srcset="/medias/[^"]*"[^>]*>', "", html)  # voir plus haut (AVIF)
     html = html.replace("/brouillon/", "brouillon/").replace("/photos/", "photos/").replace('"/medias/', '"medias/').replace('href="/favicon.svg"', 'href="data:,"')
     # Fichiers du site en chemins relatifs, partout (attributs, srcset, url(), scripts)
     html = re.sub(r"(?<=[\s\"'`(,])/(medias|sons|grimoire|polices|cabinet/rideaux|cabinet/gravures|cabinet/cartes|cabinet/polices)/", r"\1/", html)

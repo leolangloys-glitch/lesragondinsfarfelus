@@ -1,6 +1,7 @@
 ---
 // « Ma collection » : l'album des cartes à collectionner du cabinet de
-// curiosités (20 cartes, trois séries). La page contient tous les emplacements
+// curiosités (86 cartes, trois séries : 72 festivaliers en six familles de
+// douze, 12 arcanes du zodiaque, 2 secrets). La page contient tous les emplacements
 // et leurs indices (lisibles sans JavaScript et par Google) ; le script pose
 // les cartes gagnées, gardées dans le navigateur du visiteur
 // (scripts/collection.ts) : rien n'est envoyé. Une carte touchée s'ouvre en
@@ -14,16 +15,17 @@ import ReglageSons from "../../components/cabinet/ReglageSons.astro";
 import { traceSymbole, type IdSymbole } from "../../components/cabinet/carte/symboles";
 import { signes } from "../../data/horoscope";
 import {
-  INDICES_PROFILS,
+  CARTES_PAR_FAMILLE,
   INDICES_SECRETES,
+  NOMS_FAMILLES,
   PROFILS_ALBUM,
   SECRETES_ALBUM,
   SIGNES_ALBUM,
   TOTAL_CARTES,
-  idCarteProfil,
   idCarteSecrete,
   idCarteSigne,
 } from "../../data/collection";
+import { SYMBOLES_FAMILLES, cartesDeFamille } from "../../data/festivaliers";
 import { SITE, faqSchema, festival, liensExternes, organisationRef } from "../../data/site";
 
 const ROMAINS = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"];
@@ -47,25 +49,34 @@ interface Serie {
   cartes: Emplacement[];
 }
 
+/** Les 72 festivaliers, en six familles de douze (silhouette : numéro, rareté, indice) */
+const familles = PROFILS_ALBUM.map((famille) => ({
+  id: famille,
+  nom: NOMS_FAMILLES[famille],
+  symbole: SYMBOLES_FAMILLES[famille] as IdSymbole,
+  cartes: cartesDeFamille(famille).map((c) => ({
+    id: c.id,
+    numero: String(c.rang).padStart(2, "0"),
+    niveau: c.niveau,
+    rarete: c.rarete,
+    indice: c.indice,
+  })),
+}));
+
+const festivaliers = {
+  id: "festivaliers",
+  nom: "Collection 2027",
+  symbole: "miroir" as IdSymbole,
+  description: `Les ${PROFILS_ALBUM.length * CARTES_PAR_FAMILLE} festivaliers du miroir de poche, en six familles de douze. Vos réponses choisissent la famille, le miroir tire la carte, de commune à introuvable. Refaites le quiz, ou jouez entre amis : l'album garde votre plus belle finition.`,
+  lien: { href: "/cabinet/quel-festivalier-es-tu/", texte: "Interroger le miroir de poche" },
+};
+
 const series: Serie[] = [
-  {
-    id: "festivaliers",
-    nom: "Collection 2027",
-    symbole: "miroir",
-    description: "Les six festivaliers du miroir de poche. Refaites le quiz, ou jouez entre amis, pour les réunir.",
-    lien: { href: "/cabinet/quel-festivalier-es-tu/", texte: "Interroger le miroir de poche" },
-    cartes: PROFILS_ALBUM.map((id, i) => ({
-      id: idCarteProfil(id),
-      numero: String(i + 1).padStart(2, "0"),
-      nom: "Festivalier mystère",
-      indice: INDICES_PROFILS[id],
-    })),
-  },
   {
     id: "zodiaque",
     nom: "Arcanes du zodiaque",
     symbole: "boule",
-    description: "Douze cartes, une par signe : chaque horoscope lu dans la boule de cristal rejoint l'album.",
+    description: "Douze cartes, une par signe. La carte du jour change chaque jour (lune, ciel, porte-bonheur) : l'album garde la dernière lue dans la boule de cristal.",
     lien: { href: "/cabinet/boule-de-cristal/", texte: "Consulter la boule de cristal" },
     cartes: SIGNES_ALBUM.map((id, i) => {
       const s = signes.find((x) => x.id === id)!;
@@ -95,11 +106,11 @@ const series: Serie[] = [
 const questions: Question[] = [
   {
     q: "Comment gagner les cartes du cabinet ?",
-    r: `En vivant les curiosités jusqu'au bout&nbsp;: <a href="/cabinet/quel-festivalier-es-tu/">le miroir de poche</a> donne une carte de festivalier, <a href="/cabinet/boule-de-cristal/">la boule de cristal</a> une carte par signe du zodiaque, <a href="/cabinet/tour-de-cartes/">le tour de cartes</a> une carte rare. La carte légendaire dort dans le tiroir secret, qui s'ouvre quand les six vitrines sont découvertes.`,
+    r: `En vivant les curiosités jusqu'au bout&nbsp;: <a href="/cabinet/quel-festivalier-es-tu/">le miroir de poche</a> donne une carte de festivalier, tirée au sort dans votre famille, <a href="/cabinet/boule-de-cristal/">la boule de cristal</a> la carte du jour de votre signe, <a href="/cabinet/tour-de-cartes/">le tour de cartes</a> une carte rare. La carte légendaire dort dans le tiroir secret, qui s'ouvre quand les six vitrines sont découvertes.`,
   },
   {
     q: "Combien y a-t-il de cartes à collectionner ?",
-    r: `${TOTAL_CARTES} cartes en trois séries&nbsp;: six festivaliers («&nbsp;Collection 2027&nbsp;»), douze arcanes du zodiaque et deux secrets du cabinet, dont une légendaire.`,
+    r: `${TOTAL_CARTES} cartes en trois séries&nbsp;: ${PROFILS_ALBUM.length * CARTES_PAR_FAMILLE} festivaliers («&nbsp;Collection 2027&nbsp;», six familles de douze, de commune à introuvable, en finition normale, brillante, holographique ou dorée), douze arcanes du zodiaque et deux secrets du cabinet, dont une légendaire.`,
   },
   {
     q: "Ma collection est-elle enregistrée ?",
@@ -136,7 +147,7 @@ const page = {
 <Base
   titre="Cartes à collectionner du cabinet"
   nomCourt="Ma collection"
-  description="L'album des cartes à collectionner du festival Les Ragondins Farfelus : 20 cartes illustrées à gagner dans le cabinet de curiosités, à partager."
+  description={`L'album des cartes à collectionner du festival Les Ragondins Farfelus : ${TOTAL_CARTES} cartes illustrées à gagner dans le cabinet de curiosités, à partager.`}
   image="/partage/cabinet-collection.jpg"
   donneesStructurees={[page, faqSchema(questions)]}
   sansPrechargerTitres
@@ -175,6 +186,60 @@ const page = {
       <div class="album__sons"><ReglageSons centre /></div>
     </header>
 
+    <section class="serie" aria-labelledby="serie-festivaliers" data-serie="festivaliers">
+      <div class="serie__entete">
+        <h2 id="serie-festivaliers" class="serie__nom">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" set:html={traceSymbole(festivaliers.symbole)} />
+          {festivaliers.nom}
+        </h2>
+        <p class="serie__compte">
+          <strong data-serie-total>0</strong> sur {PROFILS_ALBUM.length * CARTES_PAR_FAMILLE}
+        </p>
+        <p class="serie__description">{festivaliers.description}</p>
+        <a class="serie__lien" href={festivaliers.lien.href}>
+          {festivaliers.lien.texte} <span aria-hidden="true">→</span>
+        </a>
+      </div>
+      {
+        familles.map((f) => (
+          <section class="famille" aria-labelledby={`famille-${f.id}`} data-famille={f.id}>
+            <h3 id={`famille-${f.id}`} class="famille__nom">
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" set:html={traceSymbole(f.symbole)} />
+              {f.nom}
+              <span class="famille__compte">
+                <strong data-famille-total>0</strong> sur {f.cartes.length}
+              </span>
+            </h3>
+            <ol class="serie__grille serie__grille--famille">
+              {f.cartes.map((c) => (
+                <li class="emplacement emplacement--festivalier" data-emplacement={c.id} data-titre="h4">
+                  <div class="emplacement__vide">
+                    <h4 class="emplacement__numero">
+                      N° {c.numero}
+                      <span class="sr-only"> : festivalier mystère</span>
+                    </h4>
+                    <svg class="emplacement__symbole" viewBox="0 0 24 24" aria-hidden="true" focusable="false" set:html={traceSymbole(f.symbole)} />
+                    <p class="emplacement__rarete" data-niveau={c.niveau}>
+                      <span class="emplacement__losanges" aria-hidden="true">
+                        <i />
+                        <i />
+                        <i />
+                        <i />
+                      </span>
+                      <span class="sr-only">Rareté : </span>
+                      {c.rarete}
+                    </p>
+                    <p class="emplacement__indice">{c.indice}</p>
+                    <span class="sr-only">Carte pas encore gagnée.</span>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </section>
+        ))
+      }
+    </section>
+
     {
       series.map((serie) => (
         <section class="serie" aria-labelledby={`serie-${serie.id}`} data-serie={serie.id}>
@@ -209,11 +274,20 @@ const page = {
     }
   </div>
 
-  <!-- Le modèle d'une carte de l'album (remplie par le script) -->
+  <!-- Le modèle d'une carte de l'album (remplie par le script ; titre h4 dans les familles) -->
   <template id="album-carte">
     <div class="emplacement__plein">
       <span class="emplacement__nouvelle" hidden>Nouvelle&nbsp;!</span>
+      <span class="emplacement__finition" hidden></span>
       <Carte titre="h3" class="emplacement__lame" />
+      <button class="emplacement__zoom" type="button" aria-haspopup="dialog"><span class="sr-only">Voir en grand</span></button>
+    </div>
+  </template>
+  <template id="album-carte-h4">
+    <div class="emplacement__plein">
+      <span class="emplacement__nouvelle" hidden>Nouvelle&nbsp;!</span>
+      <span class="emplacement__finition" hidden></span>
+      <Carte titre="h4" class="emplacement__lame" />
       <button class="emplacement__zoom" type="button" aria-haspopup="dialog"><span class="sr-only">Voir en grand</span></button>
     </div>
   </template>
@@ -236,7 +310,8 @@ const page = {
       <h2 id="titre-album-texte">Des cartes à collectionner, comme au festival</h2>
       <p>
         Le cabinet de curiosités du festival {festival.nom} cache {TOTAL_CARTES} cartes illustrées, dessinées comme de
-        vieilles gravures imprimées&nbsp;: six festivaliers, douze arcanes du zodiaque et deux secrets. On les gagne en
+        vieilles gravures imprimées&nbsp;: {PROFILS_ALBUM.length * CARTES_PAR_FAMILLE} festivaliers tirés au sort dans
+        six familles, douze arcanes du zodiaque dont la carte change chaque jour, et deux secrets. On les gagne en
         jouant, on les garde dans son navigateur, on les partage en story. Le vrai rendez-vous reste au festival, les
         {" "}{festival.dates.affichage.toLowerCase()} au {festival.lieu.nom} (Loiret).
       </p>
@@ -269,15 +344,18 @@ const page = {
   import { compter, decouvertes, partagerImage } from "../../scripts/cabinet";
   import { lireAlbum, marquerVues, type Obtenue } from "../../scripts/collection";
   import { chargerPolicesCarte, preparerCarte, remplirCarte, retourner } from "../../scripts/carte";
-  import { enJpeg, fondCarte, logo, piedCarte, surtitre, texteOr, toileStory, L, TITRE } from "../../scripts/cabinet-story";
+  import { enJpeg, espacement, fondCarte, logo, piedCarte, surtitre, texteOr, toileStory, L, TEXTE, TITRE } from "../../scripts/cabinet-story";
   import { IDS_CARTES, TOTAL_CARTES } from "../../data/collection";
-  import type { Carte } from "../../data/cartes";
+  import { NOMS_FINITIONS, ORDRE_FINITIONS, type Carte } from "../../data/cartes";
 
   const album = lireAlbum();
   const gagnees = IDS_CARTES.filter((id) => album[id]);
   const fine = (t: string) => t.replace(/ ([:;?!»])/g, " $1");
   const nomComplet = (c: Carte) => `${c.article.endsWith("'") ? c.article : `${c.article} `}${c.nom}`;
-  const modele = document.querySelector<HTMLTemplateElement>("#album-carte");
+  const modeles = {
+    h3: document.querySelector<HTMLTemplateElement>("#album-carte"),
+    h4: document.querySelector<HTMLTemplateElement>("#album-carte-h4"),
+  };
 
   // ----- Le bilan -----
   const total = gagnees.length;
@@ -289,7 +367,7 @@ const page = {
     total === 0
       ? "Votre album est encore vide : le miroir de poche, la boule de cristal et le tour de cartes vous attendent."
       : total === TOTAL_CARTES
-        ? "Collection complète ! Vous avez réuni les vingt cartes du cabinet, légendaire comprise. Chapeau bas."
+        ? `Collection complète ! Vous avez réuni les ${TOTAL_CARTES} cartes du cabinet, légendaire comprise. Chapeau bas.`
         : nouvelles.length
           ? `${nouvelles.length === 1 ? "Une nouvelle carte vient" : `${nouvelles.length} nouvelles cartes viennent`} d'entrer dans l'album. Encore ${TOTAL_CARTES - total} à trouver.`
           : `Encore ${TOTAL_CARTES - total} carte${TOTAL_CARTES - total > 1 ? "s" : ""} à trouver.`,
@@ -304,15 +382,20 @@ const page = {
     if (indice) indice.innerHTML = 'Les six vitrines sont ouvertes&nbsp;: <a href="/cabinet/#tiroir">le tiroir secret vous attend</a>.';
   }
 
+  const compte = (zone: Element) =>
+    String([...zone.querySelectorAll<HTMLElement>("[data-emplacement]")].filter((e) => album[e.dataset.emplacement!]).length);
   document.querySelectorAll<HTMLElement>("[data-serie]").forEach((serie) => {
-    const ids = [...serie.querySelectorAll<HTMLElement>("[data-emplacement]")].map((e) => e.dataset.emplacement!);
-    serie.querySelector("[data-serie-total]")!.textContent = String(ids.filter((id) => album[id]).length);
+    serie.querySelector("[data-serie-total]")!.textContent = compte(serie);
+  });
+  document.querySelectorAll<HTMLElement>("[data-famille]").forEach((famille) => {
+    famille.querySelector("[data-famille-total]")!.textContent = compte(famille);
   });
 
   // ----- Les cartes gagnées, posées dans leurs emplacements -----
   const aRetourner: HTMLElement[] = [];
   for (const id of gagnees) {
     const place = document.querySelector<HTMLElement>(`[data-emplacement="${id}"]`);
+    const modele = modeles[place?.dataset.titre === "h4" ? "h4" : "h3"];
     if (!place || !modele) continue;
     const o = album[id];
     const plein = modele.content.firstElementChild!.cloneNode(true) as HTMLElement;
@@ -320,6 +403,14 @@ const page = {
     const lame = plein.querySelector<HTMLElement>("[data-carte]")!;
     lame.querySelector<HTMLImageElement>("[data-c='gravure']")!.loading = "lazy";
     remplirCarte(lame, o.carte);
+    // La finition (la plus belle obtenue), en clair au-dessus de la carte
+    if (o.carte.finition && o.carte.finition !== "normale") {
+      const f = plein.querySelector<HTMLElement>(".emplacement__finition")!;
+      const nomF = NOMS_FINITIONS[o.carte.finition];
+      f.textContent = nomF.charAt(0).toUpperCase() + nomF.slice(1);
+      f.dataset.finition = o.carte.finition;
+      f.hidden = false;
+    }
     const nom = nomComplet(o.carte);
     const zoom = plein.querySelector<HTMLButtonElement>(".emplacement__zoom")!;
     zoom.querySelector(".sr-only")!.textContent = `Voir en grand : ${nom}`;
@@ -409,58 +500,152 @@ const page = {
     }
   });
 
-  /** Tout l'album sur une image : 5 × 4 emplacements, les cartes gagnées et les silhouettes. */
+  /** La plus belle carte d'abord : rareté, puis finition, puis la plus récente */
+  const plusBelles = () =>
+    gagnees
+      .map((id) => album[id])
+      .sort(
+        (a, b) =>
+          b.carte.rarete.niveau - a.carte.rarete.niveau ||
+          ORDRE_FINITIONS.indexOf(b.carte.finition ?? "normale") - ORDRE_FINITIONS.indexOf(a.carte.finition ?? "normale") ||
+          b.le.localeCompare(a.le),
+      )
+      .slice(0, 5)
+      .map((o) => o.carte);
+
+  /**
+   * Tout l'album sur une image : les cinq plus belles cartes en éventail, puis
+   * la carte des 86 emplacements (six familles de douze, les douze arcanes,
+   * les deux secrets), cartes gagnées en couleur et silhouettes en pointillés.
+   */
   async function imageAlbum() {
     const { toile, ctx } = toileStory();
     await chargerPolicesCarte();
-    const largeur = 168;
-    const hauteur = largeur * 1.4;
-    const ecart = 22;
-    const x0 = (L - 5 * largeur - 4 * ecart) / 2 + largeur / 2;
-    const y0 = 690 + hauteur / 2;
-    const [, ...dessins] = await Promise.all([
-      fondCarte(ctx),
-      ...IDS_CARTES.map((id) => (album[id] ? preparerCarte(ctx, album[id].carte, largeur) : Promise.resolve(null))),
-    ]);
-    await logo(ctx, 84, 420);
-    surtitre(ctx, "Ma collection du cabinet de curiosités", 440);
+    const belles = plusBelles();
+    const largeur = belles.length > 3 ? 220 : 260;
+    const [, ...dessins] = await Promise.all([fondCarte(ctx), ...belles.map((c) => preparerCarte(ctx, c, largeur))]);
+    await logo(ctx, 64, 340);
+    surtitre(ctx, "Ma collection du cabinet de curiosités", 330);
     ctx.textAlign = "center";
-    ctx.font = `600 112px ${TITRE}`;
-    texteOr(ctx, `${total} / ${TOTAL_CARTES}`, L / 2, 600, 112);
-    IDS_CARTES.forEach((_, i) => {
-      const cx = x0 + (i % 5) * (largeur + ecart);
-      const cy = y0 + Math.floor(i / 5) * (hauteur + ecart);
-      const dessin = dessins[i];
-      if (dessin) {
-        dessin(cx, cy, 0);
-        return;
-      }
-      // Silhouette : un emplacement vide, filet doré pointillé et point d'interrogation
-      ctx.save();
-      ctx.beginPath();
-      ctx.roundRect(cx - largeur / 2, cy - hauteur / 2, largeur, hauteur, largeur * 0.046);
-      ctx.fillStyle = "rgba(2, 22, 20, 0.6)";
-      ctx.fill();
-      ctx.setLineDash([9, 7]);
-      ctx.lineWidth = 3;
-      ctx.strokeStyle = "rgba(216, 179, 106, 0.75)";
-      ctx.stroke();
-      ctx.setLineDash([]);
-      ctx.fillStyle = "rgba(251, 238, 196, 0.75)";
-      ctx.font = `600 64px ${TITRE}`;
-      ctx.textAlign = "center";
-      ctx.fillText("?", cx, cy + 22);
-      ctx.restore();
+    ctx.font = `600 100px ${TITRE}`;
+    texteOr(ctx, `${total} / ${TOTAL_CARTES}`, L / 2, 440, 100);
+
+    // Les plus belles cartes, en éventail
+    const n = dessins.length;
+    const pas = Math.min(largeur * 0.82, (L - 120 - largeur) / Math.max(1, n - 1));
+    dessins.forEach((dessiner, i) => {
+      const t = n === 1 ? 0 : i / (n - 1) - 0.5;
+      dessiner(L / 2 + (i - (n - 1) / 2) * pas, 650 + Math.abs(t) * 30, t * 0.22);
     });
+
+    // La carte des emplacements
+    const colonnes = 12;
+    const lc = 60;
+    const hc = 84;
+    const ecart = 8;
+    const gauche = (L - colonnes * lc - (colonnes - 1) * ecart) / 2;
+    const rangee = (ids: string[], y: number) =>
+      ids.forEach((id, i) => {
+        const x = gauche + i * (lc + ecart);
+        const c = album[id]?.carte;
+        ctx.save();
+        ctx.beginPath();
+        ctx.roundRect(x, y, lc, hc, 6);
+        if (!c) {
+          ctx.fillStyle = "rgba(2, 22, 20, 0.6)";
+          ctx.fill();
+          ctx.setLineDash([5, 4]);
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = "rgba(216, 179, 106, 0.7)";
+          ctx.stroke();
+          ctx.restore();
+          return;
+        }
+        // Une carte miniature : papier (doré pour la finition dorée), fenêtre verte, bandeau
+        if (c.finition === "doree") {
+          const or = ctx.createLinearGradient(x, y, x + lc, y + hc);
+          or.addColorStop(0, "#f6e3a8");
+          or.addColorStop(0.5, "#dcb56e");
+          or.addColorStop(1, "#fbefc4");
+          ctx.fillStyle = or;
+        } else ctx.fillStyle = "#fff6d8";
+        ctx.fill();
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = "#1b1714";
+        ctx.stroke();
+        ctx.fillStyle = "#083d3d";
+        ctx.fillRect(x + 6, y + 8, lc - 12, 10);
+        ctx.fillRect(x + 6, y + 22, lc - 12, 34);
+        ctx.fillStyle = "#ffa0cb";
+        ctx.beginPath();
+        ctx.arc(x + lc / 2, y + 39, 8, 0, Math.PI * 2);
+        ctx.fill();
+        if (c.finition === "holographique" || c.finition === "brillante") {
+          ctx.globalAlpha = c.finition === "holographique" ? 0.7 : 0.55;
+          const g = ctx.createLinearGradient(x, y + hc, x + lc, y);
+          if (c.finition === "holographique") {
+            ["#ff7fc0", "#ffe08a", "#8affd8", "#9ab8ff", "#d79cff"].forEach((col, k) => g.addColorStop(k / 4, col));
+          } else {
+            g.addColorStop(0.35, "rgba(255,255,255,0)");
+            g.addColorStop(0.5, "#fff");
+            g.addColorStop(0.65, "rgba(255,255,255,0)");
+          }
+          ctx.fillStyle = g;
+          ctx.fillRect(x + 6, y + 22, lc - 12, 34);
+        }
+        ctx.globalAlpha = 1;
+        // La rareté : un losange doré par niveau
+        for (let k = 0; k < c.rarete.niveau; k++) {
+          ctx.save();
+          ctx.translate(x + lc / 2 + (k - (c.rarete.niveau - 1) / 2) * 9, y + 70);
+          ctx.rotate(Math.PI / 4);
+          ctx.fillStyle = "#c9a15f";
+          ctx.fillRect(-3, -3, 6, 6);
+          ctx.restore();
+        }
+        ctx.restore();
+      });
+    const titreRangee = (texte: string, y: number) => {
+      ctx.textAlign = "center";
+      ctx.font = `700 24px ${TEXTE}`;
+      ctx.fillStyle = "#fbeec4";
+      espacement(ctx, 4);
+      ctx.fillText(texte.toUpperCase(), L / 2, y);
+      espacement(ctx, 0);
+    };
+    let y = 910;
+    titreRangee("Collection 2027", y);
+    y += 22;
+    for (let f = 0; f < 6; f++) {
+      rangee(IDS_CARTES.slice(f * colonnes, (f + 1) * colonnes), y);
+      y += hc + ecart;
+    }
+    y += 34;
+    titreRangee("Arcanes du zodiaque", y);
+    y += 22;
+    rangee(IDS_CARTES.slice(72, 84), y);
+    y += hc + 42;
+    titreRangee("Secrets du cabinet", y);
+    y += 22;
+    const secrets = IDS_CARTES.slice(84);
+    ctx.save();
+    ctx.translate(((colonnes - secrets.length) / 2) * (lc + ecart), 0);
+    rangee(secrets, y);
+    ctx.restore();
     piedCarte(ctx);
     return enJpeg(toile);
   }
 
   const messageAlbum = document.querySelector("[data-etat]")!;
+  // aria-disabled plutôt que disabled : le bouton garde le focus du clavier
+  // pendant que l'image se prépare (un bouton désactivé le perd)
+  let albumEnCours = false;
   boutonAlbum.addEventListener("click", async () => {
+    if (albumEnCours) return;
+    albumEnCours = true;
     const dire = direDans(messageAlbum);
     dire("L'image de votre collection se prépare…");
-    boutonAlbum.disabled = true;
+    boutonAlbum.setAttribute("aria-disabled", "true");
     try {
       const blob = await imageAlbum();
       compter("cabinet-collection-partage");
@@ -469,7 +654,8 @@ const page = {
     } catch {
       dire("L'image n'a pas pu être préparée : réessayez dans un instant.");
     } finally {
-      boutonAlbum.disabled = false;
+      albumEnCours = false;
+      boutonAlbum.removeAttribute("aria-disabled");
     }
   });
 
@@ -675,6 +861,158 @@ const page = {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(46%, 10.5rem), 1fr));
     gap: clamp(0.8rem, 2.5vw, 1.4rem);
+  }
+
+  /* Les festivaliers : six familles de douze, en plus petit (trois par rangée sur téléphone) */
+  .famille {
+    margin-top: 1.6rem;
+  }
+
+  .famille__nom {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.45rem 0.6rem;
+    margin: 0 0 0.8rem;
+    font-size: clamp(1.2rem, 3.6vw, 1.5rem);
+    color: var(--creme);
+  }
+
+  .famille__nom svg {
+    flex: none;
+    width: 1.3rem;
+    height: 1.3rem;
+    color: var(--laiton-clair);
+  }
+
+  .famille__compte {
+    margin-left: auto;
+    font-family: var(--font-texte);
+    font-size: 0.95rem;
+    font-weight: 400;
+    color: var(--creme-doux);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .famille__compte strong {
+    color: var(--laiton-clair);
+  }
+
+  .serie__grille--famille {
+    grid-template-columns: repeat(auto-fill, minmax(min(30%, 8.6rem), 1fr));
+    gap: clamp(0.6rem, 2vw, 1.1rem);
+  }
+
+  .emplacement--festivalier .emplacement__vide {
+    gap: 0.25rem;
+    padding: 8cqw 6cqw;
+  }
+
+  .emplacement--festivalier .emplacement__numero {
+    margin: 0;
+    font-family: var(--font-texte);
+  }
+
+  .emplacement--festivalier .emplacement__symbole {
+    width: 22cqw;
+    height: 22cqw;
+    margin: 0;
+  }
+
+  .emplacement--festivalier .emplacement__indice {
+    font-size: 0.75rem;
+    line-height: 1.3;
+  }
+
+  .emplacement__rarete {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin: 0;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--laiton-clair);
+  }
+
+  .emplacement__losanges {
+    display: flex;
+    gap: 0.22rem;
+  }
+
+  .emplacement__losanges i {
+    width: 0.42rem;
+    height: 0.42rem;
+    transform: rotate(45deg);
+    box-shadow: inset 0 0 0 1.2px var(--laiton-clair);
+  }
+
+  .emplacement__losanges i:nth-child(4) {
+    display: none;
+  }
+
+  [data-niveau="4"] .emplacement__losanges i:nth-child(4) {
+    display: block;
+  }
+
+  [data-niveau="1"] .emplacement__losanges i:nth-child(-n + 1),
+  [data-niveau="2"] .emplacement__losanges i:nth-child(-n + 2),
+  [data-niveau="3"] .emplacement__losanges i:nth-child(-n + 3),
+  [data-niveau="4"] .emplacement__losanges i {
+    background: var(--laiton-clair);
+  }
+
+  /* La finition obtenue, en clair au-dessus de la carte */
+  .emplacement__finition {
+    position: absolute;
+    z-index: 4;
+    left: 50%;
+    bottom: -0.6rem;
+    padding: 0.15rem 0.55rem;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+    color: #1b1714;
+    background: #fff6d8;
+    box-shadow:
+      0 0 0 2px #1b1714,
+      0 4px 10px rgba(0, 0, 0, 0.4);
+    transform: translateX(-50%);
+    pointer-events: none;
+  }
+
+  .emplacement__finition[data-finition="holographique"] {
+    background: linear-gradient(100deg, #ffc4e1, #fff0b8, #c4ffec, #d4defe, #ecc8ff);
+  }
+
+  .emplacement__finition[data-finition="doree"] {
+    background: linear-gradient(100deg, #f6e3a8, #e5c47f, #fbefc4);
+  }
+
+  .emplacement__finition[hidden] {
+    display: none;
+  }
+
+  @media (forced-colors: active) {
+    .emplacement__losanges i {
+      forced-color-adjust: none;
+      box-shadow: none;
+      border: 1px solid CanvasText;
+    }
+
+    [data-niveau="1"] .emplacement__losanges i:nth-child(-n + 1),
+    [data-niveau="2"] .emplacement__losanges i:nth-child(-n + 2),
+    [data-niveau="3"] .emplacement__losanges i:nth-child(-n + 3),
+    [data-niveau="4"] .emplacement__losanges i {
+      background: CanvasText;
+    }
+
+    .emplacement__finition {
+      border: 1px solid CanvasText;
+    }
   }
 
   /* ----- Un emplacement : vide (silhouette) ou plein (la carte) ----- */

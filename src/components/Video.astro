@@ -1,6 +1,7 @@
 ---
-// Vidéo YouTube chargée seulement au clic (pas de cookie YouTube avant :
-// respect de la vie privée et page plus légère). Sans lien : « bientôt ».
+// Vidéo YouTube chargée seulement au clic (rien de YouTube avant, pas même
+// la miniature, qui transmettait l'adresse IP du visiteur à Google : respect
+// de la vie privée et page plus légère). Sans lien : « bientôt ».
 import { idYouTube } from "../lib/medias";
 
 interface Props {
@@ -17,8 +18,8 @@ const id = idYouTube(lien);
   id ? (
     <div class="video" data-video={id}>
       <button class="video__lancer" type="button" aria-label={`Lancer la vidéo : ${titre}`}>
-        <img src={`https://i.ytimg.com/vi/${id}/hqdefault.jpg`} alt="" loading="lazy" width="480" height="360" />
         <span class="video__icone" aria-hidden="true" />
+        <span class="video__titre video__titre--lancer" aria-hidden="true">{titre}</span>
       </button>
       <p class="video__note">La vidéo est hébergée par YouTube, qui peut déposer des cookies quand vous la lancez.</p>
     </div>
@@ -56,8 +57,7 @@ const id = idYouTube(lien);
   }
 
   .video :global(iframe),
-  .video__lancer,
-  .video__lancer img {
+  .video__lancer {
     display: block;
     width: 100%;
     height: 100%;
@@ -67,13 +67,19 @@ const id = idYouTube(lien);
   .video__lancer {
     position: relative;
     padding: 0;
-    background: #000;
+    background:
+      radial-gradient(ellipse at 50% 40%, rgba(44, 122, 111, 0.6), transparent 70%),
+      var(--vert-nuit);
     cursor: pointer;
   }
 
-  .video__lancer img {
-    object-fit: cover;
-    opacity: 0.85;
+  .video__titre--lancer {
+    position: absolute;
+    left: 1rem;
+    right: 1rem;
+    top: calc(50% + 3rem);
+    text-align: center;
+    line-height: 1.2;
   }
 
   .video__icone {

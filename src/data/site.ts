@@ -133,7 +133,7 @@ export const politiqueSecurite = [
   "default-src 'self'",
   "script-src 'self' 'unsafe-inline'",
   "style-src 'self' 'unsafe-inline'",
-  `img-src 'self' data: blob: https://i.ytimg.com ${origines(mesureAudience)}`,
+  `img-src 'self' data: blob: ${origines(mesureAudience)}`,
   "font-src 'self' data:",
   "media-src 'self' blob:",
   `connect-src 'self' blob: ${origines(reglages.newsletter, mesureAudience)}`,
@@ -387,6 +387,7 @@ export function evenementSchema(siteUrl = SITE, artistes: ArtistePublie[] = []) 
     "@type": "Festival",
     "@id": `${siteUrl}/#festival`,
     name: `${festival.nom} 2027`,
+    superEvent: { "@id": `${siteUrl}/#serie` },
     alternateName: autresNoms,
     description:
       "Festival de musique et de magie dans le Loiret, à 1 h 30 de Paris : DJ sets, pop, rock et électro, magie fun, impressionnante et pleine de surprises, sur scène et en close-up, journée des familles le dimanche avec des spectacles de magie pour les enfants.",
@@ -417,6 +418,32 @@ export function evenementSchema(siteUrl = SITE, artistes: ArtistePublie[] = []) 
   };
 }
 
+/**
+ * Le festival comme rendez-vous annuel : chaque édition (2026, 2027…) en fait
+ * partie (`superEvent`). Aide Google et les assistants à relier les éditions
+ * au même festival, et à ne pas le confondre avec un autre événement « Ragondin ».
+ */
+export function serieSchema() {
+  return {
+    "@context": "https://schema.org",
+    "@type": "EventSeries",
+    "@id": `${SITE}/#serie`,
+    name: festival.nom,
+    alternateName: autresNoms.filter((n) => !/2027/.test(n)),
+    description:
+      "Festival annuel de musique et de magie au Domaine de Briquemault, à Sainte-Geneviève-des-Bois (Loiret), créé en 2026 par l'association 7 DE COEUR : 1re édition les 30 et 31 mai 2026, 2e édition les 28, 29 et 30 mai 2027.",
+    url: `${SITE}/`,
+    startDate: "2026-05-30",
+    eventStatus: "https://schema.org/EventScheduled",
+    eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
+    inLanguage: "fr-FR",
+    image: [`${SITE}/partage/festival-16x9.jpg`, `${SITE}/partage/festival-4x3.jpg`, `${SITE}/partage/festival-1x1.jpg`],
+    location: lieuSchema(),
+    organizer: organisationRef(),
+    subEvent: [{ "@id": `${SITE}/edition-2026/#festival-2026` }, { "@id": `${SITE}/#festival` }],
+  };
+}
+
 /** Données structurées de la 1re édition (30 et 31 mai 2026), passée. */
 export function edition2026Schema(
   images: string[],
@@ -428,6 +455,7 @@ export function edition2026Schema(
     "@type": "Festival",
     "@id": `${SITE}/edition-2026/#festival-2026`,
     name: `${festival.nom} 2026`,
+    superEvent: { "@id": `${SITE}/#serie` },
     description:
       `Première édition du festival de musique et de magie Les Ragondins Farfelus, les 30 et 31 mai 2026 au Domaine de Briquemault (Loiret) : deux jours de concerts${musique?.parrain ? ` avec ${musique.parrain} en parrain` : ""}, magie en close-up pendant les deux jours, spectacle de magie sur scène par Antonio et Mao la magicienne, projections lumineuses sur le manoir.`,
     startDate: "2026-05-30",

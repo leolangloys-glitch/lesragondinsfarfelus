@@ -26,7 +26,7 @@ const rubriques = [
 const questions: Question[] = [
   {
     q: "Comment la boule de cristal choisit-elle mon horoscope du jour ?",
-    r: "Chaque jour à minuit (heure de Paris), la boule compose un nouvel horoscope pour chacun des douze signes&nbsp;: rencontres, musique et magie notées de trois à cinq étoiles (la boule ne voit que du beau), le conseil de la voyante, un porte-bonheur, un nombre fétiche et ce que le festival vous réserve. Tous les visiteurs d'un même signe lisent le même horoscope le même jour&nbsp;: comparez avec vos amis, puis revenez demain.",
+    r: "Chaque jour à minuit (heure de Paris), la boule compose un nouvel horoscope pour chacun des douze signes&nbsp;: rencontres, musique et magie notées de trois à cinq étoiles (la boule ne voit que du beau), le conseil de la voyante, un porte-bonheur, un nombre fétiche et ce que le festival vous réserve. La carte du jour change aussi&nbsp;: la vraie phase de la lune, un décor du ciel, le porte-bonheur gravé dans un médaillon, et parfois une finition brillante, holographique ou, très rarement, dorée (dorée les trois jours du festival). Tous les visiteurs d'un même signe lisent le même horoscope et reçoivent la même carte le même jour&nbsp;: comparez avec vos amis, puis revenez demain.",
   },
   {
     q: "Faut-il croire à l'horoscope de la boule ?",
@@ -189,7 +189,10 @@ const horoscope = {
           <a class="bouton-laiton" href="/billetterie/" data-goatcounter-click="clic-billetterie-boule">Voir les pass</a>
           <button class="lien-rejouer" type="button" data-changer>Changer de signe</button>
         </div>
-        <p class="horoscope__demain">Revenez demain&nbsp;: votre carte du jour change chaque jour.</p>
+        <p class="horoscope__demain">
+          Revenez demain&nbsp;: votre carte du jour change chaque jour (la vraie lune, le ciel, le porte-bonheur et,
+          parfois, la finition).
+        </p>
         <p class="voyance__statut" role="status" data-statut></p>
       </article>
 

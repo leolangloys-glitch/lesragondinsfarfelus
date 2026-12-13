@@ -665,6 +665,8 @@ export interface Rubrique {
 
 export interface Horoscope {
   signe: Signe;
+  /** Le jour (voir `jourDeParis`) : la carte du jour en dépend */
+  numero: number;
   date: string;
   rubriques: Rubrique[];
   conseil: string;
@@ -730,6 +732,7 @@ export function horoscopeDuJour(signe: Signe, numero: number, debut: string, fin
 
   return {
     signe,
+    numero,
     date: dateEnLettres(numero),
     rubriques,
     conseil: fine(conseil),

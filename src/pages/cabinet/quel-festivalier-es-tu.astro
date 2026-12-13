@@ -27,7 +27,11 @@ const questions: Question[] = [
   },
   {
     q: "Comment partager mon résultat en story Instagram ?",
-    r: "Le bouton «&nbsp;Partager ma carte&nbsp;» ouvre le partage du téléphone avec votre carte en image, au format story (1080 × 1920)&nbsp;; sinon, l'image s'affiche, prête à être enregistrée. «&nbsp;Défier un ami&nbsp;» envoie un lien qui affiche votre profil et l'invite à découvrir le sien.",
+    r: "Le bouton «&nbsp;Partager ma carte&nbsp;» ouvre le partage du téléphone avec votre carte en image, au format story (1080 × 1920)&nbsp;; sinon, l'image s'affiche, prête à être enregistrée. «&nbsp;Défier un ami&nbsp;» envoie un lien qui montre exactement votre carte (même finition, même numéro de tirage) et l'invite à tirer la sienne.",
+  },
+  {
+    q: "Pourquoi deux personnes qui répondent pareil n'ont-elles pas la même carte ?",
+    r: `Vos réponses décident de votre famille parmi six (noctambules, illusionnistes, rockeurs, costumés, explorateurs, gardiens)&nbsp;; le miroir tire ensuite votre carte parmi les douze de la famille, de «&nbsp;commune&nbsp;» à «&nbsp;introuvable&nbsp;», avec une finition (normale, brillante, holographique ou, très rarement, dorée) et un numéro de tirage. Soixante-douze cartes en tout&nbsp;: tomber deux fois sur la même est très rare. Elles rejoignent <a href="/cabinet/collection/">votre collection</a>.`,
   },
   {
     q: "Quel pass choisir selon mon profil ?",
@@ -41,7 +45,7 @@ const quiz = {
   "@id": `${SITE}/cabinet/${slug}/#quiz`,
   name: "Quel festivalier es-tu ? Le quiz du festival Les Ragondins Farfelus",
   description:
-    "Sept questions pour découvrir quel festivalier vous êtes parmi six profils, seul ou entre amis, avec une image à partager en story.",
+    "Sept questions pour découvrir quel festivalier vous êtes parmi six familles, seul ou entre amis : une carte tirée parmi 72, avec sa finition, et une image à partager en story.",
   url: `${SITE}/cabinet/${slug}/`,
   inLanguage: "fr-FR",
   isAccessibleForFree: true,
@@ -66,8 +70,15 @@ import Decouverte from "../../components/cabinet/Decouverte.astro";
       <div class="ami" data-ami hidden>
         <span class="ami__carte"><img data-ami-gravure alt="" width="240" height="150" decoding="async" /></span>
         <p class="ami__texte">
-          Votre ami est <strong data-ami-nom></strong>. Et vous&nbsp;?
+          <span data-ami-avant>Votre ami est</span> <strong data-ami-nom></strong><span data-ami-detail></span>. Et
+          vous&nbsp;?
         </p>
+        <details class="ami__details">
+          <summary>Voir sa carte</summary>
+          <div class="ami__lame" data-ami-carte>
+            <Carte titre="p" />
+          </div>
+        </details>
       </div>
       <div class="accueil__miroir">
         <MiroirMagique loading="eager" sizes={tailleMiroir}>
@@ -437,6 +448,40 @@ import Decouverte from "../../components/cabinet/Decouverte.astro";
 
   .ami[hidden] {
     display: none;
+  }
+
+  .ami {
+    flex-wrap: wrap;
+  }
+
+  .ami__texte {
+    flex: 1 1 10rem;
+  }
+
+  /* « Voir sa carte » : la carte exacte de l'ami, en grand */
+  .ami__details {
+    flex: 1 1 100%;
+  }
+
+  .ami__details summary {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    color: var(--rose);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    cursor: pointer;
+  }
+
+  .ami__lame {
+    display: flex;
+    justify-content: center;
+    padding: 0.6rem 0 0.9rem;
+  }
+
+  .ami__lame :global(.lame) {
+    --carte-l: min(100%, 17.5rem);
   }
 
   /* La carte de l'ami, en miniature */

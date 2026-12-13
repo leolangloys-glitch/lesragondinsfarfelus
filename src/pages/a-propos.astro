@@ -5,7 +5,7 @@
 import Base from "../layouts/Base.astro";
 import EnTetePage from "../components/EnTetePage.astro";
 import Faq from "../components/Faq.astro";
-import { contact, faqSchema, festival, liensExternes, mesureAudience, organisationSchema, pseudoInstagram } from "../data/site";
+import { contact, faqSchema, festival, liensExternes, mesureAudience, organisationSchema, pseudoInstagram, serieSchema } from "../data/site";
 import partenaires from "../data/partenaires.json";
 
 const questions = [
@@ -61,7 +61,7 @@ const nbPartenaires = partenaires.liste.length;
   titre="À propos du festival et de l'association"
   nomCourt="À propos"
   typePage="AboutPage"
-  donneesStructurees={[organisationSchema(), faqSchema(questions)]}
+  donneesStructurees={[organisationSchema(), serieSchema(), faqSchema(questions)]}
   description="Qui organise Les Ragondins Farfelus ? L'association 7 DE COEUR, son festival de musique et de magie au Domaine de Briquemault (Loiret), son histoire."
 >
   <EnTetePage

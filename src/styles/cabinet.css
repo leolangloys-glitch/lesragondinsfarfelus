@@ -33,13 +33,8 @@
   }
 }
 
-/* Premier écran : le petit morceau de la police des titres (seulement ses
-   lettres), jusqu'à l'arrivée de la police entière, qui a les mêmes dessins
-   (PolicePremierEcran.astro, titresApresAffichage dans scripts/cabinet.ts) */
-html.titres-differes:not(.titres-prets) {
-  --font-titre: "Fraunces premier écran", "Fraunces secours Georgia", "Fraunces secours Noto", "Fraunces secours Times",
-    Georgia, "Times New Roman", serif;
-}
+/* Premier écran : petit morceau de la police des titres, voir global.css
+   (html.titres-differes) */
 
 /* Sous la scène (explications, questions, autres vitrines, appel, lettre,
    pied de page), rien n'est dessiné avant l'approche de l'écran : la scène
@@ -160,7 +155,8 @@ body > footer {
     0 4px 10px rgba(0, 0, 0, 0.45);
 }
 
-.bouton-laiton[disabled] {
+.bouton-laiton[disabled],
+.bouton-laiton[aria-disabled="true"] {
   cursor: default;
   filter: grayscale(0.6) brightness(0.8);
   transform: none;

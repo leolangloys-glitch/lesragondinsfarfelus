@@ -32,6 +32,20 @@ const NBSP = " ";
 let fenetre: HTMLDialogElement | null = null;
 let urlFichier = "";
 let declencheur: HTMLElement | null = null;
+// Le dernier bouton touché : si le bouton de partage perd le focus pendant
+// que l'image se prépare (il est désactivé un instant), c'est lui qui le
+// retrouve à la fermeture de la fenêtre (sinon le clavier repartait du haut).
+// (Rien au chargement côté serveur : ce module est aussi lu à la construction.)
+let dernierBouton: HTMLElement | null = null;
+if (typeof document !== "undefined")
+  document.addEventListener(
+    "click",
+    (e) => {
+      const b = (e.target as Element | null)?.closest?.("button, a[href]");
+      if (b instanceof HTMLElement) dernierBouton = b;
+    },
+    true,
+  );
 
 const lireDataUrl = (blob: Blob) =>
   new Promise<string>((ok, ko) => {
@@ -101,7 +115,8 @@ function montrer(img: ImageAPartager, dataUrl: string) {
       message.textContent = `Le lien${NBSP}: ${img.lien}`;
     }
   };
-  declencheur = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+  const actif = document.activeElement;
+  declencheur = actif instanceof HTMLElement && actif !== document.body ? actif : dernierBouton;
   d.showModal();
 }
 

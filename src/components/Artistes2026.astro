@@ -4,7 +4,7 @@
 // l'administration (« Souvenirs 2026 > La musique en 2026 »).
 import souvenirs from "../data/souvenirs.json";
 import NomMagicien from "./NomMagicien.astro";
-import { srcsetPhoto, vignette } from "../lib/medias";
+import Photo from "./Photo.astro";
 
 const musique = souvenirs.musique2026 ?? { parrain: "", artistes: [] };
 const quelquesNoms = [musique.coupDeCoeur?.nom, ...(musique.artistes ?? [])].filter(Boolean).slice(0, 3);
@@ -18,10 +18,9 @@ const une =
 <div class="artistes-2026">
   {
     une && (
-      <img
+      <Photo
         class="artistes-2026__photo"
-        src={vignette(une.image, 960)}
-        srcset={srcsetPhoto(une.image)}
+        src={une.image}
         sizes="(max-width: 40rem) 92vw, 420px"
         alt={une.legende || "Un concert de l'édition 2026"}
         width="1600"

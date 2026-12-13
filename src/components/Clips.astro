@@ -29,7 +29,7 @@ const liste = clips.filter((c) => c.video);
             <figure>
               <video
                 src={c.video}
-                poster={c.affiche || undefined}
+                data-affiche={c.affiche || undefined}
                 muted
                 loop
                 playsinline
@@ -53,6 +53,26 @@ const liste = clips.filter((c) => c.video);
   // « réduire les animations » (réglage de l'appareil ou bouton du site)
   const videos = [...document.querySelectorAll<HTMLVideoElement>(".clips video")];
   const visibles = new Set<HTMLVideoElement>();
+
+  // L'image d'attente (poster) n'est posée qu'à l'approche de la vidéo :
+  // un poster se télécharge tout de suite, même tout en bas de la page, et
+  // ralentissait l'affichage du haut de la page sur téléphone
+  const poserAffiche = (v: HTMLVideoElement) => {
+    if (v.dataset.affiche && !v.poster) v.poster = v.dataset.affiche;
+  };
+  if ("IntersectionObserver" in window) {
+    const approche = new IntersectionObserver(
+      (entrees) =>
+        entrees.forEach((e) => {
+          if (!e.isIntersecting) return;
+          poserAffiche(e.target as HTMLVideoElement);
+          approche.unobserve(e.target);
+        }),
+      { rootMargin: "600px 0px" },
+    );
+    videos.forEach((v) => approche.observe(v));
+  } else videos.forEach(poserAffiche);
+
   if ("IntersectionObserver" in window) {
     const observateur = new IntersectionObserver(
       (entrees) =>
