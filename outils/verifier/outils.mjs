@@ -95,6 +95,7 @@ export function pagesDuSite(dist) {
     }
   }
   const liste = [...chemins].sort((a, b) => (a === "/" ? -1 : b === "/" ? 1 : a.localeCompare(b)));
+  if (fs.existsSync(path.join(dist, "hors-ligne", "index.html"))) liste.push("/hors-ligne/"); // hors du plan du site
   liste.push("/page-qui-n-existe-pas/"); // la page 404
   return liste;
 }

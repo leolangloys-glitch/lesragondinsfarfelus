@@ -22,7 +22,8 @@ export default defineConfig({
     sitemap({
       // Toutes les pages indexables, sauf les versions e-mail des newsletters
       // (faites pour l'outil d'envoi, en noindex)
-      filter: (page) => !/\/lettres\/[^/]+\/email\//.test(page),
+      // et la page « hors ligne » (montrée seulement sans réseau)
+      filter: (page) => !/\/lettres\/[^/]+\/email\/|\/hors-ligne\//.test(page),
       // Date de la dernière vraie modification de chaque page (historique git)
       serialize(item) {
         item.lastmod = dateDePage(new URL(item.url).pathname).toISOString();

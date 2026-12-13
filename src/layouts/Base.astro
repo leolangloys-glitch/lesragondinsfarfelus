@@ -265,5 +265,21 @@ const altImage =
     </main>
     {!epure && <PiedDePage miseAJour={indexer ? modifiee : undefined} />}
     {!cabinet && !epure && <LueurSouris />}
+    {/* Mode hors ligne (src/pages/sw.js.ts) : seulement sur le vrai site (ou en
+        local), jamais dans l'aperçu ni pendant les tests automatiques, et après
+        le chargement pour ne rien ralentir */}
+    <script is:inline>
+      if ("serviceWorker" in navigator && !navigator.webdriver && /(^|\.)lesragondinsfarfelus\.com$|^localhost$|^127\.0\.0\.1$/.test(location.hostname)) {
+        addEventListener("load", function () {
+          setTimeout(function () {
+            navigator.serviceWorker.register("/sw.js").catch(function () {});
+          }, 3000);
+        });
+        // pas de bandeau « Installer l'application » par-dessus le site
+        addEventListener("beforeinstallprompt", function (e) {
+          e.preventDefault();
+        });
+      }
+    </script>
   </body>
 </html>

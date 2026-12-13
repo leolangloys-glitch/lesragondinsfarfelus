@@ -31,7 +31,7 @@ const ORDRE = [
   "/lettres/",
 ];
 // (l'administration, dont l'adresse est secrète, est reconnue à son fichier config.yml)
-const EXCLUS = /^\/(mentions-legales|confidentialite)\/|\/email\/$|^\/404/;
+const EXCLUS = /^\/(mentions-legales|confidentialite|hors-ligne)\/|\/email\/$|^\/404/;
 
 const VIDES = new Set(["img", "br", "hr", "input", "meta", "link", "source", "wbr", "area", "col", "embed", "track"]);
 const BALISES_IGNOREES = new Set(["script", "style", "svg", "noscript", "template", "dialog", "form", "button", "select", "textarea", "nav", "video", "canvas", "iframe"]);

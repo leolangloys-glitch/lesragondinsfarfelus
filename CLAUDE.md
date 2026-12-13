@@ -730,6 +730,23 @@ depuis les gares : à l'étude »), jamais « à compléter ».
   pass) et Programmation (« Préparer sa venue ») ; feuille de partage du
   téléphone (WhatsApp, Messages…), sinon le lien est copié avec une phrase
   (« On y va ? … »). Caché sans JavaScript et hors des versions Markdown.
+- **Mode hors ligne** (le réseau peut manquer au domaine) : un « service
+  worker » `/sw.js`, fabriqué à chaque construction par `src/pages/sw.js.ts`
+  (une faute de syntaxe arrête la construction). Pages du site : le réseau
+  d'abord ; sans réseau (ou après 4 s), la version gardée ; sinon la page
+  `/hors-ligne/` (noindex, hors plan du site : l'essentiel + les pages
+  gardées sur l'appareil). Dès la 1re visite, Infos, Venir et Programmation
+  sont gardées avec leurs polices et le logo (pas leurs photos, ≈ 400 Ko) ;
+  images et scripts vus ensuite aussi (160 fichiers au plus). **Seules les
+  pages fabriquées par Astro (`src/pages`) sont concernées** : tout le reste
+  (dont l'administration) passe par le réseau sans être gardé, et son
+  adresse n'est jamais écrite dans le script. Activé par `Base.astro`
+  seulement sur lesragondinsfarfelus.com et en local, 3 s après le
+  chargement, **jamais pendant les tests automatiques** (`navigator.webdriver`)
+  ni dans l'aperçu ; pas de bandeau « Installer l'application ». FAQ Infos
+  « Le site fonctionne-t-il sans réseau sur place ? ». Test : `test-sw.cjs`
+  (notes de session : visite, coupure du réseau, pages gardées, secours,
+  retour du réseau, 0 erreur).
 
 ## Mesure d'audience
 
