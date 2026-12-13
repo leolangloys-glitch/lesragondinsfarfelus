@@ -809,7 +809,10 @@ depuis les gares : à l'étude »), jamais « à compléter ».
     (facultatif, jamais de nom non confirmé). Compte à rebours en haut de la
     Programmation (`ProchaineRevelation.astro`, il tourne dans le navigateur) ;
     sans date ou plus d'un jour après : « Très bientôt… ». Le jour J : publier
-    la fiche de l'artiste, puis régler la date suivante.
+    la fiche de l'artiste, puis régler la date suivante. **Une date écrite
+    sans fuseau est lue à l'heure de Paris** (`heureDeParis`, 13/12/2026 :
+    avant, la machine de GitHub, à l'heure universelle, l'affichait une heure
+    plus tard en hiver, deux en été).
 - Images envoyées depuis l'administration : `public/medias/` (sous-dossiers
   artistes, lettres, presse, souvenirs). Pas de photo de personne sans son
   accord.

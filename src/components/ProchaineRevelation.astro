@@ -9,7 +9,39 @@
 import revelation from "../data/revelation.json";
 import { liensExternes, pseudoInstagram } from "../data/site";
 
-const date = revelation.date ? new Date(revelation.date) : null;
+// La date de l'administration est l'heure de Paris. Écrite sans fuseau
+// (« 2026-12-20T18:00 »), `new Date` la lirait à l'heure de la machine qui
+// construit le site (GitHub : heure universelle), soit une ou deux heures
+// de décalage : on la lit donc explicitement à l'heure de Paris.
+function heureDeParis(texte: string): Date {
+  if (/(?:[zZ]|[+-]\d{2}:?\d{2})$/.test(texte.trim())) return new Date(texte);
+  const m = texte.trim().match(/^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::(\d{2}))?)?/);
+  if (!m) return new Date(Number.NaN);
+  const [, an, mois, jour, h = "0", min = "0", sec = "0"] = m;
+  const commeSiUtc = Date.UTC(+an, +mois - 1, +jour, +h, +min, +sec);
+  // écart entre l'heure de Paris et l'heure universelle à cet instant (1 ou 2 h)
+  const ecart = (instant: number) => {
+    const p = Object.fromEntries(
+      new Intl.DateTimeFormat("en-GB", {
+        timeZone: "Europe/Paris",
+        hourCycle: "h23",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+      })
+        .formatToParts(new Date(instant))
+        .map((x) => [x.type, x.value]),
+    );
+    return Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute, +p.second) - instant;
+  };
+  const approche = commeSiUtc - ecart(commeSiUtc);
+  return new Date(commeSiUtc - ecart(approche));
+}
+
+const date = revelation.date ? heureDeParis(String(revelation.date)) : null;
 const valide = date !== null && !Number.isNaN(date.getTime());
 const aVenir = valide && date.getTime() > Date.now();
 const quoi = (revelation.quoi ?? "").trim();
