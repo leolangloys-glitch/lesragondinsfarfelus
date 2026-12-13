@@ -183,20 +183,6 @@ const altImage =
       !accueil && !sansPrechargerTitres && !morceauTitres && <link rel="preload" href={policeTitres} as="font" type="font/woff2" crossorigin />
     }
     {morceauTitres && <PolicePremierEcran page={morceauTitres} dossier="/polices/premier-ecran" />}
-    {
-      /* L'italique de Fraunces, pour un mot mis en valeur dans les grands
-         titres (classe .accent) : déclarée hors du cabinet seulement, sous un
-         nom à part, et téléchargée par le navigateur seulement quand un mot en
-         italique s'affiche (sur l'accueil : la date du haut, chargée pendant le
-         miroir, voir index.astro). Fichier allégé
-         (graisse 300 seule, lettres du français : 39 Ko au lieu de 79),
-         fabriqué par outils/police-italique.py, qui donne aussi la plage. */
-      !cabinet && (
-        <style
-          set:html={`@font-face{font-family:"Fraunces Italique";font-style:italic;font-weight:100 900;font-display:swap;src:url(/polices/fraunces-italique-300.woff2) format("woff2");unicode-range:U+0020-007E,U+00A0-00FF,U+0152-0153,U+0178,U+2010-2014,U+2018-201D,U+2026,U+202F,U+20AC}`}
-        />
-      )
-    }
     <title>{titreComplet}</title>
     {
       /* Sécurité : seulement en ligne (le serveur de développement a besoin de plus) */

@@ -129,13 +129,29 @@ n°2 pas encore commencée). Tout ce qui suit est provisoire.
   propre style, tiré de la DA (aucun site copié), sur **toutes les pages hors
   cabinet** (branche `claude/proposition-style`). Bloc à la fin de
   `src/styles/global.css` :
+  - **Typo d'avant (13/12/2026, Léo : « j'aime pas trop la typo que tu as
+    utilisée pour les titres… je préférais celle d'avant », ni les chiffres
+    « 28 », ni l'italique, ni « Festival de musique et de magie »)** : retour
+    à la typo du site en ligne. **Titres et chiffres en Fraunces grasse
+    arrondie** (graisse 600, `"SOFT" 100, "WONK" 1`, sans espacement serré),
+    partout hors cabinet ; **plus d'italique fine** : le mot mis en valeur
+    (`.accent`) garde la police du titre, simplement en rose ; notes « à
+    venir » (`.a-completer`) en Outfit dorée droite ; accueil : « Festival de
+    musique et de magie » dans un fin cadre crème, **lieu | dates côte à
+    côte en Outfit grasse capitale** (« 28-29-30 / MAI 2027 », comme
+    l'affiche de la graphiste), genres en rose, compte à rebours en Outfit.
+    Le logo ne change pas. La police « Fraunces Italique » ne sert plus
+    qu'aux cartes du cabinet (`Carte.astro`, `carte.ts`). Ne pas revenir aux
+    titres fins ni à l'italique sans demande de Léo. Ce qui suit décrit la
+    v3 avant ce changement ;
   - **Fraunces revient pour les titres** (h1, h2 en graisse 330, h3 en 400,
-    `"SOFT" 0, "WONK" 0` : nette, allure magazine de soirée), un mot en
+    `"SOFT" 0, "WONK" 0` : nette, allure magazine de soirée ; **remplacé
+    le 13/12/2026 par la typo d'avant**, voir plus haut), un mot en
     **italique rose** (`<span class="accent">`, police « Fraunces
-    Italique » déclarée dans `Base.astro`, jamais dans le premier écran des
-    pages intérieures ; fichier allégé `public/polices/fraunces-italique-300.woff2`,
-    graisse 300 seule et lettres du français, 39 Ko au lieu de 79, refait
-    par `python3 -I outils/police-italique.py`) ; textes, boutons et
+    Italique », retirée hors cabinet le 13/12/2026 ; fichier allégé
+    `public/polices/fraunces-italique-300.woff2`, graisse 300 seule et
+    lettres du français, 39 Ko au lieu de 79, refait par
+    `python3 -I outils/police-italique.py`) ; textes, boutons et
     étiquettes en Outfit ; un petit filet doré devant chaque étiquette
     (`.surtitre::before`) ; plus de pilule rose pour les étiquettes des pass
     (« Le plus magique », « La soirée d'ouverture ») : un losange doré ;
@@ -163,13 +179,11 @@ n°2 pas encore commencée). Tout ce qui suit est provisoire.
     en-têtes de section et les cartes des grilles **glissent en place** au
     défilement (`animation-timeline: view()`, **sans transparence** : le
     texte garde son contraste) ; jamais dans un carrousel ;
-  - accueil : dates « 28 — 30 » dorées et « mai 2027 » en italique,
-    « Ouverture du portail dans N jours » (date de Paris, une seule ligne,
-    le texte change sans rien déplacer), filets dorés autour de « Festival
-    de musique et de magie » ; sous le miroir, le haut s'écrit avec la
-    police de secours et son décor est à l'arrêt (Fraunces et l'italique
-    sont chargées au premier geste, `auBonMoment`) ; le ruban n'est pas
-    dessiné sous le miroir ;
+  - accueil : « Ouverture du portail dans N jours » (date de Paris, une
+    seule ligne, le texte change sans rien déplacer) ; dates, accroche et
+    lieu : voir « Typo d'avant » plus haut ; sous le miroir, le décor est à
+    l'arrêt (Fraunces est chargée au premier geste, `auBonMoment`) ; le
+    ruban n'est pas dessiné sous le miroir ;
   - **bouton « pause »** rond (`PauseAnimations.astro`) dans le haut de
     l'accueil et de chaque page intérieure : il arrête tout ce qui bouge
     (critère WCAG 2.2.2 « Pause, arrêt, masquage ») ; c'est le même réglage
@@ -246,7 +260,7 @@ n°2 pas encore commencée). Tout ce qui suit est provisoire.
       téléphone ; Billetterie : « Tarif à venir » en petite étiquette ;
       Presse : toute la carte d'un article est cliquable ; aftermovie pas
       encore publié : un bandeau au lieu d'un grand cadre vide ; « à
-      compléter » (`.a-completer`) en petite note italique dorée ;
+      compléter » (`.a-completer`) en petite note dorée ;
       newsletters : une enveloppe scellée « La première lettre arrive très
       bientôt » ; 404 : « Cette page s'est égarée dans le monde des
       Ragondins » ;

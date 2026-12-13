@@ -949,15 +949,22 @@ html:has(> body.site-festival) {
   caret-color: var(--rose);
 }
 
-/* ---------- Typographie : Fraunces fine pour les titres, Outfit pour le reste ---------- */
+/* ---------- Typographie : la typo d'avant (choix de Léo, 13/12/2026) :
+   Fraunces grasse et arrondie pour les titres et les chiffres, comme sur le
+   site en ligne ; Outfit pour le reste ---------- */
+
+/* les formes arrondies de Fraunces partout (hérité : les chiffres, les
+   liens en Fraunces… ; sans effet sur Outfit, qui n'a pas ces axes) */
+:where(.site-festival) {
+  font-variation-settings: "SOFT" 100, "WONK" 1;
+}
 
 :where(.site-festival) :is(h1, h2) {
   font-family: var(--font-titre);
-  font-weight: 330;
-  /* Fraunces nette (ni « douce » ni « bancale ») : l'allure chic de l'affiche */
-  font-variation-settings: "SOFT" 0, "WONK" 0;
-  letter-spacing: -0.02em;
-  line-height: 1.02;
+  font-weight: 600;
+  font-variation-settings: "SOFT" 100, "WONK" 1;
+  letter-spacing: normal;
+  line-height: 1.08;
   text-transform: none;
   text-wrap: balance;
 }
@@ -967,14 +974,14 @@ html:has(> body.site-festival) {
 }
 
 :where(.site-festival) h2 {
-  font-size: clamp(2.25rem, 6vw, 4.25rem);
+  font-size: clamp(2.1rem, 5.5vw, 3.6rem);
 }
 
 :where(.site-festival) :is(h3, h4) {
   font-family: var(--font-titre);
-  font-weight: 400;
-  font-variation-settings: "SOFT" 0, "WONK" 0;
-  letter-spacing: -0.01em;
+  font-weight: 600;
+  font-variation-settings: "SOFT" 100, "WONK" 1;
+  letter-spacing: normal;
   text-transform: none;
 }
 
@@ -983,11 +990,12 @@ html:has(> body.site-festival) {
   line-height: 1.15;
 }
 
-/* Un mot mis en valeur : Fraunces italique, en rose néon */
+/* Un mot mis en valeur : la même Fraunces que le titre, en rose néon
+   (plus d'italique fine : Léo préfère la typo d'avant, 13/12/2026) */
 :where(.site-festival) .accent {
-  font-family: "Fraunces Italique", var(--font-titre);
-  font-style: italic;
-  font-weight: 300;
+  font-family: inherit;
+  font-style: normal;
+  font-weight: inherit;
   color: var(--rose);
   -webkit-text-fill-color: currentColor;
   background: none;
@@ -1040,7 +1048,7 @@ html:has(> body.site-festival) {
   text-decoration: none;
   font-family: var(--font-titre);
   font-size: clamp(1.2rem, 4vw, 1.4rem);
-  font-weight: 350;
+  font-weight: 600;
   line-height: 1.25;
   transition: color 0.2s ease;
 }
@@ -1467,9 +1475,10 @@ html:has(> body.site-festival) {
   border: 0;
   border-radius: 0;
   background: none;
-  font-family: "Fraunces Italique", var(--font-titre);
+  font-family: var(--font-texte);
+  font-style: normal;
   font-size: 1em;
-  font-weight: 350;
+  font-weight: 500;
   letter-spacing: 0;
   color: var(--or-clair);
 }
@@ -1519,9 +1528,9 @@ html:has(> body.site-festival) {
   color: transparent;
   font-family: var(--font-titre);
   font-size: 2.4rem;
-  font-weight: 300;
+  font-weight: 600;
   line-height: 1;
-  letter-spacing: -0.02em;
+  letter-spacing: normal;
 }
 
 :where(.site-festival) .etapes h3 {
@@ -1700,15 +1709,14 @@ html:has(> body.site-festival) {
   white-space: nowrap;
   font-family: var(--font-titre);
   font-size: clamp(1.6rem, 4.5vw, 3rem);
-  font-weight: 300;
-  font-variation-settings: "SOFT" 0, "WONK" 0;
-  letter-spacing: -0.02em;
+  font-weight: 600;
+  font-variation-settings: "SOFT" 100, "WONK" 1;
+  letter-spacing: normal;
   color: var(--creme);
 }
 
 .defile__piste em {
-  font-family: "Fraunces Italique", var(--font-titre);
-  font-weight: 300;
+  font-style: normal;
   color: var(--rose);
 }
 
@@ -1730,10 +1738,10 @@ html:has(> body.site-festival) {
 /* ---------- Grands chiffres en doré (dates, compteurs, taux) ---------- */
 .chiffre-or {
   font-family: var(--font-titre);
-  font-weight: 300;
-  font-variation-settings: "SOFT" 0, "WONK" 0;
+  font-weight: 600;
+  font-variation-settings: "SOFT" 100, "WONK" 1;
   font-variant-numeric: lining-nums;
-  letter-spacing: -0.03em;
+  letter-spacing: normal;
   background: var(--or-degrade);
   -webkit-background-clip: text;
   background-clip: text;
