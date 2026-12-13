@@ -898,7 +898,7 @@ html:has(> body.site-festival) {
   font-weight: 330;
   /* Fraunces nette (ni « douce » ni « bancale ») : l'allure chic de l'affiche */
   font-variation-settings: "SOFT" 0, "WONK" 0;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.02em;
   line-height: 1.02;
   text-transform: none;
   text-wrap: balance;

@@ -55,13 +55,30 @@ const liste = await Promise.all(
 }
 
 <style>
+  /* 3 logos par ligne sur téléphone, 6 sur grand écran (18 partenaires :
+     des lignes pleines) ; une dernière ligne incomplète est centrée */
   .logos-partenaires {
+    --colonnes: 3;
+    --ecart: 0.625rem;
     list-style: none;
     margin: 0;
     padding: 0;
-    display: grid;
-    gap: 0.875rem;
-    grid-template-columns: repeat(auto-fill, minmax(min(46%, 10.5rem), 1fr));
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--ecart);
+  }
+
+  .logos-partenaires > li {
+    flex: 0 0 calc((100% - (var(--colonnes) - 1) * var(--ecart)) / var(--colonnes));
+    min-width: 0;
+  }
+
+  @media (min-width: 48rem) {
+    .logos-partenaires {
+      --colonnes: 6;
+      --ecart: 0.875rem;
+    }
   }
 
   /* Cartes ivoire (un blanc pur éblouit sur la nuit du site) ; les logos,
@@ -70,13 +87,16 @@ const liste = await Promise.all(
     display: flex;
     align-items: center;
     justify-content: center;
-    height: 6rem;
-    padding: 0.75rem 1rem;
+    height: clamp(4.75rem, 18vw, 6rem);
+    padding: 0.5rem clamp(0.5rem, 2vw, 1rem);
     border-radius: 0.875rem;
     background: #fbf8ee;
     color: #083d3d;
     font-weight: 600;
+    font-size: clamp(0.75rem, 2.8vw, 0.9375rem);
+    line-height: 1.25;
     text-align: center;
+    overflow-wrap: anywhere;
     box-shadow: 0 0 0 1px var(--trait);
   }
 
@@ -94,13 +114,13 @@ const liste = await Promise.all(
     outline-offset: 4px;
   }
 
-  /* Le logo tient toujours dans la carte (6rem - 2 × 0,75rem de marge) */
+  /* Le logo tient toujours dans la carte (hauteur moins les marges) */
   .logos-partenaires img {
     display: block;
     width: auto;
     height: auto;
     max-width: 100%;
-    max-height: 4.5rem;
+    max-height: calc(clamp(4.75rem, 18vw, 6rem) - 1.5rem);
     object-fit: contain;
     mix-blend-mode: multiply;
   }

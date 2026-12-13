@@ -4,7 +4,7 @@
 // Fraunces fine, les étoiles de la graphiste qui scintillent et des lumières
 // qui dérivent (global.css, « ciel-nuit ») et, si on la donne, une photo bord
 // à bord, assombrie pour que le texte reste lisible.
-import { srcsetPhoto, vignette } from "../lib/medias";
+import Photo from "./Photo.astro";
 import PauseAnimations from "./PauseAnimations.astro";
 
 interface Props {
@@ -28,10 +28,11 @@ const { surtitre, titre, intro, photo, cadrage = "50% 50%" } = Astro.props;
   </div>
   {
     photo && (
-      <img
+      <Photo
         class="ouverture-page__photo"
-        src={vignette(photo, 960)}
-        srcset={srcsetPhoto(photo, [480, 960, 1600])}
+        src={photo}
+        largeur={960}
+        largeurs={[480, 720, 960, 1600]}
         sizes="100vw"
         alt=""
         width="960"
@@ -119,8 +120,8 @@ const { surtitre, titre, intro, photo, cadrage = "50% 50%" } = Astro.props;
     inset: 0;
     z-index: -1;
     background:
-      linear-gradient(0deg, var(--nuit) 0%, rgba(4, 11, 10, 0.82) 38%, rgba(4, 11, 10, 0.3) 100%),
-      linear-gradient(90deg, rgba(4, 11, 10, 0.6), transparent 70%);
+      linear-gradient(0deg, var(--nuit) 0%, rgba(4, 11, 10, 0.8) 34%, rgba(4, 11, 10, 0.3) 72%, rgba(4, 11, 10, 0.12) 100%),
+      linear-gradient(90deg, rgba(4, 11, 10, 0.55), transparent 65%);
   }
 
   .ouverture-page__contenu {
@@ -137,7 +138,7 @@ const { surtitre, titre, intro, photo, cadrage = "50% 50%" } = Astro.props;
     font-size: clamp(2.6rem, 8vw, 5.25rem);
     font-weight: 330;
     line-height: 1.02;
-    letter-spacing: -0.03em;
+    letter-spacing: -0.02em;
     text-wrap: balance;
   }
 

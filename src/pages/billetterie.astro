@@ -127,7 +127,20 @@ const questions = [
     intro="Trois jours, trois ambiances, des surprises à chaque coin du domaine. Pass 1, 2 ou 3 jours, camping possible avec tous les pass."
     photo="/medias/souvenirs/2026-concert-nuit.webp"
     cadrage="50% 40%"
-  />
+  >
+    <div class="boutons">
+      <a class="bouton bouton--rose" href="#titre-formules">Voir les pass</a>
+      {
+        billetterieOuverte ? (
+          <a class="bouton bouton--contour" href="#reserver">Réserver</a>
+        ) : (
+          <a class="bouton bouton--contour" href="#titre-newsletter">
+            Être prévenu<span class="sr-only"> de l'ouverture</span>
+          </a>
+        )
+      }
+    </div>
+  </EnTetePage>
 
   <section class="section fond-nuit" aria-labelledby="titre-formules">
     <div class="contenu">
