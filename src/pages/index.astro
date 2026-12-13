@@ -1116,6 +1116,17 @@ const billetterieOuverte = Boolean(liensExternes.billetterie);
   }
 
   /* un halo très doux derrière le logo, comme la lumière du miroir */
+  /* Le bouton pause reste dans le premier écran, même quand le haut de
+     l'accueil est plus grand que la fenêtre (900 px de haut : il était à
+     moitié coupé en bas) ; sur téléphone, il reste en bas de la section
+     (au bas de l'écran, il recouvrirait les boutons) */
+  @media (min-width: 48rem) {
+    .haut > :global(.pause-animations) {
+      top: calc(min(100svh, 100%) - 2.25rem - 1.25rem - env(safe-area-inset-bottom, 0px));
+      bottom: auto;
+    }
+  }
+
   .haut::before {
     content: "";
     position: absolute;
