@@ -841,6 +841,21 @@ html:not(.tout-dessiner) main:has(> .ouverture-page) > .section:not(:first-of-ty
   margin-top: 1.25rem;
 }
 
+/* Listes écrites dans l'administration (Markdown, sans classe) : puces et
+   numéros en or, un peu d'air entre les lignes */
+:where(.site-festival) .texte-long :is(ul, ol):not([class]) {
+  padding-left: 1.25rem;
+}
+
+:where(.site-festival) .texte-long :is(ul, ol):not([class]) > li {
+  padding-left: 0.35rem;
+  margin-bottom: 0.5rem;
+}
+
+:where(.site-festival) .texte-long :is(ul, ol):not([class]) > li::marker {
+  color: var(--or);
+}
+
 /* ==========================================================================
    Style « Minuit au domaine » v3 (13/12/2026, retours de Léo sur la v2 :
    « rends-le plus beau, ça manque de vie », « la typo d'avant je préfère »,

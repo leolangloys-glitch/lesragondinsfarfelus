@@ -4,12 +4,13 @@
 import { getCollection } from "astro:content";
 import Base from "../../layouts/Base.astro";
 import EnTetePage from "../../components/EnTetePage.astro";
+import Photo from "../../components/Photo.astro";
 import { dimensions } from "../../lib/dimensions";
 
 const lettres = (await getCollection("lettres", (l) => l.data.publie)).sort(
   (a, b) => b.data.date.getTime() - a.data.date.getTime(),
 );
-const tailles = new Map(await Promise.all(lettres.map(async (l) => [l.id, await dimensions(l.data.couverture)] as const)));
+const tailles = new Map(await Promise.all(lettres.map(async (l) => [l.id, await dimensions(l.data.couverture, 960)] as const)));
 const formatDate = (d: Date) => d.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
 ---
 
@@ -32,14 +33,28 @@ const formatDate = (d: Date) => d.toLocaleDateString("fr-FR", { day: "numeric", 
       {
         lettres.length > 0 ? (
           <ul class="lettres">
-            {lettres.map((l) => (
-              <li class="lettre">
+            {lettres.map((l, i) => (
+              <li class:list={["lettre", { "lettre--derniere": i === 0 }]}>
                 <a href={`/lettres/${l.id}/`}>
-                  {l.data.couverture && <img src={l.data.couverture} alt="" {...tailles.get(l.id)} loading="lazy" />}
+                  {l.data.couverture && (
+                    <Photo
+                      class="lettre__image"
+                      src={l.data.couverture}
+                      largeurs={[480, 720, 960]}
+                      sizes={i === 0 ? "(max-width: 48rem) 92vw, 640px" : "(max-width: 40rem) 92vw, 400px"}
+                      alt=""
+                      {...tailles.get(l.id)}
+                      loading={i === 0 ? undefined : "lazy"}
+                    />
+                  )}
                   <span class="lettre__texte">
-                    <span class="lettre__date">{formatDate(l.data.date)}</span>
+                    <span class="lettre__date">
+                      {i === 0 ? "La dernière lettre · " : ""}
+                      {formatDate(l.data.date)}
+                    </span>
                     <span class="lettre__titre">{l.data.titre}</span>
-                    {l.data.chapo && <span class="texte-doux">{l.data.chapo}</span>}
+                    {l.data.chapo && <span class="texte-doux lettre__chapo">{l.data.chapo}</span>}
+                    <span class="lettre__lire" aria-hidden="true">Lire la lettre</span>
                   </span>
                 </a>
               </li>
@@ -142,25 +157,69 @@ const formatDate = (d: Date) => d.toLocaleDateString("fr-FR", { day: "numeric", 
     background: var(--surface);
     color: inherit;
     text-decoration: none;
-    transition: border-color 0.2s ease, transform 0.2s ease;
+    transition: border-color 0.25s ease, background-color 0.25s ease;
   }
 
   .lettre a:hover,
   .lettre a:focus-visible {
-    border-color: var(--or-clair);
-    transform: translateY(-3px);
+    border-color: var(--trait-fort);
+    background: rgba(255, 246, 216, 0.03);
   }
 
-  .lettre img {
+  .lettre :global(.lettre__image) {
+    display: block;
     width: 100%;
+    height: auto;
     aspect-ratio: 16 / 9;
     object-fit: cover;
   }
 
   .lettre__texte {
     display: grid;
-    gap: 0.4rem;
+    align-content: start;
+    gap: 0.5rem;
     padding: 1.25rem 1.5rem 1.5rem;
+  }
+
+  .lettre__lire {
+    margin-top: 0.5rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--rose);
+  }
+
+  .lettre__lire::after {
+    content: " ›";
+  }
+
+  /* La dernière lettre en grand : l'image à gauche, le texte à droite */
+  .lettre--derniere {
+    grid-column: 1 / -1;
+  }
+
+  @media (min-width: 48rem) {
+    .lettre--derniere a {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    }
+
+    .lettre--derniere :global(.lettre__image) {
+      height: 100%;
+      aspect-ratio: auto;
+      min-height: 18rem;
+    }
+
+    .lettre--derniere .lettre__texte {
+      align-content: center;
+      padding: clamp(1.75rem, 4vw, 3rem);
+    }
+
+    .lettre--derniere .lettre__titre {
+      font-size: clamp(1.9rem, 3.4vw, 2.75rem);
+      line-height: 1.08;
+    }
   }
 
   .lettre__date {
@@ -173,9 +232,11 @@ const formatDate = (d: Date) => d.toLocaleDateString("fr-FR", { day: "numeric", 
 
   .lettre__titre {
     font-family: var(--font-titre);
-    font-size: 1.4rem;
-    font-weight: 500;
-    letter-spacing: -0.015em;
+    font-size: 1.5rem;
+    font-weight: 350;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
     color: var(--creme);
+    text-wrap: balance;
   }
 </style>

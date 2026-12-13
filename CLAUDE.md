@@ -309,6 +309,13 @@ n°2 pas encore commencée). Tout ce qui suit est provisoire.
       `#pass-3-jours`) ; Programmation : affiches en portrait, 4 par ligne
       sur ordinateur ; vidéo YouTube : la mention « hébergée par YouTube »
       passe sous le cadre (elle chevauchait le titre sur téléphone) ;
+    - **newsletters** (vues en publiant les lettres le temps d'un essai) :
+      page d'une lettre avec l'en-tête commun (`EnTetePage` : date, titre,
+      chapô), couverture en AVIF, colonne de lecture, « Lettre précédente /
+      suivante » et « Toutes les newsletters » ; archives : la dernière
+      lettre en grand (image à gauche, texte à droite), les autres en
+      cartes ; listes écrites dans l'administration (Markdown) : puces en
+      or ;
   Les règles visent `:where(.site-festival)` (classe du `<body>` hors
   `/cabinet`), ou `:global(.site-festival)` dans les composants partagés ;
   le cabinet garde son style. Le minifieur fond `animation-timeline` dans le
