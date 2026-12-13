@@ -460,6 +460,25 @@ const lignes = [0, 1, 2, 3];
     overflow-anchor: none;
   }
 
+  /* Ordinateur peu haut (1280 × 720, 1366 × 768), avant le tour :
+     l'enveloppe à côté du texte, comme sur téléphone, pour que « Commencer
+     le tour » se voie sans défiler */
+  @media (min-width: 56rem) and (max-height: 52rem) {
+    .tc:not(.tc--en-cours, .tc--revele) .tc__panneau {
+      grid-template-columns: 6rem minmax(0, 1fr);
+      justify-items: start;
+      text-align: left;
+    }
+
+    .tc:not(.tc--en-cours, .tc--revele) .tc-env {
+      --l-env: 6rem;
+    }
+
+    .tc:not(.tc--en-cours, .tc--revele) .tc__consigne {
+      min-height: 0;
+    }
+  }
+
   /* Sur téléphone, avant le tour : l'enveloppe, la consigne et le bouton
      « Commencer » d'abord, les cartes ensuite (le bouton se voit sans
      défiler) ; le tour lancé, le plateau remonte en haut de l'écran et le

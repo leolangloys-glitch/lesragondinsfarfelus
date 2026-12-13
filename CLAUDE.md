@@ -913,9 +913,10 @@ depuis les gares : à l'étude »), jamais « à compléter ».
     collection à la même place que dans les curiosités. **Écartés** : faire
     défiler jusqu'au bilan du tour (bouger la page sous le doigt est
     justement ce que la méthode évite) ; la bande sombre sous les franges
-    des rideaux (voulue : on voit la pièce entre les fils) ; bouton
-    « Commencer le tour » sous le premier écran sur portable de 720 px
-    (l'en-tête de la curiosité passe d'abord, comme sur toutes les pages).
+    des rideaux (voulue : on voit la pièce entre les fils). Sur ordinateur
+    peu haut (1280 × 720, 1366 × 768), avant le tour, l'enveloppe se range
+    à côté du texte (comme sur téléphone) : « Commencer le tour » se voit
+    sans défiler ; le tour lancé, la mise en page habituelle revient.
     Quiz, pour ne promettre aucun horaire ni lier les DJ sets au samedi :
     « Il est deux heures du matin » devient « Au cœur de la nuit » et « Le
     dernier DJ set de la grande nuit » devient « Le dernier DJ set, au bout
