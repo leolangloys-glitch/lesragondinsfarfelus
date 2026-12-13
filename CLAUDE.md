@@ -258,8 +258,12 @@ n°2 pas encore commencée). Tout ce qui suit est provisoire.
       accueil : pass en liste alignée, « Billetterie 2027 » ;
     - **mots composés jamais coupés** (`.insecable`, posé par
       `typographie.mjs`) : 14 caractères au plus dans le texte, 12 dans les
-      `h1`/`h2` (« au-delà » oui, « Sainte-Geneviève-des-Bois » non : trop
-      long pour une ligne de téléphone). `outils/polices-cabinet.mjs` lit
+      `h1`/`h2` (« au-delà » oui) ; les noms de lieux longs
+      (Sainte-Geneviève-des-Bois, Châtillon-Coligny, Nogent-sur-Vernisson…,
+      liste `COMMUNE`) seulement dans le texte, jamais dans un titre ; jamais
+      dans un conteneur flex ou grid (les espaces autour disparaissent) :
+      entourer le texte d'un `<span>`. Contrôle : aucun ne déborde de 320 à
+      1280 px. `outils/polices-cabinet.mjs` lit
       aussi les contenus décoratifs écrits `"·" / ""`.
     - pages de texte long (Accessibilité, Confidentialité, Mentions
       légales) : sommaire « Sur cette page » (`TexteSommaire.astro`), en haut

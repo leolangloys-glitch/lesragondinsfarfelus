@@ -52,15 +52,16 @@ const TITRES = /^<\/?(h1|h2)\b/i;
 const APOSTROPHE = /(?<=[A-Za-zÀ-ÖØ-öø-ÿŒœ])(?:'|&#39;|&#x27;|&apos;)(?=[A-Za-zÀ-ÖØ-öø-ÿŒœ0-9])/g;
 export const apostrophes = (texte) => texte.replace(APOSTROPHE, "’");
 
-// Le nom de la commune, trop long pour MOT_COMPOSE, ne se coupe pas non plus
-// dans le texte (« Sainte- / Geneviève-des-Bois ») ; jamais dans un grand titre
-const COMMUNE = /(^|[\s(«\u00a0\u202f;,'’])(Sainte-Geneviève-des-Bois)(?=[\s.,;:!?)»…\u00a0\u202f&]|$)/g;
+// Les noms de lieux trop longs pour MOT_COMPOSE ne se coupent pas non plus
+// dans le texte (« Sainte- / Geneviève-des-Bois », « Châtillon- / Coligny ») ;
+// jamais dans un titre (trop larges pour une carte étroite ou un téléphone)
+const COMMUNE = /(^|[\s(«\u00a0\u202f;,'’])(Sainte-Geneviève-des-Bois|Châtillon-Coligny|Nogent-sur-Vernisson|Rogny-les-Sept-Écluses|Évry-Courcouronnes)(?=[\s.,;:!?)»…\u00a0\u202f&]|$)/g;
 
-function proteger(texte, longueurMax = 14) {
+function proteger(texte, longueurMax = 14, lieux = true) {
   const mots = texte.replace(MOT_COMPOSE, (tout, avant, mot) =>
     mot.length > longueurMax ? tout : `${avant}<span class="insecable">${mot}</span>`,
   );
-  return longueurMax < 14 ? mots : mots.replace(COMMUNE, '$1<span class="insecable">$2</span>');
+  return lieux ? mots.replace(COMMUNE, '$1<span class="insecable">$2</span>') : mots;
 }
 
 /** Corrige une page HTML entière (texte et attributs lus à voix haute) */
@@ -71,6 +72,7 @@ export function typographierPage(html) {
   const composes = /<body\b[^>]*\bsite-festival\b/.test(html);
   let horsTexte = 0; // profondeur dans les balises où l'on ne met pas de <span>
   let dansTitre = 0;
+  let dansSousTitre = 0; // h3 à h6 : pas de nom de lieu protégé
   let dansCorps = false;
   return morceaux
     .map((morceau, i) => {
@@ -79,12 +81,13 @@ export function typographierPage(html) {
         const apresEnLigne = i > 0 && /^<\/(a|strong|em|b|i|span|abbr|time|small|cite|q|mark)>$/i.test(morceaux[i - 1]);
         const texte = apresEnLigne ? morceau.replace(/^ ([:;?!»])(?=\s|$|[.,)…]|&)/, `${INSECABLE}$1`) : morceau;
         const corrige = composes && dansCorps ? apostrophes(typographier(texte)) : typographier(texte);
-        return composes && dansCorps && horsTexte === 0 ? proteger(corrige, dansTitre > 0 ? 12 : 14) : corrige;
+        return composes && dansCorps && horsTexte === 0 ? proteger(corrige, dansTitre > 0 ? 12 : 14, dansTitre + dansSousTitre === 0) : corrige;
       }
       if (/^<body\b/i.test(morceau)) dansCorps = true;
       const special = SANS_COMPOSES.exec(morceau);
       if (special && !morceau.endsWith("/>")) horsTexte = Math.max(0, horsTexte + (morceau[1] === "/" ? -1 : 1));
       if (TITRES.test(morceau)) dansTitre = Math.max(0, dansTitre + (morceau[1] === "/" ? -1 : 1));
+      if (/^<\/?h[3-6]\b/i.test(morceau)) dansSousTitre = Math.max(0, dansSousTitre + (morceau[1] === "/" ? -1 : 1));
       if (/^<(!--|script|style|pre|code|textarea)/i.test(morceau)) return morceau;
       const courbe = composes && dansCorps;
       return morceau.replace(ATTRIBUTS, (_, nom, valeur) => `${nom}="${courbe ? apostrophes(typographier(valeur)) : typographier(valeur)}"`);

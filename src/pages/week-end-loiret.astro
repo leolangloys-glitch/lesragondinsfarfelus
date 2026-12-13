@@ -168,7 +168,7 @@ const lieuxSchema = {
               <span class="lieux-autour__temps">{l.temps}</span>
               <h3>{l.nom}</h3>
               <p class="lieux-autour__ou">
-                {l.ou}
+                <span>{l.ou}</span>
                 {l.famille && <span class="lieux-autour__famille">En famille</span>}
               </p>
               <p class="texte-doux">{l.texte}</p>
@@ -215,7 +215,7 @@ const lieuxSchema = {
             À Montargis, Gien, Briare et dans les villages alentour. Les offices de tourisme en
             tiennent la liste&nbsp;: réservez tôt, les places partent vite autour du festival.
           </p>
-          <ul class="liens-offices">
+          <ul class="liste liens-offices">
             <li><a href="https://www.tourisme-montargis.fr/" rel="noopener">Office de tourisme de Montargis</a></li>
             <li><a href="https://www.gien-tourisme.fr/" rel="noopener">Office de tourisme de Gien</a></li>
             <li><a href="https://www.terresdeloireetcanaux.com/" rel="noopener">Office de tourisme de Briare</a></li>
@@ -313,8 +313,9 @@ const lieuxSchema = {
     padding: 0.3rem 0;
   }
 
+  /* Même trait rose que les autres listes du site (plus de puces rondes) */
   .liens-offices {
-    margin: 0.5rem 0 0;
-    padding-left: 1.1rem;
+    margin: 0.75rem 0 0;
+    gap: 0;
   }
 </style>
