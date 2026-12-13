@@ -1932,8 +1932,18 @@ depuis les gares : à l'étude »), jamais « à compléter ».
 - **Publication bloquée (13/12/2026, `leolangloys-glitch/lesragondinsfarfelus#19`)** :
   le job `publier` est resté « deployment_queued » 10 min puis « Deployment
   failed, try again later » ; les relances du même run échouent aussi (même
-  identifiant de publication = même commit). Remède essayé : une nouvelle
-  demande de fusion (nouveau commit, donc nouvel identifiant).
+  identifiant de publication = même commit). Une nouvelle demande de fusion
+  (`#20`, nouveau commit) a échoué aussi ; **ce qui a marché : attendre une
+  dizaine de minutes puis relancer les jobs en échec** (`rerun-failed-jobs`).
+  Panne passagère de GitHub (incident en cours ce soir-là), pas du site.
+- **Vitesse sur plusieurs appareils (13/12/2026, site en ligne, Lighthouse
+  12.8.2 émulé dans Chromium, médiane de 3, script `appareils.mjs` des notes
+  de session)** : petit Android en 4G lente 98 / 100 / 100 / 99 (accueil,
+  Programmation, Billetterie, cabinet) ; Android milieu de gamme en 4G,
+  iPhone récent, tablette et ordinateur portable : 100 partout ; vieil
+  ordinateur en ADSL 99 / 100 / 100 / 99. Sous 100 : l'accueil (image du
+  cadre doré de la graphiste, LCP 2,0 s sur petit Android) et les rideaux du
+  cabinet. Ce ne sont pas de vrais appareils (ni Safari ni Firefox).
 - **Google Search Console** : propriété « Domaine » validée par TXT chez OVH
   (16/11/2026). **Bing Webmaster Tools** : site importé depuis Search Console
   (16/11/2026). Plan du site : dans une propriété « Domaine », Search Console
