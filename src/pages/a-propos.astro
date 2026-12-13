@@ -193,7 +193,7 @@ const nbPartenaires = partenaires.liste.length;
         {
           liensExternes.instagram && (
             <a class="bouton bouton--contour" href={liensExternes.instagram} rel="noopener" data-goatcounter-click="clic-instagram-a-propos">
-              Instagram {pseudoInstagram}
+              Instagram<span class="a-propos__pseudo"> {pseudoInstagram}</span>
             </a>
           )
         }
@@ -281,5 +281,23 @@ const nbPartenaires = partenaires.liste.length;
   .a-propos__frise h3 {
     margin: 1.75rem 0 0.5rem;
     font-weight: 400;
+  }
+
+  /* Le pseudo en minuscules (lisible) ; sur téléphone, lu seulement par les
+     lecteurs d'écran : le bouton tient sur une ligne */
+  .a-propos__pseudo {
+    text-transform: none;
+    letter-spacing: 0.02em;
+  }
+
+  @media (max-width: 30rem) {
+    .a-propos__pseudo {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
   }
 </style>

@@ -995,6 +995,15 @@ html:has(> body.site-festival) {
     transform 0.25s ease;
 }
 
+/* Très petits écrans (320 px) : un peu moins d'espace entre les lettres, pour
+   que les boutons restent sur une ligne */
+@media (max-width: 21rem) {
+  :where(.site-festival) .bouton {
+    padding-inline: 1.15rem;
+    letter-spacing: 0.13em;
+  }
+}
+
 /* Le chevron des liens-boutons (pas des boutons d'envoi) */
 :where(.site-festival) a.bouton::after {
   content: "";

@@ -161,7 +161,7 @@ const questions = [
         <div class="pass3__achat">
           <p class="formule__prix">Tarif à venir</p>
           <a class="bouton bouton--rose" href={lienBouton} rel={billetterieOuverte ? "noopener" : undefined} data-goatcounter-click="clic-pass-3-jours">
-            {billetterieOuverte ? "Réserver le pass 3 jours" : texteBouton}
+            {billetterieOuverte ? "Réserver le pass 3 jours" : <>Être prévenu<span class="sr-only"> de l'ouverture</span></>}
           </a>
         </div>
       </article>
@@ -234,7 +234,7 @@ const questions = [
         texte={`La billetterie s'ouvrira ici : ${restezInformes} pour être prévenu dès l'ouverture.`}
         lien={liensExternes.billetterie}
         libelleBouton="Prendre mes billets"
-        attente={{ lien: "#titre-newsletter", libelle: "Être prévenu de l'ouverture" }}
+        attente={{ lien: "#titre-newsletter", libelle: "Être prévenu", complement: " de l'ouverture" }}
       />
     </div>
   </section>

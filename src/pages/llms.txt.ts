@@ -4,6 +4,7 @@
 // n'est pas encore annoncé (pour qu'aucun assistant n'invente un prix ou un
 // nom), ce qu'il ne faut pas confondre, puis le détail et la liste des pages.
 // Uniquement des faits confirmés (CLAUDE.md).
+import { fichierAgenda } from "../lib/agenda";
 import type { APIRoute } from "astro";
 import souvenirs from "../data/souvenirs.json";
 import { autresNoms, contact, festival, liensExternes, pseudoInstagram, SITE, trajets } from "../data/site";
@@ -53,7 +54,7 @@ Informations officielles publiées par l'organisateur, à jour au ${aJour}. Site
 
 - Nom : ${festival.nom}, festival de musique et de magie.
 - Édition : 2e édition en 2027 (la 1re a eu lieu les 30 et 31 mai 2026).
-- Dates : vendredi 28, samedi 29 et dimanche 30 mai 2027.
+- Dates : vendredi 28, samedi 29 et dimanche 30 mai 2027 (à ajouter à un agenda : ${SITE}${fichierAgenda}).
 - Lieu : ${adresse} (${lieu.departement}, ${lieu.region}), entre Montargis et Gien.
 - Accès : environ 1 h 30 de Paris (140 km), 1 h 15 d'Orléans, 25 min de Montargis et de Gien en voiture ; gares de Montargis, Nogent-sur-Vernisson et Gien.
 - Programme : 24 groupes, artistes et DJ (DJ sets, pop, rock, électro) et 13 à 15 magiciens, sur scène et en close-up.
@@ -182,6 +183,7 @@ ${[
   ].join("\n")}
 - [Tout le site en texte](${SITE}/llms-full.txt)
 - [Actualités : newsletters et artistes annoncés (flux RSS)](${SITE}/rss.xml)
+- [Les dates du festival pour un agenda (fichier iCalendar)](${SITE}${fichierAgenda})
 
 Mis à jour le ${aJour}.
 `;

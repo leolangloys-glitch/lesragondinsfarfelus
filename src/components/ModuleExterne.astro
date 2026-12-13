@@ -10,7 +10,8 @@ interface Props {
   lien?: string;
   libelleBouton: string;
   id?: string;
-  attente?: { lien: string; libelle: string };
+  /** `complement` : la fin du libellé, lue par les lecteurs d'écran seulement (bouton court sur téléphone) */
+  attente?: { lien: string; libelle: string; complement?: string };
 }
 
 const { titre, texte, lien, libelleBouton, id, attente } = Astro.props;
@@ -29,6 +30,7 @@ const { titre, texte, lien, libelleBouton, id, attente } = Astro.props;
     ) : attente ? (
       <a class="bouton bouton--contour" href={attente.lien}>
         {attente.libelle}
+        {attente.complement && <span class="sr-only">{attente.complement}</span>}
       </a>
     ) : (
       <p class="module__bientot">Ouverture prochaine</p>
