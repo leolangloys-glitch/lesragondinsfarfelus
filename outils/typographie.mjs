@@ -90,7 +90,9 @@ export function typographierPage(html) {
       }
       if (/^<body\b/i.test(morceau)) dansCorps = true;
       const special = SANS_COMPOSES.exec(morceau);
-      if (special && !morceau.endsWith("/>")) horsTexte = Math.max(0, horsTexte + (morceau[1] === "/" ? -1 : 1));
+      // (un <textarea>…</textarea> arrive en un seul morceau : il s'ouvre et se ferme)
+      const ferme = /^<(\w+)\b[\s\S]*<\/\1>$/.test(morceau);
+      if (special && !ferme && !morceau.endsWith("/>")) horsTexte = Math.max(0, horsTexte + (morceau[1] === "/" ? -1 : 1));
       if (TITRES.test(morceau)) dansTitre = Math.max(0, dansTitre + (morceau[1] === "/" ? -1 : 1));
       if (/^<\/?h[3-6]\b/i.test(morceau)) dansSousTitre = Math.max(0, dansSousTitre + (morceau[1] === "/" ? -1 : 1));
       if (/^<(!--|script|style|pre|code|textarea)/i.test(morceau)) return morceau;
