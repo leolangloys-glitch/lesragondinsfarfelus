@@ -37,9 +37,10 @@ mêmes informations.
   des artistes solo et des DJ** : toujours écrire « groupes, artistes et DJ »,
   jamais seulement « artistes musique » ; magie 3 à 4 le vendredi,
   5 à 6 le samedi, 5 le dimanche (13 à 15). Publiés sur Programmation
-  (compteurs par jour + bloc « Encore à révéler » : une petite arche par
-  artiste attendu, la dernière en pointillés pour les fourchettes « 3 à 4 »,
-  à ajuster dans `programmation.astro`), accueil, données structurées et
+  (compteurs par jour + bloc « Encore à révéler » : une carte retournée par
+  artiste attendu, en éventail, vertes pour la musique, roses pour la magie,
+  la dernière en pointillés pour les fourchettes « 3 à 4 », dessinées en CSS
+  (`.dos`, fonction `eventail`), à ajuster dans `programmation.astro`), accueil, données structurées et
   `llms.txt`. Bien expliquer les
   deux formes de magie : **sur scène** et **en close-up** (de tout près, au
   milieu du public).
@@ -144,9 +145,11 @@ n°2 pas encore commencée). Tout ce qui suit est provisoire.
     élevé de Windows) ;
   - **la nuit verte de l'affiche** : fond `--nuit: #040b0a`, lueurs vertes,
     **violet mystique** (`rgba(61, 29, 99, …)`) et **rose néon** en dégradés
-    radiaux ; grain : celui de `body::before` (un seul) + `--grain`
-    (`public/textures/grain.svg`, bruit dessiné en code, 329 octets) sur les
-    fonds verts et le ruban ;
+    radiaux ; **une seule nuit continue** d'une section à l'autre (chaque
+    section fond vers `--nuit` en haut et en bas, `.section::before` ; les
+    lueurs restent à l'intérieur des sections : **jamais de bordure ni de
+    lueur coupée au bord d'une section**) ; un seul grain, celui de
+    `body::before` (l'ancien `grain.svg` est supprimé) ;
   - **de la vie** : les **étoiles de la graphiste** (`ciel-etoiles.webp`,
     telles quelles) scintillent dans le haut de l'accueil, des pages
     intérieures (`EnTetePage.astro`), des cartes des jours et du panneau
@@ -175,9 +178,23 @@ n°2 pas encore commencée). Tout ce qui suit est provisoire.
   - **fondu enchaîné entre les pages** (`@view-transition`, 0,4 s) avec
     l'en-tête qui reste immobile (`view-transition-name: entete`) ; sauté
     avec « réduire les animations » (événement `pagereveal`, Base.astro) ;
-  - finitions : paragraphes sans mot orphelin (`text-wrap: pretty`), texte
-    sélectionné en rose, curseur des champs rose, barre de défilement
-    sombre ;
+  - finitions : paragraphes sans mot orphelin (`text-wrap: pretty`), titres
+    h3/h4 et étiquettes équilibrés (`text-wrap: balance`), **lignes de texte
+    d'environ 75 signes** (`max-width: 52ch` : FAQ, pages de texte, notes,
+    intros de section ; la police Outfit est étroite, 52ch ≈ 75 signes),
+    texte sélectionné en rose, curseur des champs rose, barre de
+    défilement sombre ;
+  - **boutons toujours sur une ligne** de 320 à 1920 px (libellés courts :
+    « Être prévenu » avec la fin lue par les lecteurs d'écran, `sr-only` ;
+    sous 336 px, lettres un peu moins espacées) ; vérifié par `boutons.cjs`
+    (notes de session) ;
+  - **photothèques en rangées complètes** sur grand écran
+    (`Phototheque.astro` choisit 3, 4 ou 5 colonnes selon le nombre de
+    photos, ou met la 1re en grand) ; photos recadrées : `sizes` multiplié
+    par le recadrage (sinon floues) ; logos partenaires sur fond ivoire
+    (`mix-blend-mode: multiply`, ils sont découpés sur du blanc) ;
+  - accueil, « Le lieu » sur téléphone : la photo en bandeau 4:3 au-dessus
+    du texte (la source ne fait que 1000 px de large) ;
   - **tout mouvement s'arrête avec « réduire les animations »** (ruban
     immobile sur plusieurs lignes, pas de lucioles ni de lumière à la
     souris) ; en « contraste renforcé », lumières, lucioles et étoiles des
@@ -1323,7 +1340,14 @@ depuis les gares : à l'étude »), jamais « à compléter ».
 - **Typographie automatique** (décembre 2026) : `outils/typographie.mjs` pose
   à la construction les espaces insécables (avant : ; ? ! », après «) dans
   tout le site (texte, titres, alt, aria-label…), sauf l'administration,
-  les scripts et le code. Inutile de les taper dans les textes.
+  les scripts et le code. Inutile de les taper dans les textes. Depuis le
+  13/12/2026 aussi : un nombre ne quitte pas son unité (« 1 h 30 »,
+  « 45 min », « 20 % », « 30 mai 2027 ») et, sur les pages hors cabinet,
+  les mots courts à trait d'union (« close-up », « e-mail », « au-delà »,
+  14 signes au plus) sont entourés de `<span class="insecable">`, **jamais
+  dans un lien, une question de FAQ (`summary`), un bouton, un h1/h2, une
+  liste, un SVG ou `<title>`** : dans un élément en flex, les espaces autour
+  du `<span>` disparaissent (« Leweek-enddans le Loiret », vu et corrigé).
 - **Formulaires accessibles** : erreurs en français sous chaque champ
   (`aria-invalid` + `aria-describedby`), résumé annoncé, focus sur le premier
   champ à corriger (`Formulaire.astro`). **Menu** : Échap le ferme et rend le
