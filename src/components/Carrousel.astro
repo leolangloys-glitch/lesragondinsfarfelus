@@ -72,5 +72,21 @@ const id = `carrousel-${Math.random().toString(36).slice(2, 8)}`;
     piste.addEventListener("scroll", demander, { passive: true });
     new ResizeObserver(demander).observe(piste);
     mettreAJour();
+
+    // Les photos des cartes hors champ (à droite) ne se chargeraient qu'au
+    // moment du glissement : on les demande toutes dès que le carrousel
+    // approche de l'écran, pour qu'aucune carte n'arrive vide.
+    const photos = piste.querySelectorAll<HTMLImageElement>('img[loading="lazy"]');
+    if (photos.length && "IntersectionObserver" in window) {
+      const guet = new IntersectionObserver(
+        (entrees) => {
+          if (!entrees.some((e) => e.isIntersecting)) return;
+          guet.disconnect();
+          photos.forEach((p) => (p.loading = "eager"));
+        },
+        { rootMargin: "600px 0px" },
+      );
+      guet.observe(piste);
+    }
   });
 </script>

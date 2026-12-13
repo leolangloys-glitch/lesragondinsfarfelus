@@ -49,10 +49,17 @@ export async function verifierMiroir({ navigateur, base, rapport }) {
   const duree = Date.now() - debut;
   await attendre(700);
   e = await etat(page);
-  const fraunces = await page.evaluate(() => document.fonts.check('600 1em "Fraunces Variable"'));
+  // La police réellement utilisée par les titres de l'accueil (Outfit depuis le
+  // style v2 du 13/12/2026, Fraunces avant) doit être prête après l'entrée
+  const policeTitres = await page.evaluate(() => {
+    const h = document.querySelector("#experience h2") || document.querySelector("main h2");
+    const st = getComputedStyle(h);
+    const famille = st.fontFamily.split(",")[0].trim();
+    return { famille, prete: document.fonts.check(`${st.fontWeight} 1em ${famille}`) };
+  });
   const focus = await page.evaluate(() => document.activeElement?.id);
   r.verifier(`entrée au doigt (${duree} ms) : le site apparaît`, !e.miroir && !e.entreeVisible && e.sectionsCachees === "auto", s(e));
-  r.verifier("après l'entrée : police des titres prête", fraunces);
+  r.verifier(`après l'entrée : police des titres prête (${policeTitres.famille})`, policeTitres.prete);
   r.verifier("après l'entrée : le focus est sur le titre du festival", focus === "titre-festival", String(focus));
   // 3. Retour à l'accueil depuis une page du site (lien)
   await page.goto(base + "/venir/", { waitUntil: "load" });
