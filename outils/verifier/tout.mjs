@@ -52,7 +52,10 @@ const contexte = {
   dist,
   rapport,
   options: { parties: option("parties", 510), passages: option("passages", 3), port: serveur.port },
-  pages: pagesDuSite(dist),
+  // --pages=/infos/,/programmation/ : seulement ces pages (pour remesurer vite)
+  pages: option("pages", "")
+    ? pagesDuSite(dist).filter((p) => String(option("pages")).split(",").map((x) => x.trim()).includes(p))
+    : pagesDuSite(dist),
   get axe() {
     return (this._axe ??= cheminAxe());
   },

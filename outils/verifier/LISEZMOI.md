@@ -14,6 +14,7 @@ Options utiles :
 - `--seulement=pages,clics` : quelques parties seulement (pages, clics,
   formulaires, miroir, cabinet, tour, referencement, lighthouse) ;
 - `--sans=lighthouse` : tout sauf Lighthouse (la partie la plus longue) ;
+- `--pages=/infos/,/programmation/` : seulement ces pages (adresses du plan du site, avec la barre finale), par exemple pour remesurer Lighthouse après une retouche ;
 - `--parties=510` : nombre de parties du tour de cartes (510 par défaut) ;
 - `--passages=3` : mesures Lighthouse par page et par appareil (médiane) ;
 - `--port=4451` : port du petit serveur (sinon un port libre) ;

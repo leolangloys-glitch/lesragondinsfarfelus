@@ -76,6 +76,9 @@ function causes(lhr, categorie) {
   return l;
 }
 
+// pages volontairement hors des moteurs (balise « noindex ») ; la 404 n'est pas mesurée
+const PAGES_NOINDEX = ["/hors-ligne/"];
+
 export async function verifierLighthouse({ playwright, base, rapport, options, pages }) {
   const r = rapport.categorie("8. Lighthouse");
   const passages = Math.max(1, Number(options.passages) || 3);
@@ -115,7 +118,14 @@ export async function verifierLighthouse({ playwright, base, rapport, options, p
         }
         const pourquoi = causes(repere, c).join(" ; ") || "aucun audit précis (arrondi de la note)";
         const toutes = essais.map((x) => Math.round(x.categories[c].score * 100)).join(", ");
-        if (c === "performance" && n >= 90)
+        // une page volontairement « noindex » (la page hors ligne) : seul
+        // l'audit « indexable » peut lui manquer, c'est voulu
+        const ratesSeo = (repere.categories.seo?.auditRefs ?? [])
+          .filter((x) => x.weight > 0 && (repere.audits[x.id]?.score ?? 1) < 1)
+          .map((x) => x.id);
+        const seulementNoindex = c === "seo" && PAGES_NOINDEX.includes(chemin) && ratesSeo.join() === "is-crawlable";
+        if (seulementNoindex) r.info(`${test} : page volontairement hors des moteurs (noindex), seul l'audit « indexable » manque`);
+        else if (c === "performance" && n >= 90)
           r.aVerifier(test, `mesures ${toutes} ; ${pourquoi} ; charge de la machine ${os.loadavg()[0].toFixed(1)} pour ${os.cpus().length} processeurs`);
         else r.echec(test, `mesures ${toutes} ; ${pourquoi}`);
       }
