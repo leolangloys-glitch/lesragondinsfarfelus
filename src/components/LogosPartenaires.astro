@@ -55,41 +55,40 @@ const liste = await Promise.all(
 }
 
 <style>
-  /* 3 logos par ligne sur téléphone, 6 sur grand écran (18 partenaires :
-     des lignes pleines) ; une dernière ligne incomplète est centrée */
+  /* Un panneau de partenaires, comme sur un mur de sponsors : une seule
+     plaque ivoire (un blanc pur éblouit sur la nuit du site) partagée en
+     cases par de fins filets ; 3 logos par ligne sur téléphone, 6 sur grand
+     écran (18 partenaires : des lignes pleines) */
   .logos-partenaires {
     --colonnes: 3;
-    --ecart: 0.625rem;
+    --case: clamp(4.75rem, 18vw, 6.25rem);
     list-style: none;
     margin: 0;
     padding: 0;
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: var(--ecart);
-  }
-
-  .logos-partenaires > li {
-    flex: 0 0 calc((100% - (var(--colonnes) - 1) * var(--ecart)) / var(--colonnes));
-    min-width: 0;
+    display: grid;
+    grid-template-columns: repeat(var(--colonnes), minmax(0, 1fr));
+    gap: 1px;
+    background: #e4ddc6;
+    border-radius: 0.375rem;
+    overflow: hidden;
+    box-shadow: 0 0 0 1px var(--trait), 0 1.5rem 3rem -1.5rem rgb(0 0 0 / 0.6);
   }
 
   @media (min-width: 48rem) {
     .logos-partenaires {
       --colonnes: 6;
-      --ecart: 0.875rem;
     }
   }
 
-  /* Cartes ivoire (un blanc pur éblouit sur la nuit du site) ; les logos,
-     découpés sur fond blanc, s'y fondent grâce à mix-blend-mode */
+  /* les logos, découpés sur fond blanc, se fondent dans l'ivoire grâce à
+     mix-blend-mode */
   .logos-partenaires li {
     display: flex;
     align-items: center;
     justify-content: center;
-    height: clamp(4.75rem, 18vw, 6rem);
+    min-width: 0;
+    height: var(--case);
     padding: 0.5rem clamp(0.5rem, 2vw, 1rem);
-    border-radius: 0.875rem;
     background: #fbf8ee;
     color: #083d3d;
     font-weight: 600;
@@ -97,7 +96,6 @@ const liste = await Promise.all(
     line-height: 1.25;
     text-align: center;
     overflow-wrap: anywhere;
-    box-shadow: 0 0 0 1px var(--trait);
   }
 
   .logos-partenaires a {
@@ -106,31 +104,73 @@ const liste = await Promise.all(
     justify-content: center;
     width: 100%;
     height: 100%;
-    border-radius: 0.5rem;
+    border-radius: 0.25rem;
   }
 
+  /* le contour reste dans la case (le panneau coupe ce qui dépasse), en vert
+     sur l'ivoire : bien visible */
   .logos-partenaires a:focus-visible {
-    outline: 3px solid var(--rose);
-    outline-offset: 4px;
+    outline: 3px solid #083d3d;
+    outline-offset: -2px;
   }
 
-  /* Le logo tient toujours dans la carte (hauteur moins les marges) */
+  /* Le logo tient toujours dans la case (hauteur moins les marges) */
   .logos-partenaires img {
     display: block;
     width: auto;
     height: auto;
     max-width: 100%;
-    max-height: calc(clamp(4.75rem, 18vw, 6rem) - 1.5rem);
+    max-height: calc(var(--case) - 1.75rem);
     object-fit: contain;
     mix-blend-mode: multiply;
+  }
+
+  @media (hover: hover) {
+    .logos-partenaires a img {
+      transition: transform 0.3s ease;
+    }
+
+    .logos-partenaires a:hover img {
+      transform: scale(1.04);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .logos-partenaires a img {
+      transition: none;
+    }
+
+    .logos-partenaires a:hover img {
+      transform: none;
+    }
+  }
+
+  .logos-partenaires--vide {
+    background: none;
+    box-shadow: none;
+    gap: 0.625rem;
   }
 
   .logos-partenaires--vide li {
     background: none;
     border: 1px dashed var(--trait);
-    box-shadow: none;
+    border-radius: 0.375rem;
     color: var(--creme-doux);
     font-size: 0.875rem;
     font-weight: 400;
+  }
+
+  @media (forced-colors: active) {
+    .logos-partenaires {
+      gap: 0;
+    }
+
+    .logos-partenaires li {
+      border: 1px solid CanvasText;
+    }
+
+    .logos-partenaires img {
+      mix-blend-mode: normal;
+    }
   }
 </style>

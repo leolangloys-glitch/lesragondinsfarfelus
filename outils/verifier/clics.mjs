@@ -142,6 +142,9 @@ async function cliquerTout(navigateur, base, chemin, largeur, r) {
     if (await etat(el)) continue;
     const description = await el.evaluate((e) => (e.getAttribute("aria-label") || e.textContent || e.className).replace(/\s+/g, " ").trim().slice(0, 50));
     const urlAvant = page.url();
+    // lien d'évitement (« Réduire les animations » de Base.astro) : hors de
+    // l'écran jusqu'à ce qu'il reçoive le focus, comme au clavier
+    if (await el.evaluate((e) => e.matches(".lien-evitement")).catch(() => false)) await el.focus().catch(() => {});
     try {
       await el.click({ timeout: 2500 });
     } catch {
