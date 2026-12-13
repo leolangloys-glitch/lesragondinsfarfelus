@@ -16,11 +16,13 @@ const id = idYouTube(lien);
 
 {
   id ? (
-    <div class="video" data-video={id}>
-      <button class="video__lancer" type="button" aria-label={`Lancer la vidéo : ${titre}`}>
-        <span class="video__icone" aria-hidden="true" />
-        <span class="video__titre video__titre--lancer" aria-hidden="true">{titre}</span>
-      </button>
+    <div class="video-bloc">
+      <div class="video" data-video={id}>
+        <button class="video__lancer" type="button" aria-label={`Lancer la vidéo : ${titre}`}>
+          <span class="video__icone" aria-hidden="true" />
+          <span class="video__titre video__titre--lancer" aria-hidden="true">{titre}</span>
+        </button>
+      </div>
       <p class="video__note">La vidéo est hébergée par YouTube, qui peut déposer des cookies quand vous la lancez.</p>
     </div>
   ) : (
@@ -67,9 +69,15 @@ const id = idYouTube(lien);
     border: 0;
   }
 
+  /* Le bouton : le rond et le titre centrés ensemble (sur un téléphone, le
+     titre ne passe plus sous la mention YouTube, qui est sous le cadre) */
   .video__lancer {
     position: relative;
-    padding: 0;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: clamp(0.75rem, 2.5vw, 1.25rem);
+    padding: 1rem;
     background:
       radial-gradient(ellipse at 50% 40%, rgba(44, 122, 111, 0.6), transparent 70%),
       var(--vert-nuit);
@@ -77,24 +85,20 @@ const id = idYouTube(lien);
   }
 
   .video__titre--lancer {
-    position: absolute;
-    left: 1rem;
-    right: 1rem;
-    top: calc(50% + 3rem);
+    max-width: 22em;
     text-align: center;
     line-height: 1.2;
+    text-wrap: balance;
   }
 
   .video__icone {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    width: 4.5rem;
-    height: 4.5rem;
-    margin: -2.25rem 0 0 -2.25rem;
+    position: relative;
+    width: clamp(3.5rem, 11vw, 4.5rem);
+    aspect-ratio: 1;
     border-radius: 50%;
     background: var(--rose);
     box-shadow: 0 0 2rem rgba(255, 160, 203, 0.5);
+    transition: transform 0.25s ease;
   }
 
   .video__icone::after {
@@ -114,16 +118,9 @@ const id = idYouTube(lien);
   }
 
   .video__note {
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    margin: 0;
-    padding: 0.4rem 0.8rem;
-    font-size: 0.75rem;
+    margin: 0.6rem 0 0;
+    font-size: 0.8125rem;
     color: var(--creme-doux);
-    background: linear-gradient(to top, rgba(0, 0, 0, 0.75), transparent);
-    pointer-events: none;
   }
 
   /* Pas encore de vidéo : un bandeau fin (et non un grand cadre vide, qui
@@ -172,6 +169,15 @@ const id = idYouTube(lien);
   }
 
   @media (forced-colors: active) {
+    .video__icone {
+      border: 2px solid ButtonText;
+    }
+
+    .video__icone::after {
+      forced-color-adjust: none;
+      border-left-color: ButtonText;
+    }
+
     .video__icone--attente::after {
       forced-color-adjust: none;
       background: CanvasText;

@@ -22,6 +22,14 @@ const artistes = (await getCollection("artistes", (a) => a.data.publie)).sort(
 );
 // Largeur et hauteur de chaque photo d'artiste (version de 480 px)
 const taillesPhotos = new Map(await Promise.all(artistes.map(async (a) => [a.id, await dimensions(a.data.photo, 480)] as const)));
+// Photo recadrée (carré sur téléphone, 4:5 sur ordinateur) : une photo en
+// paysage est agrandie pour remplir le cadre, il faut une version plus large
+const taillePhotoCarte = (id: string) => {
+  const t = taillesPhotos.get(id);
+  const rapport = Number(t?.width) / Number(t?.height) || 1.5;
+  const facteur = (cadre: number) => Math.max(1, rapport / cadre);
+  return `(max-width: 40rem) ${Math.round(46 * facteur(1))}vw, (max-width: 63.99rem) ${Math.round(220 * facteur(1))}px, ${Math.round(280 * facteur(4 / 5))}px`;
+};
 // (les artistes publiés deviennent les « performer » du festival et de leur jour)
 const evenement = evenementSchema(
   SITE,
@@ -220,7 +228,7 @@ const questions: Question[] = [
                 <li class:list={["artiste", "artiste--reel", { "artiste--magie": a.data.plateau === "magie" }]}>
                   <a href={`/artistes/${a.id}/`}>
                     {a.data.photo ? (
-                      <Photo class="artiste__photo" src={a.data.photo} largeur={480} sizes="(max-width: 40rem) 46vw, 220px" alt="" {...taillesPhotos.get(a.id)} loading="lazy" decoding="async" />
+                      <Photo class="artiste__photo" src={a.data.photo} largeur={480} sizes={taillePhotoCarte(a.id)} alt="" {...taillesPhotos.get(a.id)} loading="lazy" decoding="async" />
                     ) : (
                       <span class="artiste__mystere" aria-hidden="true">
                         {a.data.nom.charAt(0)}
@@ -599,6 +607,19 @@ const questions: Question[] = [
     gap: 0.75rem;
     /* 2 colonnes sur téléphone : le samedi comptera jusqu'à 19 artistes */
     grid-template-columns: repeat(auto-fill, minmax(min(calc(50% - 0.75rem), 13rem), 1fr));
+  }
+
+  /* sur ordinateur, quatre affiches par ligne, en portrait */
+  @media (min-width: 64rem) {
+    .artistes {
+      gap: 1rem;
+      grid-template-columns: repeat(auto-fill, minmax(15.5rem, 1fr));
+    }
+
+    .artiste__photo,
+    .artiste__mystere {
+      aspect-ratio: 4 / 5;
+    }
   }
 
   .artiste {

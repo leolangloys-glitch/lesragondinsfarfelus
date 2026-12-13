@@ -297,6 +297,18 @@ n°2 pas encore commencée). Tout ce qui suit est provisoire.
       encore lancée : losange doré dans un cercle pointillé ; Roabee : photo
       bord à bord ; Domaine : panorama juste avant « Toute l'année », lieux en
       rangée qui défile sur téléphone (carte suivante visible) ;
+    - **fiche artiste** (`artistes/[slug].astro`, jamais vue tant qu'aucune
+      fiche n'est publiée ; testée avec des fiches d'essai jamais
+      enregistrées) : en-tête de nuit étoilée, photo en affiche (5:4 sur
+      téléphone, 4:5 sur ordinateur), **nom en Outfit** (la DA veut les noms
+      d'artistes en typo contemporaine, comme les cartes de la
+      Programmation), lignes Jour / Plateau / Horaire, présentation à gauche
+      et vidéo + écoute à droite, « Aussi le samedi » en petites cartes,
+      appel « Vivez-le en vrai » vers le pass du jour
+      (`/billetterie/#pass-samedi` : chaque pass a son ancre, le pass 3 jours
+      `#pass-3-jours`) ; Programmation : affiches en portrait, 4 par ligne
+      sur ordinateur ; vidéo YouTube : la mention « hébergée par YouTube »
+      passe sous le cadre (elle chevauchait le titre sur téléphone) ;
   Les règles visent `:where(.site-festival)` (classe du `<body>` hors
   `/cabinet`), ou `:global(.site-festival)` dans les composants partagés ;
   le cabinet garde son style. Le minifieur fond `animation-timeline` dans le

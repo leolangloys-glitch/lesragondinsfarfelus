@@ -157,7 +157,7 @@ const questions = [
       </div>
 
       <!-- Le pass 3 jours, mis en avant -->
-      <article class="pass3" aria-labelledby="titre-pass3">
+      <article class="pass3" id="pass-3-jours" aria-labelledby="titre-pass3">
         <div class="pass3__texte">
           <p class="pass3__ruban">Le plus magique</p>
           <p class="pass3__date">Du vendredi 28 au dimanche 30 mai</p>
@@ -183,7 +183,7 @@ const questions = [
       <ul class="formules equilibre">
         {
           jours.map((j) => (
-            <li class:list={["formule", `formule--${j.id}`]}>
+            <li class:list={["formule", `formule--${j.id}`]} id={`pass-${j.id}`}>
               <div class="formule__haut">
                 <p class="formule__ruban">
                   <span
