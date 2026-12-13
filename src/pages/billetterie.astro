@@ -543,6 +543,11 @@ const questions = [
     color: var(--creme-doux);
   }
 
+  /* Suivi du bouton « Envoyer à ma bande » : moins d'espace entre les deux */
+  .autres-formules:has(+ :global(.bande:not([hidden]))) {
+    margin-bottom: 1.5rem;
+  }
+
   .autres-formules strong {
     color: var(--creme);
     font-weight: 500;
