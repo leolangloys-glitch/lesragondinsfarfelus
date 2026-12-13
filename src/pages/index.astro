@@ -388,7 +388,7 @@ const jours = [
     <div class="contenu">
       <div class="billetterie__panneau apparait">
         <div class="billetterie__titre">
-          <span class="surtitre">Billetterie · Ouverture prochaine</span>
+          <span class="surtitre">Billetterie 2027</span>
           <h2 id="titre-billetterie">Votre pass pour l'autre côté du <span class="accent">miroir</span></h2>
           <p>Camping possible avec tous les pass. Disponibles très prochainement.</p>
           <div class="boutons">
@@ -1674,14 +1674,22 @@ const jours = [
     border-top: 1px solid var(--trait-fort);
   }
 
+  /* le détail sous le nom du pass sur téléphone (les trois lignes pareilles),
+     à droite sur grand écran */
   .billetterie__pass li {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 0.25rem 1rem;
+    display: grid;
+    gap: 0.2rem;
     padding: 1.1rem 0;
     border-bottom: 1px solid var(--trait);
+  }
+
+  @media (min-width: 48rem) {
+    .billetterie__pass li {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 1rem;
+    }
   }
 
   .billetterie__pass strong {

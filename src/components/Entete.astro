@@ -407,6 +407,39 @@ const estActif = (href: string) => cheminActuel === normaliser(href);
       display: none;
     }
 
+    /* Hors cabinet : les rubriques en Fraunces, comme les titres du site,
+       sur la nuit étoilée de la graphiste ; elles montent en cascade */
+    :global(.site-festival) .entete__nav {
+      background:
+        url("/brouillon/ciel-etoiles.webp") 50% 0 / max(100%, 1916px) auto repeat-y,
+        radial-gradient(ellipse 90% 45% at 50% 100%, rgba(8, 61, 61, 0.55), transparent 70%),
+        var(--nuit, #040b0a);
+    }
+
+    :global(.site-festival) .entete__nav ul a {
+      font-family: var(--font-titre);
+      font-weight: 330;
+      font-variation-settings: "SOFT" 0, "WONK" 0;
+      letter-spacing: -0.015em;
+    }
+
+    :global(.site-festival) .entete--ouvert .entete__nav ul li {
+      animation: menu-monte 0.42s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    }
+
+    :global(.site-festival) .entete--ouvert .entete__nav ul li:nth-child(2) { animation-delay: 0.03s; }
+    :global(.site-festival) .entete--ouvert .entete__nav ul li:nth-child(3) { animation-delay: 0.06s; }
+    :global(.site-festival) .entete--ouvert .entete__nav ul li:nth-child(4) { animation-delay: 0.09s; }
+    :global(.site-festival) .entete--ouvert .entete__nav ul li:nth-child(5) { animation-delay: 0.12s; }
+    :global(.site-festival) .entete--ouvert .entete__nav ul li:nth-child(6) { animation-delay: 0.15s; }
+    :global(.site-festival) .entete--ouvert .entete__nav ul li:nth-child(n + 7) { animation-delay: 0.18s; }
+
+    @keyframes menu-monte {
+      from {
+        transform: translateY(0.9rem);
+      }
+    }
+
     .entete__billetterie {
       align-self: stretch;
       justify-content: center;
@@ -416,8 +449,19 @@ const estActif = (href: string) => cheminActuel === normaliser(href);
   }
 
   @media (prefers-reduced-motion: reduce) {
+    :global(.site-festival) .entete--ouvert .entete__nav ul li {
+      animation: none;
+    }
+
     .entete__nav ul a::after {
       transition: none;
+    }
+  }
+
+  /* contraste renforcé : le menu ouvert sur un noir uni, sans étoiles */
+  @media (prefers-contrast: more) and (max-width: 1099px) {
+    :global(.site-festival) .entete__nav {
+      background: var(--nuit, #040b0a);
     }
   }
 

@@ -118,22 +118,10 @@ const schemaDomaine = {
   </figure>
 
   <section class="section fond-nuit" aria-labelledby="titre-histoire">
-    <div class="contenu deux-colonnes">
-      <div>
+    <div class="contenu histoire">
+      <div class="histoire__texte">
         <span class="surtitre">Huit siècles d'histoire</span>
         <h2 id="titre-histoire">Une forteresse devenue terre de <span class="accent">fête</span></h2>
-        <figure class="histoire__photo">
-          <Photo
-            src="/medias/domaine/forteresse-jour.webp"
-            sizes="(max-width: 24rem) 92vw, 352px"
-            alt="Les deux tours rondes du château fort se reflètent dans les douves"
-            width="900"
-            height="1200"
-            loading="lazy"
-          />
-        </figure>
-      </div>
-      <div>
         <p class="intro">
           Attesté dès 1240, le site de Briquemault a traversé les siècles. Entièrement rénové et
           rouvert au printemps 2026, le domaine s'étend sur dix hectares de nature préservée.
@@ -147,18 +135,22 @@ const schemaDomaine = {
           <strong>Nouveauté 2027&nbsp;:</strong> le château fort sera illuminé à la nuit tombée, avec
           une scène sur pilotis au pied de ses tours.
         </p>
+        <dl class="chiffres">
+          <div><dt>Hectares de nature</dt><dd class="texte-or">10</dd></div>
+          <div><dt>De Paris</dt><dd class="texte-or">1 h 30</dd></div>
+          <div><dt>Première mention du site</dt><dd class="texte-or">1240</dd></div>
+        </dl>
       </div>
-    </div>
-  </section>
-
-  <section class="section fond-vert" aria-labelledby="titre-chiffres">
-    <div class="contenu">
-      <h2 id="titre-chiffres" class="sr-only">Le domaine en chiffres</h2>
-      <dl class="chiffres">
-        <div><dt>Hectares de nature</dt><dd class="texte-or">10</dd></div>
-        <div><dt>De Paris</dt><dd class="texte-or">1 h 30</dd></div>
-        <div><dt>Première mention du site</dt><dd class="texte-or">1240</dd></div>
-      </dl>
+      <figure class="histoire__photo">
+        <Photo
+          src="/medias/domaine/forteresse-jour.webp"
+          sizes="(min-width: 56rem) 460px, 92vw"
+          alt="Les deux tours rondes du château fort se reflètent dans les douves"
+          width="900"
+          height="1200"
+          loading="lazy"
+        />
+      </figure>
     </div>
   </section>
 
@@ -262,23 +254,51 @@ const schemaDomaine = {
     margin: 0;
   }
 
+  /* la photo se fond dans la nuit en haut et en bas (pas de bord net) */
   .panorama img {
     display: block;
     width: 100%;
     height: clamp(14rem, 42vw, 34rem);
     object-fit: cover;
+    mask-image: linear-gradient(180deg, transparent, #000 14%, #000 80%, transparent);
+  }
+
+  /* L'histoire : le texte et les chiffres, la photo des tours à côté */
+  .histoire {
+    display: grid;
+    gap: 2.5rem;
+  }
+
+  @media (min-width: 56rem) {
+    .histoire {
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: 5rem;
+      align-items: center;
+    }
   }
 
   .histoire__photo {
-    margin: 2rem 0 0;
-    max-width: 22rem;
+    margin: 0;
   }
 
   .histoire__photo img {
     display: block;
     width: 100%;
     height: auto;
+    aspect-ratio: 3 / 4;
+    max-height: min(40rem, 120vw);
+    object-fit: cover;
     border-radius: var(--rayon-carte);
+  }
+
+  .histoire .chiffres {
+    margin-top: 2.5rem;
+  }
+
+  @media (min-width: 56rem) {
+    .histoire .chiffres dd {
+      font-size: clamp(2.4rem, 3.6vw, 3.25rem);
+    }
   }
 
   .lieux {
@@ -385,12 +405,6 @@ const schemaDomaine = {
     margin: 1.25rem 0 0;
     font-size: 0.85rem;
     color: var(--creme-doux);
-  }
-
-  .deux-colonnes {
-    display: grid;
-    gap: 1.5rem 4rem;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
   }
 
   /* trois chiffres, toujours sur une ligne, alignés en haut */
