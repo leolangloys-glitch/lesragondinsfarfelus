@@ -114,7 +114,8 @@ n°2 pas encore commencée). Tout ce qui suit est provisoire.
   miroir, Programmation, Billetterie, en-tête, pied de page) sur la branche
   **`claude/proposition-style`** (aperçu séparé, page privée « Proposition de
   style »), puis la **v2** et la **v3** ci-dessous sur toutes les pages,
-  **à valider par Léo** avant de la fusionner ici. Le cabinet garde son style (Léo l'aime).
+  **validée par Léo et mise en ligne le 13/12/2026** (« mets en ligne »,
+  avec la typo d'avant). Le cabinet garde son style (Léo l'aime).
 - **Style v2 « niveau Tomorrowland » (13/12/2026)** : une seule famille
   (Outfit), lueurs sur fond noir, pilules, carrousels. Léo l'a vu et a
   répondu : « rends-le plus beau, ça manque de vie, la typo je préfère celle
@@ -125,7 +126,7 @@ n°2 pas encore commencée). Tout ce qui suit est provisoire.
   cartes photo `.carte-photo`, petites étiquettes en capitales espacées,
   boutons en pilule à chevron, pas d'arches, d'étoiles ✦ ni d'icônes dans
   des ronds, barres masquées « Encore à révéler » (`.barre`).
-- **Style v3 « Minuit au domaine » (13/12/2026, à valider par Léo)** : notre
+- **Style v3 « Minuit au domaine » (13/12/2026, en ligne depuis le 13/12/2026)** : notre
   propre style, tiré de la DA (aucun site copié), sur **toutes les pages hors
   cabinet** (branche `claude/proposition-style`). Bloc à la fin de
   `src/styles/global.css` :
@@ -1792,8 +1793,8 @@ depuis les gares : à l'étude »), jamais « à compléter ».
     notoriété) ;
   - **le plus gros gain reste la mise en ligne** : au 12/12/2026, 105
     modifications de la branche (À propos, RSS, versions Markdown, photos
-    AVIF, robots sans miroir…) ne sont pas encore sur le site en ligne
-    (fusion seulement sur « mets en ligne »).
+    AVIF, robots sans miroir…) n'étaient pas encore sur le site en ligne :
+    **tout est en ligne depuis le 13/12/2026** (avec le nouveau style).
 - **Piège Astro** : un retour à la ligne entre un mot et un lien (ou un
   composant) en début de ligne suivante fait disparaître l'espace (« et<a »).
   Écrire `{" "}` en fin de ligne. Vérification : chercher dans `dist/` un
@@ -1880,8 +1881,9 @@ depuis les gares : à l'étude »), jamais « à compléter ».
   modification de `main`, le site est reconstruit et publié sur GitHub Pages,
   environ 2 min). Il refuse de publier si les visuels de `public/brouillon/`
   manquent. Settings > Pages > Source = « GitHub Actions » (fait).
-- Méthode de travail : on modifie la branche `claude/memoire-projet`, puis
-  on fusionne dans `main`. Soit l'équipe ouvre la demande de fusion et clique
+- Méthode de travail : on modifie une branche de travail (d'abord
+  `claude/memoire-projet`, puis `claude/proposition-style`, qui contient
+  tout depuis le 13/12/2026), puis on fusionne dans `main`. Soit l'équipe ouvre la demande de fusion et clique
   « Merge », soit **Claude le fait lui-même quand l'équipe le demande
   explicitement** (« mets en ligne », accord de l'équipe le 17/11/2026) :
   créer la demande de fusion vers `main` (API REST de GitHub, `gh api`),
