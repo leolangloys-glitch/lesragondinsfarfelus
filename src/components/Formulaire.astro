@@ -39,11 +39,12 @@ const groupe = (c: Champ) => c.type === "cases" || c.type === "choix";
 
 {
   lienExterne ? (
-    <p class="formulaire__externe">
+    <div class="formulaire__externe">
       <a class="bouton bouton--rose" href={lienExterne} rel="noopener" data-goatcounter-click={`formulaire-${id}`}>
         {bouton}
       </a>
-    </p>
+      <p class="formulaire__externe-note">Le formulaire s'ouvre sur une autre page&nbsp;: quelques minutes suffisent.</p>
+    </div>
   ) : (
     <form class="formulaire" id={id} data-destinataire={destinataire} data-sujet={sujet}>
       <p class="formulaire__legende">
@@ -537,6 +538,15 @@ const groupe = (c: Champ) => c.type === "cases" || c.type === "choix";
   }
 
   .formulaire__externe {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.5rem;
+  }
+
+  .formulaire__externe-note {
     margin: 0;
+    font-size: 0.875rem;
+    color: var(--creme-doux);
   }
 </style>
