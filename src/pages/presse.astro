@@ -157,7 +157,7 @@ const ressources = [
         <span class="surtitre">Ressources</span>
         <h2 id="titre-ressources">Sur simple demande</h2>
       </div>
-      <div class="grille">
+      <div class="grille grille--filets">
         {
           ressources.map((r) => (
             <article class="carte">
@@ -186,6 +186,15 @@ const ressources = [
     gap: 2rem clamp(2rem, 5vw, 4rem);
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
     align-items: start;
+  }
+
+  /* Sur grand écran, les explications restent sous les yeux pendant qu'on
+     remplit le long formulaire d'à côté */
+  @media (min-width: 64rem) and (min-height: 40rem) {
+    .accreditation > :first-child {
+      position: sticky;
+      top: calc(var(--hauteur-entete) + 2.5rem);
+    }
   }
 
   .conditions {

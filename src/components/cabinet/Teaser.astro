@@ -43,10 +43,13 @@ import { curiosites } from "../../data/cabinet";
 </section>
 
 <style>
+  /* le papier peint damassé apparaît et s'efface en fondu dans la nuit de
+     l'accueil (plus de bords nets entre deux filets) */
   .teaser-cabinet {
     position: relative;
-    border-top: 1px solid rgba(216, 179, 106, 0.25);
-    border-bottom: 1px solid rgba(216, 179, 106, 0.25);
+    box-shadow:
+      inset 0 6rem 4rem -1rem var(--nuit, #040b0a),
+      inset 0 -6rem 4rem -1rem var(--nuit, #040b0a);
   }
 
   .teaser-cabinet__grille {
@@ -65,7 +68,7 @@ import { curiosites } from "../../data/cabinet";
      capitales étroites) : c'est une porte vers un autre monde */
   .teaser-cabinet h2 {
     font-family: var(--font-titre);
-    font-weight: 600;
+    font-weight: 400;
     font-variation-settings: "SOFT" 100, "WONK" 1;
     text-transform: none;
     letter-spacing: normal;

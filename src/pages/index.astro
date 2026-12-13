@@ -438,19 +438,20 @@ const billetterieOuverte = Boolean(liensExternes.billetterie);
 
   <!-- ===================== LE LIEU ===================== -->
   <section class="lieu" aria-labelledby="titre-lieu">
+    <div class="contenu lieu__grille">
     <Photo
       class="lieu__photo"
       src="/medias/domaine/forteresse-nuit.webp"
       largeurs={[480, 720, 960, 1600]}
       largeur={1600}
-      sizes="100vw"
+      sizes="(max-width: 47.99rem) 100vw, (max-width: 63.99rem) 92vw, 560px"
       alt="Les tours du château fort du domaine, illuminées la nuit"
       width="960"
       height="540"
       loading="lazy"
       decoding="async"
     />
-    <div class="contenu lieu__contenu apparait">
+    <div class="lieu__contenu apparait">
       <span class="surtitre">Le lieu · Nouveauté 2027</span>
       <h2 id="titre-lieu">Le Domaine de Briquemault</h2>
       <p class="intro">
@@ -479,6 +480,7 @@ const billetterieOuverte = Boolean(liensExternes.billetterie);
         <a class="bouton bouton--rose" href="/domaine/">Découvrir le domaine</a>
         <a class="bouton bouton--contour" href="/venir/">Comment venir</a>
       </div>
+    </div>
     </div>
   </section>
 
@@ -524,6 +526,17 @@ const billetterieOuverte = Boolean(liensExternes.billetterie);
       else if (reste > -3) compte.textContent = "Le portail est ouvert\u00a0!";
       else compte.textContent = "Merci d'avoir traversé le miroir\u00a0!";
     }
+  }
+
+  // Un seul logo à la fois : tant que le grand logo du haut est à l'écran,
+  // celui de l'en-tête s'efface (seule sa visibilité change, jamais sa taille)
+  {
+    const grandLogo = document.querySelector(".haut__logo");
+    const entete = document.querySelector(".entete");
+    if (grandLogo && entete && "IntersectionObserver" in window)
+      new IntersectionObserver(([e]) => entete.classList.toggle("entete--sans-logo", e.isIntersecting), {
+        rootMargin: "-80px 0px 0px 0px",
+      }).observe(grandLogo);
   }
 
   const racine = document.documentElement;
@@ -1232,7 +1245,11 @@ const billetterieOuverte = Boolean(liensExternes.billetterie);
     text-wrap: balance;
   }
 
+  /* toute la largeur de la colonne : les deux boutons tiennent côte à côte
+     dès qu'il y a la place (avant, le bloc prenait la largeur de l'annonce
+     et les boutons s'empilaient même sur ordinateur) */
   .haut__actions {
+    align-self: stretch;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -1272,15 +1289,23 @@ const billetterieOuverte = Boolean(liensExternes.billetterie);
     }
   }
 
+  /* deux boutons de même largeur : l'un sous l'autre sur téléphone, côte à
+     côte ensuite */
   .haut__boutons {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 0.75rem;
+    width: min(100%, 20rem);
+  }
+
+  @media (min-width: 34rem) {
+    .haut__boutons {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      width: min(100%, 30rem);
+    }
   }
 
   .haut__boutons .bouton {
-    min-width: min(100%, 13.5rem);
     justify-content: center;
   }
 
@@ -1446,9 +1471,12 @@ const billetterieOuverte = Boolean(liensExternes.billetterie);
       margin-bottom: 0;
     }
 
+    /* sur la rangée du titre seulement (jamais plus haut que le surtitre),
+       calée sur son bas */
     .experience__tete .intro {
       grid-column: 2;
-      grid-row: 1 / span 2;
+      grid-row: 2;
+      align-self: end;
       padding-bottom: 0.6rem;
     }
   }
@@ -1780,67 +1808,66 @@ const billetterieOuverte = Boolean(liensExternes.billetterie);
     margin-bottom: clamp(2.5rem, 6vw, 4rem);
   }
 
-  /* ---------- Le lieu : une photo de nuit, bord à bord ---------- */
+  /* ---------- Le lieu : la photo de nuit à côté du texte ----------
+     La photo ne fait que 1000 px de large : en plein écran elle était
+     agrandie et floue. Elle reste donc à sa taille, dans la colonne. */
   .lieu {
     position: relative;
     isolation: isolate;
-    overflow: hidden;
-    display: flex;
-    align-items: flex-end;
-    min-height: min(92svh, 56rem);
-    padding: clamp(10rem, 30vw, 16rem) var(--marge) clamp(4rem, 9vw, 6.5rem);
+    padding: clamp(4rem, 9vw, 6.5rem) var(--marge);
   }
 
   .lieu__photo {
-    position: absolute;
-    inset: 0;
-    z-index: -2;
+    display: block;
     width: 100%;
-    height: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
     object-fit: cover;
-  }
-
-  .lieu::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background:
-      linear-gradient(0deg, var(--nuit) 4%, rgba(4, 11, 10, 0.8) 45%, rgba(4, 11, 10, 0.15)),
-      linear-gradient(90deg, rgba(4, 11, 10, 0.55), transparent 70%);
+    object-position: 66% 50%;
+    border-radius: var(--rayon-carte);
   }
 
   .lieu__contenu {
-    width: 100%;
+    margin-top: clamp(2rem, 5vw, 3rem);
   }
 
-  /* Téléphone et tablette en hauteur : la photo (1000 px de large seulement)
-     n'est plus agrandie en plein écran, elle passe en bandeau au-dessus du
-     texte, cadrée sur la tour illuminée et son reflet, et se fond dans la nuit. */
-  @media (max-width: 47.99rem) {
-    .lieu {
-      display: block;
-      min-height: 0;
-      padding: 0 0 clamp(4rem, 9vw, 6.5rem);
+  @media (min-width: 64rem) {
+    .lieu__grille {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      align-items: center;
+      gap: clamp(3rem, 5vw, 5rem);
     }
 
     .lieu__photo {
-      position: relative;
-      inset: auto;
-      display: block;
-      height: auto;
-      aspect-ratio: 4 / 3;
-      object-position: 66% 50%;
+      aspect-ratio: 1;
     }
 
-    .lieu::after {
-      background: linear-gradient(180deg, rgba(4, 11, 10, 0.1), rgba(4, 11, 10, 0) 38vw, var(--nuit) 75vw);
+    .lieu__contenu {
+      margin-top: 0;
+    }
+  }
+
+  /* Téléphone et tablette en hauteur : la photo passe en bandeau bord à
+     bord au-dessus du texte, cadrée sur la tour illuminée et son reflet, et
+     se fond dans la nuit. */
+  @media (max-width: 47.99rem) {
+    .lieu {
+      padding-top: 0;
+    }
+
+    .lieu__photo {
+      width: calc(100% + 2 * var(--marge));
+      max-width: none;
+      margin-inline: calc(-1 * var(--marge));
+      aspect-ratio: 4 / 3;
+      border-radius: 0;
+      mask-image: linear-gradient(180deg, #000 45%, transparent 98%);
     }
 
     .lieu__contenu {
       position: relative;
       margin-top: -4rem;
-      padding-inline: var(--marge);
     }
   }
 
@@ -1851,6 +1878,12 @@ const billetterieOuverte = Boolean(liensExternes.billetterie);
 
   .lieu__contenu .intro {
     color: var(--creme);
+  }
+
+  @media (min-width: 64rem) {
+    .lieu__contenu h2 {
+      font-size: clamp(2.75rem, 4.2vw, 3.75rem);
+    }
   }
 
   .chiffres {
@@ -1907,7 +1940,9 @@ const billetterieOuverte = Boolean(liensExternes.billetterie);
     list-style: none;
   }
 
-  @media (min-width: 48rem) {
+  /* trois côte à côte seulement quand chacune a la place (sur tablette, à
+     225 px de large, les titres se serraient contre la flèche) */
+  @media (min-width: 64rem) {
     .rejoindre__liens {
       grid-template-columns: repeat(3, minmax(0, 1fr));
     }

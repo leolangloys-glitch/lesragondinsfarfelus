@@ -1,5 +1,5 @@
 ---
-import { liensExternes, menuPrincipal, pseudoInstagram } from "../data/site";
+import { festival, liensExternes, menuPrincipal, pseudoInstagram } from "../data/site";
 
 const normaliser = (chemin: string) => chemin.replace(/\/$/, "") || "/";
 const cheminActuel = normaliser(Astro.url.pathname);
@@ -63,6 +63,7 @@ const estActif = (href: string) => cheminActuel === normaliser(href);
           </a>
         )
       }
+      <p class="entete__infos">{festival.dates.affichage}<br />{festival.lieu.nom}, {festival.lieu.departement}</p>
     </nav>
   </div>
 </header>
@@ -140,16 +141,31 @@ const estActif = (href: string) => cheminActuel === normaliser(href);
      + Billetterie) l'écrase et le déforme sur ordinateur */
   .entete__logo {
     flex-shrink: 0;
+    transition: opacity 0.4s ease, visibility 0s;
   }
 
-  /* Le logo de la graphiste ne rétrécit jamais (pas de déformation) */
-  .entete__logo {
-    flex-shrink: 0;
+  /* accueil : effacé tant que le grand logo du haut est à l'écran (un seul
+     logo à la fois) ; il garde sa place et sa taille */
+  .entete--sans-logo .entete__logo {
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.4s ease, visibility 0s 0.4s;
+  }
+
+  .entete--sans-logo.entete--ouvert .entete__logo {
+    opacity: 1;
+    visibility: visible;
+    transition: none;
   }
 
   .entete__logo img {
     height: 2.9rem;
     width: auto;
+  }
+
+  /* dates et lieu : seulement dans le menu du téléphone */
+  .entete__infos {
+    display: none;
   }
 
   .entete__nav ul {
@@ -376,6 +392,26 @@ const estActif = (href: string) => cheminActuel === normaliser(href);
 
     .entete--ouvert .entete__nav {
       display: flex;
+    }
+
+    /* menu ouvert : la barre du haut sur le même noir que le panneau (la
+       photo de la page ne transparaît plus au-dessus des étoiles) */
+    .entete--ouvert {
+      background: var(--nuit, #040b0a);
+      backdrop-filter: none;
+    }
+
+    /* en bas du panneau : les dates et le lieu, en petit */
+    .entete__infos {
+      display: block;
+      margin: auto 0 0;
+      padding-top: 1.5rem;
+      color: var(--creme-doux);
+      font-size: 0.8125rem;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      line-height: 1.8;
+      text-transform: uppercase;
     }
 
     .entete__instagram {

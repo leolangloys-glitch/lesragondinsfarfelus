@@ -214,9 +214,18 @@ const questions = [
               <div class="formule__talon">
                 <p class="formule__pourqui">{j.pourQui}</p>
                 <p class="formule__prix formule__prix--attente">{billetterieOuverte ? "Tarif sur la billetterie" : "Tarif à venir"}</p>
-                <a class="bouton bouton--contour formule__bouton" href={lienBouton} rel={billetterieOuverte ? "noopener" : undefined} data-goatcounter-click={`clic-pass-${j.id}`}>
-                  {billetterieOuverte ? texteBouton : <>Être prévenu<span class="sr-only"> de l'ouverture</span></>}
-                </a>
+                {billetterieOuverte ? (
+                  <a class="bouton bouton--contour formule__bouton" href={lienBouton} rel="noopener" data-goatcounter-click={`clic-pass-${j.id}`}>
+                    {texteBouton}
+                  </a>
+                ) : (
+                  // vente pas encore ouverte : un simple lien (le bouton rose
+                  // du pass 3 jours et le module plus bas suffisent)
+                  <a class="formule__lien" href={lienBouton} data-goatcounter-click={`clic-pass-${j.id}`}>
+                    <span class="formule__texte">Être prévenu<span class="sr-only"> de l'ouverture</span></span>
+                    <span class="formule__fleche" aria-hidden="true">›</span>
+                  </a>
+                )}
               </div>
             </li>
           ))
@@ -508,6 +517,27 @@ const questions = [
     transform: translateY(-0.1em) rotate(45deg);
   }
 
+  /* Côte à côte, les trois pass s'alignent ligne à ligne : titre, ambiance,
+     accroche et bas de carte commencent à la même hauteur, même quand la
+     date et le nom de la soirée tiennent sur deux lignes dans un pass et sur
+     une seule dans l'autre (chaque carte reprend les rangées de la grille) */
+  @media (min-width: 40rem) {
+    .formule {
+      display: grid;
+      grid-template-rows: subgrid;
+      grid-row: span 6;
+      row-gap: 0;
+    }
+
+    .formule__haut {
+      display: grid;
+      grid-template-rows: subgrid;
+      grid-row: span 5;
+      row-gap: 0;
+      align-content: start;
+    }
+  }
+
   /* Le retour à la ligne se fait au « · », jamais au milieu
      de « La soirée d'ouverture ». */
   .formule__morceau {
@@ -590,6 +620,60 @@ const questions = [
     text-align: center;
   }
 
+  .formule__lien {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    width: fit-content;
+    min-height: 2.75rem;
+    color: var(--creme);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: color 0.2s ease;
+  }
+
+  .formule__texte {
+    text-decoration: underline;
+    text-decoration-color: var(--trait-fort);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.55em;
+  }
+
+  .formule__fleche {
+    color: var(--or);
+    font-size: 1.1rem;
+    letter-spacing: 0;
+    transition: translate 0.2s ease;
+  }
+
+  .formule__lien:hover {
+    color: var(--rose);
+  }
+
+  .formule__lien:hover .formule__texte {
+    text-decoration-color: currentColor;
+  }
+
+  .formule__lien:hover .formule__fleche {
+    translate: 0.2rem 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .formule__lien,
+    .formule__fleche {
+      transition: none;
+    }
+  }
+
+  @media (prefers-contrast: more) {
+    .formule__texte {
+      text-decoration-color: currentColor;
+    }
+  }
+
   .autres-formules {
     margin: 0 0 clamp(2.5rem, 6vw, 4rem);
     color: var(--creme-doux);
@@ -625,18 +709,29 @@ const questions = [
     margin: 0;
     padding: 0;
     display: grid;
-    gap: 1rem;
+    gap: 2rem clamp(1.5rem, 3vw, 2.5rem);
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
   }
 
+  /* des colonnes à filets, sans cadre (rien à cliquer) : les cadres restent
+     pour les pass */
   .inclus li {
+    position: relative;
     display: flex;
     flex-direction: column;
     gap: 0.4rem;
-    padding: 1.4rem 1.4rem 1.5rem;
-    border-radius: var(--rayon-carte);
-    border: 1px solid var(--trait);
-    background: linear-gradient(180deg, var(--surface-claire), var(--surface));
+    padding: 1.35rem 0 0;
+    border-top: 1px solid var(--trait-fort);
+  }
+
+  .inclus li::before {
+    content: "";
+    position: absolute;
+    top: -1px;
+    left: 0;
+    width: 2.5rem;
+    height: 1px;
+    background: var(--or);
   }
 
   .inclus__num {
@@ -710,8 +805,7 @@ const questions = [
     }
 
     .pass3,
-    .formule,
-    .inclus li {
+    .formule {
       border: 2px solid CanvasText;
     }
   }

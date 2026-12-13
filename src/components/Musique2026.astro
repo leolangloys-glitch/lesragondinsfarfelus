@@ -143,8 +143,14 @@ const photos = souvenirs.photosMusique ?? [];
       var(--surface);
   }
 
+  /* même petite mention que la carte voisine (« Ils étaient aussi sur
+     scène »), sans le filet des titres de section */
+  .musique-2026__parrain .surtitre::before {
+    display: none;
+  }
+
   .musique-2026__parrain h3 {
-    margin: 1.75rem 0 0.35rem;
+    margin: 0.25rem 0 0.35rem;
     font-size: clamp(2rem, 6vw, 2.8rem);
     font-weight: 400;
     letter-spacing: -0.03em;

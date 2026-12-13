@@ -287,8 +287,8 @@ n°2 pas encore commencée). Tout ce qui suit est provisoire.
       boutons crème remplacés par des boutons roses (le bouton laiton du
       cabinet reste) ; en-têtes en photo sur très grand écran (≥ 80rem) :
       photo à droite, fondue vers le titre ; Infos : une seule note
-      « Horaires dévoilés » sous la grille, cartes de contact entièrement
-      cliquables ; Billetterie : une seule étiquette par pass (« Vendredi
+      « Horaires dévoilés » sous la grille, contacts entièrement
+      cliquables (en liste depuis la 3e relecture) ; Billetterie : une seule étiquette par pass (« Vendredi
       28 mai · La soirée d'ouverture », coupure seulement au « · ») ;
       « Prochaine révélation » sans date : un bandeau compact
       (`revelation--attente`) ; formulaires : cases, boutons radio et listes
@@ -325,6 +325,36 @@ n°2 pas encore commencée). Tout ce qui suit est provisoire.
       sont dévoilés » ; aftermovie en ligne → « Revivez-la en vidéo ».
       Restent à changer à la main : les notes « à compléter » d'Infos
       (tarif du camping…) ;
+    - **troisième relecture visuelle (13/12/2026, 2e relecteur)** :
+      **colonnes à filets** (`grille grille--filets`, global.css) au lieu de
+      cartes encadrées pour les listes d'informations (Infos, Bénévoles,
+      Partenaires, Venir, À propos, Presse, Week-end ; « Dans tous les
+      pass » et avantages bénévoles sur le même modèle) : un filet en haut
+      avec un petit trait doré, et sur ordinateur les titres et textes
+      alignés d'une colonne à l'autre (`subgrid`) ; les cartes encadrées
+      restent pour ce qui se clique. Pass du jour alignés aussi (`subgrid`,
+      `.formule`) ; tant que la billetterie est fermée, leur appel est un
+      lien « Être prévenu › » (un seul bouton rose : le pass 3 jours).
+      Infos : contacts en **liste à filets** (`dl.contacts`, ligne entière
+      cliquable). Accueil : **un seul logo à la fois** (celui de l'en-tête
+      s'efface tant que le grand logo du haut est visible,
+      `entete--sans-logo`, jamais dans le menu ouvert) ; boutons du haut
+      empilés pleine largeur sur téléphone ; « Le Domaine de Briquemault » :
+      photo nette à côté du texte sur ordinateur, au-dessus en fondu sur
+      téléphone ; transition fondue au-dessus et au-dessous du cabinet.
+      Menu du téléphone : fond plein, dates et lieu en bas. Domaine :
+      en-tête en photo (forteresse de nuit), flèches et barre de progression
+      sous la rangée de lieux (comme le carrousel 2026). Presse et
+      Partenaires : les explications restent en vue à côté du long
+      formulaire (≥ 64rem). Aftermovie pas encore en ligne : un simple cadre
+      avec le titre et « bientôt », sans icône. Programmation : les deux
+      plateaux l'un sous l'autre. **Proposés mais écartés** : logos des
+      partenaires en gris (leurs couleurs sont celles de leur marque),
+      vidéos des bénévoles recadrées (elles deviendraient floues), accueil
+      raccourci en repliant « en bref » (contenu utile à Google et aux
+      assistants) ; la ligne Instagram sous les boutons reste (demande de
+      l'équipe). Logos partenaires : **une planche ivoire** (cases égales,
+      logos dans leurs couleurs, `mix-blend-mode: multiply`) ;
   Les règles visent `:where(.site-festival)` (classe du `<body>` hors
   `/cabinet`), ou `:global(.site-festival)` dans les composants partagés ;
   le cabinet garde son style. Le minifieur fond `animation-timeline` dans le

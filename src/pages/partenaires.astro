@@ -130,7 +130,7 @@ const offres = [
         <span class="surtitre">Pourquoi nous rejoindre</span>
         <h2 id="titre-pourquoi">Un festival qui vous <span class="accent">ressemble</span></h2>
       </div>
-      <div class="grille">
+      <div class="grille grille--filets">
         <article class="carte">
           <h3>Un public varié</h3>
           <p class="texte-doux">Amateurs de musique et de magie, familles le dimanche, habitants du Loiret et visiteurs d'Île-de-France.</p>
@@ -303,5 +303,14 @@ const offres = [
     gap: 2rem clamp(2rem, 5vw, 4rem);
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
     align-items: start;
+  }
+
+  /* Sur grand écran, les explications restent sous les yeux pendant qu'on
+     remplit le long formulaire d'à côté */
+  @media (min-width: 64rem) and (min-height: 40rem) {
+    .rejoindre > :first-child {
+      position: sticky;
+      top: calc(var(--hauteur-entete) + 2.5rem);
+    }
   }
 </style>

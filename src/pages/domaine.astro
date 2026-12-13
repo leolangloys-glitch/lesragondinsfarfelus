@@ -97,6 +97,8 @@ const schemaDomaine = {
     surtitre="Le lieu du festival, dans le Loiret"
     titre="Le Domaine de Briquemault"
     intro="À 1 h 30 de Paris et 1 h 15 d'Orléans, entre Montargis et Gien, un domaine chargé d'histoire qui se transforme chaque printemps en monde des Ragondins Farfelus."
+    photo="/medias/domaine/forteresse-nuit.webp"
+    cadrage="66% 50%"
   >
     <div class="boutons">
       <a class="bouton bouton--rose" href="/billetterie/">{liensExternes.billetterie ? "Réserver mon billet" : "Voir les pass"}</a>
@@ -152,7 +154,7 @@ const schemaDomaine = {
           qui accueille les Ragondins Farfelus.
         </p>
       </div>
-      <div class="lieux-defile" data-defile role="region" aria-label="Les lieux du domaine">
+      <div class="lieux-defile" id="lieux-defile" data-defile role="region" aria-label="Les lieux du domaine">
       <ul class="lieux">
         {
           lieux.map((l) => (
@@ -175,6 +177,13 @@ const schemaDomaine = {
           ))
         }
       </ul>
+      </div>
+      <!-- Sur téléphone (la rangée défile) : flèches et barre de progression,
+           comme les carrousels de l'accueil -->
+      <div class="carrousel__commandes lieux-commandes" data-defile-commandes hidden>
+        <button class="carrousel__fleche carrousel__fleche--avant" type="button" aria-controls="lieux-defile" aria-label="Lieux précédents" data-sens="-1"></button>
+        <span class="carrousel__progres" aria-hidden="true"><span></span></span>
+        <button class="carrousel__fleche" type="button" aria-controls="lieux-defile" aria-label="Lieux suivants" data-sens="1"></button>
       </div>
       <p class="credit">Photos&nbsp;: Domaine de Briquemault et équipe du festival.</p>
     </div>
@@ -217,16 +226,43 @@ const schemaDomaine = {
 </Base>
 
 <script>
+  import { mouvementReduit } from "../scripts/preferences";
+
   // La rangée des lieux n'est sélectionnable au clavier (pour défiler avec
-  // les flèches) que quand elle défile vraiment, c'est-à-dire sur téléphone
+  // les flèches) que quand elle défile vraiment, c'est-à-dire sur téléphone ;
+  // ses flèches et sa barre de progression n'apparaissent qu'alors aussi
   const defile = document.querySelector<HTMLElement>("[data-defile]");
-  if (defile) {
+  const commandes = document.querySelector<HTMLElement>("[data-defile-commandes]");
+  if (defile && commandes) {
+    const [avant, apres] = Array.from(commandes.querySelectorAll<HTMLButtonElement>("button"));
+    let image = 0;
     const maj = () => {
-      if (defile.scrollWidth > defile.clientWidth + 2) defile.setAttribute("tabindex", "0");
+      image = 0;
+      const reste = defile.scrollWidth - defile.clientWidth;
+      const deborde = reste > 2;
+      commandes.hidden = !deborde;
+      if (deborde) defile.setAttribute("tabindex", "0");
       else defile.removeAttribute("tabindex");
+      if (!deborde) return;
+      commandes.style.setProperty("--part", String(defile.clientWidth / defile.scrollWidth));
+      commandes.style.setProperty("--avance", String(Math.min(1, Math.max(0, defile.scrollLeft / reste))));
+      // aria-disabled plutôt que disabled : le focus du clavier reste sur le bouton
+      avant.setAttribute("aria-disabled", String(defile.scrollLeft < 2));
+      apres.setAttribute("aria-disabled", String(defile.scrollLeft > reste - 2));
     };
+    const demander = () => {
+      if (!image) image = requestAnimationFrame(maj);
+    };
+    commandes.addEventListener("click", (e) => {
+      const bouton = (e.target as HTMLElement).closest<HTMLButtonElement>("button[data-sens]");
+      if (!bouton || bouton.getAttribute("aria-disabled") === "true") return;
+      const carte = defile.querySelector<HTMLElement>(".lieu");
+      const pas = carte ? carte.getBoundingClientRect().width + 14 : defile.clientWidth * 0.8;
+      defile.scrollBy({ left: Number(bouton.dataset.sens) * pas, behavior: mouvementReduit() ? "auto" : "smooth" });
+    });
+    defile.addEventListener("scroll", demander, { passive: true });
+    new ResizeObserver(demander).observe(defile);
     maj();
-    addEventListener("resize", maj, { passive: true });
   }
 </script>
 

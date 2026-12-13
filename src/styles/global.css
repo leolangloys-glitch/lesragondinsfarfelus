@@ -794,6 +794,19 @@ html:not(.tout-dessiner) main:has(> .ouverture-page) > .section:not(:first-of-ty
   margin-top: 2rem;
 }
 
+/* Sur téléphone, les boutons d'un groupe s'empilent et prennent tous la même
+   largeur : plus d'« escalier » de boutons de largeurs différentes (hors
+   cabinet, qui garde son style) */
+@media (max-width: 30rem) {
+  :where(.site-festival) .boutons {
+    display: grid;
+  }
+
+  :where(.site-festival) .boutons > .bouton {
+    justify-content: center;
+  }
+}
+
 /* Textes longs (mentions, confidentialité…) : colonne étroite, mais calée
    sur le même bord gauche que le titre de la page (et non centrée) */
 .texte-long {
@@ -1055,11 +1068,13 @@ html:has(> body.site-festival) {
     var(--nuit);
 }
 
-/* Le vert de la graphiste en grand dégradé radial, une lueur violette au loin */
+/* Le vert de la graphiste en grand dégradé radial, une lueur violette au
+   loin : larges et douces (des taches plus serrées et plus fortes salissaient
+   les bords des grands écrans, section après section) */
 :where(.site-festival) .fond-vert {
   background:
-    radial-gradient(ellipse 75% 48% at 82% 40%, rgba(13, 90, 82, 0.7), transparent 70%),
-    radial-gradient(ellipse 55% 42% at 6% 66%, rgba(61, 29, 99, 0.45), transparent 70%),
+    radial-gradient(ellipse 95% 65% at 78% 35%, rgba(13, 90, 82, 0.5), transparent 72%),
+    radial-gradient(ellipse 70% 55% at 0% 80%, rgba(61, 29, 99, 0.26), transparent 72%),
     var(--nuit);
 }
 
@@ -1234,6 +1249,74 @@ html:has(> body.site-festival) {
 :where(.site-festival) .carte:hover {
   border-color: rgba(243, 226, 176, 0.32);
   box-shadow: 0 1.5rem 3rem -1.5rem rgba(0, 0, 0, 0.8), 0 0 2.5rem -1rem rgba(13, 90, 82, 0.8);
+}
+
+/* une carte où rien ne se clique ne se soulève pas au survol (elle aurait
+   l'air d'un lien) */
+:where(.site-festival) .carte:not(:has(a, button)):hover {
+  border-color: var(--trait);
+  box-shadow: none;
+}
+
+/* ---------- Colonnes à filets : les informations où rien ne se clique ----------
+   Sans cadre ni fond : un filet clair qui commence par un trait doré, puis le
+   titre et le texte (comme « Toute l'année » sur la page du Domaine). Les
+   cartes encadrées restent pour les pass et ce qui se clique. */
+:where(.site-festival) .grille--filets {
+  gap: 2.5rem clamp(1.5rem, 3vw, 2.75rem);
+}
+
+:where(.site-festival) .grille--filets > .carte {
+  padding: 1.35rem 0 0;
+  border: 0;
+  border-top: 1px solid var(--trait-fort);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+:where(.site-festival) .grille--filets > .carte::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 0;
+  width: 2.5rem;
+  height: 1px;
+  background: var(--or);
+}
+
+:where(.site-festival) .grille--filets > .carte::after {
+  display: none;
+}
+
+:where(.site-festival) .grille--filets > .carte:hover {
+  border-color: var(--trait-fort);
+  box-shadow: none;
+}
+
+/* Côte à côte, les titres et les textes commencent à la même hauteur dans
+   toutes les colonnes, même quand un titre tient sur deux lignes (chaque
+   carte reprend les rangées de la grille : subgrid) */
+@media (min-width: 40rem) {
+  :where(.site-festival) .grille--filets > .carte {
+    display: grid;
+    grid-template-rows: subgrid;
+    grid-row: span 2;
+    row-gap: 0.6rem;
+    align-content: start;
+  }
+
+  :where(.site-festival) .grille--filets > .carte:has(> :nth-child(3)) {
+    grid-row: span 3;
+  }
+
+  :where(.site-festival) .grille--filets > .carte:has(> :nth-child(4)) {
+    grid-row: span 4;
+  }
+
+  :where(.site-festival) .grille--filets > .carte > * {
+    margin: 0;
+  }
 }
 
 :where(.site-festival) .grille {
@@ -1438,11 +1521,11 @@ html:has(> body.site-festival) {
    La position vient de scripts/lueur-souris.ts (--mx, --my). Ces cartes
    n'utilisent pas leur ::after par ailleurs. */
 @media (hover: hover) and (pointer: fine) {
-  :where(.site-festival) :is(.carte, .jour, .carte-photo, .rejoindre__liens a, .formule, .pass3, .etapes li, .inclus li, .plateau) {
+  :where(.site-festival) :is(.carte, .jour, .carte-photo, .rejoindre__liens a, .formule, .pass3, .etapes li, .plateau) {
     position: relative;
   }
 
-  :where(.site-festival) :is(.carte, .jour, .carte-photo, .rejoindre__liens a, .formule, .pass3, .etapes li, .inclus li, .plateau)::after {
+  :where(.site-festival) :is(.carte, .jour, .carte-photo, .rejoindre__liens a, .formule, .pass3, .etapes li, .plateau)::after {
     content: "";
     position: absolute;
     inset: 0;
@@ -1453,7 +1536,7 @@ html:has(> body.site-festival) {
     pointer-events: none;
   }
 
-  :where(.site-festival) :is(.carte, .jour, .carte-photo, .rejoindre__liens a, .formule, .pass3, .etapes li, .inclus li, .plateau):hover::after {
+  :where(.site-festival) :is(.carte, .jour, .carte-photo, .rejoindre__liens a, .formule, .pass3, .etapes li, .plateau):hover::after {
     opacity: 1;
   }
 }
@@ -1570,6 +1653,15 @@ html:has(> body.site-festival) {
   min-width: 0;
   display: flex;
   scroll-snap-align: start;
+}
+
+/* Tablette : un peu moins de la moitié de l'écran par carte, pour que la
+   suivante dépasse toujours (à 768 px, deux cartes tenaient pile et rien ne
+   montrait qu'il y en avait une troisième) */
+@media (min-width: 40rem) and (max-width: 63.99rem) {
+  .carrousel__liste > li {
+    flex-basis: calc((100vw - 2 * var(--marge)) * 0.44);
+  }
 }
 
 /* La dernière carte ne colle pas au bord de l'écran en fin de défilement */
@@ -1755,7 +1847,7 @@ a.carte-photo:hover h3 {
   }
 
   .lucioles,
-  :where(.site-festival) :is(.carte, .jour, .carte-photo, .rejoindre__liens a, .formule, .pass3, .etapes li, .inclus li, .plateau)::after {
+  :where(.site-festival) :is(.carte, .jour, .carte-photo, .rejoindre__liens a, .formule, .pass3, .etapes li, .plateau)::after {
     display: none;
   }
 
@@ -1820,7 +1912,7 @@ a.carte-photo:hover h3 {
   /* les décors s'effacent derrière le texte */
   .ciel-nuit__lueur,
   .lucioles,
-  :where(.site-festival) :is(.carte, .jour, .carte-photo, .rejoindre__liens a, .formule, .pass3, .etapes li, .inclus li, .plateau)::after {
+  :where(.site-festival) :is(.carte, .jour, .carte-photo, .rejoindre__liens a, .formule, .pass3, .etapes li, .plateau)::after {
     display: none;
   }
 

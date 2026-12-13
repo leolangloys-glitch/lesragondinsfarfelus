@@ -143,7 +143,7 @@ const questions = [
         <span class="surtitre">Les missions</span>
         <h2 id="titre-missions">Trouvez votre rôle dans le <span class="accent">spectacle</span></h2>
       </div>
-      <div class="grille">
+      <div class="grille grille--filets">
         {
           missions.map((m) => (
             <article class="carte">
@@ -309,38 +309,53 @@ const questions = [
 <style>
   .avantages {
     list-style: none;
-    margin: 0 0 2rem;
+    margin: 0 0 2.5rem;
     padding: 0;
     display: grid;
-    gap: 1.25rem;
+    gap: 2.5rem clamp(1.5rem, 3vw, 2.75rem);
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
   }
 
+  /* Pas de numéro : les avantages ne sont pas des étapes (les étapes, plus
+     bas, ont leurs grands chiffres dorés). Des colonnes à filets, sans cadre :
+     un filet clair qui commence par un trait doré (comme .grille--filets). */
   .avantage {
-    display: flex;
-    flex-direction: column;
-    padding: 1.75rem 1.5rem 1.75rem;
-    border-radius: var(--rayon-carte);
-    border: 1px solid var(--trait);
-    background:
-      radial-gradient(120% 80% at 0% 0%, rgba(255, 160, 203, 0.08), transparent 60%),
-      var(--surface);
+    position: relative;
+    padding-top: 1.35rem;
+    border-top: 1px solid var(--trait-fort);
   }
 
-  /* Pas de numéro : les avantages ne sont pas des étapes (les étapes, plus
-     bas, ont leurs grands chiffres dorés). Un trait doré en tête de carte. */
   .avantage::before {
     content: "";
-    width: 2rem;
+    position: absolute;
+    top: -1px;
+    left: 0;
+    width: 2.5rem;
     height: 1px;
-    margin-bottom: 1.5rem;
     background: var(--or);
   }
 
+  /* côte à côte, les textes commencent à la même hauteur */
+  @media (min-width: 40rem) {
+    .avantage {
+      display: grid;
+      grid-template-rows: subgrid;
+      grid-row: span 2;
+      row-gap: 0.5rem;
+      align-content: start;
+    }
+  }
+
   .avantage h3 {
-    margin-bottom: 0.5rem;
+    margin: 0 0 0.5rem;
     font-size: 1.4rem;
     font-weight: 400;
+  }
+
+  @media (min-width: 40rem) {
+    .avantage h3 {
+      margin: 0;
+    }
   }
 
   .avantage p {

@@ -846,16 +846,11 @@ const questions: Question[] = [
   }
 
   /* ----- Préparer sa venue ----- */
+  /* une seule colonne : le texte, les boutons dessous, puis « Envoyer à ma
+     bande » (plus de boutons qui flottent au milieu d'une moitié vide) */
   .venue__grille {
     display: grid;
-    gap: 1rem 4rem;
-    align-items: end;
-  }
-
-  @media (min-width: 60rem) {
-    .venue__grille {
-      grid-template-columns: 1.4fr 1fr;
-    }
+    gap: 2rem;
   }
 
   .venue .titre-section {

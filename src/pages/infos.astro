@@ -83,7 +83,7 @@ const questions: Question[] = [
         <h2 id="titre-dates">Les 28, 29 et 30 mai 2027</h2>
         <AjouterAgenda ou="infos" />
       </div>
-      <div class="grille">
+      <div class="grille grille--filets">
         <article class="carte">
           <h3>Vendredi 28 mai</h3>
           <p class="texte-doux">
@@ -117,7 +117,7 @@ const questions: Question[] = [
           {festival.lieu.codePostal} {festival.lieu.commune} ({festival.lieu.departement})
         </p>
       </div>
-      <div class="grille">
+      <div class="grille grille--filets">
         <article class="carte">
           <h3>En voiture</h3>
           <p class="texte-doux">
@@ -160,8 +160,8 @@ const questions: Question[] = [
         </p>
         <p><em class="a-completer">Tarif, horaires et services du camping&nbsp;: dévoilés avec la billetterie</em></p>
         <p>
-          Plutôt un lit&nbsp;? Hôtels, gîtes et idées de visites autour du domaine&nbsp;:&#32;
-          <a href="/week-end-loiret/">le week-end dans le Loiret</a>.
+          Plutôt un lit&nbsp;? Hôtels, gîtes et idées de visites autour du domaine&nbsp;: le{" "}
+          <a href="/week-end-loiret/">week-end dans le Loiret</a>.
         </p>
         <a class="bouton bouton--contour" href="/billetterie/">{liensExternes.billetterie ? "Réserver le camping" : "Voir les pass avec camping"}</a>
       </div>
@@ -208,7 +208,7 @@ const questions: Question[] = [
         <span class="surtitre">Sur place</span>
         <h2 id="titre-sur-place">Ce qui vous attend dans le domaine</h2>
       </div>
-      <div class="grille">
+      <div class="grille grille--filets">
         <article class="carte"><h3>Bars et restauration</h3><p class="texte-doux">De quoi se régaler et se rafraîchir tout au long du festival.</p></article>
         <article class="carte"><h3>Paiement cashless</h3><p class="texte-doux">On paie avec son bracelet. <a href="/cashless/">Comment ça marche</a></p></article>
         <article class="carte"><h3>Point info</h3><p class="texte-doux">Une question, un objet perdu&nbsp;? L'équipe vous accueille à l'entrée.</p></article>
@@ -235,10 +235,10 @@ const questions: Question[] = [
         <p class="intro">Une question qui n'a pas trouvé sa réponse&nbsp;? L'équipe des Ragondins vous répond.</p>
       </div>
       <dl class="contacts">
-        <div class="carte"><dt>Questions générales</dt><dd><a href="mailto:contact@domainedebriquemault.com">contact@domainedebriquemault.com</a></dd></div>
-        <div class="carte"><dt>Bénévolat</dt><dd><a href="/benevoles/">Page bénévoles</a></dd></div>
-        <div class="carte"><dt>Partenariats</dt><dd><a href="/partenaires/">Page partenaires</a></dd></div>
-        <div class="carte"><dt>Presse</dt><dd><a href="/presse/">Espace presse</a></dd></div>
+        <div class="contacts__ligne"><dt>Questions générales</dt><dd><a href="mailto:contact@domainedebriquemault.com">contact@<wbr />domainedebriquemault.com</a></dd></div>
+        <div class="contacts__ligne"><dt>Bénévolat</dt><dd><a href="/benevoles/">Devenir bénévole</a></dd></div>
+        <div class="contacts__ligne"><dt>Partenariats</dt><dd><a href="/partenaires/">Devenir partenaire</a></dd></div>
+        <div class="contacts__ligne"><dt>Presse</dt><dd><a href="/presse/">L'espace presse</a></dd></div>
       </dl>
     </div>
   </section>
@@ -260,6 +260,26 @@ const questions: Question[] = [
     display: flex;
     flex-wrap: wrap;
     margin-left: -2.2rem;
+  }
+
+  /* Sur téléphone : une seule ligne qui défile (plus de « Contact » seul sur
+     une troisième ligne) */
+  @media (max-width: 39.99rem) {
+    .sommaire {
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scrollbar-width: none;
+    }
+
+    .sommaire::-webkit-scrollbar {
+      display: none;
+    }
+
+    .sommaire__liste {
+      flex-wrap: nowrap;
+      width: max-content;
+      padding-right: 1rem;
+    }
   }
 
   .sommaire a {
@@ -311,47 +331,101 @@ const questions: Question[] = [
     margin-top: 0.5rem;
   }
 
+  /* Les contacts : une liste à filets, intitulé à gauche, lien à droite
+     (toute la ligne est cliquable) */
   .contacts {
     margin: 0;
+    max-width: 52rem;
+    border-top: 1px solid var(--trait);
+  }
+
+  .contacts__ligne {
+    position: relative;
     display: grid;
-    gap: 1.25rem;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.35rem;
+    padding: 1.15rem 2.25rem 1.15rem 0;
+    border-bottom: 1px solid var(--trait);
+  }
+
+  @media (min-width: 40rem) {
+    .contacts__ligne {
+      grid-template-columns: 13rem minmax(0, 1fr);
+      align-items: baseline;
+      gap: 1.5rem;
+    }
   }
 
   .contacts dt {
+    color: var(--creme-doux);
+    font-size: 0.75rem;
     font-weight: 600;
-    color: var(--rose);
-    margin-bottom: 0.4rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
   }
 
   .contacts dd {
     margin: 0;
   }
 
-  /* Toute la carte est cliquable (le lien s'étend sur la carte) */
-  .contacts .carte {
-    position: relative;
-    transition: border-color 0.25s ease;
+  .contacts a {
+    color: var(--creme);
+    font-family: var(--font-titre);
+    font-size: clamp(1.2rem, 4.6vw, 1.5rem);
+    font-weight: 350;
+    line-height: 1.3;
+    text-decoration: none;
+    overflow-wrap: normal;
+    transition: color 0.2s ease;
   }
 
   .contacts a::after {
     content: "";
     position: absolute;
     inset: 0;
-    border-radius: inherit;
   }
 
-  .contacts .carte:hover {
-    border-color: var(--rose);
+  .contacts__ligne::after {
+    content: "›";
+    content: "›" / "";
+    position: absolute;
+    right: 0.25rem;
+    top: 50%;
+    translate: 0 -50%;
+    color: var(--or);
+    font-size: 1.5rem;
+    transition: translate 0.2s ease;
   }
 
-  .contacts .carte:has(a:focus-visible) {
-    outline: 2px solid var(--rose);
-    outline-offset: 3px;
+  .contacts__ligne:hover a {
+    color: var(--rose);
+  }
+
+  .contacts__ligne:hover::after {
+    translate: 0.25rem -50%;
+  }
+
+  .contacts__ligne:has(a:focus-visible) {
+    outline: 3px solid var(--rose);
+    outline-offset: 2px;
+    border-radius: 4px;
   }
 
   .contacts a:focus-visible {
     outline: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .contacts__ligne::after,
+    .contacts a {
+      transition: none;
+    }
+  }
+
+  @media (prefers-contrast: more) {
+    .contacts a {
+      text-decoration: underline;
+    }
   }
 
   .note-grille {
@@ -359,7 +433,7 @@ const questions: Question[] = [
   }
 
   @media (forced-colors: active) {
-    .contacts .carte:has(a:focus-visible) {
+    .contacts__ligne:has(a:focus-visible) {
       outline-color: Highlight;
     }
   }
