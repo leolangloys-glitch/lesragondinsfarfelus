@@ -47,14 +47,14 @@ const jours = [
     date: "28 mai",
     titre: "L'éveil",
     texte: "La soirée d'ouverture : premiers concerts et premiers tours de magie en fin d'après-midi, puis DJ sets jusque tard dans la nuit. Des surprises dès le premier soir.",
-    chiffres: "6 groupes, artistes et DJ\u00a0· 3 à 4 magiciens",
+    chiffres: "6 groupes, artistes et DJ\u00a0· 6 à 8 magiciens",
   },
   {
     jour: "Samedi",
     date: "29 mai",
     titre: "La grande nuit",
     texte: "Concerts toute la journée, magiciens sur scène et en close-up, puis la grande soirée avec nos têtes d'affiche. Et quelques secrets bien gardés.",
-    chiffres: "13 groupes, artistes et DJ\u00a0· 5 à 6 magiciens",
+    chiffres: "13 groupes, artistes et DJ\u00a0· une dizaine de magiciens",
   },
   {
     jour: "Dimanche",
@@ -134,7 +134,7 @@ const billetterieOuverte = Boolean(liensExternes.billetterie);
     États (data-etat) : affiche (on attend le clic) · traversee (vagues, on plonge
     dans le miroir, tout passe au noir) ; ensuite l'entrée disparaît et le site apparaît.
   -->
-  <div class="entree" data-etat="affiche">
+  <div class="entree" id="miroir" data-etat="affiche">
     <div class="affiche">
       <div class="affiche__ciel" aria-hidden="true"></div>
       <img class="affiche__sol" data-src="/brouillon/sol-damier.svg" alt="" width="6660" height="1596" decoding="sync" />
@@ -303,6 +303,10 @@ const billetterieOuverte = Boolean(liensExternes.billetterie);
           à 1&nbsp;h&nbsp;30 de Paris. Un monde mystérieux, onirique et hors du temps qui s'éveille une
           fois par an&nbsp;: trois jours d'expérience immersive entre nature, musique puissante et magie.
         </p>
+        <p class="signature">
+          <span class="signature__qui">Univers visuel imaginé par la graphiste</span>
+          <a class="signature__nom" href="/a-propos/#univers">{festival.graphiste}</a>
+        </p>
       </div>
 
       <Carrousel etiquette="Musique, magie et nature" largeur="min(78vw, 22rem)" class="carrousel--trois">
@@ -341,8 +345,9 @@ const billetterieOuverte = Boolean(liensExternes.billetterie);
           <div><dt>Où</dt><dd><a href="/domaine/">{festival.lieu.nom}</a>, {festival.lieu.codePostal} {festival.lieu.commune} (Loiret, Centre-Val de Loire)</dd></div>
           <div><dt>À quelle distance</dt><dd>1&nbsp;h&nbsp;30 de Paris, 1&nbsp;h&nbsp;15 d'Orléans, 25&nbsp;min de Montargis et de Gien&nbsp;· <a href="/venir/">Comment venir</a></dd></div>
           <div><dt>Pour qui</dt><dd>Vendredi et samedi&nbsp;: plutôt un public adulte. Dimanche&nbsp;: journée des familles, ouverte aux plus jeunes, avec des spectacles de magie pour les enfants. Entrée gratuite pour les moins de 11&nbsp;ans et les personnes en situation de handicap.</dd></div>
-          <div><dt>Dormir</dt><dd>Camping gratuit sur place dès le vendredi après-midi, avec tous les pass&nbsp;· <a href="/week-end-loiret/">Le week-end dans le Loiret</a></dd></div>
+          <div><dt>Dormir</dt><dd>Camping gratuit sur place dès le vendredi après-midi, avec les pass 2 et 3 jours&nbsp;· <a href="/week-end-loiret/">Le week-end dans le Loiret</a></dd></div>
           <div><dt>Organisé par</dt><dd>L'association {festival.editeur}&nbsp;· <a href="/a-propos/">À propos du festival</a></dd></div>
+          <div><dt>Univers visuel</dt><dd>Le logo, le miroir doré, le damier et le ciel étoilé sont l'œuvre de la graphiste <a href="/a-propos/#univers">{festival.graphiste}</a></dd></div>
         </dl>
       </section>
     </div>
@@ -398,7 +403,7 @@ const billetterieOuverte = Boolean(liensExternes.billetterie);
         <div class="billetterie__titre">
           <span class="surtitre">Billetterie 2027</span>
           <h2 id="titre-billetterie">Votre pass pour l'autre côté du <span class="accent">miroir</span></h2>
-          <p>Avec ou sans camping&nbsp;: le camping est gratuit. {billetterieOuverte ? "La billetterie est ouverte." : "Disponibles très prochainement."}</p>
+          <p>Pass 2 et 3 jours avec ou sans camping&nbsp;: le camping est gratuit. {billetterieOuverte ? "La billetterie est ouverte." : "Disponibles très prochainement."}</p>
           <div class="boutons">
             <a class="bouton bouton--rose" href="/billetterie/">{billetterieOuverte ? "Réserver mon pass" : "Voir les pass"}</a>
           </div>
@@ -406,7 +411,7 @@ const billetterieOuverte = Boolean(liensExternes.billetterie);
         <ul class="billetterie__pass">
           <li><a href="/billetterie/#pass-3-jours"><strong>Pass 3 jours</strong> <span>Le plus magique · avec ou sans camping</span></a></li>
           <li><a href="/billetterie/#pass-2-jours"><strong>Pass 2 jours</strong> <span>Avec ou sans camping</span></a></li>
-          <li><a href="/billetterie/#pass-vendredi"><strong>Pass 1 jour</strong> <span>Vendredi, samedi ou dimanche</span></a></li>
+          <li><a href="/billetterie/#pass-vendredi"><strong>Pass 1 jour</strong> <span>Vendredi, samedi ou dimanche · sans camping</span></a></li>
         </ul>
       </div>
       <p class="billetterie__gratuit">
@@ -521,37 +526,41 @@ const billetterieOuverte = Boolean(liensExternes.billetterie);
   // Le compte à rebours du haut de l'accueil, à la date de Paris (sans script :
   // « Ouverture du portail le vendredi 28 mai »). Une seule ligne, toujours :
   // le texte change sans rien déplacer.
+  // Recalculé chaque minute et au retour sur l'onglet : une page restée
+  // ouverte passe bien au jour suivant à minuit (heure de Paris).
   {
     const compte = document.querySelector<HTMLElement>("[data-compte]");
     if (compte) {
-      const reste = numeroDuJour("2027-05-28") - maintenantAParis().jour;
-      if (reste > 1) compte.textContent = `Ouverture du portail dans ${reste}\u00a0jours`;
-      else if (reste === 1) compte.textContent = "Ouverture du portail demain\u00a0!";
-      else if (reste > -3) compte.textContent = "Le portail est ouvert\u00a0!";
-      else compte.textContent = "Merci d'avoir traversé le miroir\u00a0!";
+      const majCompte = () => {
+        const reste = numeroDuJour("2027-05-28") - maintenantAParis().jour;
+        const texte =
+          reste > 1
+            ? `Ouverture du portail dans ${reste}\u00a0jours`
+            : reste === 1
+              ? "Ouverture du portail demain\u00a0!"
+              : reste > -3
+                ? "Le portail est ouvert\u00a0!"
+                : "Merci d'avoir traversé le miroir\u00a0!";
+        if (compte.textContent !== texte) compte.textContent = texte;
+      };
+      majCompte();
+      setInterval(majCompte, 60_000);
+      document.addEventListener("visibilitychange", () => document.visibilityState === "visible" && majCompte());
     }
   }
 
-  // Un seul logo et un seul bouton Billetterie à la fois : tant que le grand
-  // logo (ou les boutons) du haut sont à l'écran, ceux de l'en-tête s'effacent
-  // (seule leur visibilité change, jamais leur taille ni leur place)
+  // Tout en haut, la barre de l'en-tête est transparente sur le ciel étoilé ;
+  // elle reprend son fond dès que le grand logo passe dessous. Le logo et le
+  // bouton Billetterie de l'en-tête restent toujours visibles.
   {
-    // (les deux classes sont déjà posées dans le HTML : pas de clignotement)
+    // (la classe est déjà posée dans le HTML : pas de clignotement)
     const entete = document.querySelector(".entete");
-    // `entier` : les boutons du haut ne comptent que s'ils sont entièrement à
-    // l'écran (sur un ordinateur portable peu haut, ils dépassent du bas : le
-    // bouton Billetterie de l'en-tête reste alors visible)
-    const suivre = (selecteur: string, classe: string, entier = false) => {
-      const el = document.querySelector(selecteur);
-      if (!entete) return;
-      if (!el || !("IntersectionObserver" in window)) return entete.classList.remove(classe);
-      new IntersectionObserver(
-        ([e]) => entete.classList.toggle(classe, entier ? e.intersectionRatio > 0.98 : e.isIntersecting),
-        { rootMargin: "-80px 0px 0px 0px", threshold: entier ? [0, 0.99, 1] : 0 },
-      ).observe(el);
-    };
-    suivre(".haut__logo", "entete--sans-logo");
-    suivre(".haut__boutons", "entete--sans-billetterie", true);
+    const logo = document.querySelector(".haut__logo");
+    if (entete && logo && "IntersectionObserver" in window) {
+      new IntersectionObserver(([e]) => entete.classList.toggle("entete--sur-ciel", e.isIntersecting), {
+        rootMargin: "-80px 0px 0px 0px",
+      }).observe(logo);
+    } else entete?.classList.remove("entete--sur-ciel");
   }
 
   const racine = document.documentElement;
@@ -636,8 +645,10 @@ const billetterieOuverte = Boolean(liensExternes.billetterie);
       affiche!.style.transformOrigin = `${cx - ra.left}px ${cy - ra.top}px`;
       let debut = performance.now();
       const limite = debut + 500;
-      const ATTENTE = eau ? 650 : 150; // le temps de voir la vague partir
-      const DUREE = 750;
+      // plus court depuis le 13/12/2026 (Léo : « le site met trop de temps ») :
+      // on voit encore la vague partir, puis on plonge aussitôt
+      const ATTENTE = eau ? 330 : 100; // le temps de voir la vague partir
+      const DUREE = 520;
       function pas(maintenant: number) {
         // L'eau vient d'être lancée (toucher juste après l'arrivée) : on attend
         // qu'elle soit dessinée pour laisser voir la vague
@@ -663,7 +674,7 @@ const billetterieOuverte = Boolean(liensExternes.billetterie);
       racine.classList.add("vient-d-entrer");
       racine.classList.remove("avec-miroir");
       titre?.focus({ preventScroll: true });
-      setTimeout(() => racine.classList.remove("vient-d-entrer"), 2500);
+      setTimeout(() => racine.classList.remove("vient-d-entrer"), 1200);
     }
 
     miroir.addEventListener("click", (e) => {
@@ -787,7 +798,7 @@ const billetterieOuverte = Boolean(liensExternes.billetterie);
 
   /* Le site apparaît en douceur quand on sort du miroir */
   html.vient-d-entrer .entete {
-    animation: rf-apparaitre 1.2s 0.3s ease-out both;
+    animation: rf-apparaitre 0.5s 0.1s ease-out both;
   }
 
   @keyframes rf-apparaitre {
@@ -1399,12 +1410,12 @@ const billetterieOuverte = Boolean(liensExternes.billetterie);
 
   /* En sortant du miroir, le logo puis les infos apparaissent dans le noir */
   :global(html.vient-d-entrer) .haut__scene {
-    animation: apparition 1.4s ease-out both;
+    animation: apparition 0.55s ease-out both;
   }
 
   :global(html.vient-d-entrer) .haut__instagram,
   :global(html.vient-d-entrer) .haut__actions {
-    animation: monter 1s 0.6s ease-out both;
+    animation: monter 0.45s 0.15s ease-out both;
   }
 
   @keyframes apparition {
@@ -1516,6 +1527,54 @@ const billetterieOuverte = Boolean(liensExternes.billetterie);
 
     .experience__tete {
       margin-bottom: clamp(2.75rem, 5vw, 4rem);
+    }
+  }
+
+  /* La signature de la graphiste, sous la présentation : un filet doré, puis
+     son nom (demande de Léo, 13/12/2026 : « plus haut que tout en bas ») */
+  .signature {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.2rem 0.6rem;
+    margin: 1.5rem 0 0;
+    padding-top: 1rem;
+    border-top: 1px solid color-mix(in srgb, var(--or-clair) 45%, transparent);
+    max-width: 30rem;
+  }
+
+  .signature__qui {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--or-clair);
+  }
+
+  .signature__nom {
+    display: inline-block;
+    padding: 0.15rem 0;
+    font-family: var(--font-titre);
+    font-weight: 600;
+    font-size: clamp(1.25rem, 3.6vw, 1.5rem);
+    line-height: 1.2;
+    color: var(--creme);
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, var(--or-clair) 70%, transparent);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.25em;
+  }
+
+  .signature__nom:hover,
+  .signature__nom:focus-visible {
+    color: var(--rose);
+    text-decoration-color: currentColor;
+  }
+
+  @media (min-width: 64rem) {
+    .experience__tete .signature {
+      grid-column: 2;
+      grid-row: 3;
     }
   }
 

@@ -35,8 +35,11 @@ const evenement = evenementSchema(
   SITE,
   artistes.map((a) => ({ nom: a.data.nom, jour: a.data.jour, plateau: a.data.plateau, slug: a.id })),
 );
-// Nombre d'artistes prévus par jour (donné par l'équipe, novembre 2026).
-// magie = [minimum, maximum] (« 3 à 4 » : à ajuster quand le nombre est fixé).
+// Nombre d'artistes prévus par jour (donné par l'équipe, novembre 2026 ;
+// magiciens revus par Léo le 13/12/2026 : 6 à 8 le vendredi, une dizaine le
+// samedi, 5 le dimanche).
+// magie = [minimum, maximum] (« 6 à 8 » : à ajuster quand le nombre est fixé) ;
+// environ = nombre approximatif, écrit « une dizaine » tant que rien n'est publié.
 const jours = [
   {
     id: "vendredi",
@@ -45,7 +48,7 @@ const jours = [
     texte:
       "La soirée d'ouverture : le portail et le camping ouvrent l'après-midi, on pose la tente, premiers concerts et premiers tours de magie en fin d'après-midi, puis la nuit s'électrise avec les DJ sets. Et des surprises dès le premier soir.",
     musique: 6,
-    magie: [3, 4],
+    magie: [6, 8],
     photo: {
       src: "/medias/souvenirs/2026-allee-illuminee.webp",
       alt: "L'allée du domaine illuminée en rose et vert à la tombée de la nuit, pendant l'édition 2026",
@@ -59,7 +62,8 @@ const jours = [
     texte:
       "Une journée entière de concerts, des magiciens sur scène et au milieu du public, puis la grande soirée avec nos têtes d'affiche. Et quelques surprises qu'on garde secrètes.",
     musique: 13,
-    magie: [5, 6],
+    magie: [10, 10],
+    environ: true,
     photo: {
       src: "/medias/souvenirs/2026-concert-guitare.webp",
       alt: "Un concert de nuit sous les projecteurs bleus, pendant l'édition 2026",
@@ -84,20 +88,29 @@ const jours = [
   const publies = artistes.filter((a) => a.data.jour === j.id);
   const musique = publies.filter((a) => a.data.plateau === "musique").length;
   const magie = publies.filter((a) => a.data.plateau === "magie").length;
-  const fourchette = ([min, max]: number[]) => (min === max ? `${max}` : `${min} à ${max}`);
+  // « 6 à 8 magiciens », « 5 magiciens », « Une dizaine de magiciens »,
+  // puis « Environ 7 magiciens » une fois des magiciens publiés
+  const libelle = ([min, max]: number[], dizaine: boolean) => {
+    if ("environ" in j && j.environ) {
+      return dizaine && max === 10
+        ? { nombre: "Une dizaine", suite: "de magiciens" }
+        : { nombre: `Environ ${max}`, suite: max > 1 ? "magiciens" : "magicien" };
+    }
+    return { nombre: min === max ? `${max}` : `${min} à ${max}`, suite: max > 1 ? "magiciens" : "magicien" };
+  };
   const resteMagie = [Math.max(0, j.magie[0] - magie), Math.max(0, j.magie[1] - magie)];
   return {
     ...j,
     publies,
-    magieTexte: fourchette(j.magie),
+    magieLibelle: libelle(j.magie, true),
     resteMusique: Math.max(0, j.musique - musique),
     resteMagie,
-    resteMagieTexte: fourchette(resteMagie),
+    resteMagieLibelle: libelle(resteMagie, magie === 0),
   };
 });
 const pluriel = (n: number, un: string, plusieurs: string) => (n > 1 ? plusieurs : un);
 // Encore à révéler : une carte retournée par artiste attendu, en éventail
-// (en pointillés : « peut-être », pour la fourchette « 3 à 4 magiciens »)
+// (en pointillés : « peut-être », pour la fourchette « 6 à 8 magiciens »)
 const eventail = (n: number, total: number) => {
   const ecart = n - (total - 1) / 2;
   const pas = Math.min(3, 26 / Math.max(total, 1));
@@ -110,7 +123,7 @@ import NomMagicien from "../components/NomMagicien.astro";
 const questions: Question[] = [
   {
     q: "Qui joue au festival Les Ragondins Farfelus en 2027 ?",
-    r: `Les artistes sont dévoilés au fil des semaines sur cette page, avec un compte à rebours avant chaque révélation. Au programme&nbsp;: 24 groupes, artistes et DJ et 13 à 15 magiciens sur les trois jours, avec la soirée des têtes d'affiche le samedi. Pour les découvrir en premier, ${restezInformes}.`,
+    r: `Les artistes sont dévoilés au fil des semaines sur cette page, avec un compte à rebours avant chaque révélation. Au programme&nbsp;: 24 groupes, artistes et DJ et une vingtaine de magiciens sur les trois jours, avec la soirée des têtes d'affiche le samedi. Pour les découvrir en premier, ${restezInformes}.`,
   },
   {
     q: "Quels styles de musique entendra-t-on ?",
@@ -183,11 +196,12 @@ const questions: Question[] = [
           </p>
         </article>
         <article class="plateau">
-          <p class="plateau__chiffre"><strong>13 à 15</strong> magiciens</p>
+          <p class="plateau__chiffre plateau__chiffre--mots"><strong>Une vingtaine</strong> de magiciens</p>
           <h3>La magie sur scène</h3>
           <p class="texte-doux">
-            Des spectacles fun, impressionnants et pleins de surprises, à vivre devant la scène. Le
-            dimanche, des spectacles pensés pour les enfants.
+            Des spectacles fun, impressionnants et pleins de surprises, à vivre devant la scène. 6 à 8
+            magiciens le vendredi, une dizaine le samedi et 5 le dimanche, avec des spectacles pensés
+            pour les enfants.
           </p>
         </article>
         <article class="plateau">
@@ -231,7 +245,7 @@ const questions: Question[] = [
                   <strong>{j.musique}</strong> groupes, artistes et DJ
                 </li>
                 <li>
-                  <strong>{j.magieTexte}</strong> magiciens, sur scène et en close-up
+                  <strong>{j.magieLibelle.nombre}</strong> {j.magieLibelle.suite}, sur scène et en close-up
                 </li>
               </ul>
               )}
@@ -301,7 +315,7 @@ const questions: Question[] = [
                       ))}
                     </span>
                     <span class="a-reveler__texte">
-                      <strong>{j.resteMagieTexte}</strong> {pluriel(j.resteMagie[1], "magicien", "magiciens")}, sur scène et en close-up
+                      <strong>{j.resteMagieLibelle.nombre}</strong> {j.resteMagieLibelle.suite}, sur scène et en close-up
                     </span>
                   </li>
                 )}

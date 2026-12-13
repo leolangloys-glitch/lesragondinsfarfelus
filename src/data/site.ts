@@ -425,7 +425,8 @@ export interface ArtistePublie {
 export function evenementSchema(siteUrl = SITE, artistes: ArtistePublie[] = []) {
   const organisateur = organisationRef();
   // Les pass confirmés par l'équipe (novembre 2026), sans prix tant que les
-  // tarifs ne sont pas fixés ; camping gratuit, possible avec tous les pass.
+  // tarifs ne sont pas fixés ; camping gratuit avec les pass 2 et 3 jours,
+  // pas avec les pass 1 jour (Léo, 13/12/2026).
   const pass = (name: string, description: string) => ({
     "@type": "Offer",
     name,
@@ -436,8 +437,8 @@ export function evenementSchema(siteUrl = SITE, artistes: ArtistePublie[] = []) 
     availability: liensExternes.billetterie ? "https://schema.org/InStock" : "https://schema.org/PreOrder",
   });
   const pass1Jour = (jour?: string) =>
-    pass(jour ? `Pass 1 jour · ${jour}` : "Pass 1 jour", `Accès au festival ${jour ? `le ${jour}` : "le vendredi, le samedi ou le dimanche"}, avec ou sans camping (camping gratuit).`);
-  const pass2Jours = pass("Pass 2 jours", "Accès à deux jours du festival, avec ou sans camping (camping gratuit).");
+    pass(jour ? `Pass 1 jour · ${jour}` : "Pass 1 jour", `Accès au festival ${jour ? `le ${jour}` : "le vendredi, le samedi ou le dimanche"}, sans camping.`);
+  const pass2Jours = pass("Pass 2 jours", "Accès à deux jours du festival, le vendredi et le samedi ou le samedi et le dimanche, avec ou sans camping (camping gratuit).");
   const pass3Jours = pass("Pass 3 jours", "Accès aux trois jours du festival, du vendredi 28 au dimanche 30 mai 2027, avec ou sans camping (camping gratuit).");
   const artiste = (a: ArtistePublie) => ({
     "@type": a.plateau === "musique" ? "MusicGroup" : "Person",
@@ -499,12 +500,26 @@ export function evenementSchema(siteUrl = SITE, artistes: ArtistePublie[] = []) 
     location: lieuSchema(),
     offers: [pass1Jour(), pass2Jours, pass3Jours],
     organizer: organisateur,
+    // L'univers visuel (logo, affiche, miroir) : la graphiste du festival
+    contributor: graphisteSchema(siteUrl),
     ...(artistes.length ? { performer: artistes.map(artiste) } : {}),
     subEvent: [
-      jour("2027-05-28", "Vendredi : l'éveil, la soirée d'ouverture", "Ouverture du camping, 6 groupes, artistes et DJ (concerts puis DJ sets tard dans la nuit) et 3 à 4 magiciens sur scène et en close-up.", "vendredi", publicAdulte),
-      jour("2027-05-29", "Samedi : la grande nuit", "13 groupes, artistes et DJ, 5 à 6 magiciens sur scène et en close-up, soirée têtes d'affiche.", "samedi", publicAdulte),
+      jour("2027-05-28", "Vendredi : l'éveil, la soirée d'ouverture", "Ouverture du camping, 6 groupes, artistes et DJ (concerts puis DJ sets tard dans la nuit) et 6 à 8 magiciens sur scène et en close-up.", "vendredi", publicAdulte),
+      jour("2027-05-29", "Samedi : la grande nuit", "13 groupes, artistes et DJ, une dizaine de magiciens sur scène et en close-up, soirée têtes d'affiche.", "samedi", publicAdulte),
       jour("2027-05-30", "Dimanche : le grand final, entre amis ou en famille", "5 groupes, artistes et DJ et 5 magiciens, avec des spectacles de magie sur scène pour les enfants.", "dimanche", publicFamilles),
     ],
+  };
+}
+
+/** La graphiste du festival (univers visuel 2027), présentée sur À propos. */
+export function graphisteSchema(siteUrl = SITE) {
+  return {
+    "@type": "Person",
+    "@id": `${siteUrl}/a-propos/#graphiste`,
+    name: festival.graphiste,
+    jobTitle: "Graphiste",
+    description: `Graphiste du festival ${festival.nom} : logo, affiche, miroir doré, sol en damier, escalier et ciel étoilé.`,
+    url: `${siteUrl}/a-propos/#univers`,
   };
 }
 
