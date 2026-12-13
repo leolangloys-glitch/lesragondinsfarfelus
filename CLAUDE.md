@@ -1638,13 +1638,17 @@ depuis les gares : à l'étude »), jamais « à compléter ».
 - **En-tête et pied de page sur téléphone (13/12/2026, Léo : « le header
   n'est pas jusqu'en haut, c'est bizarre » ; « le pied de page est un peu
   large, en plus petit »)** :
-  - sous 1100 px (menu burger), l'en-tête est une **barre noire unie**
-    (`var(--nuit)`, sans flou ni transparence ; tout en haut de l'accueil
-    elle reste transparente sur le ciel). Raison : Safari 26 sur iPhone
-    prolonge sous l'heure et la batterie la couleur d'un en-tête fixe, mais
-    pas celle d'une barre translucide floutée (la page défilait alors
-    au-dessus de l'en-tête). Sur ordinateur, la barre translucide floutée
-    reste ;
+  - sous 1100 px (menu burger) **et sur tout écran tactile**, l'en-tête est
+    une **barre noire unie** (`var(--nuit)`, sans flou ni transparence ;
+    tout en haut de l'accueil elle reste transparente sur le ciel), **plus un
+    prolongement au-dessus de l'écran** (`.entete::before`, 9rem, de la
+    couleur de la barre). Raison (capture de Léo sur iPhone) : Safari 26
+    place les éléments fixes **sous** l'heure et la batterie mais continue
+    d'y dessiner la page, qu'on voyait défiler au-dessus de l'en-tête ; il
+    est censé y prolonger la couleur d'un en-tête fixe, ce qu'il ne faisait
+    pas avec la barre translucide floutée. Le prolongement recouvre cette
+    zone dans tous les cas ; ailleurs il est hors de l'écran. Sur ordinateur
+    (souris), la barre translucide floutée reste ;
   - `theme-color` (barre de l'heure sur Android) = **`#040b0a`**, le noir de
     l'en-tête, **cabinet compris** (avant : vert `#083d3d` dans le cabinet,
     `#050807` ailleurs : une bande d'une autre couleur au-dessus de

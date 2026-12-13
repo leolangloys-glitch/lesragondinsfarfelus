@@ -323,18 +323,35 @@ const accueil = cheminActuel === "/";
 
   /* ----- Téléphone et tablette (menu burger) : 7 rubriques + Billetterie ne
      tiennent sur une ligne qu'à partir de 1100 px ----- */
-  @media (max-width: 1099px) {
-    /* Téléphone : barre noire unie, sans flou. Safari 26 (iPhone) prolonge
-       sous l'heure et la batterie la couleur d'un en-tête fixe ; avec une
-       barre translucide et floutée, il ne le faisait pas et la page défilait
-       au-dessus de l'en-tête (« il n'est pas jusqu'en haut », Léo,
-       13/12/2026). Sans flou, le défilement est aussi plus léger. Tout en
-       haut de l'accueil, la barre reste transparente sur le ciel. */
+  /* ----- Téléphones et tablettes (écran tactile ou menu burger) : barre
+     noire unie, sans flou, prolongée au-dessus de l'écran. Safari 26 sur
+     iPhone place les éléments fixes SOUS l'heure et la batterie, mais
+     continue d'y dessiner la page : on la voyait défiler au-dessus de
+     l'en-tête (« il n'est pas jusqu'en haut », capture de Léo, 13/12/2026).
+     Il est censé y prolonger la couleur d'un en-tête fixe, ce qu'il ne
+     faisait pas avec une barre translucide floutée ; le prolongement
+     ci-dessous (::before, de la couleur de la barre) recouvre cette zone
+     dans tous les cas. Ailleurs, il est hors de l'écran, donc invisible.
+     Tout en haut de l'accueil, barre et prolongement restent transparents
+     sur le ciel. ----- */
+  @media (max-width: 1099px), (hover: none) and (pointer: coarse) {
     .entete {
       background-color: var(--nuit, #040b0a);
       backdrop-filter: none;
     }
 
+    .entete::before {
+      content: "";
+      position: absolute;
+      inset-inline: 0;
+      bottom: 100%;
+      height: 9rem;
+      background-color: inherit;
+      pointer-events: none;
+    }
+  }
+
+  @media (max-width: 1099px) {
     .entete__barre {
       gap: 0.5rem;
     }
