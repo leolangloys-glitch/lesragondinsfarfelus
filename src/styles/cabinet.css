@@ -65,7 +65,8 @@ body > footer {
   gap: 0.1rem;
   padding: 0.45rem 1.1rem 0.5rem;
   border-radius: 0.45rem;
-  color: #2a1b08;
+  /* (≈ 5:1 sur le laiton, reflet compris) */
+  color: #1a1005;
   text-align: center;
   background:
     linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.55) 45%, transparent 60%) -150% 0 / 250% 100% no-repeat,

@@ -46,6 +46,9 @@ const groupe = (c: Champ) => c.type === "cases" || c.type === "choix";
     </p>
   ) : (
     <form class="formulaire" id={id} data-destinataire={destinataire} data-sujet={sujet}>
+      <p class="formulaire__legende">
+        Les champs marqués d'une étoile <span aria-hidden="true">(*)</span> sont obligatoires.
+      </p>
       <div class="formulaire__champs">
         {champs.map((c) =>
           groupe(c) ? (
@@ -120,7 +123,7 @@ const groupe = (c: Champ) => c.type === "cases" || c.type === "choix";
         )}
       </div>
       <p class="formulaire__note">
-        Les champs marqués d'une étoile sont obligatoires. En envoyant, votre messagerie s'ouvre avec
+        En envoyant, votre messagerie s'ouvre avec
         le message prêt&nbsp;: il ne reste qu'à l'envoyer. Vous pouvez aussi nous écrire directement à&#32;
         <a href={`mailto:${destinataire}`}>{destinataire}</a>.
       </p>
@@ -128,7 +131,10 @@ const groupe = (c: Champ) => c.type === "cases" || c.type === "choix";
       <button class="bouton bouton--rose formulaire__envoyer" type="submit" disabled>
         {bouton}
       </button>
-      <div class="formulaire__merci" role="status" hidden>
+      {/* Annonce courte pour les lecteurs d'écran : zone toujours présente,
+          remplie à l'envoi ; le bloc d'aide (lien, bouton) reste hors de la zone */}
+      <p class="sr-only formulaire__annonce" role="status"></p>
+      <div class="formulaire__merci" hidden>
         <p>
           Votre messagerie s'est ouverte avec votre message&nbsp;: pensez à cliquer sur
           «&nbsp;Envoyer&nbsp;».
@@ -266,6 +272,8 @@ const groupe = (c: Champ) => c.type === "cases" || c.type === "choix";
       window.location.href = `mailto:${form.dataset.destinataire}?subject=${encodeURIComponent(form.dataset.sujet ?? "")}&body=${encodeURIComponent(corps)}`;
       const merci = form.querySelector<HTMLElement>(".formulaire__merci");
       if (merci) merci.hidden = false;
+      const annonce = form.querySelector<HTMLElement>(".formulaire__annonce");
+      if (annonce) annonce.textContent = "Votre messagerie s'est ouverte avec votre message\u00a0: pensez à l'envoyer.";
       // mesure d'audience (si elle est activée) : combien de formulaires envoyés
       (window as any).goatcounter?.count?.({ path: `formulaire-${form.id}`, title: form.dataset.sujet ?? "", event: true });
     });
@@ -317,7 +325,8 @@ const groupe = (c: Champ) => c.type === "cases" || c.type === "choix";
     width: 100%;
     padding: 0.8rem 1rem;
     border-radius: 0.75rem;
-    border: 1px solid var(--trait-fort);
+    /* plus net que --trait-fort : seule la bordure montre où est le champ (3,9:1) */
+    border: 1px solid rgba(255, 246, 216, 0.4);
     background: var(--surface);
     color: var(--creme);
     font: inherit;
@@ -385,6 +394,12 @@ const groupe = (c: Champ) => c.type === "cases" || c.type === "choix";
   }
 
   .formulaire__aide,
+  .formulaire__legende {
+    margin: 0;
+    font-size: 0.875rem;
+    color: var(--creme-doux);
+  }
+
   .formulaire__note {
     max-width: 52ch;
     margin: 0.35rem 0 0;

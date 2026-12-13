@@ -164,6 +164,7 @@ const schema = {
       cadre.allow = "autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture";
       cadre.height = "352";
       bloc.replaceChildren(cadre);
+      cadre.addEventListener("load", () => cadre.focus(), { once: true });
     });
   });
 </script>

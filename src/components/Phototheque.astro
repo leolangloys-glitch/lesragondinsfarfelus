@@ -47,6 +47,7 @@ const disposition = colonnes ? `phototheque--c${colonnes}` : avecVedette ? `phot
       {liste.map((p) => (
         <li>
           <button class="phototheque__photo" type="button" data-image={p.image} data-legende={[p.legende, p.credit && `Photo : ${p.credit}`].filter(Boolean).join(" · ")}>
+            <span class="sr-only">Agrandir la photo : </span>
             <Photo
               src={p.image}
               sizes="(max-width: 40rem) 90vw, 525px"
@@ -170,6 +171,23 @@ const disposition = colonnes ? `phototheque--c${colonnes}` : avecVedette ? `phot
   .phototheque__photo:hover img,
   .phototheque__photo:focus-visible img {
     transform: scale(1.04);
+  }
+
+  /* Le li rogne la photo (coins arrondis) : le contour du focus se pose donc
+     sur le li lui-même, sinon il serait invisible */
+  .phototheque__photo:focus-visible {
+    outline: none;
+  }
+
+  .phototheque li:has(> .phototheque__photo:focus-visible) {
+    outline: 3px solid var(--rose);
+    outline-offset: 3px;
+  }
+
+  @media (forced-colors: active) {
+    .phototheque li:has(> .phototheque__photo:focus-visible) {
+      outline-color: Highlight;
+    }
   }
 
   .phototheque--vide li {

@@ -88,6 +88,11 @@ export default function preferencesCss() {
           if (actif.test(media.params)) {
             const reste = sansCondition(media.params, actif);
             const copie = media.clone();
+            // Un @view-transition ne peut pas dépendre d'un sélecteur : copié
+            // tel quel, il couperait le fondu enchaîné pour tout le monde. Le
+            // bouton du site le saute dans Base.astro (pagereveal).
+            copie.walkAtRules("view-transition", (a) => a.remove());
+            if (!copie.nodes.length) continue;
             prefixerRegles(copie, attribut);
             if (reste) {
               copie.params = reste;

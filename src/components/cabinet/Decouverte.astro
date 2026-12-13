@@ -3,8 +3,8 @@
 // la carte gagnée qui rejoint l'album (« cabinet:carte »), puis la suite :
 // la prochaine vitrine encore fermée (ou le tiroir secret), l'album, le
 // cabinet. Il apparaît quand la curiosité appelle marquerDecouverte()
-// (événement « cabinet:decouverte »). La zone role="status" reste dans la
-// page pour que l'annonce soit lue. Son script n'importe rien (les liens des
+// (événement « cabinet:decouverte »). Une courte zone role="status" (sans
+// les liens) reste dans la page pour que l'annonce soit lue. Son script n'importe rien (les liens des
 // vitrines sont dans un <template>, les clés du navigateur dans data-…) :
 // Astro l'écrit dans la page, sans fichier de plus à télécharger.
 import { CLE_DECOUVERTES, curiosites } from "../../data/cabinet";
@@ -17,7 +17,6 @@ const suivante = curiosites[(rang + 1) % curiosites.length];
 
 <div
   class="decouverte"
-  role="status"
   data-decouverte
   data-slug={slug}
   data-cle-decouvertes={CLE_DECOUVERTES}
@@ -33,6 +32,8 @@ const suivante = curiosites[(rang + 1) % curiosites.length];
     }
     <a href="/cabinet/#tiroir">Ouvrir le tiroir secret</a>
   </template>
+  {/* L'annonce des lecteurs d'écran : une phrase courte, sans les liens */}
+  <p class="sr-only" role="status" data-decouverte-annonce></p>
   <div class="decouverte__carte" data-decouverte-carte hidden>
     <span class="decouverte__gemme" aria-hidden="true"></span>
     <p class="decouverte__texte">
@@ -105,8 +106,19 @@ const suivante = curiosites[(rang + 1) % curiosites.length];
       );
       majSuite(zone);
       carte.hidden = false;
+      annoncer(zone, `Curiosité découverte : ${total} sur 6. ${suite.textContent}`);
     });
   });
+
+  /** Annonce courte (zone role="status") : la découverte, puis la carte gagnée. */
+  const dejaAnnonce = new WeakMap<HTMLElement, string>();
+  function annoncer(zone: HTMLElement, texte: string, ajout = false) {
+    const annonce = zone.querySelector<HTMLElement>("[data-decouverte-annonce]");
+    if (!annonce) return;
+    const phrase = fine(ajout ? `${dejaAnnonce.get(zone) ?? ""} ${texte}`.trim() : texte);
+    dejaAnnonce.set(zone, phrase);
+    annonce.textContent = phrase;
+  }
 
   // Les cartes gagnées en même temps (entre amis) sont annoncées ensemble
   let nouvelles: string[] = [];
@@ -131,6 +143,7 @@ const suivante = curiosites[(rang + 1) % curiosites.length];
         t.textContent = fine(texte);
         gain.hidden = false;
         majSuite(zone);
+        annoncer(zone, texte, true);
       });
     }, 0);
   });

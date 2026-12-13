@@ -23,6 +23,7 @@ function initialiser(e: HTMLElement) {
   const etincelles = $<HTMLElement>("[data-etincelles]");
   const tshirt = $<HTMLElement>("[data-tshirt]");
   const numero = $<HTMLElement>("[data-fiche-numero]");
+  const numeroLu = document.querySelector<HTMLElement>("[data-fiche-numero-lu]");
   const nom = $<HTMLElement>("[data-fiche-nom]");
   const texte = $<HTMLElement>("[data-fiche-texte]");
   const essayage = $<HTMLElement>("[data-essayage]");
@@ -124,6 +125,7 @@ function initialiser(e: HTMLElement) {
 
     boutons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.tresor === id)));
     numero.textContent = `Trésor ${romains[index]} sur V · bientôt dévoilé`;
+    if (numeroLu) numeroLu.textContent = `Trésor ${index + 1} sur ${tresors.length}, bientôt dévoilé`;
     nom.textContent = t.nom;
     texte.textContent = t.description;
     essayage.hidden = id !== "tshirt";

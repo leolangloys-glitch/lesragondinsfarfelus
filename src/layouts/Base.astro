@@ -259,6 +259,14 @@ const altImage =
   </head>
   <body class:list={{ epure, "site-festival": !cabinet }}>
     {!epure && <a class="lien-evitement" href="#contenu">Aller au contenu</a>}
+    {/* Deuxième lien d'évitement : couper les décors animés dès le haut de la
+        page, sans parcourir toute la page jusqu'au pied (WCAG 2.2.2). Même
+        réglage que le bouton du pied de page (ReglagesAffichage.astro). */}
+    {!epure && (
+      <button class="lien-evitement lien-evitement--mouvement" type="button" data-reglage="mouvement" aria-pressed="false">
+        Réduire les animations
+      </button>
+    )}
     {!epure && <Entete />}
     <main id="contenu">
       <slot />

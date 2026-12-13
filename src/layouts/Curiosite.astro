@@ -27,6 +27,8 @@ const url = `${SITE}/cabinet/${slug}/`;
 const autres = curiosites.filter((x) => x.slug !== slug);
 const rang = curiosites.findIndex((x) => x.slug === slug);
 const suivante = curiosites[(rang + 1) % curiosites.length];
+// Chiffres romains des plaques, lus en chiffres par les lecteurs d'écran
+const enChiffres = (r: string) => ({ I: 1, II: 2, III: 3, IV: 4, V: 5, VI: 6 })[r] ?? r;
 
 const page = {
   "@context": "https://schema.org",
@@ -62,7 +64,8 @@ const page = {
   <div class="curiosite mur-damasse">
     <nav class="curiosite__fil" aria-label="Dans le cabinet">
       <a class="curiosite__retour" href="/cabinet/"><span aria-hidden="true">←</span> Retour au cabinet</a>
-      <span class="curiosite__vitrine">Vitrine {c.numero} sur VI</span>
+      <span class="curiosite__vitrine" aria-hidden="true">Vitrine {c.numero} sur VI</span>
+      <span class="sr-only">Vitrine {enChiffres(c.numero)} sur {curiosites.length}</span>
     </nav>
 
     <header class="curiosite__entete">
@@ -113,7 +116,10 @@ const page = {
                   <Objet slug={a.slug} id={`autre-${a.slug}`} />
                 </span>
                 <span class="autres__texte">
-                  <span class="autres__numero">Vitrine {a.numero}</span>
+                  <span class="autres__numero">
+                    <span aria-hidden="true">Vitrine {a.numero}</span>
+                    <span class="sr-only">Vitrine {enChiffres(a.numero)}</span>
+                  </span>
                   <strong>{a.nom}</strong>
                   <span>{a.etiquette}</span>
                 </span>

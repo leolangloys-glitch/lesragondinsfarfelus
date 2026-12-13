@@ -78,16 +78,16 @@ const TEXTES: Record<Reglage, { libelle: string; appareil: string }> = {
     }
   }
 
-  for (const groupe of groupes) {
-    groupe.hidden = false;
-    groupe.addEventListener("click", (e) => {
-      const bouton = (e.target as Element).closest<HTMLButtonElement>("[data-reglage]");
-      if (!bouton) return;
-      const r = bouton.dataset.reglage as Reglage;
-      if (parAppareil(r)) return;
-      choisir(r, !parSite(r));
-    });
-  }
+  for (const groupe of groupes) groupe.hidden = false;
+  // Un seul écouteur pour tous les boutons de réglage de la page (ceux des
+  // groupes et le lien d'évitement « Réduire les animations » de Base.astro)
+  document.addEventListener("click", (e) => {
+    const bouton = (e.target as Element).closest<HTMLButtonElement>("[data-reglage]");
+    if (!bouton) return;
+    const r = bouton.dataset.reglage as Reglage;
+    if (parAppareil(r)) return;
+    choisir(r, !parSite(r));
+  });
   maj();
   surChangement(maj);
 </script>

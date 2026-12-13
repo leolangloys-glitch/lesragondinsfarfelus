@@ -385,10 +385,11 @@ const schemaDomaine = {
     font-family: var(--font-titre);
     font-variation-settings: "SOFT" 0, "WONK" 0;
     font-size: clamp(3rem, 7.5vw, 4.75rem);
-    font-weight: 250;
+    font-weight: 300;
     letter-spacing: -0.04em;
     line-height: 1;
-    background: linear-gradient(100deg, var(--or-fonce) 0%, var(--or-clair) 38%, var(--or) 62%, var(--or-clair) 100%);
+    /* départ en or (et non or foncé) : traits fins lisibles sur le grain */
+    background: linear-gradient(100deg, var(--or) 0%, var(--or-clair) 38%, var(--or) 62%, var(--or-clair) 100%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;

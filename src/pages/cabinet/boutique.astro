@@ -143,9 +143,10 @@ import Decouverte from "../../components/cabinet/Decouverte.astro";
       <!-- La fiche du trésor posé sur le présentoir -->
       <div class="fiche" data-fiche>
         <h2 class="plaque fiche__plaque">
-          <span class="plaque__numero" data-fiche-numero>Trésor I sur V · bientôt dévoilé</span>
+          <span class="plaque__numero" data-fiche-numero aria-hidden="true">Trésor I sur V · bientôt dévoilé</span>
           <span class="plaque__nom" data-fiche-nom>{tresors[0].nom}</span>
         </h2>
+        <p class="sr-only" data-fiche-numero-lu>Trésor 1 sur {tresors.length}, bientôt dévoilé</p>
         <p class="fiche__texte" data-fiche-texte>{tresors[0].description}</p>
 
         <div class="fiche__essayage" data-essayage>
@@ -523,8 +524,9 @@ import Decouverte from "../../components/cabinet/Decouverte.astro";
     cursor: pointer;
     color: #fff3cf;
     background:
-      radial-gradient(circle at 36% 30%, rgba(255, 255, 255, 0.35), transparent 32%),
-      radial-gradient(circle at 50% 50%, #d4568f 0 52%, #a32e66 53% 60%, #c4467f 61% 100%);
+      /* cire plus profonde : la crème du texte s'y lit à 5,8:1 (AA) */
+      radial-gradient(circle at 36% 30%, rgba(255, 255, 255, 0.18), transparent 32%),
+      radial-gradient(circle at 50% 50%, #a83068 0 52%, #8a2254 53% 60%, #a83068 61% 100%);
     box-shadow:
       inset 0 0 0 3px rgba(120, 20, 70, 0.55),
       inset 0 -4px 8px rgba(60, 0, 30, 0.45),
@@ -1002,6 +1004,7 @@ import Decouverte from "../../components/cabinet/Decouverte.astro";
 
   .registre__liste :global(li)::before {
     content: "✦";
+    content: "✦" / "";
     color: #a3386c;
     font-size: 0.8rem;
   }
@@ -1029,7 +1032,7 @@ import Decouverte from "../../components/cabinet/Decouverte.astro";
     margin-top: 0.2rem;
     font-size: 0.8rem;
     font-style: italic;
-    color: #7a6542;
+    color: #5b4a2c;
   }
 
   .comptoir__appel {

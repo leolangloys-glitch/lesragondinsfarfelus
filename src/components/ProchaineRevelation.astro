@@ -87,6 +87,8 @@ const unites = [
 </section>
 
 <script>
+  import { mouvementReduit, surChangement } from "../scripts/preferences";
+
   const bloc = document.querySelector<HTMLElement>(".revelation[data-date]");
   if (bloc) {
     const cible = new Date(bloc.dataset.date!).getTime();
@@ -120,8 +122,22 @@ const unites = [
       compte.hidden = false;
       bientot.hidden = true;
     };
-    afficher();
-    minuteur = window.setInterval(afficher, 1000);
+    // « Réduire les animations » : plus de secondes qui défilent, une mise à
+    // jour par minute (WCAG 2.2.2)
+    let pas = 0;
+    const regler = () => {
+      const reduit = mouvementReduit();
+      const caseSecondes = chiffres.s?.closest<HTMLElement>(".revelation__case");
+      if (caseSecondes) caseSecondes.hidden = reduit;
+      const voulu = reduit ? 60000 : 1000;
+      if (voulu === pas) return;
+      pas = voulu;
+      clearInterval(minuteur);
+      afficher();
+      minuteur = window.setInterval(afficher, pas);
+    };
+    regler();
+    surChangement(regler);
   }
 </script>
 
@@ -180,6 +196,10 @@ const unites = [
   }
 
   .revelation__compte[hidden] {
+    display: none;
+  }
+
+  .revelation__case[hidden] {
     display: none;
   }
 

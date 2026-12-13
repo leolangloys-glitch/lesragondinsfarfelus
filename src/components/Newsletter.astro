@@ -61,10 +61,10 @@ const brevo = /sibforms\.com/.test(liensExternes.newsletter);
             </>
           )}
           </p>
-          <p class="newsletter__merci" role="status" hidden>
-            Merci, votre inscription est bien enregistrée&nbsp;! Les prochaines nouvelles du festival
-            arriveront directement dans votre boîte mail.
-          </p>
+          {/* Zone annoncée par les lecteurs d'écran : toujours présente et vide,
+              remplie à l'inscription (une zone qui apparaît déjà remplie n'est
+              souvent pas lue) */}
+          <p class="newsletter__merci" role="status" />
         </form>
       )
     }
@@ -80,7 +80,9 @@ const brevo = /sibforms\.com/.test(liensExternes.newsletter);
       try {
         await fetch(form.action, { method: "POST", body: new FormData(form), mode: "no-cors" });
         form.reset();
-        if (merci) merci.hidden = false;
+        if (merci)
+          merci.textContent =
+            "Merci, votre inscription est bien enregistrée\u00a0! Les prochaines nouvelles du festival arriveront directement dans votre boîte mail.";
         // mesure d'audience (si elle est activée)
         (window as any).goatcounter?.count?.({ path: "inscription-newsletter", title: "Inscription à la newsletter", event: true });
       } catch {
@@ -211,6 +213,10 @@ const brevo = /sibforms\.com/.test(liensExternes.newsletter);
     margin: 0.75rem 0 0;
     font-size: 0.875rem;
     color: var(--creme-doux);
+  }
+
+  .newsletter__merci:empty {
+    display: none;
   }
 
   .newsletter__merci {

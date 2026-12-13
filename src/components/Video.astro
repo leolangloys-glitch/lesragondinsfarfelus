@@ -42,6 +42,8 @@ const id = idYouTube(lien);
       cadre.allow = "accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen";
       cadre.allowFullscreen = true;
       bloc.replaceChildren(cadre);
+      // Le bouton qui avait le focus a disparu : le focus passe au lecteur
+      cadre.addEventListener("load", () => cadre.focus(), { once: true });
     });
   });
 </script>

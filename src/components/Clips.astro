@@ -17,13 +17,16 @@ interface Props {
 const { clips } = Astro.props;
 const ratios: Record<string, number> = { paysage: 16 / 9, portrait: 9 / 16, carre: 1 };
 const liste = clips.filter((c) => c.video);
+const prefixe = `clip-${Math.random().toString(36).slice(2, 7)}`;
 ---
 
 {
   liste.length > 0 && (
     <ul class="clips">
-      {liste.map((c) => {
+      {liste.map((c, i) => {
         const ratio = ratios[c.format ?? "paysage"] ?? 16 / 9;
+        // Nom de la vidéo = sa légende (lue une seule fois, pas en double)
+        const idLegende = c.legende ? `${prefixe}-${i}` : undefined;
         return (
           <li style={`--ratio: ${ratio}`}>
             <figure>
@@ -35,9 +38,10 @@ const liste = clips.filter((c) => c.video);
                 playsinline
                 controls
                 preload="none"
-                aria-label={c.legende || "Vidéo des bénévoles"}
+                aria-label={idLegende ? undefined : "Vidéo des bénévoles"}
+                aria-labelledby={idLegende}
               />
-              {c.legende && <figcaption>{c.legende}</figcaption>}
+              {c.legende && <figcaption id={idLegende}>{c.legende}</figcaption>}
             </figure>
           </li>
         );

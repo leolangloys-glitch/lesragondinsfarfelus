@@ -238,7 +238,7 @@ const jours = [
       </h1>
       <p class="haut__badge">Festival de musique et de magie</p>
       <p class="haut__dates">
-        <span class="haut__jours"><time datetime="2027-05-28">28</time><span class="haut__tiret"> — </span><time datetime="2027-05-30">30</time></span>
+        <span class="haut__jours"><time datetime="2027-05-28">28</time><span class="haut__tiret" aria-hidden="true"> — </span><span class="sr-only"> au </span><time datetime="2027-05-30">30</time></span>
         <span class="haut__mois">mai 2027</span>
       </p>
       <p class="haut__compte" data-compte>Ouverture du portail le vendredi 28 mai</p>
@@ -362,7 +362,12 @@ const jours = [
                   <span class="jour__num">{j.date}</span>
                 </p>
                 <h3>
-                  <a href={`/programmation/#${j.jour.toLowerCase()}`}>{j.titre}</a>
+                  <a href={`/programmation/#${j.jour.toLowerCase()}`}>
+                    {j.titre}
+                    <span class="sr-only">
+                      {" "}: le programme du {j.jour.toLowerCase()} {j.date}
+                    </span>
+                  </a>
                 </h3>
                 <p class="jour__texte">{j.texte}</p>
                 <p class="jour__chiffres">{j.chiffres}</p>

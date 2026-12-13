@@ -150,7 +150,7 @@ const ressources = [
     <div class="contenu">
       <div class="titre-section">
         <span class="surtitre">Ressources</span>
-        <h2 id="titre-ressources">À télécharger</h2>
+        <h2 id="titre-ressources">Sur simple demande</h2>
       </div>
       <div class="grille">
         {
@@ -159,7 +159,9 @@ const ressources = [
               <h3>{r.titre}</h3>
               <p class="texte-doux">{r.texte}</p>
               <p>
-                <a href={`mailto:${contact}?subject=${encodeURIComponent(`Presse : ${r.titre}`)}`}>Sur demande</a>
+                <a href={`mailto:${contact}?subject=${encodeURIComponent(`Presse : ${r.titre}`)}`}>
+                  Demander par e-mail<span class="sr-only"> : {r.titre}</span>
+                </a>
               </p>
             </article>
           ))

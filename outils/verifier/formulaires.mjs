@@ -153,6 +153,8 @@ export async function verifierFormulaires({ navigateur, base, rapport }) {
       return m && !m.hidden ? m.textContent.trim().slice(0, 80) : null;
     });
     r.verifier(`${nom} : message de suite affiché (« Copier mes réponses » en secours)`, !!merci, String(merci));
+    const annonce = await form.evaluate((f) => f.querySelector('.formulaire__annonce[role="status"]')?.textContent.trim() ?? "");
+    r.verifier(`${nom} : envoi annoncé aux lecteurs d'écran (zone role=status remplie)`, annonce.length > 20, annonce);
 
     // d) « Copier mes réponses » : tout le texte dans le presse-papiers
     const copier = form.locator(".formulaire__copier");
@@ -204,7 +206,7 @@ export async function verifierFormulaires({ navigateur, base, rapport }) {
         const c = { ...urlenc, ...champs };
         r.verifier(`newsletter (${cas}) : champs EMAIL, email_address_check (vide) et locale=fr`, c.EMAIL === "verification@example.org" && c.email_address_check === "" && c.locale === "fr", JSON.stringify(c));
         if (cas === "succes") {
-          const etat = await page.evaluate(() => ({ merci: !document.querySelector(".newsletter__merci").hidden, vide: document.querySelector(".newsletter__form input[type=email]").value === "", role: document.querySelector(".newsletter__merci").getAttribute("role") }));
+          const etat = await page.evaluate(() => ({ merci: (() => { const m = document.querySelector(".newsletter__merci"); return !m.hidden && m.textContent.trim().length > 20 && m.getBoundingClientRect().height > 0; })(), vide: document.querySelector(".newsletter__form input[type=email]").value === "", role: document.querySelector(".newsletter__merci").getAttribute("role") }));
           r.verifier("newsletter : message de confirmation affiché et annoncé (role=status), champ vidé", etat.merci && etat.vide && etat.role === "status", JSON.stringify(etat));
           r.verifier("newsletter : une seule demande (pas de double inscription)", envois.length === 1, `${envois.length} demandes`);
         } else {

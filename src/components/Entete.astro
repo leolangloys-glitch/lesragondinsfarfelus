@@ -438,4 +438,12 @@ const estActif = (href: string) => cheminActuel === normaliser(href);
       display: none;
     }
   }
+
+  /* Zoom à 400 % (écran de moins de 288 px de haut) : l'en-tête fixe
+     cacherait un quart de l'écran ; il défile alors avec la page */
+  @media (max-height: 18rem) {
+    .entete {
+      position: absolute;
+    }
+  }
 </style>
