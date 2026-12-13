@@ -1635,6 +1635,30 @@ depuis les gares : à l'étude »), jamais « à compléter ».
   entièrement parcourue sur téléphone : accueil 1,6 → 0,85 Mo, Édition 2026
   1,6 → 0,8 Mo, Bénévoles 4,1 → 1,8 Mo, Domaine 1,9 → 1,4 Mo.
 - Liens du pied de page : zone de toucher d'au moins 32 px de haut.
+- **En-tête et pied de page sur téléphone (13/12/2026, Léo : « le header
+  n'est pas jusqu'en haut, c'est bizarre » ; « le pied de page est un peu
+  large, en plus petit »)** :
+  - sous 1100 px (menu burger), l'en-tête est une **barre noire unie**
+    (`var(--nuit)`, sans flou ni transparence ; tout en haut de l'accueil
+    elle reste transparente sur le ciel). Raison : Safari 26 sur iPhone
+    prolonge sous l'heure et la batterie la couleur d'un en-tête fixe, mais
+    pas celle d'une barre translucide floutée (la page défilait alors
+    au-dessus de l'en-tête). Sur ordinateur, la barre translucide floutée
+    reste ;
+  - `theme-color` (barre de l'heure sur Android) = **`#040b0a`**, le noir de
+    l'en-tête, **cabinet compris** (avant : vert `#083d3d` dans le cabinet,
+    `#050807` ailleurs : une bande d'une autre couleur au-dessus de
+    l'en-tête) ; même couleur dans `manifest.webmanifest`. **Ne pas
+    remettre de couleur différente de celle de l'en-tête** ;
+  - pied de page du téléphone resserré : 1 170 → 820 px de haut sur un
+    iPhone 13 (il tient dans un écran) : petit logo avec le festival à côté,
+    liens en 14 px (toujours 32 px de zone de toucher), interrupteurs
+    « Affichage » et liens légaux plus petits, morceau « Festival de musique
+    et de magie » du bas masqué (déjà à côté du logo). Ordinateur inchangé ;
+  - corrigé en passant : les morceaux du bas (« © … · Édité par… »)
+    étaient collés (« Farfelus ·Édité ») : `{" "}` après chaque morceau ;
+  - non testable ici : Safari sur un vrai iPhone (la batterie n'a que
+    Chromium) : **à confirmer par Léo sur son téléphone**.
 - **Pages intérieures plus rapides sur téléphone (12/12/2026)** : les
   sections après la première (`main:has(> .ouverture-page) > .section`) sont
   en `content-visibility: auto` (global.css) : le haut s'affiche plus tôt et

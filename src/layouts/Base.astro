@@ -206,7 +206,11 @@ const altImage =
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
-    <meta name="theme-color" content={cabinet ? "#083d3d" : "#050807"} />
+    <!-- même noir que l'en-tête (var(--nuit)), cabinet compris : la barre de
+         l'heure et l'en-tête ne font qu'un sur téléphone (13/12/2026 ; une
+         barre verte ou un autre noir au-dessus de l'en-tête donnait
+         l'impression qu'il « n'allait pas jusqu'en haut ») -->
+    <meta name="theme-color" content="#040b0a" />
     {verification.google && <meta name="google-site-verification" content={verification.google} />}
     {verification.bing && <meta name="msvalidate.01" content={verification.bing} />}
     <link rel="alternate" type="text/plain" title="Résumé du festival pour les assistants IA" href="/llms.txt" />
