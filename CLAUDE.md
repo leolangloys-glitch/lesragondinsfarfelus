@@ -268,6 +268,11 @@ n°2 pas encore commencée). Tout ce qui suit est provisoire.
       ce que le navigateur garde (réglages, progression du cabinet, signe,
       dernière visite, copie hors ligne des pages) : **à mettre à jour à
       chaque nouvelle clé `ragondins-…`** ;
+    - questions fréquentes sur ordinateur (≥ 64rem) : titre à gauche, qui
+      reste en vue, questions à droite (règle de `global.css` sur
+      `.contenu:has(> .titre-section + .faq)` : garder cette structure) ;
+      Venir : l'Yonne et le Cher rejoignent la section Loiret (« Le Loiret
+      et ses voisins », ancre `#yonne` gardée) ;
   Les règles visent `:where(.site-festival)` (classe du `<body>` hors
   `/cabinet`), ou `:global(.site-festival)` dans les composants partagés ;
   le cabinet garde son style. Le minifieur fond `animation-timeline` dans le

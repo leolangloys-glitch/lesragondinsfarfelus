@@ -1037,6 +1037,30 @@ html:has(> body.site-festival) {
   color: var(--creme-doux);
 }
 
+/* Questions fréquentes sur ordinateur : le titre à gauche, qui reste en vue,
+   les questions à droite (au lieu d'une colonne étroite et d'un grand vide) */
+@media (min-width: 64rem) {
+  :where(.site-festival) .contenu:has(> .titre-section + .faq) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+    column-gap: clamp(3rem, 6vw, 6.5rem);
+    align-items: start;
+  }
+
+  :where(.site-festival) .contenu:has(> .titre-section + .faq) > .titre-section {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    position: sticky;
+    top: calc(var(--hauteur-entete) + 2.5rem);
+    margin-bottom: 0;
+  }
+
+  :where(.site-festival) .contenu:has(> .titre-section + .faq) > :not(.titre-section) {
+    grid-column: 2;
+    max-width: none;
+  }
+}
+
 .tete-section {
   display: flex;
   flex-wrap: wrap;
