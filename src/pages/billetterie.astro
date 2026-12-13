@@ -19,7 +19,7 @@ const jours = [
       "Le portail s'ouvre et tout le domaine se réveille d'un coup. Premiers concerts en fin d'après-midi, des magiciens qui surgissent là où on ne les attend pas, puis les DJ font monter la température jusqu'au bout de la nuit.",
     points: [
       "6 groupes, artistes et DJ",
-      "3 à 4 magiciens, sur scène et au milieu de la foule",
+      "6 à 8 magiciens, sur scène et au milieu de la foule",
       "DJ sets jusque tard dans la nuit",
       "Des surprises dès le premier soir",
     ],
@@ -35,7 +35,7 @@ const jours = [
       "Une journée entière à fond : des concerts du jour jusqu'à la nuit, de la magie sur scène et à quelques centimètres de vous, puis la grande soirée avec les têtes d'affiche. Et quelques surprises… qu'on garde secrètes.",
     points: [
       "13 groupes, artistes et DJ",
-      "5 à 6 magiciens, sur scène et en close-up",
+      "Une dizaine de magiciens, sur scène et en close-up",
       "La grande soirée têtes d'affiche",
       "Des surprises qu'on ne dévoile pas ici",
     ],
@@ -62,21 +62,21 @@ const jours = [
 const pass3jours = {
   points: [
     "Les 3 jours, de la soirée d'ouverture au grand final",
-    "24 groupes, artistes et DJ et 13 à 15 magiciens",
+    "24 groupes, artistes et DJ et une vingtaine de magiciens",
     "Avec ou sans camping : le camping est gratuit, au cœur du domaine",
     "Nouveauté 2027 : la forteresse illuminée et sa scène sur pilotis",
     "Toutes les surprises des trois jours (et il y en aura)",
   ],
 };
 
-// Le pass 2 jours (confirmé par l'équipe ; les jours seront précisés à
-// l'ouverture de la billetterie : ne pas les inventer)
+// Le pass 2 jours (Léo, 13/12/2026) : vendredi + samedi, ou samedi +
+// dimanche, avec ou sans camping. Les pass 1 jour sont sans camping.
 const pass2jours = {
   points: [
-    "Deux jours de festival, deux ambiances",
+    "Au choix : vendredi et samedi, ou samedi et dimanche",
+    "La grande nuit du samedi dans les deux formules",
     "Les deux plateaux : la musique et la magie",
     "Avec ou sans camping : le camping est gratuit",
-    "Les jours du pass dévoilés avec la billetterie",
   ],
 };
 
@@ -84,7 +84,7 @@ const pass2jours = {
 const inclus = [
   { titre: "Les deux plateaux", texte: "La musique et la magie, sans supplément." },
   { titre: "Des surprises partout", texte: "Des magiciens au milieu de la foule, et d'autres secrets." },
-  { titre: "Le camping gratuit", texte: "Avec ou sans camping, à vous de choisir, quel que soit le pass : 1, 2 ou 3 jours." },
+  { titre: "Tout le domaine", texte: "Le château fort illuminé et sa scène sur pilotis, l'orangerie, le parc." },
   { titre: "Le concours de costume", texte: "Venez déguisés : les plus créatifs seront choisis." },
 ];
 
@@ -98,12 +98,16 @@ const questions = [
     q: "Combien coûtent les pass ?",
     // (la réponse change toute seule quand le lien de la billetterie est réglé)
     r: billetterieOuverte
-      ? "Les tarifs 2027 sont affichés sur la billetterie, au moment de réserver. Au choix : pass 1 jour (vendredi, samedi ou dimanche), pass 2 jours ou pass 3 jours, avec ou sans camping (le camping est gratuit)."
-      : `Les tarifs 2027 ne sont pas encore fixés : ils seront dévoilés à l'ouverture de la billetterie, très prochainement. Au choix : pass 1 jour (vendredi, samedi ou dimanche), pass 2 jours ou pass 3 jours, avec ou sans camping (le camping est gratuit). Pour être prévenu de l'ouverture, ${restezInformes}.`,
+      ? "Les tarifs 2027 sont affichés sur la billetterie, au moment de réserver. Au choix : pass 1 jour (vendredi, samedi ou dimanche, sans camping), pass 2 jours (vendredi et samedi, ou samedi et dimanche) ou pass 3 jours, ces deux derniers avec ou sans camping (le camping est gratuit)."
+      : `Les tarifs 2027 ne sont pas encore fixés : ils seront dévoilés à l'ouverture de la billetterie, très prochainement. Au choix : pass 1 jour (vendredi, samedi ou dimanche, sans camping), pass 2 jours (vendredi et samedi, ou samedi et dimanche) ou pass 3 jours, ces deux derniers avec ou sans camping (le camping est gratuit). Pour être prévenu de l'ouverture, ${restezInformes}.`,
   },
   {
     q: "Peut-on camper avec un pass 1 jour ?",
-    r: "Oui : le camping est gratuit et possible avec tous les pass, que vous veniez 1, 2 ou 3 jours. Avec ou sans camping, c'est vous qui choisissez. Il ouvre le vendredi après-midi, au cœur du domaine.",
+    r: "Non : les pass 1 jour sont sans camping. Pour dormir sur place, prenez un pass 2 jours ou 3 jours dans sa version avec camping : le camping est gratuit. Choisir « avec » ou « sans » en réservant nous aide à préparer la bonne place pour chacun. Il ouvre le vendredi après-midi, au cœur du domaine.",
+  },
+  {
+    q: "Quels jours comprend le pass 2 jours ?",
+    r: "Deux formules au choix : le vendredi et le samedi (la soirée d'ouverture et la grande nuit), ou le samedi et le dimanche (la grande nuit et le grand final). Chacune existe avec ou sans camping, et le camping est gratuit.",
   },
   {
     q: "Où acheter mes billets ?",
@@ -133,12 +137,12 @@ const questions = [
   nomCourt="Billetterie"
   image="/partage/billetterie.jpg"
   donneesStructurees={faqSchema(questions)}
-  description="Billets du festival Les Ragondins Farfelus 2027 : pass 1, 2 ou 3 jours, avec ou sans camping (gratuit). Musique et magie du 28 au 30 mai (Loiret)."
+  description="Billets du festival Les Ragondins Farfelus 2027 : pass 1, 2 ou 3 jours, camping gratuit avec les pass 2 et 3 jours. Musique et magie, 28-30 mai (Loiret)."
 >
   <EnTetePage
     surtitre="Billetterie du festival 2027"
     titre="Votre billet pour l'autre monde"
-    intro="Trois jours, trois ambiances, des surprises à chaque coin du domaine. Pass 1, 2 ou 3 jours, avec ou sans camping : le camping est gratuit."
+    intro="Trois jours, trois ambiances, des surprises à chaque coin du domaine. Pass 1, 2 ou 3 jours, et le camping gratuit avec les pass 2 et 3 jours."
     photo="/medias/souvenirs/2026-concert-nuit.webp"
     cadrage="50% 40%"
   >
@@ -216,11 +220,11 @@ const questions = [
       <article class="pass3 pass3--deux" id="pass-2-jours" aria-labelledby="titre-pass2">
         <div class="pass3__texte">
           <p class="pass3__ruban">Deux jours, deux ambiances</p>
-          <p class="pass3__date">Deux des trois jours du festival</p>
+          <p class="pass3__date">Vendredi et samedi, ou samedi et dimanche</p>
           <h3 id="titre-pass2">Pass 2 jours <span class="pass3__plus">avec ou sans camping</span></h3>
           <p class="pass3__accroche">
-            Deux jours pour vivre le festival à votre rythme&nbsp;: la musique, la magie, les
-            surprises. Et si vous restez dormir au cœur du domaine, le camping est gratuit.
+            Deux jours à votre rythme&nbsp;: la soirée d'ouverture et la grande nuit, ou la grande
+            nuit et le grand final. Et si vous restez dormir au cœur du domaine, le camping est gratuit.
           </p>
         </div>
         <ul class="pass3__points">
@@ -284,8 +288,8 @@ const questions = [
       </ul>
 
       <p class="autres-formules" id="camping">
-        <strong>Le camping est gratuit.</strong> Avec ou sans camping, c'est vous qui choisissez,
-        quel que soit votre pass&nbsp;: 1, 2 ou 3 jours.
+        <strong>Le camping est gratuit</strong> avec les pass 2 jours et 3 jours&nbsp;: choisissez la
+        version avec ou sans camping en réservant. Les pass 1 jour sont sans camping.
       </p>
 
       <EnvoyerBande ou="billetterie" />

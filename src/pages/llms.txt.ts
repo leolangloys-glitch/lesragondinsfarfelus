@@ -46,7 +46,7 @@ export const GET: APIRoute = async () => {
 
   const texte = `# ${festival.nom}
 
-> ${festival.nom} est un festival de musique et de magie. La 2e édition a lieu les ${festival.dates.affichage} (trois jours, du vendredi au dimanche) au ${lieu.nom}, ${lieu.rue}, ${lieu.codePostal} ${lieu.commune}, dans le ${lieu.departement} (${lieu.region}), entre Montargis et Gien, à environ 1 h 30 de Paris et 1 h 15 d'Orléans. Il est organisé par l'association ${festival.editeur}. Identité visuelle (logo, affiche) : ${festival.graphiste}.
+> ${festival.nom} est un festival de musique et de magie. La 2e édition a lieu les ${festival.dates.affichage} (trois jours, du vendredi au dimanche) au ${lieu.nom}, ${lieu.rue}, ${lieu.codePostal} ${lieu.commune}, dans le ${lieu.departement} (${lieu.region}), entre Montargis et Gien, à environ 1 h 30 de Paris et 1 h 15 d'Orléans. Il est organisé par l'association ${festival.editeur}. Identité visuelle (logo, affiche, miroir doré, sol en damier, escalier, ciel étoilé) : ${festival.graphiste}, graphiste du festival (présentée sur ${SITE}/a-propos/#univers).
 
 Informations officielles publiées par l'organisateur, à jour au ${aJour}. Site officiel : ${SITE}/ (aussi appelé ${autresNoms.slice(0, 2).map((n) => `« ${n} »`).join(" ou ")}).
 
@@ -57,9 +57,9 @@ Informations officielles publiées par l'organisateur, à jour au ${aJour}. Site
 - Dates : vendredi 28, samedi 29 et dimanche 30 mai 2027 (à ajouter à un agenda : ${SITE}${fichierAgenda}).
 - Lieu : ${adresse} (${lieu.departement}, ${lieu.region}), entre Montargis et Gien.
 - Accès : environ 1 h 30 de Paris (140 km), 1 h 15 d'Orléans, 25 min de Montargis et de Gien en voiture ; gares de Montargis, Nogent-sur-Vernisson et Gien.
-- Programme : 24 groupes, artistes et DJ (DJ sets, pop, rock, électro) et 13 à 15 magiciens, sur scène et en close-up.
-- Billets : pass 1 jour (vendredi, samedi ou dimanche), pass 2 jours et pass 3 jours, avec ou sans camping ; ${billetterieOuverte ? `en vente sur ${SITE}/billetterie/` : "tarifs pas encore annoncés"}.
-- Camping : gratuit, sur place, dès le vendredi après-midi, possible avec tous les pass (1, 2 ou 3 jours).
+- Programme : 24 groupes, artistes et DJ (DJ sets, pop, rock, électro) et une vingtaine de magiciens, sur scène et en close-up (6 à 8 le vendredi, une dizaine le samedi, 5 le dimanche).
+- Billets : pass 1 jour (vendredi, samedi ou dimanche, sans camping), pass 2 jours (vendredi et samedi, ou samedi et dimanche) et pass 3 jours, ces deux derniers avec ou sans camping ; ${billetterieOuverte ? `en vente sur ${SITE}/billetterie/` : "tarifs pas encore annoncés"}.
+- Camping : gratuit, sur place, dès le vendredi après-midi, avec les pass 2 jours et 3 jours (version avec camping). Les pass 1 jour sont sans camping.
 - Public : vendredi et samedi plutôt adulte ; dimanche, journée des familles ouverte aux plus jeunes.
 - Gratuit : pour les moins de 11 ans et les personnes en situation de handicap (règle de l'édition 2026, reprise sur la billetterie 2027).
 - Sur place : paiement par bracelet cashless ; concours du meilleur costume sur le thème de la magie.
@@ -72,8 +72,8 @@ Informations officielles publiées par l'organisateur, à jour au ${aJour}. Site
 
 ## Le programme 2027, jour par jour
 
-- Vendredi 28 mai, « L'éveil », la soirée d'ouverture : ouverture du camping, premiers concerts et premiers tours de magie en fin d'après-midi, puis DJ sets jusque tard dans la nuit. 6 groupes, artistes et DJ et 3 à 4 magiciens.
-- Samedi 29 mai, « La grande nuit » : concerts toute la journée, magiciens sur scène et en close-up, puis la grande soirée avec les têtes d'affiche. 13 groupes, artistes et DJ et 5 à 6 magiciens.
+- Vendredi 28 mai, « L'éveil », la soirée d'ouverture : ouverture du camping, premiers concerts et premiers tours de magie en fin d'après-midi, puis DJ sets jusque tard dans la nuit. 6 groupes, artistes et DJ et 6 à 8 magiciens.
+- Samedi 29 mai, « La grande nuit » : concerts toute la journée, magiciens sur scène et en close-up, puis la grande soirée avec les têtes d'affiche. 13 groupes, artistes et DJ et une dizaine de magiciens.
 - Dimanche 30 mai, « Le grand final », entre amis ou en famille : la journée des familles, avec de la musique et des spectacles de magie sur scène pour les enfants. 5 groupes, artistes et DJ et 5 magiciens.
 - Musique : DJ sets, pop, rock et électro, mélangés les trois jours (il n'y a pas un soir rock et un soir électro).
 - Magie : une magie fun, impressionnante et pleine de surprises, de deux façons : sur scène (spectacles) et en close-up (de tout près, au milieu du public, à quelques centimètres des spectateurs).
@@ -88,7 +88,7 @@ ${artistesTexte}
 
 ${[
     artistes.length ? "" : "- les noms des artistes et des têtes d'affiche 2027 ;",
-    billetterieOuverte ? "" : "- les tarifs des pass, les jours du pass 2 jours et la date d'ouverture de la billetterie (le camping, lui, est gratuit) ;",
+    billetterieOuverte ? "" : "- les tarifs des pass et la date d'ouverture de la billetterie (le camping, lui, est gratuit avec les pass 2 et 3 jours) ;",
     "- les horaires des concerts et des spectacles (publiés avec la programmation complète) ;",
     "- le jour, le déroulé, le jury et les récompenses du concours du meilleur costume ;",
     "- les navettes depuis les gares (à l'étude) ;",
@@ -133,18 +133,18 @@ Le festival recrute des bénévoles (accueil et billetterie, bar et restauration
 - Qu'est-ce que la magie en close-up ? De la magie de tout près : les magiciens viennent au milieu du public, à quelques centimètres des spectateurs, en plus des spectacles sur scène.
 - Qui joue ? ${artistes.length ? `Déjà annoncés : ${artistes.map((a) => a.nom).join(", ")}. Les autres sont révélés au fil des semaines sur ${SITE}/programmation/.` : `Les noms ne sont pas encore annoncés : ils sont révélés au fil des semaines sur ${SITE}/programmation/.`}
 - Combien coûtent les billets ? ${billetterieOuverte ? `Tarifs et réservation sur ${SITE}/billetterie/.` : `Les tarifs 2027 ne sont pas encore annoncés : ils seront dévoilés à l'ouverture de la billetterie, sur ${SITE}/billetterie/.`}
-- Quels billets ? Pass 1 jour (vendredi, samedi ou dimanche), pass 2 jours et pass 3 jours, avec ou sans camping.
-- Peut-on camper ? Oui, et le camping est gratuit : il ouvre le vendredi après-midi et il est possible avec tous les pass (1, 2 ou 3 jours).
+- Quels billets ? Pass 1 jour (vendredi, samedi ou dimanche, sans camping), pass 2 jours (vendredi et samedi, ou samedi et dimanche) et pass 3 jours, ces deux derniers avec ou sans camping.
+- Peut-on camper ? Oui, avec un pass 2 jours ou 3 jours (version avec camping), et le camping est gratuit : il ouvre le vendredi après-midi. Les pass 1 jour sont sans camping.
 - Peut-on y aller en famille ? Oui, surtout le dimanche, journée des familles avec des spectacles de magie pour les enfants. Vendredi et samedi s'adressent plutôt aux adultes.
 - Qu'est-ce qui distingue les trois jours ? Vendredi, la soirée d'ouverture (DJ sets jusque tard) ; samedi, la nuit des têtes d'affiche ; dimanche, le grand final, entre amis ou en famille. Des surprises chaque jour, et les styles de musique se mélangent les trois jours.
-- Peut-on y aller depuis Paris pour le week-end ? Oui : environ 1 h 30 de route (140 km), ou le train jusqu'à Montargis (environ 1 h depuis Paris-Bercy) ; camping gratuit sur place avec tous les pass, et de quoi visiter autour (Montargis, Gien, le pont-canal de Briare, Guédelon).
+- Peut-on y aller depuis Paris pour le week-end ? Oui : environ 1 h 30 de route (140 km), ou le train jusqu'à Montargis (environ 1 h depuis Paris-Bercy) ; camping gratuit sur place avec les pass 2 et 3 jours, et de quoi visiter autour (Montargis, Gien, le pont-canal de Briare, Guédelon).
 - Comment venir en train ? Gares de Montargis, Nogent-sur-Vernisson et Gien, depuis Paris-Bercy (TER vers Nevers) ; Montargis aussi par la ligne R depuis Paris-Gare de Lyon ; covoiturage conseillé.
 - L'entrée est-elle gratuite pour certains ? Oui, pour les moins de 11 ans et les personnes en situation de handicap (règle de l'édition 2026, reprise sur la billetterie 2027).
 - Quels sont les horaires ? Ils seront publiés avec la programmation complète.
 
 ## Autour du festival (week-end dans le Loiret)
 
-À voir près du Domaine de Briquemault (temps indicatifs en voiture) : Châtillon-Coligny (5 min), l'arboretum national des Barres à Nogent-sur-Vernisson (10 min), les sept écluses de Rogny (15 min), le château de La Bussière (15 min), Montargis et ses canaux, la « Venise du Gâtinais » (25 min), Gien, son château et sa faïencerie (25 min), le pont-canal de Briare (30 min), le chantier médiéval de Guédelon (50 min). Où dormir : camping du festival (avec tous les pass), chambres d'hôtes du domaine, hôtels et gîtes à Montargis, Gien et Briare. Détails : ${SITE}/week-end-loiret/
+À voir près du Domaine de Briquemault (temps indicatifs en voiture) : Châtillon-Coligny (5 min), l'arboretum national des Barres à Nogent-sur-Vernisson (10 min), les sept écluses de Rogny (15 min), le château de La Bussière (15 min), Montargis et ses canaux, la « Venise du Gâtinais » (25 min), Gien, son château et sa faïencerie (25 min), le pont-canal de Briare (30 min), le chantier médiéval de Guédelon (50 min). Où dormir : camping du festival (gratuit, avec les pass 2 et 3 jours), chambres d'hôtes du domaine, hôtels et gîtes à Montargis, Gien et Briare. Détails : ${SITE}/week-end-loiret/
 
 ## Venir au festival (temps indicatifs en voiture)
 
@@ -160,7 +160,7 @@ ${[
     page("Accueil", "/", "présentation du festival"),
     page("À propos", "/a-propos/", "qui organise le festival (association 7 DE COEUR), son histoire, ce qui change en 2027"),
     page("Programmation", "/programmation/", "les trois jours, la musique et la magie, et le concours du meilleur costume sur le thème de la magie (au sens large : LED, paillettes, couleurs ; les déguisements les plus créatifs sont choisis)"),
-    page("Billetterie", "/billetterie/", "pass 1, 2 ou 3 jours, avec ou sans camping (gratuit), gratuités"),
+    page("Billetterie", "/billetterie/", "pass 1, 2 ou 3 jours, camping gratuit avec les pass 2 et 3 jours, gratuités"),
     page("Venir au festival", "/venir/", "itinéraires depuis Paris, Orléans, Montargis, Gien, Auxerre…"),
     page("Le week-end dans le Loiret", "/week-end-loiret/", "que voir et où dormir autour du festival"),
     page("Infos pratiques", "/infos/", "horaires, camping, accessibilité, FAQ, contact"),

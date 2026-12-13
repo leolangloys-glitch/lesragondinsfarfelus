@@ -35,11 +35,16 @@ mêmes informations.
 - **Nombre d'artistes prévus (donné par l'équipe, novembre 2026)** : musique
   6 le vendredi, 13 le samedi, 5 le dimanche (24) — **des groupes autant que
   des artistes solo et des DJ** : toujours écrire « groupes, artistes et DJ »,
-  jamais seulement « artistes musique » ; magie 3 à 4 le vendredi,
-  5 à 6 le samedi, 5 le dimanche (13 à 15). Publiés sur Programmation
+  jamais seulement « artistes musique » ; magie **revue par Léo le
+  13/12/2026** (« beaucoup plus que 3 à 4 », « une dizaine » le samedi) :
+  **6 à 8 le vendredi, une dizaine le samedi, 5 le dimanche**, écrit « une
+  vingtaine de magiciens » au total (avant : 3 à 4, 5 à 6, 5, soit 13 à 15).
+  Samedi = `magie: [10, 10]` + `environ: true` dans `programmation.astro`
+  (« Une dizaine de magiciens », puis « Environ N » quand des magiciens sont
+  publiés). Publiés sur Programmation
   (compteurs par jour + bloc « Encore à révéler » : une carte retournée par
   artiste attendu, en éventail, vertes pour la musique, roses pour la magie,
-  la dernière en pointillés pour les fourchettes « 3 à 4 », dessinées en CSS
+  les dernières en pointillés pour les fourchettes « 6 à 8 », dessinées en CSS
   (`.dos`, fonction `eventail`), à ajuster dans `programmation.astro`), accueil, données structurées et
   `llms.txt`. Bien expliquer les
   deux formes de magie : **sur scène** et **en close-up** (de tout près, au
@@ -52,14 +57,16 @@ mêmes informations.
   magie sur scène pour les enfants.
 - Public : vendredi et samedi plutôt adulte ; dimanche ouvert aux familles et
   aux plus jeunes (pas « tout public »).
-- Billetterie : **pass 1 jour (vendredi, samedi, dimanche), pass 2 jours et
-  pass 3 jours avec camping** (confirmé par l'équipe, novembre 2026) ;
-  **camping possible avec tous les pass** (1, 2 ou 3 jours) et **gratuit**
-  (Léo, 13/12/2026 : « avec camping ou sans camping, et dis bien que le
-  camping est gratuit » ; écrit « gratuit avec tous les pass », y compris le
-  pass 1 jour : **à confirmer par Léo**) ; jours du pass 2 jours pas encore
-  connus (« dévoilés avec la billetterie ») ; tarifs « à
-  venir » (pas encore fixés). « Disponibles très prochainement ».
+- Billetterie (**règles de Léo, 13/12/2026**) :
+  - **pass 1 jour** (vendredi, samedi ou dimanche) : **sans camping** (« quand
+    une personne reste un jour, elle ne peut pas dormir sur place ») ;
+  - **pass 2 jours** : **vendredi + samedi** ou **samedi + dimanche** (pas
+    vendredi + dimanche), **avec ou sans camping** ;
+  - **pass 3 jours** : **avec ou sans camping** ;
+  - le **camping est gratuit** ; « avec » ou « sans » sert à l'équipe pour
+    savoir combien de personnes dormiront au camping (sur le site : « nous
+    aide à préparer la bonne place pour chacun ») ;
+  - tarifs « à venir » (pas encore fixés). « Disponibles très prochainement ».
 - Ton de la billetterie (demande de l'équipe) : donner envie à des
   **25-30 ans** sur **chacun des trois jours**, pas seulement le samedi ;
   **des surprises** annoncées chaque jour. Noms des jours : vendredi
@@ -190,7 +197,12 @@ n°2 pas encore commencée). Tout ce qui suit est provisoire.
     défilement (`animation-timeline: view()`, **sans transparence** : le
     texte garde son contraste) ; jamais dans un carrousel ;
   - accueil : « Ouverture du portail dans N jours » (date de Paris, une
-    seule ligne, le texte change sans rien déplacer) ; dates, accroche et
+    seule ligne, le texte change sans rien déplacer), **recalculé chaque
+    minute et au retour sur l'onglet** (13/12/2026, Léo : « tous les jours,
+    le nombre de jours se met à jour ») : une page restée ouverte passe au
+    jour suivant à minuit. Vérifié : 166 jours le 13/12/2026, 11 dates × 3
+    fuseaux (Paris, New York, Tokyo), heure d'été, veille, jours J, après,
+    et minuit sans recharger (`compte.cjs`, notes de session) ; dates, accroche et
     lieu : voir « Typo d'avant » plus haut ; sous le miroir, le décor est à
     l'arrêt (Fraunces est chargée au premier geste, `auBonMoment`) ; le
     ruban n'est pas dessiné sous le miroir ;
@@ -360,9 +372,11 @@ n°2 pas encore commencée). Tout ce qui suit est provisoire.
       `.formule`) ; tant que la billetterie est fermée, leur appel est un
       lien « Être prévenu › » (un seul bouton rose : le pass 3 jours).
       Infos : contacts en **liste à filets** (`dl.contacts`, ligne entière
-      cliquable). Accueil : **un seul logo à la fois** (celui de l'en-tête
-      s'efface tant que le grand logo du haut est visible,
-      `entete--sans-logo`, jamais dans le menu ouvert) ; boutons du haut
+      cliquable). Accueil : ~~un seul logo à la fois~~ (**annulé le 13/12/2026** : Léo
+      croyait à un bug, « on voit plus le header » ; logo et bouton
+      Billetterie de l'en-tête **toujours visibles**, seule la barre reste
+      transparente sur le ciel tant que le grand logo est à l'écran,
+      `entete--sur-ciel`) ; boutons du haut
       empilés pleine largeur sur téléphone ; « Le Domaine de Briquemault » :
       photo nette à côté du texte sur ordinateur, au-dessus en fondu sur
       téléphone ; transition fondue au-dessus et au-dessous du cabinet.
@@ -388,9 +402,8 @@ n°2 pas encore commencée). Tout ce qui suit est provisoire.
       bandeau net en haut (≈ 58 % de la largeur), fondu vers la nuit, le
       titre dessous (avant : photo agrandie et floue derrière le texte) ;
       bouton pause des animations plus discret, en bas. Accueil : en haut de
-      page, **ni logo ni bouton Billetterie dans l'en-tête** (les grands du
-      haut suffisent : `entete--sans-logo`, `entete--sans-billetterie`,
-      jamais menu ouvert) ; les trois jours empilés sur téléphone
+      page, ~~ni logo ni bouton Billetterie dans l'en-tête~~ (annulé le
+      13/12/2026, voir plus haut : ils restent visibles) ; les trois jours empilés sur téléphone
       (`carrousel--empile`) ; les pass de l'encart billetterie sont des
       liens vers leur ancre. Billetterie : sur téléphone, un **sommaire des
       pass** en 4 tuiles (`.pass-nav`, caché dès 48rem) ; **plus de « Tarif
@@ -524,7 +537,7 @@ week-end dans le Loiret, Presse, À propos, Contact, Le Domaine de Briquemault
 | Accueil : entrée par le miroir, puis le haut sur fond noir (titre, infos), le festival en bref, trois arches musique / magie / nature **avec une photo chacune** (concert guitare 2026, magicien sur scène 2026, cascade du domaine : aucune n'est répétée ailleurs sur l'accueil), programme (chaque carte de jour mène à `/programmation/#vendredi`…), billetterie, invitation au cabinet de curiosités, retour 2026 (4 photos + lien), le lieu | `src/pages/index.astro` |
 | Programmation (compte à rebours « Prochaine révélation », 3 jours, plateaux musique/magie : les artistes publiés, puis le bloc « Encore à révéler » de chaque jour) | `programmation.astro` |
 | Une page par artiste (photo, texte, écoute, clip, liens), créée toute seule pour chaque fiche publiée | `artistes/[slug].astro` |
-| Billetterie : « Pass 3 jours » et « Pass 2 jours », **avec ou sans camping** (camping gratuit), mis en avant côte à côte (13/12/2026, Léo : « tu as oublié le pass 2 jours »), puis pass vendredi / samedi / dimanche en arches (ambiance, accroche, chiffres du programme, « pour qui », bouton « Être prévenu » vers la newsletter tant que la billetterie n'est pas ouverte, « Réserver » ensuite), « Dans tous les pass », gratuités, module du prestataire, FAQ. Textes vendeurs (novembre 2026) : les 3 jours aussi désirables, surprises chaque jour, dimanche « Le grand final » ; pass 1, 2 et 3 jours confirmés, camping avec tous les pass, **tarifs à venir** | `billetterie.astro` |
+| Billetterie : « Pass 3 jours » et « Pass 2 jours » (vendredi + samedi ou samedi + dimanche), **avec ou sans camping** (camping gratuit), mis en avant côte à côte (13/12/2026, Léo : « tu as oublié le pass 2 jours »), puis pass vendredi / samedi / dimanche **sans camping** en arches (ambiance, accroche, chiffres du programme, « pour qui », bouton « Être prévenu » vers la newsletter tant que la billetterie n'est pas ouverte, « Réserver » ensuite), « Dans tous les pass », gratuités, module du prestataire, FAQ. Textes vendeurs (novembre 2026) : les 3 jours aussi désirables, surprises chaque jour, dimanche « Le grand final » ; pass 1, 2 et 3 jours confirmés, camping gratuit avec les pass 2 et 3 jours seulement, **tarifs à venir** | `billetterie.astro` |
 | Cashless (étapes, recharge en ligne, FAQ) | `cashless.astro` |
 | Infos pratiques (dates, accès, camping, accessibilité, sur place, FAQ, contact) | `infos.astro` |
 | Venir au festival (temps de trajet, train, covoiturage, FAQ) | `venir.astro` |
@@ -1375,10 +1388,14 @@ depuis les gares : à l'étude »), jamais « à compléter ».
   (`cadre-or.json`). Il est posé **au-dessus** du vrai titre HTML et
   transparent s'il est effacé : si l'eau ne peut pas s'afficher (pas de WebGL,
   téléphone qui perd le contexte WebGL…), on voit le titre normal, jamais un
-  miroir noir. Au clic, on laisse voir la vague (0,65 s) avant de plonger.
+  miroir noir. Au clic, on laisse voir la vague (0,33 s depuis le 13/12/2026) avant de plonger.
 - **Entrée** : uniquement en cliquant ou touchant le miroir (vrai bouton,
   clavier compris). Grosse vague, l'affiche grandit autour du miroir, tout passe
-  au noir et le site apparaît (titre puis infos), en environ 1,4 s. Tant que le
+  au noir et le site apparaît (titre puis infos). **Accélérée le 13/12/2026**
+  (Léo : « le site met trop de temps ») : vague 0,33 s + plongée 0,52 s
+  (avant 0,65 + 0,75), puis titre en 0,55 s et infos en 0,45 s (avant 1,4 s
+  et 1 s après 0,6 s) : tout est là en ≈ 1,5 s au lieu de ≈ 3 s.
+  L'entrée a l'ancre `id="miroir"` (lien « Traverser le miroir » d'À propos). Tant que le
   miroir est affiché, le reste de la page est inaccessible (`inert`).
 - **Chargement** (décembre 2026) : les images de l'affiche (cadre, sol,
   escalier) ont un `data-src` et ne se chargent que si le miroir est affiché
@@ -1938,10 +1955,19 @@ depuis les gares : à l'étude »), jamais « à compléter ».
   parents pour les enfants) avant de publier une photo ; faire relire ces
   durées.
 - Crédit de la graphiste (Cécilie Larroya, `festival.graphiste` dans
-  `site.ts`) : mentions légales, pied de page de toutes les pages, ressources
-  de l'espace presse et `llms.txt`. **Décision de l'équipe (décembre 2026) :
-  crédits discrets partout, c'est très bien ainsi ; pas de mention sur l'écran
-  du miroir.** Idée : une newsletter sur son univers visuel, si elle est
+  `site.ts`) : mentions légales, pied de page de toutes les pages (son nom
+  mène à `/a-propos/#univers`), ressources de l'espace presse et `llms.txt`.
+  **Mise en valeur (Léo, 13/12/2026 : « plus haut que tout en bas de la
+  page »)** : sur l'accueil, signature « Univers visuel imaginé par la
+  graphiste Cécilie Larroya » sous la présentation du festival (2e écran,
+  `.signature`) et ligne « Univers visuel » de la fiche « en bref » ; section
+  **« L'univers visuel : Dessiné par Cécilie Larroya »** sur À propos
+  (`#univers` : son logo tel quel sur le vert de son affiche, ce qu'elle a
+  dessiné, bouton « Traverser le miroir » vers `/#miroir`) ; données
+  structurées : `Person` `graphisteSchema()` (`/a-propos/#graphiste`), en
+  `contributor` du festival 2027. Pas de lien vers son site ou son Instagram
+  (inconnus : à demander à l'équipe). **Toujours rien sur l'écran du
+  miroir** (décision de l'équipe, décembre 2026). Idée : une newsletter sur son univers visuel, si elle est
   d'accord (l'équipe lui demande).
 - Ne jamais demander ni accepter les mots de passe OVH ou GitHub : l'équipe
   fait elle-même les réglages, on la guide.

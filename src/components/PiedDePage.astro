@@ -97,7 +97,7 @@ const ICONE = `<svg class="icone-instagram" viewBox="0 0 24 24" width="20" heigh
     <span class="pied__morceau">Festival de musique et de magie&nbsp;·</span>
     <span class="pied__morceau">Édité par l'association {festival.editeur}</span>
     <br />
-    Identité visuelle&nbsp;: {festival.graphiste}
+    Identité visuelle&nbsp;: <a href="/a-propos/#univers">{festival.graphiste}</a>
     {
       miseAJour && (
         <>
@@ -316,6 +316,13 @@ const ICONE = `<svg class="icone-instagram" viewBox="0 0 24 24" width="20" heigh
 
   .pied__morceau {
     display: inline-block;
+  }
+
+  /* le nom de la graphiste mène à sa présentation (À propos) */
+  .pied__bas a {
+    display: inline-block;
+    padding: 0.2rem 0;
+    color: var(--creme);
   }
 
   /* Téléphone : pas de grandes dates (le logo, juste dessous, les donne
