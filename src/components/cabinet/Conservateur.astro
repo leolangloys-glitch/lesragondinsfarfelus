@@ -108,11 +108,14 @@ const graduations = Array.from({ length: 12 }, (_, i) => i);
 </script>
 
 <style>
+  /* l'horloge calée en haut : quand la réplique, plus courte, remplace la
+     phrase, le cartel rétrécit, mais l'horloge ne bouge plus sous le doigt
+     (elle remontait de 10 à 21 px au premier appui) */
   .conservateur {
     position: relative;
     z-index: 2;
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     gap: clamp(0.6rem, 2.5vw, 1.1rem);
     max-width: 38rem;
     margin: clamp(1.75rem, 5vw, 2.75rem) auto 0;
@@ -122,6 +125,7 @@ const graduations = Array.from({ length: 12 }, (_, i) => i);
   .horloge__place {
     position: relative;
     flex: none;
+    margin-top: 1rem;
   }
 
   .horloge {

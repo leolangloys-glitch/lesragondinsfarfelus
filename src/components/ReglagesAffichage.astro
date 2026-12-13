@@ -240,6 +240,12 @@ const TEXTES: Record<Reglage, { libelle: string; appareil: string }> = {
     justify-content: center;
   }
 
+  /* (la note « Déjà réduites… », plus large que le bouton, le décalait à
+     gauche) */
+  .reglages--compact .reglage {
+    justify-items: center;
+  }
+
   .reglages--compact .reglage__bouton {
     font-size: 0.875rem;
     background: rgba(5, 40, 40, 0.55);

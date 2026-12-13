@@ -478,7 +478,13 @@ const collection = {
   const ouvert = vues.length >= curiosites.length;
   if (ouvert) {
     tiroir?.classList.add("tiroir--deverrouille");
-    if (etat) etat.textContent = "La serrure a cédé. Ouvrez-le !";
+    // « Ouvrez-le ! » d'un seul tenant (il se coupait en « Ouvrez- / le ! »)
+    if (etat) {
+      const fin = document.createElement("span");
+      fin.className = "insecable";
+      fin.textContent = "Ouvrez-le\u00a0!";
+      etat.replaceChildren("La serrure a cédé. ", fin);
+    }
   } else if (etat) {
     const reste = curiosites.length - vues.length;
     etat.textContent = `Fermé à clé. Encore ${reste} curiosité${reste > 1 ? "s" : ""} à découvrir pour l'ouvrir.`;
@@ -717,6 +723,11 @@ const collection = {
 
   .piece__album {
     margin: 0.8rem 0 0;
+  }
+
+  /* (les réglages touchaient le lien de la collection) */
+  :global(.piece__reglage) {
+    margin-top: 0.8rem;
   }
 
   .piece__lien-album {

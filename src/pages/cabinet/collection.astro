@@ -674,12 +674,13 @@ const page = {
 
 <style>
   .album {
-    padding: calc(var(--hauteur-entete) + 1.25rem) var(--marge) clamp(3rem, 8vw, 5rem);
+    /* Même départ que les curiosités : « Retour au cabinet » au même endroit. */
+    padding: calc(var(--hauteur-entete) + clamp(0.5rem, 2vw, 1.25rem)) var(--marge) clamp(3rem, 8vw, 5rem);
   }
 
   .album__fil {
     max-width: var(--largeur-max);
-    margin: 0 auto 1rem;
+    margin: 0 auto clamp(0.4rem, 2vw, 1rem);
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -939,7 +940,9 @@ const page = {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.2rem 0.35rem;
+    /* centrée aussi quand elle passe sur deux lignes (« ◇◇◇ / COMMUNE ») */
+    justify-content: center;
+    gap: 0.15rem 0.35rem;
     margin: 0;
     max-width: 100%;
     font-size: 0.72rem;
@@ -1045,7 +1048,8 @@ const page = {
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
+    /* en haut : numéros et symboles à la même hauteur d'une case à l'autre */
+    justify-content: flex-start;
     gap: 0.35rem;
     aspect-ratio: 5 / 7;
     padding: 9cqw 8cqw;

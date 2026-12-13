@@ -68,17 +68,38 @@ export function demarrerQuiz() {
   let urlApercu = "";
   let lienPartage = `${location.origin}${location.pathname}`;
 
+  // Caler un élément juste sous l'en-tête du site. Sa place est lue sans
+  // l'animation d'entrée de l'écran (qui le décale et le rétrécit un instant),
+  // sinon le défilement s'arrêtait une vingtaine de pixels trop loin.
+  const caler = (el: HTMLElement, behavior: ScrollBehavior) => {
+    let y = 0;
+    for (let e: HTMLElement | null = el; e; e = e.offsetParent as HTMLElement | null) y += e.offsetTop;
+    const entete = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+    const marge = parseFloat(getComputedStyle(el).scrollMarginTop) || 0;
+    window.scrollTo({ top: Math.max(0, y - entete - marge), behavior });
+  };
+
   const afficher = (nom: string) => {
     ecrans.forEach((e) => (e.hidden = e.dataset.ecran !== nom));
     partage.hidden = !(nom === "resultat" || nom === "resultat-groupe");
     const ecran = ecrans.find((e) => e.dataset.ecran === nom);
     const cible = ecran?.querySelector<HTMLElement>("[data-focus]");
     cible?.focus({ preventScroll: true });
+    const doux = moinsDAnimations() ? "auto" : "smooth";
+    // Une question ou « Passez le téléphone à… » : l'écran calé en haut (sur
+    // téléphone, on ne voyait qu'une réponse sur quatre, ou l'écran à moitié
+    // défilé de la question d'avant)
+    if (ecran && (nom === "question" || nom === "passage")) {
+      // à l'image suivante : la question est alors en place (la calculer
+      // tout de suite visait 80 px trop bas sur téléphone)
+      requestAnimationFrame(() => caler(ecran.querySelector<HTMLElement>(".progres") ?? ecran, doux));
+      return;
+    }
     // Garder la scène à l'écran sur téléphone
     const scene = racine.closest("section") ?? racine;
     const haut = scene.getBoundingClientRect().top;
     if (haut < 0 || haut > window.innerHeight * 0.6) {
-      scene.scrollIntoView({ behavior: moinsDAnimations() ? "auto" : "smooth", block: "start" });
+      scene.scrollIntoView({ behavior: doux, block: "start" });
     }
   };
 
@@ -224,10 +245,12 @@ export function demarrerQuiz() {
     });
     precedente.hidden = q === 0;
     const titre = enonces[q]?.querySelector<HTMLElement>(".question__titre");
-    // Sur téléphone, après un choix en bas de l'écran : remonter jusqu'au miroir
-    if (titre && titre.getBoundingClientRect().top < 72) {
-      (racine.closest("section") ?? racine).scrollIntoView({ behavior: moinsDAnimations() ? "auto" : "smooth", block: "start" });
-    }
+    // Sur téléphone, après un choix en bas de l'écran : remonter jusqu'à
+    // « Question n sur 7 » (pas seulement au miroir : la ligne restait sous
+    // l'en-tête du site)
+    const progres = $<HTMLElement>(".progres");
+    const entete = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+    if (progres && progres.getBoundingClientRect().top < entete) caler(progres, moinsDAnimations() ? "auto" : "smooth");
     titre?.focus({ preventScroll: true });
   };
 
@@ -421,7 +444,8 @@ export function demarrerQuiz() {
       await navigator.clipboard.writeText(`${texte} ${lienPartage}`);
       dire("Lien copié : à vous de piéger vos amis !");
     } catch {
-      dire(lienPartage);
+      // (presse-papiers refusé, par exemple dans le navigateur d'Instagram)
+      dire(`Copiez ce lien\u00a0: ${lienPartage}`);
     }
   });
 

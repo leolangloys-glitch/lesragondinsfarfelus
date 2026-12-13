@@ -333,6 +333,12 @@ import Decouverte from "../../components/cabinet/Decouverte.astro";
      CSS, lumière de bougie qui vacille. Les pages tournent en se courbant
      (bandes 3D, voir cabinet-legende.ts).
      ===================================================================== */
+  /* Le bandeau de fin qui apparaît sous les boutons ne doit pas faire
+     remonter la page (le navigateur la décalait de 25 px) */
+  :global(.curiosite__scene) {
+    overflow-anchor: none;
+  }
+
   .grimoire {
     --encre: #241509;
     --rubrique: #7a2a1c;
@@ -417,6 +423,7 @@ import Decouverte from "../../components/cabinet/Decouverte.astro";
   /* ---------- Le livre ouvert : plats de cuir, pages, ombre sur la table ---------- */
   .livre {
     --dos: 0%;
+    scroll-margin-top: 0.5rem;
     position: relative;
     isolation: isolate;
     width: min(100%, 27rem);
@@ -1266,6 +1273,7 @@ import Decouverte from "../../components/cabinet/Decouverte.astro";
 
   /* ---------- Commandes ---------- */
   .grimoire__commandes {
+    scroll-margin-bottom: 1rem;
     display: grid;
     justify-items: center;
     gap: 0.6rem;
@@ -1625,6 +1633,15 @@ import Decouverte from "../../components/cabinet/Decouverte.astro";
       padding: 0.7rem;
     }
 
+    /* téléphone peu haut (375 × 667, 360 × 640) : la gravure un peu plus
+       petite, pour que la page tienne avec la barre du bas */
+    @media (max-height: 760px) {
+      .page__gravure {
+        max-width: 62%;
+        margin-inline: auto;
+      }
+    }
+
     .page__orne {
       width: 9rem;
     }
@@ -1654,6 +1671,28 @@ import Decouverte from "../../components/cabinet/Decouverte.astro";
 
     .couverture__bloc {
       left: 0;
+    }
+  }
+
+  /* Portable peu haut (1280 × 720, 1366 × 768) : le livre ouvert et ses
+     boutons tiennent ensemble sous l'en-tête (le livre se règle sur la
+     hauteur de l'écran, les boutons se resserrent) */
+  @media (min-width: 58rem) and (max-height: 52rem) {
+    .livre {
+      width: min(100%, 60rem, calc((100svh - var(--hauteur-entete) - 6.5rem - 2 * var(--marge)) * 1.5 + 2 * var(--marge)));
+    }
+
+    .grimoire__commandes {
+      margin-top: 0.9rem;
+    }
+
+    .grimoire__ou {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
     }
   }
 

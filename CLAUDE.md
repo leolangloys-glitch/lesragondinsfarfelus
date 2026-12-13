@@ -889,6 +889,36 @@ depuis les gares : à l'étude »), jamais « à compléter ».
     l'arrière-plan), boutique (verre givré), tiroir (toile de poussière
     d'or haute comme la pièce : 40 à 55 ms à chaque image) ; sur un vrai
     téléphone, la carte graphique s'en charge.
+  - **Septième relecture : le cabinet (13/12/2026, agent relecteur, 360 à
+    1920 px)** : **grimoire** : le livre ouvert est calé sous l'en-tête
+    (jamais sous lui) ; sur portable peu haut (1280 × 720, 1366 × 768) le
+    livre se règle sur la hauteur de l'écran et les boutons se resserrent
+    (« Page n sur 4 » lu seulement) : livre et boutons tiennent ensemble,
+    texte vérifié sans débordement sur les 4 pages ; le bandeau de fin ne
+    fait plus remonter la page (`overflow-anchor: none` sur la scène) ;
+    gravure plus petite sur téléphone peu haut. **Quiz** : à chaque
+    question, « Question n sur 7 » juste sous l'en-tête (calcul sans
+    l'animation d'entrée, à l'image suivante : avant, 80 px trop loin à la
+    1re question) ; sur téléphone peu haut, miroir un peu plus petit (même
+    cadre), progression sur une ligne, réponses resserrées : **les quatre
+    réponses tiennent à l'écran à 375 × 667 et 360 × 640** ; lien copié :
+    « Copiez ce lien : … » si le presse-papiers refuse. **Tour de cartes**
+    (présentation seulement, méthode intacte) : consigne assez haute pour
+    l'étape la plus longue, cartes recalculées en conséquence : sur
+    téléphone, **le bouton ne bouge plus d'un pixel d'une étape à
+    l'autre** ; « Ouvrir la prédiction » sur une ligne même à 360 px.
+    Aussi : étiquettes de l'horoscope alignées, réglages de la pièce
+    centrés, « Ouvrez-le ! » insécable, raretés de la collection centrées,
+    horloge du Conservateur alignée, « Retour au cabinet » de la
+    collection à la même place que dans les curiosités. **Écartés** : faire
+    défiler jusqu'au bilan du tour (bouger la page sous le doigt est
+    justement ce que la méthode évite) ; la bande sombre sous les franges
+    des rideaux (voulue : on voit la pièce entre les fils) ; bouton
+    « Commencer le tour » sous le premier écran sur portable de 720 px
+    (l'en-tête de la curiosité passe d'abord, comme sur toutes les pages).
+    **À trancher par l'équipe** (quiz) : « Il est deux heures du matin »
+    et « Le dernier DJ set de la grande nuit » (lie les DJ sets au samedi).
+    0 erreur axe et console sur les 8 pages.
 - **Finitions du cabinet (10/12/2026)** : Lighthouse téléphone 97-98 sur les
   7 pages (mesuré avec un serveur qui compresse, comme GitHub Pages ; sans
   compression les notes sont trop basses), accessibilité, bonnes pratiques et

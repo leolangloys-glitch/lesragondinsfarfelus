@@ -258,7 +258,7 @@ const lignes = [0, 1, 2, 3];
   /* La taille des cartes suit la hauteur de l'écran : la grille, la consigne et le
      bouton doivent tenir ensemble, sans avoir à faire défiler pendant le tour. */
   .tc__grille {
-    --l: max(2.75rem, min(22.8cqi, 6.8rem, calc((100svh - 18rem) / 5.9)));
+    --l: max(2.75rem, min(22.8cqi, 6.8rem, calc((100svh - 19.4rem) / 5.9)));
     display: grid;
     gap: calc(var(--l) * 0.1);
     -webkit-user-select: none;
@@ -445,10 +445,19 @@ const lignes = [0, 1, 2, 3];
     min-height: 9.2rem;
   }
 
+  /* (assez haute pour l'étape la plus longue : le bouton ne bouge plus
+     d'une étape à l'autre ; avant, il sautait de 15 à 22 px) */
   @media (min-width: 56rem) {
     .tc__consigne {
-      min-height: 11rem;
+      min-height: 11.5rem;
     }
+  }
+
+  /* Le plateau remonte en haut de l'écran au départ du tour : pas de
+     « correction » du navigateur ensuite (avec « réduire les animations »,
+     la première rangée de cartes finissait sous l'en-tête) */
+  :global(.curiosite__scene) {
+    overflow-anchor: none;
   }
 
   /* Sur téléphone, avant le tour : l'enveloppe, la consigne et le bouton
@@ -479,7 +488,7 @@ const lignes = [0, 1, 2, 3];
     }
 
     .tc--en-cours .tc__consigne {
-      min-height: 7.6rem;
+      min-height: 9rem;
     }
 
     .tc--en-cours .tc__titre {
@@ -499,7 +508,10 @@ const lignes = [0, 1, 2, 3];
     .tc--en-cours .tc__bouton {
       flex: 1 1 auto;
       min-width: 0;
-      padding-inline: 1rem;
+      padding-inline: 0.85rem;
+      /* « Ouvrir la prédiction » sur une seule ligne, même à 360 px */
+      white-space: nowrap;
+      font-size: min(1.02rem, 4.1vw);
     }
 
     .tc--en-cours .tc__recommencer {
@@ -597,6 +609,7 @@ const lignes = [0, 1, 2, 3];
   }
 
   .tc__statut {
+    overflow-wrap: anywhere;
     flex-basis: 100%;
     margin: 0;
     text-align: center;

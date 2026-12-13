@@ -160,10 +160,17 @@ function initialiser(g: HTMLElement) {
       dedans.replaceChildren();
       montrerCouverture();
       viser(chapitres[courant]);
-      const haut = g.getBoundingClientRect().top;
+      // Le livre ouvert en entier à l'écran : sur téléphone, toujours calé en
+      // haut (sinon ses dernières lignes restaient sous la barre collée en
+      // bas) ; sur ordinateur, les boutons visibles, mais jamais le haut du
+      // livre sous l'en-tête du site (portable de 720 px de haut)
+      const haut = livre.getBoundingClientRect().top;
+      const bas = commandes.getBoundingClientRect().bottom;
+      const entete = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
       const doux = moinsDAnimations() ? "auto" : "smooth";
-      if (haut < 0 || haut > window.innerHeight * 0.5) g.scrollIntoView({ behavior: doux, block: "start" });
-      else if (grandEcran()) commandes.scrollIntoView({ behavior: doux, block: "nearest" });
+      if (!grandEcran() || haut < entete || bas - haut > window.innerHeight - entete - 16)
+        livre.scrollIntoView({ behavior: doux, block: "start" });
+      else if (bas > window.innerHeight - 16) commandes.scrollIntoView({ behavior: doux, block: "nearest" });
       plusTard(() => void regraver().then(planifierReserve));
     };
     if (moinsDAnimations()) return fin();

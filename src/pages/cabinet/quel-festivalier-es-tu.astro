@@ -140,7 +140,7 @@ import Decouverte from "../../components/cabinet/Decouverte.astro";
       <div class="progres">
         <p class="progres__texte">
           <span class="progres__qui" data-qui></span>
-          Question <span data-num>1</span> sur {questionsQuiz.length}
+          <span class="progres__num">Question <span data-num>1</span> sur {questionsQuiz.length}</span>
         </p>
         <ol class="progres__gemmes" aria-hidden="true">
           {questionsQuiz.map(() => <li />)}
@@ -642,6 +642,7 @@ import Decouverte from "../../components/cabinet/Decouverte.astro";
 
   /* ---------- Questions ---------- */
   .progres {
+    scroll-margin-top: 0.75rem;
     display: grid;
     justify-items: center;
     gap: 0.5rem;
@@ -659,6 +660,12 @@ import Decouverte from "../../components/cabinet/Decouverte.astro";
 
   .progres__qui {
     color: var(--rose);
+  }
+
+  /* « Question 1 sur 7 » jamais coupé (un long prénom laissait « sur 7 »
+     seul à la ligne) */
+  .progres__num {
+    white-space: nowrap;
   }
 
   .progres__qui:not(:empty)::after {
@@ -704,6 +711,28 @@ import Decouverte from "../../components/cabinet/Decouverte.astro";
   .questions__miroir {
     width: min(16rem, 64vw);
     --miroir-contenu: 20% 10% 16%;
+  }
+
+  /* téléphone peu haut : le miroir un peu plus petit (même cadre, seulement
+     sa taille), pour voir les réponses sous lui */
+  @media (max-width: 55.99rem) and (max-height: 760px) {
+    .questions__miroir {
+      width: min(11.25rem, 50vw);
+    }
+
+    /* … et tout un peu plus serré : les quatre réponses tiennent sous le
+       miroir sur un téléphone de 667 px de haut */
+    .progres {
+      scroll-margin-top: 0.4rem;
+      grid-auto-flow: column;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .questions__corps {
+      gap: 0.6rem;
+    }
   }
 
   /* L'énoncé sort de la glace */
@@ -841,6 +870,30 @@ import Decouverte from "../../components/cabinet/Decouverte.astro";
 
   .questions__precedente {
     margin-top: 0.9rem;
+  }
+
+  /* Téléphone peu haut (suite, après les règles de base) */
+  @media (max-width: 55.99rem) and (max-height: 760px) {
+    .question__titre {
+      font-size: clamp(1.05rem, 8.6cqw, 1.95rem);
+    }
+
+    .question {
+      gap: 0.45rem;
+    }
+
+    .reponse {
+      min-height: 3rem;
+      gap: 0.65rem;
+      padding: 0.45rem 0.9rem 0.45rem 0.6rem;
+      line-height: 1.22;
+    }
+
+    .reponse__lettre {
+      width: 1.9rem;
+      height: 1.9rem;
+      font-size: 0.9rem;
+    }
   }
 
   /* ---------- Révélation ---------- */
@@ -1061,6 +1114,8 @@ import Decouverte from "../../components/cabinet/Decouverte.astro";
     grid-column: 1 / -1;
     min-height: 1.4em;
     margin: 0;
+    /* (une adresse à copier se coupe n'importe où plutôt que de déborder) */
+    overflow-wrap: anywhere;
     color: var(--laiton-clair);
     font-weight: 600;
     text-align: center;

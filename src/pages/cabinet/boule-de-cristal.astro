@@ -781,7 +781,9 @@ const horoscope = {
 
   .lecture__ligne {
     display: grid;
-    grid-template-columns: 5.4rem minmax(0, 1fr);
+    /* (« RENCONTRES » en capitales espacées fait 99 px : à 5,4 rem, il
+       débordait sur sa phrase) */
+    grid-template-columns: 6.6rem minmax(0, 1fr);
     gap: 0.15rem 1rem;
     padding: 0.75rem 0;
     border-bottom: 1px solid rgba(216, 179, 106, 0.4);
