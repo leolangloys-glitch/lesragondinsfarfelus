@@ -261,6 +261,13 @@ n°2 pas encore commencée). Tout ce qui suit est provisoire.
       `h1`/`h2` (« au-delà » oui, « Sainte-Geneviève-des-Bois » non : trop
       long pour une ligne de téléphone). `outils/polices-cabinet.mjs` lit
       aussi les contenus décoratifs écrits `"·" / ""`.
+    - pages de texte long (Accessibilité, Confidentialité, Mentions
+      légales) : sommaire « Sur cette page » (`TexteSommaire.astro`), en haut
+      sur téléphone, fixe à droite sur ordinateur, partie en cours marquée
+      (`aria-current`) ; chaque `h2` a un `id`. La Confidentialité dit tout
+      ce que le navigateur garde (réglages, progression du cabinet, signe,
+      dernière visite, copie hors ligne des pages) : **à mettre à jour à
+      chaque nouvelle clé `ragondins-…`** ;
   Les règles visent `:where(.site-festival)` (classe du `<body>` hors
   `/cabinet`), ou `:global(.site-festival)` dans les composants partagés ;
   le cabinet garde son style. Le minifieur fond `animation-timeline` dans le

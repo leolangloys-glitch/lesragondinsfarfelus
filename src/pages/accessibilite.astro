@@ -1,4 +1,5 @@
 ---
+import TexteSommaire from "../components/TexteSommaire.astro";
 // Déclaration d'accessibilité du site (sur le modèle du RGAA). Honnête : un
 // audit interne, non certifié. L'accessibilité du lieu (accès, stationnement,
 // sanitaires) reste sur la page Infos : rien n'est inventé ici.
@@ -23,8 +24,19 @@ const sujet = encodeURIComponent("Accessibilité du site : un problème");
   />
 
   <section class="section fond-nuit">
-    <div class="contenu texte-long">
-      <h2>Notre engagement</h2>
+    <TexteSommaire
+      parties={[
+        { id: "engagement", titre: "Notre engagement" },
+        { id: "conformite", titre: "État de conformité" },
+        { id: "verifications", titre: "Ce que nous avons vérifié" },
+        { id: "reglages", titre: "Vos réglages d'affichage" },
+        { id: "limites", titre: "Limites connues et solutions" },
+        { id: "festival", titre: "Accessibilité du festival" },
+        { id: "signaler", titre: "Signaler un problème" },
+        { id: "recours", titre: "Voies de recours" },
+      ]}
+    >
+      <h2 id="engagement">Notre engagement</h2>
       <p>
         L'association {festival.editeur}, qui organise le festival, veut que son site soit utilisable par
         toutes et tous, quels que soient l'appareil, la façon de naviguer ou le handicap. Cette déclaration
@@ -32,7 +44,7 @@ const sujet = encodeURIComponent("Accessibilité du site : un problème");
         de curiosités.
       </p>
 
-      <h2>État de conformité</h2>
+      <h2 id="conformite">État de conformité</h2>
       <p>
         Le site n'a <strong>pas encore été audité par un organisme extérieur</strong> selon le référentiel
         général d'amélioration de l'accessibilité (RGAA 4.1)&nbsp;: il n'a donc pas de taux de conformité
@@ -41,7 +53,7 @@ const sujet = encodeURIComponent("Accessibilité du site : un problème");
         niveau AAA).
       </p>
 
-      <h2>Ce que nous avons vérifié</h2>
+      <h2 id="verifications">Ce que nous avons vérifié</h2>
       <ul class="liste">
         <li>
           <strong>Toutes les pages, à chaque étape</strong>&nbsp;: menu ouvert, visionneuse de photos,
@@ -86,14 +98,14 @@ const sujet = encodeURIComponent("Accessibilité du site : un problème");
         navigation au clavier, zoom et espacement du texte.
       </p>
 
-      <h2>Vos réglages d'affichage</h2>
+      <h2 id="reglages">Vos réglages d'affichage</h2>
       <p>
         Ces deux boutons agissent sur tout le site, comme les réglages de votre appareil, et votre
         choix est gardé dans votre navigateur. Ils sont aussi en bas de chaque page.
       </p>
       <ReglagesAffichage titre="Réglages d'affichage" titreVisible={false} class="declaration__reglages" />
 
-      <h2>Limites connues et solutions</h2>
+      <h2 id="limites">Limites connues et solutions</h2>
       <ul class="liste">
         <li>
           <strong>Aucun test par des personnes qui utilisent un lecteur d'écran au quotidien</strong>{" "}
@@ -132,14 +144,14 @@ const sujet = encodeURIComponent("Accessibilité du site : un problème");
         </li>
       </ul>
 
-      <h2>Accessibilité du festival</h2>
+      <h2 id="festival">Accessibilité du festival</h2>
       <p>
         Entrée, accompagnement, chiens d'assistance&nbsp;: les informations sur le lieu sont sur la
         page{" "}
         <a href="/infos/#accessibilite">Infos pratiques, rubrique Accessibilité</a>.
       </p>
 
-      <h2>Un problème&nbsp;? Dites-le-nous</h2>
+      <h2 id="signaler">Un problème&nbsp;? Dites-le-nous</h2>
       <p>
         Une page, un bouton ou un contenu vous reste inaccessible&nbsp;? Écrivez-nous en décrivant la
         page et la difficulté&nbsp;: nous vous répondons et vous transmettons l'information sous une
@@ -149,7 +161,7 @@ const sujet = encodeURIComponent("Accessibilité du site : un problème");
         <a href={`mailto:${contact}?subject=${sujet}`}>{contact}</a>
       </p>
 
-      <h2>Voies de recours</h2>
+      <h2 id="recours">Voies de recours</h2>
       <p>
         Si vous nous avez signalé un défaut d'accessibilité sans obtenir de réponse satisfaisante,
         vous pouvez saisir le Défenseur des droits&nbsp;:
@@ -170,7 +182,7 @@ const sujet = encodeURIComponent("Accessibilité du site : un problème");
       </ul>
 
       <p class="declaration__date">Déclaration établie le 11 décembre 2026, mise à jour le 13 décembre 2026.</p>
-    </div>
+    </TexteSommaire>
   </section>
 </Base>
 

@@ -1,4 +1,5 @@
 ---
+import TexteSommaire from "../components/TexteSommaire.astro";
 import Base from "../layouts/Base.astro";
 import EnTetePage from "../components/EnTetePage.astro";
 import { festival } from "../data/site";
@@ -11,8 +12,17 @@ import { festival } from "../data/site";
   <EnTetePage surtitre="Informations légales" titre="Mentions légales" />
 
   <section class="section fond-nuit">
-    <div class="contenu texte-long">
-      <h2>Éditeur du site</h2>
+    <TexteSommaire
+      parties={[
+        { id: "editeur", titre: "Éditeur du site" },
+        { id: "publication", titre: "Publication" },
+        { id: "hebergement", titre: "Hébergement" },
+        { id: "propriete", titre: "Propriété intellectuelle" },
+        { id: "image", titre: "Droit à l'image" },
+        { id: "donnees", titre: "Données personnelles" },
+      ]}
+    >
+      <h2 id="editeur">Éditeur du site</h2>
       <p>
         Le site du festival Les Ragondins Farfelus est édité par l'association{" "}
         <strong>7 DE COEUR</strong>.<br />
@@ -23,17 +33,17 @@ import { festival } from "../data/site";
         Contact&nbsp;: <a href="mailto:contact@domainedebriquemault.com">contact@domainedebriquemault.com</a>
       </p>
 
-      <h2>Directeur ou directrice de la publication</h2>
+      <h2 id="publication">Directeur ou directrice de la publication</h2>
       <p>Romane Carrier</p>
 
-      <h2>Hébergement</h2>
+      <h2 id="hebergement">Hébergement</h2>
       <p>
         Le site est hébergé par GitHub, Inc. (service GitHub Pages), 88 Colin P. Kelly Jr. Street,
         San Francisco, CA 94107, États-Unis.<br />
         Le nom de domaine est enregistré auprès d'OVH SAS, 2 rue Kellermann, 59100 Roubaix, France.
       </p>
 
-      <h2>Propriété intellectuelle</h2>
+      <h2 id="propriete">Propriété intellectuelle</h2>
       <p>
         L'ensemble des contenus de ce site (textes, logos, illustrations, photographies, vidéos) est
         protégé par le droit d'auteur. Toute reproduction sans autorisation préalable est interdite.
@@ -64,7 +74,7 @@ import { festival } from "../data/site";
         nous corrigeons au plus vite.
       </p>
 
-      <h2>Droit à l'image</h2>
+      <h2 id="image">Droit à l'image</h2>
       <p>
         Nous demandons l'accord des personnes reconnaissables sur les photos et vidéos du site, et
         celui des parents pour les enfants. Vous vous reconnaissez sur une photo et ne
@@ -72,11 +82,11 @@ import { festival } from "../data/site";
         Plus de détails dans notre <a href="/confidentialite/">politique de confidentialité</a>.
       </p>
 
-      <h2>Données personnelles</h2>
+      <h2 id="donnees">Données personnelles</h2>
       <p>
         Pour savoir comment vos données sont utilisées et comment exercer vos droits, consultez notre&#32;
         <a href="/confidentialite/">politique de confidentialité</a>.
       </p>
-    </div>
+    </TexteSommaire>
   </section>
 </Base>
