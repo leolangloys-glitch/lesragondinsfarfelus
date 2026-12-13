@@ -47,21 +47,21 @@ const jours = [
     date: "28 mai",
     titre: "L'éveil",
     texte: "La soirée d'ouverture : premiers concerts et premiers tours de magie en fin d'après-midi, puis DJ sets jusque tard dans la nuit. Des surprises dès le premier soir.",
-    chiffres: "6 groupes, artistes et DJ · 3 à 4 magiciens",
+    chiffres: "6 groupes, artistes et DJ\u00a0· 3 à 4 magiciens",
   },
   {
     jour: "Samedi",
     date: "29 mai",
     titre: "La grande nuit",
     texte: "Concerts toute la journée, magiciens sur scène et en close-up, puis la grande soirée avec nos têtes d'affiche. Et quelques secrets bien gardés.",
-    chiffres: "13 groupes, artistes et DJ · 5 à 6 magiciens",
+    chiffres: "13 groupes, artistes et DJ\u00a0· 5 à 6 magiciens",
   },
   {
     jour: "Dimanche",
     date: "30 mai",
     titre: "Le grand final",
     texte: "Un dernier tour de musique et de magie, des surprises jusqu'à la dernière minute et des spectacles pour les enfants. Entre amis ou en famille.",
-    chiffres: "5 groupes, artistes et DJ · 5 magiciens",
+    chiffres: "5 groupes, artistes et DJ\u00a0· 5 magiciens",
   },
 ];
 // Ce que l'équipe règle dans l'administration change les annonces toutes
@@ -333,12 +333,12 @@ const billetterieOuverte = Boolean(liensExternes.billetterie);
         <h3 id="titre-en-bref" class="surtitre">Le festival en bref</h3>
         <dl>
           <div><dt>Quoi</dt><dd>Festival de musique (DJ sets, pop, rock, électro) et de magie (fun, impressionnante et pleine de surprises, sur scène et en close-up)</dd></div>
-          <div><dt>Quand</dt><dd>Vendredi 28, samedi 29 et dimanche 30 mai 2027 · 2<sup>e</sup> édition<AjouterAgenda ou="accueil" /></dd></div>
+          <div><dt>Quand</dt><dd>Vendredi 28, samedi 29 et dimanche 30 mai 2027&nbsp;· 2<sup>e</sup> édition<AjouterAgenda ou="accueil" /></dd></div>
           <div><dt>Où</dt><dd><a href="/domaine/">{festival.lieu.nom}</a>, {festival.lieu.codePostal} {festival.lieu.commune} (Loiret, Centre-Val de Loire)</dd></div>
-          <div><dt>À quelle distance</dt><dd>1&nbsp;h&nbsp;30 de Paris, 1&nbsp;h&nbsp;15 d'Orléans, 25&nbsp;min de Montargis et de Gien · <a href="/venir/">Comment venir</a></dd></div>
+          <div><dt>À quelle distance</dt><dd>1&nbsp;h&nbsp;30 de Paris, 1&nbsp;h&nbsp;15 d'Orléans, 25&nbsp;min de Montargis et de Gien&nbsp;· <a href="/venir/">Comment venir</a></dd></div>
           <div><dt>Pour qui</dt><dd>Vendredi et samedi&nbsp;: plutôt un public adulte. Dimanche&nbsp;: journée des familles, ouverte aux plus jeunes, avec des spectacles de magie pour les enfants. Entrée gratuite pour les moins de 11&nbsp;ans et les personnes en situation de handicap.</dd></div>
-          <div><dt>Dormir</dt><dd>Camping sur place dès le vendredi après-midi, possible avec tous les pass · <a href="/week-end-loiret/">Le week-end dans le Loiret</a></dd></div>
-          <div><dt>Organisé par</dt><dd>L'association {festival.editeur} · <a href="/a-propos/">À propos du festival</a></dd></div>
+          <div><dt>Dormir</dt><dd>Camping sur place dès le vendredi après-midi, possible avec tous les pass&nbsp;· <a href="/week-end-loiret/">Le week-end dans le Loiret</a></dd></div>
+          <div><dt>Organisé par</dt><dd>L'association {festival.editeur}&nbsp;· <a href="/a-propos/">À propos du festival</a></dd></div>
         </dl>
       </section>
     </div>
@@ -444,7 +444,7 @@ const billetterieOuverte = Boolean(liensExternes.billetterie);
       src="/medias/domaine/forteresse-nuit.webp"
       largeurs={[480, 720, 960, 1600]}
       largeur={1600}
-      sizes="(max-width: 47.99rem) 100vw, (max-width: 63.99rem) 92vw, 560px"
+      sizes="(max-width: 47.99rem) 100vw, (max-width: 63.99rem) 92vw, 1000px"
       alt="Les tours du château fort du domaine, illuminées la nuit"
       width="960"
       height="540"
@@ -532,16 +532,22 @@ const billetterieOuverte = Boolean(liensExternes.billetterie);
   // logo (ou les boutons) du haut sont à l'écran, ceux de l'en-tête s'effacent
   // (seule leur visibilité change, jamais leur taille ni leur place)
   {
+    // (les deux classes sont déjà posées dans le HTML : pas de clignotement)
     const entete = document.querySelector(".entete");
-    const suivre = (selecteur: string, classe: string) => {
+    // `entier` : les boutons du haut ne comptent que s'ils sont entièrement à
+    // l'écran (sur un ordinateur portable peu haut, ils dépassent du bas : le
+    // bouton Billetterie de l'en-tête reste alors visible)
+    const suivre = (selecteur: string, classe: string, entier = false) => {
       const el = document.querySelector(selecteur);
-      if (el && entete && "IntersectionObserver" in window)
-        new IntersectionObserver(([e]) => entete.classList.toggle(classe, e.isIntersecting), {
-          rootMargin: "-80px 0px 0px 0px",
-        }).observe(el);
+      if (!entete) return;
+      if (!el || !("IntersectionObserver" in window)) return entete.classList.remove(classe);
+      new IntersectionObserver(
+        ([e]) => entete.classList.toggle(classe, entier ? e.intersectionRatio > 0.98 : e.isIntersecting),
+        { rootMargin: "-80px 0px 0px 0px", threshold: entier ? [0, 0.99, 1] : 0 },
+      ).observe(el);
     };
     suivre(".haut__logo", "entete--sans-logo");
-    suivre(".haut__boutons", "entete--sans-billetterie");
+    suivre(".haut__boutons", "entete--sans-billetterie", true);
   }
 
   const racine = document.documentElement;
@@ -1154,6 +1160,21 @@ const billetterieOuverte = Boolean(liensExternes.billetterie);
     outline: none;
   }
 
+  /* Ordinateur portable peu haut (1280 × 720, 1366 × 768) : le logo se fait
+     un peu plus petit (même dessin, seulement sa taille) pour que les boutons
+     Billetterie et Programmation tiennent dans le premier écran */
+  @media (min-width: 48rem) {
+    .haut__logo {
+      width: clamp(280px, calc((100svh - 484px) * 1.67), 460px);
+    }
+  }
+
+  @media (min-width: 48rem) and (max-height: 50rem) {
+    .haut {
+      padding-top: calc(var(--hauteur-entete) + 1rem);
+    }
+  }
+
   .haut__logo picture {
     display: contents;
   }
@@ -1503,6 +1524,17 @@ const billetterieOuverte = Boolean(liensExternes.billetterie);
     }
   }
 
+  /* Musique, magie, nature : les trois titres à la même hauteur (les
+     photos ont toutes la même taille ; la place en plus, quand un texte est
+     plus court, va sous le texte) */
+  .univers :global(.carte-photo__image) {
+    flex-grow: 0;
+  }
+
+  .univers :global(.carte-photo__texte) {
+    flex-grow: 1;
+  }
+
   /* Le festival en bref : une fiche, une ligne par information, à filets
      (plus de boîte encadrée : chaque ligne a déjà son filet ; même
      étiquette que la fiche « En bref » de la Presse) */
@@ -1544,9 +1576,10 @@ const billetterieOuverte = Boolean(liensExternes.billetterie);
       grid-template-columns: 9rem minmax(0, 1fr);
     }
 
-    /* « Pour qui » (le plus long) sur toute la largeur : 2 + 2, 1, 2,
-       sans case vide */
-    .en-bref dl > div:nth-child(5) {
+    /* trois rangées de deux, puis « Organisé par » (une ligne) pour finir,
+       sur toute la largeur : sans case vide (« Pour qui » sur toute la
+       largeur laissait 440 px vides à droite) */
+    .en-bref dl > div:last-child:nth-child(odd) {
       grid-column: 1 / -1;
     }
   }
@@ -1919,6 +1952,33 @@ const billetterieOuverte = Boolean(liensExternes.billetterie);
     margin-bottom: clamp(2.5rem, 6vw, 4rem);
   }
 
+  /* Sur grand écran, comme « Le festival » : le titre à gauche, le texte à
+     droite, calé sur le bas du titre (plus de moitié droite vide) */
+  @media (min-width: 64rem) {
+    .retour .tete-section > div {
+      width: 100%;
+      max-width: none;
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+      column-gap: clamp(3rem, 6vw, 6rem);
+      align-items: end;
+    }
+
+    .retour .tete-section > div > :not(p) {
+      grid-column: 1;
+    }
+
+    .retour .tete-section h2 {
+      margin-bottom: 0;
+    }
+
+    .retour .tete-section p {
+      grid-column: 2;
+      grid-row: 1 / span 2;
+      padding-bottom: 0.5rem;
+    }
+  }
+
   /* ---------- Le lieu : la photo de nuit à côté du texte ----------
      La photo ne fait que 1000 px de large : en plein écran elle était
      agrandie et floue. Elle reste donc à sa taille, dans la colonne. */
@@ -1950,10 +2010,23 @@ const billetterieOuverte = Boolean(liensExternes.billetterie);
       gap: clamp(3rem, 5vw, 5rem);
     }
 
-    /* 4:3 et non carré : la photo (1000 × 563) n'est presque plus agrandie,
-       donc nette (en carré, ×1,3 à 1440 px) */
+    /* la photo sur toute la hauteur du texte (en 4:3, elle flottait au
+       milieu avec 95 px vides dessus et dessous) ; au moins 4:3, et pas plus
+       haute que la photo (1000 × 563) ne le permet sans flou */
+    .lieu__grille {
+      align-items: stretch;
+    }
+
     .lieu__photo {
-      aspect-ratio: 4 / 3;
+      height: 100%;
+      min-height: 22rem;
+      max-height: 36rem;
+      aspect-ratio: auto;
+      align-self: center;
+    }
+
+    .lieu__contenu {
+      align-self: center;
     }
 
     .lieu__contenu {
@@ -2084,8 +2157,9 @@ const billetterieOuverte = Boolean(liensExternes.billetterie);
     transition: border-color 0.35s ease, box-shadow 0.35s ease, transform 0.35s ease;
   }
 
-  /* téléphone : des lignes plus compactes (plus de vide au-dessus du texte) */
-  @media (max-width: 39.99rem) {
+  /* téléphone et tablette (l'une sous l'autre) : des lignes plus compactes
+     (plus de vide au-dessus du texte ; à 768 px, trois grandes cases vides) */
+  @media (max-width: 63.99rem) {
     .rejoindre__liens a {
       min-height: 0;
       padding: 1.3rem 1.4rem;

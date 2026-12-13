@@ -55,15 +55,27 @@ const ici = Astro.url.pathname;
           </div>
           <p class="newsletter__note">
             Un e-mail de temps en temps, jamais de spam. Désinscription en un clic.&#32;
-            {ici !== "/confidentialite/" && <a href="/confidentialite/">Confidentialité</a>}
-            {ici !== "/confidentialite/" && ici !== "/lettres/" && " · "}
-            {ici !== "/lettres/" && <a href="/lettres/">Les lettres précédentes</a>}
-          {instagram && (
-            <>
-              {" · "}
-              <a href={instagram} rel="noopener" data-goatcounter-click="clic-instagram-newsletter">Instagram</a>
-            </>
-          )}
+            {/* le « · » reste en fin de ligne, collé au lien qui le précède,
+                jamais au début de la suivante */}
+            {[
+              ici !== "/confidentialite/" && { href: "/confidentialite/", texte: "Confidentialité" },
+              ici !== "/lettres/" && { href: "/lettres/", texte: "Les lettres précédentes" },
+              instagram && { href: instagram, texte: "Instagram", instagram: true },
+            ]
+              .filter((l) => !!l)
+              .map((l, i, tous) => (
+                <>
+                  <span class="newsletter__lien">
+                    {l.instagram ? (
+                      <a href={l.href} rel="noopener" data-goatcounter-click="clic-instagram-newsletter">{l.texte}</a>
+                    ) : (
+                      <a href={l.href}>{l.texte}</a>
+                    )}
+                    {i < tous.length - 1 && "\u00a0·"}
+                  </span>
+                  {i < tous.length - 1 && " "}
+                </>
+              ))}
           </p>
           {/* Zone annoncée par les lecteurs d'écran : toujours présente et vide,
               remplie à l'inscription (une zone qui apparaît déjà remplie n'est
@@ -217,6 +229,10 @@ const ici = Astro.url.pathname;
     margin: 0.75rem 0 0;
     font-size: 0.875rem;
     color: var(--creme-doux);
+  }
+
+  .newsletter__lien {
+    white-space: nowrap;
   }
 
   .newsletter__merci:empty {

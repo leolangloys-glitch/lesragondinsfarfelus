@@ -4,9 +4,14 @@ import { festival, liensExternes, menuPrincipal, pseudoInstagram } from "../data
 const normaliser = (chemin: string) => chemin.replace(/\/$/, "") || "/";
 const cheminActuel = normaliser(Astro.url.pathname);
 const estActif = (href: string) => cheminActuel === normaliser(href);
+// Accueil : logo et bouton Billetterie de l'en-tête effacés dès le départ (le
+// grand logo et les boutons du haut sont à l'écran) ; le script de l'accueil
+// les fait apparaître en descendant. Sans cela, ils s'affichaient un instant
+// puis s'effaçaient au chargement (un clignotement).
+const accueil = cheminActuel === "/";
 ---
 
-<header class="entete">
+<header class:list={["entete", accueil && "entete--sans-logo entete--sans-billetterie"]}>
   <div class="entete__barre">
     <a class="entete__logo" href="/" aria-label="Les Ragondins Farfelus, accueil">
       <img
@@ -122,7 +127,16 @@ const estActif = (href: string) => cheminActuel === normaliser(href);
        que Chrome ignore) */
     backdrop-filter: blur(14px) saturate(1.2);
     border-bottom: 1px solid rgba(255, 246, 216, 0.1);
-    transition: transform 0.6s ease, opacity 0.6s ease;
+    transition: transform 0.6s ease, opacity 0.6s ease, background-color 0.4s ease, border-color 0.4s ease;
+  }
+
+  /* Accueil, tout en haut : pas de bande sombre par-dessus le ciel étoilé
+     (seul le menu flotte) ; la barre revient dès que le grand logo passe
+     sous l'en-tête */
+  .entete--sans-logo:not(.entete--ouvert) {
+    background-color: transparent;
+    border-bottom-color: transparent;
+    backdrop-filter: none;
   }
 
   .entete__barre {
@@ -164,6 +178,15 @@ const estActif = (href: string) => cheminActuel === normaliser(href);
     opacity: 0;
     visibility: hidden;
     transition: opacity 0.4s ease, visibility 0s 0.4s;
+  }
+
+  /* sans JavaScript, rien ne les ferait réapparaître */
+  @media (scripting: none) {
+    .entete--sans-logo .entete__logo,
+    .entete--sans-billetterie :is(.entete__billetterie, .entete__billetterie-mobile) {
+      opacity: 1;
+      visibility: visible;
+    }
   }
 
   .entete__logo img {

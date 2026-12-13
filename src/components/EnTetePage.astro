@@ -199,5 +199,15 @@ const { surtitre, titre, intro, photo, cadrage = "50% 50%" } = Astro.props;
   .ouverture-page :global(.pause-animations) {
     bottom: 0.75rem;
   }
+
+  /* Téléphone et tablette : en haut à droite, sous l'en-tête du site (sur le
+     ciel ou la photo qu'il arrête), plutôt que seul sur une ligne sous les
+     boutons */
+  @media (max-width: 63.99rem) {
+    .ouverture-page :global(.pause-animations) {
+      top: calc(var(--hauteur-entete) + env(safe-area-inset-top, 0px) + 0.75rem);
+      bottom: auto;
+    }
+  }
 </style>
 

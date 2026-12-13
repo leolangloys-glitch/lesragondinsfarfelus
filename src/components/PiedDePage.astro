@@ -92,7 +92,10 @@ const ICONE = `<svg class="icone-instagram" viewBox="0 0 24 24" width="20" heigh
   </nav>
 
   <p class="pied__bas">
-    © {annee} {festival.nom} · Festival de musique et de magie · Édité par l'association {festival.editeur}
+    <!-- un morceau par ligne sur téléphone, jamais coupé au milieu -->
+    <span class="pied__morceau">© {annee} {festival.nom}&nbsp;·</span>
+    <span class="pied__morceau">Festival de musique et de magie&nbsp;·</span>
+    <span class="pied__morceau">Édité par l'association {festival.editeur}</span>
     <br />
     Identité visuelle&nbsp;: {festival.graphiste}
     {
@@ -310,6 +313,10 @@ const ICONE = `<svg class="icone-instagram" viewBox="0 0 24 24" width="20" heigh
     margin: 0.5rem auto 0;
     padding-top: 0;
     font-size: 0.8125rem;
+  }
+
+  .pied__morceau {
+    display: inline-block;
   }
 
   /* Téléphone : pas de grandes dates (le logo, juste dessous, les donne

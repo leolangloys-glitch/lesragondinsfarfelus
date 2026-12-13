@@ -417,6 +417,29 @@ n°2 pas encore commencée). Tout ce qui suit est provisoire.
       **en attente de l'équipe** : photos d'origine en haute définition
       (panorama et tour du Domaine, en-têtes, magicien du dimanche, logos
       des partenaires) ;
+    - **sixième relecture visuelle (13/12/2026, 5e relecteur, 390 à
+      1920 px)** : accueil : logo et bouton Billetterie de l'en-tête
+      **effacés dès le HTML** (`Entete.astro`, classes posées sur `/`, le
+      script ne fait que les rendre ; avant, ils apparaissaient 0,2 s puis
+      s'effaçaient), le bouton de l'en-tête revient si les boutons du haut ne
+      sont pas **entièrement** à l'écran ; en-tête **transparent** tant que le
+      grand logo est visible ; sur ordinateur peu haut (1280 × 720,
+      1366 × 768), logo du haut un peu plus petit (même dessin) pour que
+      Billetterie et Programmation tiennent dans le premier écran ; titres
+      des cartes musique / magie / nature alignés ; « Le festival en bref » :
+      « Organisé par » seul sur la dernière ligne ; photo « Le lieu » sur
+      toute la hauteur du texte (`sizes` 1000px : nette) ; « Retour sur
+      2026 » en deux colonnes ; « Rejoindre l'aventure » compact sur
+      tablette ; logos partenaires en plaques séparées (plus une grande dalle
+      claire) ; « · » toujours en fin de ligne (newsletter, pied de page :
+      un morceau par ligne sur téléphone) ; bouton pause des en-têtes de
+      page en haut à droite sur téléphone ; plus de double filet au-dessus
+      du sommaire (mentions, confidentialité, accessibilité) ; À propos :
+      surtitres « L'essentiel » et « Ce qui compte pour nous », pseudo
+      Instagram lu seulement ; cabinet : paragraphe des cartes décollé.
+      **Laissé** : la photo des tours illuminées sert sur l'accueil, le
+      Domaine (en-tête et carte) et la Presse (la plus parlante pour le lieu ;
+      à revoir avec d'autres photos de nuit de l'équipe) ;
     - **relecture des textes (13/12/2026, agent relecteur)** : plus aucun
       horaire promis (« vous repartez au bout de la nuit », « Le dernier DJ
       set de la grande nuit » au lieu du lever du soleil) ; vendredi : « le

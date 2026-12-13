@@ -61,10 +61,12 @@ const { parties } = Astro.props;
 </script>
 
 <style>
+  /* (pas de filet en haut : celui du bas de l'en-tête de page est juste
+     au-dessus, deux traits à 56 px se répondaient) */
   .texte-sommaire__nav {
     margin-bottom: 2.75rem;
-    padding: 1.25rem 0 0.75rem;
-    border-block: 1px solid rgba(255, 246, 216, 0.12);
+    padding: 0 0 0.75rem;
+    border-bottom: 1px solid rgba(255, 246, 216, 0.12);
   }
 
   .texte-sommaire__titre {
