@@ -1806,6 +1806,22 @@ depuis les gares : à l'étude »), jamais « à compléter ».
   téléphones, Safari et Firefox, Windows en contraste élevé, les lecteurs
   d'écran. Le site ne peut pas lire la réponse de Brevo (envoi sans CORS) :
   si Brevo refuse une adresse, « Merci » s'affiche quand même.
+  `--pages=/infos/,/programmation/` limite à quelques pages (remesurer
+  Lighthouse vite). La page `/hors-ligne/` est `noindex` exprès : son SEO
+  66 n'est pas un échec (`PAGES_NOINDEX`, `lighthouse.mjs`).
+- **Bilan de la session de 8 h (13/12/2026, machine calme, médiane de 3)** :
+  batterie complète sans échec (590 vérifications des pages, boutons,
+  formulaires, miroir et cabinet ; 510 parties du tour de cartes ;
+  référencement ; 0 violation axe sur 274 affichages). Lighthouse
+  **ordinateur : 100 / 100 / 100 / 100 sur toutes les pages** ; téléphone :
+  accessibilité, bonnes pratiques et SEO 100 partout, performance 96 à 99
+  (accueil 96 : l'affiche du miroir, qu'on ne retouche pas ; grimoire 96 ;
+  Infos 96 : photo d'en-tête en portrait ; Bénévoles et Domaine 97 ;
+  Programmation 93 → 98 après le réglage des photos d'en-tête : sur
+  téléphone elles demandaient 150 % de l'écran et chargeaient la version
+  1600 ; maintenant 110 %, toujours nettes sur un iPhone à écran 3×). Les
+  pertes de vitesse viennent surtout du délai d'affichage simulé (processeur
+  ralenti 4 fois) ; elles sont à juger sur un vrai téléphone.
 - L'aperçu ignore l'administration et les versions e-mail des lettres (et
   retire la CSP, inutile dans l'aperçu).
 - **Sécurité (décembre 2026, demande de l'équipe)** :
