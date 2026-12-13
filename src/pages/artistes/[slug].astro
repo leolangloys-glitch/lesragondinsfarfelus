@@ -26,6 +26,10 @@ const { artiste, autres } = Astro.props;
 const a = artiste.data;
 const { Content } = await render(artiste);
 const taillePhoto = await dimensions(a.photo, 960);
+// Photo recadrée en 4:5 : une photo en paysage est agrandie pour remplir le
+// cadre, il faut donc une version plus large que le cadre (sinon elle est floue).
+const facteurCadre = Math.max(1, (Number(taillePhoto.width) / Number(taillePhoto.height)) / (4 / 5)) || 1;
+const tailleAffichee = `(max-width: 48rem) ${Math.round(92 * facteurCadre)}vw, ${Math.round(520 * facteurCadre)}px`;
 
 const jours = { vendredi: "Vendredi 28 mai", samedi: "Samedi 29 mai", dimanche: "Dimanche 30 mai" };
 const plateau = a.plateau === "musique" ? "Musique" : "Magie";
@@ -74,7 +78,7 @@ const schema = {
         <figure class="artiste-page__photo">
           {
             a.photo ? (
-              <Photo src={a.photo} largeurs={[480, 720, 960, 1600]} sizes="(max-width: 48rem) 92vw, 520px" alt={`${a.nom}`} {...taillePhoto} />
+              <Photo src={a.photo} largeurs={[480, 720, 960, 1600]} sizes={tailleAffichee} alt={`${a.nom}`} {...taillePhoto} />
             ) : (
               <span class="artiste-page__mystere" aria-hidden="true">Photo à venir</span>
             )

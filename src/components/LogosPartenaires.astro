@@ -64,15 +64,16 @@ const liste = await Promise.all(
     grid-template-columns: repeat(auto-fill, minmax(min(46%, 10.5rem), 1fr));
   }
 
-  /* Cartes blanches arrondies, comme sur les visuels de l'équipe */
+  /* Cartes ivoire (un blanc pur éblouit sur la nuit du site) ; les logos,
+     découpés sur fond blanc, s'y fondent grâce à mix-blend-mode */
   .logos-partenaires li {
     display: flex;
     align-items: center;
     justify-content: center;
     height: 6rem;
     padding: 0.75rem 1rem;
-    border-radius: 1.25rem;
-    background: #fff;
+    border-radius: 0.875rem;
+    background: #fbf8ee;
     color: #083d3d;
     font-weight: 600;
     text-align: center;
@@ -101,6 +102,7 @@ const liste = await Promise.all(
     max-width: 100%;
     max-height: 4.5rem;
     object-fit: contain;
+    mix-blend-mode: multiply;
   }
 
   .logos-partenaires--vide li {

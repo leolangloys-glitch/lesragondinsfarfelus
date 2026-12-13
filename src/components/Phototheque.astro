@@ -33,17 +33,23 @@ const liste = await Promise.all(
     }
   }),
 );
+// Sur grand écran, des rangées toujours complètes : 3, 4 ou 5 colonnes selon le
+// nombre de photos (6 → 3 + 3), ou la 1re photo en grand (7 → une grande + 6 en 5 colonnes)
+const n = liste.length;
+const colonnes = [4, 5, 3].find((c) => n % c === 0 && n >= c);
+const avecVedette = !colonnes ? [5, 4, 3].find((c) => (n + 3) % c === 0 && n + 3 >= 2 * c) : undefined;
+const disposition = colonnes ? `phototheque--c${colonnes}` : avecVedette ? `phototheque--c${avecVedette} phototheque--vedette` : "";
 ---
 
 {
   liste.length > 0 ? (
-    <ul class="phototheque">
+    <ul class={`phototheque ${disposition}`.trim()}>
       {liste.map((p) => (
         <li>
           <button class="phototheque__photo" type="button" data-image={p.image} data-legende={[p.legende, p.credit && `Photo : ${p.credit}`].filter(Boolean).join(" · ")}>
             <Photo
               src={p.image}
-              sizes="(max-width: 40rem) 48vw, 280px"
+              sizes="(max-width: 40rem) 90vw, 525px"
               alt={p.legende || "Photo de l'édition 2026"}
               width={p.largeur}
               height={p.hauteur}
@@ -110,6 +116,29 @@ const liste = await Promise.all(
     overflow: hidden;
     border-radius: 0.625rem;
     background: var(--noir-vert);
+  }
+
+  /* Sur grand écran, des rangées complètes (voir `disposition`). Sélecteurs de
+     même poids que `.phototheque` : une page qui dispose ses photos autrement
+     (Magie2026, Musique2026) garde la main */
+  @media (min-width: 48rem) {
+    .phototheque:where(.phototheque--c3) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .phototheque:where(.phototheque--c4) {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .phototheque:where(.phototheque--c5) {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+
+    .phototheque:where(.phototheque--vedette) li:first-child {
+      grid-column: span 2;
+      grid-row: span 2;
+      aspect-ratio: auto;
+    }
   }
 
   /* Sur téléphone (2 colonnes), une photo seule sur sa ligne est centrée */

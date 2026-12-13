@@ -262,6 +262,12 @@ p {
   margin: 0 0 1em;
 }
 
+/* Mot court à trait d'union protégé par outils/typographie.mjs (« close-up »,
+   « e-mail ») : il ne se coupe pas en fin de ligne */
+.insecable {
+  white-space: nowrap;
+}
+
 .sr-only {
   position: absolute;
   width: 1px;
@@ -722,6 +728,7 @@ html:not(.tout-dessiner) main:has(> .ouverture-page) > .section:not(:first-of-ty
 
 .texte-long p,
 .texte-long li {
+  max-width: 52ch;
   color: var(--creme-doux);
 }
 
@@ -753,8 +760,6 @@ html:not(.tout-dessiner) main:has(> .ouverture-page) > .section:not(:first-of-ty
   --violet: #3d1d63;
   --neon: rgba(255, 160, 203, 0.55);
   --or-degrade: linear-gradient(100deg, var(--or-fonce) 0%, var(--or-clair) 38%, var(--or) 62%, var(--or-clair) 100%);
-  /* Grain de nuit (dessiné en code, très léger) : la texture de l'affiche */
-  --grain: url("/textures/grain.svg");
 }
 
 /* Fondu enchaîné d'une page à l'autre (navigateurs récents ; le cabinet a le
@@ -817,6 +822,10 @@ html:has(> body.site-festival) {
   letter-spacing: -0.025em;
   line-height: 1.02;
   text-transform: none;
+  text-wrap: balance;
+}
+
+:where(.site-festival) :is(h3, h4, .surtitre) {
   text-wrap: balance;
 }
 
@@ -888,25 +897,44 @@ html:has(> body.site-festival) {
   text-decoration-color: var(--rose);
 }
 
-/* ---------- Fonds : la nuit verte de l'affiche, avec du grain ---------- */
+/* ---------- Fonds : une nuit continue, la nuit verte de l'affiche ---------- */
 
 :where(.site-festival) .section {
+  position: relative;
+  isolation: isolate;
   padding-block: clamp(4.5rem, 11vw, 8.5rem);
+}
+
+/* Le haut et le bas de chaque section se fondent dans la même nuit : plus
+   aucune cassure d'une section à l'autre, quelles que soient ses lumières
+   (voile posé sur le fond de la section, sous son contenu). Un seul grain
+   sur tout le site : celui de body::before. */
+:where(.site-festival) .section::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(
+    var(--nuit),
+    rgba(4, 11, 10, 0) min(9rem, 24%),
+    rgba(4, 11, 10, 0) calc(100% - min(9rem, 24%)),
+    var(--nuit)
+  );
 }
 
 :where(.site-festival) .fond-nuit {
   background:
-    radial-gradient(ellipse 55% 45% at 100% 0%, rgba(13, 90, 82, 0.28), transparent 70%),
+    radial-gradient(ellipse 55% 40% at 92% 38%, rgba(13, 90, 82, 0.26), transparent 70%),
     var(--nuit);
 }
 
 /* Le vert de la graphiste en grand dégradé radial, une lueur violette au loin */
 :where(.site-festival) .fond-vert {
   background:
-    var(--grain),
-    radial-gradient(ellipse 75% 65% at 85% 0%, rgba(13, 90, 82, 0.75), transparent 70%),
-    radial-gradient(ellipse 55% 50% at 0% 100%, rgba(61, 29, 99, 0.45), transparent 70%),
-    #061513;
+    radial-gradient(ellipse 75% 48% at 82% 40%, rgba(13, 90, 82, 0.7), transparent 70%),
+    radial-gradient(ellipse 55% 42% at 6% 66%, rgba(61, 29, 99, 0.45), transparent 70%),
+    var(--nuit);
 }
 
 /* ---------- En-tête de section : titre, une ligne, et le bouton à droite ---------- */
@@ -941,6 +969,7 @@ html:has(> body.site-festival) {
 }
 
 .tete-section p {
+  max-width: 52ch;
   margin: 0;
   color: var(--creme-doux);
 }
@@ -1276,7 +1305,7 @@ html:has(> body.site-festival) {
   position: relative;
   overflow: hidden;
   border-block: 1px solid var(--trait);
-  background: var(--grain), rgba(255, 246, 216, 0.015);
+  background: rgba(255, 246, 216, 0.012);
   padding-block: clamp(0.9rem, 2.5vw, 1.4rem);
   /* les mots s'effacent sur les bords */
   mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
@@ -1334,33 +1363,6 @@ html:has(> body.site-festival) {
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-}
-
-/* ---------- Noms encore masqués (affiche des jours, programmation) ----------
-   Une barre par artiste attendu : aucun nom tant qu'il n'est pas confirmé.
-   Barre en pointillés : « peut-être » (fourchette « 3 à 4 magiciens »). */
-.barre {
-  display: inline-block;
-  width: var(--l, 6em);
-  max-width: 100%;
-  height: 0.7rem;
-  border-radius: 2px;
-  background: rgba(255, 246, 216, 0.16);
-}
-
-.barre--magie {
-  background: rgba(255, 160, 203, 0.42);
-}
-
-.barre--peut-etre {
-  background: transparent;
-  outline: 1px dashed rgba(255, 160, 203, 0.7);
-  outline-offset: -1px;
-}
-
-.barre--legende {
-  width: 1.4rem;
-  height: 0.5rem;
 }
 
 /* ---------- Carrousel : une rangée de cartes qui défile au doigt ----------
@@ -1679,7 +1681,6 @@ a.carte-photo:hover h3 {
   }
 
   :where(.site-festival) .a-completer::before,
-  .barre,
   .carrousel__progres span {
     forced-color-adjust: none;
     background: CanvasText;
@@ -1690,10 +1691,6 @@ a.carte-photo:hover h3 {
     background: GrayText;
   }
 
-  .barre--peut-etre {
-    background: transparent;
-    outline-color: CanvasText;
-  }
 
   .carrousel__fleche {
     border-color: ButtonText;

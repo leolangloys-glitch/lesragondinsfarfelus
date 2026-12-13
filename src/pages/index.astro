@@ -306,7 +306,7 @@ const jours = [
                   <Photo
                     src={u.photo}
                     largeurs={[480, 720, 960, 1600]}
-                    sizes="(max-width: 48rem) 78vw, 360px"
+                    sizes="(max-width: 48rem) 130vw, 600px"
                     alt={u.alt}
                     width="960"
                     height="720"
@@ -1387,8 +1387,8 @@ const jours = [
   /* ---------- Le festival : le manifeste, trois univers en photo, l'essentiel ---------- */
   .experience {
     background:
-      radial-gradient(ellipse 60% 40% at 100% 0%, rgba(61, 29, 99, 0.3), transparent 70%),
-      radial-gradient(ellipse 50% 40% at 0% 60%, rgba(8, 61, 61, 0.45), transparent 70%);
+      radial-gradient(ellipse 60% 32% at 96% 26%, rgba(61, 29, 99, 0.34), transparent 70%),
+      radial-gradient(ellipse 50% 36% at 4% 60%, rgba(8, 61, 61, 0.5), transparent 70%);
   }
 
   .experience__tete {
@@ -1452,6 +1452,7 @@ const jours = [
   }
 
   .en-bref dd {
+    max-width: 52ch;
     margin: 0;
     font-size: 0.9375rem;
     color: var(--creme-doux);
@@ -1460,8 +1461,8 @@ const jours = [
   /* ---------- Programme : les trois jours, trois lumières ---------- */
   .programme {
     background:
-      radial-gradient(ellipse 50% 45% at 0% 0%, rgba(255, 160, 203, 0.08), transparent 70%),
-      radial-gradient(ellipse 60% 50% at 100% 100%, rgba(8, 61, 61, 0.5), transparent 70%);
+      radial-gradient(ellipse 50% 40% at 4% 32%, rgba(255, 160, 203, 0.09), transparent 70%),
+      radial-gradient(ellipse 60% 42% at 96% 70%, rgba(8, 61, 61, 0.55), transparent 70%);
   }
 
   .jour {
@@ -1704,7 +1705,7 @@ const jours = [
 
   /* ---------- Retour sur 2026 ---------- */
   .retour {
-    background: radial-gradient(ellipse 55% 40% at 100% 10%, rgba(8, 61, 61, 0.5), transparent 70%);
+    background: radial-gradient(ellipse 55% 40% at 96% 34%, rgba(8, 61, 61, 0.55), transparent 70%);
   }
 
   .retour__photos {
@@ -1743,6 +1744,36 @@ const jours = [
 
   .lieu__contenu {
     width: 100%;
+  }
+
+  /* Téléphone et tablette en hauteur : la photo (1000 px de large seulement)
+     n'est plus agrandie en plein écran, elle passe en bandeau au-dessus du
+     texte, cadrée sur la tour illuminée et son reflet, et se fond dans la nuit. */
+  @media (max-width: 47.99rem) {
+    .lieu {
+      display: block;
+      min-height: 0;
+      padding: 0 0 clamp(4rem, 9vw, 6.5rem);
+    }
+
+    .lieu__photo {
+      position: relative;
+      inset: auto;
+      display: block;
+      height: auto;
+      aspect-ratio: 4 / 3;
+      object-position: 66% 50%;
+    }
+
+    .lieu::after {
+      background: linear-gradient(180deg, rgba(4, 11, 10, 0.1), rgba(4, 11, 10, 0) 38vw, var(--nuit) 75vw);
+    }
+
+    .lieu__contenu {
+      position: relative;
+      margin-top: -4rem;
+      padding-inline: var(--marge);
+    }
   }
 
   .lieu__contenu h2 {
@@ -1797,7 +1828,7 @@ const jours = [
 
   /* ---------- Rejoindre l'aventure : trois cartes-liens ---------- */
   .rejoindre {
-    background: radial-gradient(ellipse 60% 50% at 50% 100%, rgba(61, 29, 99, 0.35), transparent 70%);
+    background: radial-gradient(ellipse 60% 45% at 50% 68%, rgba(61, 29, 99, 0.38), transparent 70%);
   }
 
   .rejoindre__liens {

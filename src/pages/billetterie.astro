@@ -46,7 +46,7 @@ const jours = [
     nom: "Pass dimanche",
     ambiance: "Le grand final",
     date: "Dimanche 30 mai",
-    ruban: "Le grand final",
+    ruban: "Le dernier tour",
     accroche:
       "On ne quitte pas le monde des Ragondins sans un dernier tour : de la musique toute la journée, de la magie à chaque coin du domaine et des surprises jusqu'à la dernière minute. Les plus jeunes sont aussi de la fête.",
     points: [
@@ -187,7 +187,7 @@ const questions = [
                 <p class="formule__pourqui">{j.pourQui}</p>
                 <p class="formule__prix">Tarif à venir</p>
                 <a class="bouton bouton--contour formule__bouton" href={lienBouton} rel={billetterieOuverte ? "noopener" : undefined} data-goatcounter-click={`clic-pass-${j.id}`}>
-                  {texteBouton}
+                  {billetterieOuverte ? texteBouton : <>Être prévenu<span class="sr-only"> de l'ouverture</span></>}
                 </a>
               </div>
             </li>

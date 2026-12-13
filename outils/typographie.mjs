@@ -14,25 +14,59 @@ const MORCEAUX =
   /(<!--[\s\S]*?-->|<script\b[\s\S]*?<\/script>|<style\b[\s\S]*?<\/style>|<pre\b[\s\S]*?<\/pre>|<code\b[\s\S]*?<\/code>|<textarea\b[\s\S]*?<\/textarea>|<[^>]+>)/i;
 const ATTRIBUTS = /\b(alt|aria-label|title|placeholder|data-legende)="([^"]*)"/g;
 
+// Un nombre ne quitte pas son unité (« 1 h 30 », « 45 min », « 20 % », « 30 mai 2027 »)
+const MOIS = "janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre";
+const UNITE = new RegExp(`(\\d) (h|min|km|m|€|%|Mo|Ko|ans|jours?|nuits?|personnes|artistes|${MOIS})(?=[\\s.,;:!?)…<]|$)`, "g");
+const HEURE = /(\d)\u00a0h (\d{2})(?!\d)/g;
+const MOIS_ANNEE = new RegExp(`\\b(${MOIS}) (\\d{4})\\b`, "g");
+
 /** Corrige un texte : espace ordinaire → insécable avant : ; ? ! » et après « */
 export function typographier(texte) {
   return texte
     .replace(/(\S) ([:;?!»])(?=\s|$|<|[.,)…]|&)/g, `$1${INSECABLE}$2`)
     .replace(/(\S) (&raquo;)/g, `$1${INSECABLE}$2`)
-    .replace(/(«|&laquo;) (?=\S)/g, `$1${INSECABLE}`);
+    .replace(/(«|&laquo;) (?=\S)/g, `$1${INSECABLE}`)
+    .replace(UNITE, `$1${INSECABLE}$2`)
+    .replace(HEURE, `$1${INSECABLE}h${INSECABLE}$2`)
+    .replace(MOIS_ANNEE, `$1${INSECABLE}$2`);
+}
+
+// Un mot court à trait d'union (« close-up », « e-mail », « au-delà »,
+// « Seine-et-Marne ») ne se coupe pas en fin de ligne : il est entouré d'un
+// <span class="insecable"> (global.css). Seulement dans le texte courant des
+// pages du festival : jamais dans <title>, une liste, un SVG ou un grand
+// titre (un mot qui ne se coupe pas pourrait y déborder d'un petit écran).
+const MOT_COMPOSE = /(^|[\s(«\u00a0\u202f;'’])((?:[A-Za-zÀ-ÖØ-öø-ÿŒœ]{1,9}-){1,2}[A-Za-zÀ-ÖØ-öø-ÿŒœ]{1,9})(?=[\s.,;:!?)»…\u00a0\u202f&]|$)/g;
+// (ni dans un lien ni une question de FAQ : souvent en flex, où les espaces
+// autour d'un <span> disparaissent : « Leweek-enddans le Loiret »)
+const SANS_COMPOSES = /^<\/?(title|option|select|svg|math|h1|h2|button|label|a|summary|textarea|template|noscript|head)\b/i;
+
+function proteger(texte) {
+  return texte.replace(MOT_COMPOSE, (tout, avant, mot) =>
+    mot.length > 14 ? tout : `${avant}<span class="insecable">${mot}</span>`,
+  );
 }
 
 /** Corrige une page HTML entière (texte et attributs lus à voix haute) */
 export function typographierPage(html) {
   const morceaux = html.split(MORCEAUX);
+  // Mots composés protégés seulement sur les pages du festival (pas dans le
+  // cabinet, dont les scripts réécrivent parfois le texte lettre à lettre)
+  const composes = /<body\b[^>]*\bsite-festival\b/.test(html);
+  let horsTexte = 0; // profondeur dans les balises où l'on ne met pas de <span>
+  let dansCorps = false;
   return morceaux
     .map((morceau, i) => {
       if (i % 2 === 0) {
         // « … la <a>page bénévoles</a> : quelques minutes » : le signe suit un lien
         const apresEnLigne = i > 0 && /^<\/(a|strong|em|b|i|span|abbr|time|small|cite|q|mark)>$/i.test(morceaux[i - 1]);
         const texte = apresEnLigne ? morceau.replace(/^ ([:;?!»])(?=\s|$|[.,)…]|&)/, `${INSECABLE}$1`) : morceau;
-        return typographier(texte);
+        const corrige = typographier(texte);
+        return composes && dansCorps && horsTexte === 0 ? proteger(corrige) : corrige;
       }
+      if (/^<body\b/i.test(morceau)) dansCorps = true;
+      const special = SANS_COMPOSES.exec(morceau);
+      if (special && !morceau.endsWith("/>")) horsTexte = Math.max(0, horsTexte + (morceau[1] === "/" ? -1 : 1));
       if (/^<(!--|script|style|pre|code|textarea)/i.test(morceau)) return morceau;
       return morceau.replace(ATTRIBUTS, (_, nom, valeur) => `${nom}="${typographier(valeur)}"`);
     })

@@ -73,9 +73,13 @@ const jours = [
   };
 });
 const pluriel = (n: number, un: string, plusieurs: string) => (n > 1 ? plusieurs : un);
-// Encore à révéler : une barre masquée par artiste attendu, de longueurs
-// variées comme des noms (en pointillés : « peut-être », pour « 3 à 4 »)
-const LONGUEURS = [7.5, 5, 9, 6, 8, 4.5, 10, 6.5, 5.5, 8.5, 7, 4, 9.5];
+// Encore à révéler : une carte retournée par artiste attendu, en éventail
+// (en pointillés : « peut-être », pour la fourchette « 3 à 4 magiciens »)
+const eventail = (n: number, total: number) => {
+  const ecart = n - (total - 1) / 2;
+  const pas = Math.min(3, 26 / Math.max(total, 1));
+  return `--r: ${(ecart * pas).toFixed(2)}deg; --y: ${((ecart * ecart) * 0.018).toFixed(3)}rem`;
+};
 import NomMagicien from "../components/NomMagicien.astro";
 
 // Questions fréquentes sur le programme (faits confirmés par l'équipe seulement :
@@ -228,9 +232,9 @@ const questions: Question[] = [
               <ul class="a-reveler__liste">
                 {j.resteMusique > 0 && (
                   <li>
-                    <span class="a-reveler__barres" aria-hidden="true">
+                    <span class="a-reveler__jeu" aria-hidden="true">
                       {Array.from({ length: j.resteMusique }, (_, n) => (
-                        <span class="barre" style={`--l: ${LONGUEURS[(n * 5 + i * 3) % LONGUEURS.length]}em`} />
+                        <span class="dos" style={eventail(n, j.resteMusique)} />
                       ))}
                     </span>
                     <span class="a-reveler__texte">
@@ -240,11 +244,11 @@ const questions: Question[] = [
                 )}
                 {j.resteMagie[1] > 0 && (
                   <li>
-                    <span class="a-reveler__barres" aria-hidden="true">
+                    <span class="a-reveler__jeu" aria-hidden="true">
                       {Array.from({ length: j.resteMagie[1] }, (_, n) => (
                         <span
-                          class:list={["barre", "barre--magie", { "barre--peut-etre": n >= j.resteMagie[0] }]}
-                          style={`--l: ${LONGUEURS[(n * 5 + i * 3 + 7) % LONGUEURS.length]}em`}
+                          class:list={["dos", "dos--magie", { "dos--peut-etre": n >= j.resteMagie[0] }]}
+                          style={eventail(n, j.resteMagie[1])}
                         />
                       ))}
                     </span>
@@ -389,15 +393,15 @@ const questions: Question[] = [
 
   #samedi.jour-prog {
     background:
-      radial-gradient(ellipse 60% 55% at 100% 0%, rgba(255, 160, 203, 0.14), transparent 70%),
-      radial-gradient(ellipse 50% 50% at 0% 100%, rgba(61, 29, 99, 0.45), transparent 70%),
+      radial-gradient(ellipse 60% 42% at 94% 30%, rgba(255, 160, 203, 0.14), transparent 70%),
+      radial-gradient(ellipse 50% 40% at 6% 68%, rgba(61, 29, 99, 0.45), transparent 70%),
       var(--nuit);
   }
 
   #dimanche.jour-prog {
     background:
-      radial-gradient(ellipse 60% 55% at 100% 0%, rgba(201, 161, 95, 0.2), transparent 70%),
-      radial-gradient(ellipse 55% 50% at 0% 100%, rgba(8, 61, 61, 0.75), transparent 70%),
+      radial-gradient(ellipse 60% 42% at 94% 30%, rgba(201, 161, 95, 0.2), transparent 70%),
+      radial-gradient(ellipse 55% 40% at 6% 68%, rgba(8, 61, 61, 0.75), transparent 70%),
       var(--nuit);
   }
 
@@ -437,6 +441,7 @@ const questions: Question[] = [
   }
 
   .rappel-2026 {
+    max-width: 52ch;
     margin: 2rem 0 0;
     color: var(--creme-doux);
   }
@@ -598,7 +603,7 @@ const questions: Question[] = [
     margin-top: clamp(1.5rem, 4vw, 2.5rem);
   }
 
-  /* ----- Encore à révéler : des noms masqués, comme sur une affiche ----- */
+  /* ----- Encore à révéler : des cartes encore retournées, en éventail ----- */
   .a-reveler {
     padding: clamp(1.25rem, 3vw, 1.75rem);
     border-radius: var(--rayon-carte);
@@ -627,17 +632,96 @@ const questions: Question[] = [
   .a-reveler__liste li {
     display: grid;
     gap: 0.75rem;
+    align-content: start;
   }
 
-  .a-reveler__barres {
+  /* Sur grand écran, musique et magie côte à côte, cartes plus grandes */
+  @media (min-width: 48rem) {
+    .a-reveler__liste {
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+      gap: 2rem 3rem;
+    }
+
+    .a-reveler__jeu {
+      font-size: 1.4rem;
+    }
+  }
+
+  .a-reveler__jeu {
     display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem 0.55rem;
-    font-size: clamp(1rem, 2vw, 1.25rem);
+    align-items: flex-start;
+    padding: 0.35rem 0 0.6rem 0.4rem;
+    font-size: clamp(1rem, 2.4vw, 1.2rem);
   }
 
-  .a-reveler__barres .barre {
-    height: 0.75em;
+  /* Dos de carte dessiné en CSS : vert profond, filet doré, losange au centre */
+  .dos {
+    position: relative;
+    flex: none;
+    width: 1.85em;
+    aspect-ratio: 5 / 7;
+    margin-left: -0.62em;
+    border-radius: 0.2em;
+    border: 1px solid rgba(214, 180, 110, 0.6);
+    background:
+      radial-gradient(circle at 50% 50%, rgba(214, 180, 110, 0.22) 0 0.12em, transparent 0.13em),
+      repeating-linear-gradient(45deg, rgba(214, 180, 110, 0.07) 0 1px, transparent 1px 5px),
+      linear-gradient(160deg, #0f5049, #062b28);
+    box-shadow:
+      inset 0 0 0 2px #072f2b,
+      inset 0 0 0 3px rgba(214, 180, 110, 0.28),
+      -2px 3px 8px rgba(0, 0, 0, 0.45);
+    transform: translateY(var(--y)) rotate(var(--r));
+    transform-origin: 50% 120%;
+    transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .dos:first-child {
+    margin-left: 0;
+  }
+
+  .dos::after {
+    content: "";
+    position: absolute;
+    inset: 50% auto auto 50%;
+    width: 0.42em;
+    aspect-ratio: 1;
+    border: 1px solid rgba(214, 180, 110, 0.75);
+    transform: translate(-50%, -50%) rotate(45deg);
+  }
+
+  .dos--magie {
+    border-color: rgba(255, 160, 203, 0.65);
+    background:
+      radial-gradient(circle at 50% 50%, rgba(255, 160, 203, 0.3) 0 0.12em, transparent 0.13em),
+      repeating-linear-gradient(-45deg, rgba(255, 160, 203, 0.08) 0 1px, transparent 1px 5px),
+      linear-gradient(160deg, #5b2552, #261029);
+    box-shadow:
+      inset 0 0 0 2px #2c1230,
+      inset 0 0 0 3px rgba(255, 160, 203, 0.3),
+      -2px 3px 8px rgba(0, 0, 0, 0.45);
+  }
+
+  .dos--magie::after {
+    border-color: rgba(255, 160, 203, 0.85);
+  }
+
+  /* « peut-être » : la place est prête, la carte pas encore */
+  .dos--peut-etre {
+    border: 1px dashed rgba(255, 160, 203, 0.75);
+    background: rgba(255, 160, 203, 0.04);
+    box-shadow: none;
+  }
+
+  .dos--peut-etre::after {
+    opacity: 0.4;
+  }
+
+  /* Au survol, le jeu s'ouvre un peu plus, comme une main qu'on étale */
+  @media (hover: hover) {
+    .a-reveler__liste li:hover .dos {
+      transform: translateY(calc(var(--y) * 1.6)) rotate(calc(var(--r) * 1.5));
+    }
   }
 
   .a-reveler__texte {
@@ -685,7 +769,8 @@ const questions: Question[] = [
 
   @media (prefers-reduced-motion: reduce) {
     .artiste__photo,
-    .jours-nav a {
+    .jours-nav a,
+    .dos {
       transition: none;
     }
 
@@ -700,6 +785,15 @@ const questions: Question[] = [
     .a-reveler,
     .jours-nav a {
       border: 2px solid CanvasText;
+    }
+
+    .dos,
+    .dos::after {
+      border: 1px solid CanvasText;
+    }
+
+    .dos--peut-etre {
+      border-style: dashed;
     }
   }
 
