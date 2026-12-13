@@ -71,6 +71,7 @@ export function tourDeCartes(racine: HTMLElement) {
   let partie: Partie = lirePartiesJouees() > 0 ? nouvellePartie() : PREMIERE;
   let premiere = partie === PREMIERE;
 
+  let minuteurDonne = 0;
   const distribuer = (p: Partie, anime: boolean) => {
     places.forEach((place, i) => {
       place.classList.remove("tc-place--retrait", "tc-place--vide", "tc-place--elue");
@@ -81,7 +82,9 @@ export function tourDeCartes(racine: HTMLElement) {
       racine.classList.remove("tc--donne");
       void racine.offsetWidth;
       racine.classList.add("tc--donne");
-      setTimeout(() => racine.classList.remove("tc--donne"), 1600);
+      // (le minuteur d'une donne précédente ne coupe pas celle-ci)
+      clearTimeout(minuteurDonne);
+      minuteurDonne = window.setTimeout(() => racine.classList.remove("tc--donne"), 1600);
     }
   };
   if (partie !== PREMIERE) distribuer(partie, false);
@@ -184,12 +187,16 @@ export function tourDeCartes(racine: HTMLElement) {
   });
 
   // ----- Les retraits -----
-  const retirer = async (vague: number[]) => {
+  // (s'arrête si la partie a été recommencée entre-temps : sinon, une seconde
+  // après « Recommencer », des cartes de la nouvelle partie s'envolaient)
+  const retirer = async (vague: number[], encore: () => boolean) => {
     for (const i of vague) {
+      if (!encore()) return;
       places[i].classList.add("tc-place--retrait");
       await attendre(380);
     }
     await attendre(520);
+    if (!encore()) return;
     for (const i of vague) {
       places[i].classList.remove("tc-place--retrait");
       places[i].classList.add("tc-place--vide");
@@ -306,7 +313,7 @@ export function tourDeCartes(racine: HTMLElement) {
         annonce: `Je retire ${liste(vague.map((i) => nomCarte(p.cartes[i])))}.`,
         bouton: null,
       });
-      await retirer(vague);
+      await retirer(vague, encore);
       if (!encore()) return;
       if (derniere) {
         places[p.derniere].classList.add("tc-place--elue");

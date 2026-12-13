@@ -531,7 +531,15 @@ depuis les gares : à l'étude »), jamais « à compléter ».
     page a déjà agi au lever du doigt, et ce clic tombait parfois sur le lien
     venu sous le doigt (« Vitrine suivante »). Preuve : 360 parties, dont 100
     sur tablette en temps accéléré, sans échec (avant : 6 sur 77).
-    Lighthouse téléphone 99 ;
+    Lighthouse téléphone 99. **« Recommencer » pendant que des cartes
+    s'envolent (13/12/2026)** : le retrait s'arrête (`retirer(vague,
+    encore)`) ; avant, une seconde après, des cartes de la partie
+    recommencée s'envolaient toutes seules. La batterie le vérifie (aucune
+    place vide 2,5 s après « Recommencer ») et, si un bouton est déclaré
+    « instable », relève sur 20 images sa position, le défilement et la
+    hauteur de la page. Même genre de défaut corrigé dans le quiz :
+    « Question précédente » est sans effet pendant le court délai qui suit
+    un choix (la page reculait, puis repartait seule en avant) ;
   - **boule de cristal = l'horoscope du jour de la voyante** (10/12/2026,
     Léo : « c'est la même chose que le miroir », « plutôt lire l'avenir en
     mode horoscope ») : on choisit son signe (12 boutons) ou on donne jour et

@@ -252,6 +252,9 @@ export function demarrerQuiz() {
   );
 
   precedente.addEventListener("click", () => {
+    // (pas pendant le court délai qui suit un choix : la page reculait, puis
+    // repartait toute seule à la question suivante)
+    if (verrou) return;
     if (question > 0) montrerQuestion(question - 1);
   });
 

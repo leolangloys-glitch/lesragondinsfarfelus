@@ -466,6 +466,29 @@ export async function verifierTour({ navigateur, base, rapport, options = {} }) 
       liens = await page.evaluate(() => sessionStorage.getItem("__liens") || "").catch(() => "");
       await page.evaluate(() => sessionStorage.removeItem("__liens")).catch(() => {});
     };
+    // Un bouton « instable » (il bouge d'une image à l'autre) : on relève, sur
+    // 20 images, sa position, le défilement et la hauteur de la page, pour
+    // savoir ce qui bouge (défilement, mise en page, animation).
+    const releverMouvement = async (err) => {
+      if (!/not stable/.test(err.message)) return "";
+      const releve = await page
+        .evaluate(
+          () =>
+            new Promise((fin) => {
+              const b = document.querySelector("[data-rejouer]");
+              const vus = [];
+              const image = () => {
+                const r = b?.getBoundingClientRect();
+                vus.push(`${Math.round(r?.top ?? -1)}/${Math.round(scrollY)}/${document.documentElement.scrollHeight}`);
+                if (vus.length < 20) requestAnimationFrame(image);
+                else fin(vus.join(" "));
+              };
+              image();
+            }),
+        )
+        .catch((e) => `relevé impossible (${e.message})`);
+      return ` [mouvement haut/défilement/hauteur : ${releve}]`;
+    };
     await ouvrir();
     // la première partie terminée sur cet appareil est toujours celle du 7 de cœur ;
     // « Recommencer » garde la même donne, « Rejouer » en tire une nouvelle
@@ -496,6 +519,11 @@ export async function verifierTour({ navigateur, base, rapport, options = {} }) 
           await page.locator("[data-recommencer]").click();
           const t = (await lire(page)).titre;
           if (t !== "Posez le doigt") throw new Error(`après « Recommencer » : « ${t} »`);
+          // les retraits de la partie abandonnée ne touchent pas la nouvelle
+          // (avant le 13/12/2026, des cartes s'envolaient une seconde après)
+          await (horloge ? page.clock.runFor(2500) : attendre(2500));
+          const vides = (await lire(page)).places.filter((p) => p.vide || p.elue).length;
+          if (vides) throw new Error(`après « Recommencer », ${vides} place(s) vidée(s) par la partie abandonnée`);
           // la partie recommence : le participant repose son doigt (sans recliquer sur « Commencer »)
           depuis = "deja";
         } catch (err) {
@@ -511,9 +539,10 @@ export async function verifierTour({ navigateur, base, rapport, options = {} }) 
         await partie(page, { horloge, appui, premiere: premiere && depuis !== "rejouer", depuis, taille: taille.nom, mouvement });
         jouees++;
       } catch (err) {
+        const bouge = await releverMouvement(err);
         await lireLiens();
-        echecs.push(`${taille.nom}, ${nom}, partie ${k + 1} (${appui}) : ${err.message}`);
-        r.echec(`${taille.nom} — ${nom} — partie ${k + 1} (${appui})`, `${err.message} (${etat()})`);
+        echecs.push(`${taille.nom}, ${nom}, partie ${k + 1} (${appui}) : ${err.message}${bouge}`);
+        r.echec(`${taille.nom} — ${nom} — partie ${k + 1} (${appui})`, `${err.message}${bouge} (${etat()})`);
         await ouvrir();
         depuis = "debut";
         premiere = !(await dejaJoue());
