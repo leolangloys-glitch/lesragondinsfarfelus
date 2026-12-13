@@ -131,12 +131,14 @@ const id = idYouTube(lien);
      faisait croire à une vidéo cassée) */
   /* En attente : un écran sombre au format de la vidéo, avec son titre (pas
      de bouton « lecture » : rien ne se lancerait) */
+  /* vidéo pas encore en ligne : un bandeau compact (pas un grand cadre
+     vide, qui ferait « site pas fini ») */
   .video--bientot {
-    /* le texte peut agrandir le cadre sur un petit écran (jamais coupé) */
     overflow: visible;
+    aspect-ratio: auto;
     display: grid;
     place-content: center;
-    padding: clamp(1.25rem, 4vw, 2.5rem);
+    padding: clamp(1.75rem, 5vw, 2.75rem) clamp(1.25rem, 4vw, 2.5rem);
     text-align: center;
     background:
       radial-gradient(ellipse 70% 90% at 50% 120%, rgba(44, 122, 111, 0.4), transparent 70%),
@@ -153,7 +155,7 @@ const id = idYouTube(lien);
   }
 
   .video--bientot .video__titre {
-    font-size: clamp(1.6rem, 4.5vw, 2.75rem);
+    font-size: clamp(1.5rem, 4vw, 2.25rem);
     font-weight: 330;
     line-height: 1.1;
     text-wrap: balance;

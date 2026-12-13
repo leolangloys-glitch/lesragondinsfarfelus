@@ -995,7 +995,9 @@ html:has(> body.site-festival) {
 
 /* Étiquette au-dessus d'un titre : petites capitales espacées */
 :where(.site-festival) .surtitre {
+  position: relative;
   display: block;
+  padding-left: 2.45rem;
   font-size: 0.6875rem;
   font-weight: 500;
   letter-spacing: 0.28em;
@@ -1003,15 +1005,93 @@ html:has(> body.site-festival) {
   margin-bottom: 1.1rem;
 }
 
-/* un petit filet doré devant, comme sur les cartons d'invitation */
+/* un petit filet doré devant, comme sur les cartons d'invitation ; posé dans
+   la marge, il reste à gauche de la première ligne, et une deuxième ligne
+   s'aligne sur la première au lieu de repasser dessous */
 :where(.site-festival) .surtitre::before {
   content: "";
-  display: inline-block;
+  position: absolute;
+  left: 0;
+  top: 0.8em;
+  top: calc(0.5lh - 0.5px);
   width: 1.6rem;
   height: 1px;
-  margin-right: 0.85rem;
-  vertical-align: 0.32em;
   background: linear-gradient(90deg, var(--or-fonce), var(--or-clair));
+}
+
+/* Liste de liens à filets (fin de page) : plus calme qu'une pile de boutons ;
+   chaque ligne entière se touche, chevron doré à droite */
+:where(.site-festival) .liens-filets {
+  list-style: none;
+  max-width: 34rem;
+  margin: 1.75rem 0 0;
+  padding: 0;
+  border-top: 1px solid var(--trait-fort);
+}
+
+:where(.site-festival) .liens-filets__lien {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 3.5rem;
+  padding: 0.85rem 2.25rem 0.85rem 0;
+  border-bottom: 1px solid var(--trait);
+  color: var(--creme);
+  text-decoration: none;
+  font-family: var(--font-titre);
+  font-size: clamp(1.2rem, 4vw, 1.4rem);
+  font-weight: 350;
+  line-height: 1.25;
+  transition: color 0.2s ease;
+}
+
+:where(.site-festival) .liens-filets__lien::after {
+  content: "";
+  position: absolute;
+  right: 0.4rem;
+  top: 50%;
+  width: 0.5rem;
+  height: 0.5rem;
+  border: solid var(--or);
+  border-width: 1.5px 1.5px 0 0;
+  transform: translateY(-50%) rotate(45deg);
+  transition: transform 0.25s ease;
+}
+
+:where(.site-festival) .liens-filets__lien:hover {
+  color: var(--rose);
+}
+
+:where(.site-festival) .liens-filets__lien:hover::after {
+  transform: translate(0.25rem, -50%) rotate(45deg);
+}
+
+:where(.site-festival) .liens-filets__lien:focus-visible {
+  outline: 3px solid var(--rose);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :where(.site-festival) .liens-filets__lien::after {
+    transition: none;
+  }
+
+  :where(.site-festival) .liens-filets__lien:hover::after {
+    transform: translateY(-50%) rotate(45deg);
+  }
+}
+
+@media (prefers-contrast: more) {
+  :where(.site-festival) .liens-filets__lien {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+}
+
+@media (forced-colors: active) {
+  :where(.site-festival) .liens-filets__lien::after {
+    border-color: LinkText;
+  }
 }
 
 :where(.site-festival) .intro {
@@ -1664,6 +1744,22 @@ html:has(> body.site-festival) {
   }
 }
 
+/* Rangée « empilée » sur téléphone (les trois jours de l'accueil) : les
+   cartes l'une sous l'autre, toutes visibles ; elle défile de côté ensuite */
+@media (max-width: 39.99rem) {
+  .carrousel--empile .carrousel__piste {
+    overflow: visible;
+    margin-inline: 0;
+    padding-inline: 0;
+    scroll-snap-type: none;
+  }
+
+  .carrousel--empile .carrousel__liste {
+    display: grid;
+    gap: 0.75rem;
+  }
+}
+
 /* La dernière carte ne colle pas au bord de l'écran en fin de défilement */
 .carrousel--deborde .carrousel__liste > li:last-child {
   margin-inline-end: var(--marge);
@@ -1754,8 +1850,11 @@ html:has(> body.site-festival) {
   text-decoration: none;
 }
 
+/* la photo prend la place libre quand une carte voisine a plus de texte :
+   le texte reste en bas, sans vide dessous */
 .carte-photo__image {
   position: relative;
+  flex-grow: 1;
   aspect-ratio: 4 / 5;
   overflow: hidden;
 }

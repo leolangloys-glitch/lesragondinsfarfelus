@@ -105,7 +105,7 @@ const photos = souvenirs.photosMusique ?? [];
       jours, et une grande nuit avec nos têtes d'affiche.
     </p>
     <div class="boutons">
-      <a class="bouton bouton--rose" href="/programmation/">La programmation 2027</a>
+      <a class="bouton bouton--contour" href="/programmation/">La programmation 2027</a>
     </div>
   </div>
 </section>
@@ -145,6 +145,10 @@ const photos = souvenirs.photosMusique ?? [];
 
   /* même petite mention que la carte voisine (« Ils étaient aussi sur
      scène »), sans le filet des titres de section */
+  .musique-2026__parrain .surtitre {
+    padding-left: 0;
+  }
+
   .musique-2026__parrain .surtitre::before {
     display: none;
   }

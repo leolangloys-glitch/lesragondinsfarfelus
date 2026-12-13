@@ -146,7 +146,7 @@ const lieuxSchema = {
     intro={`Le festival se tient au ${festival.lieu.nom}, à ${festival.lieu.commune}, entre Montargis et Gien. Canaux, châteaux, bords de Loire et forêts : de quoi faire de ces trois jours un vrai week-end.`}
   >
     <div class="boutons">
-      <a class="bouton bouton--rose" href="#a-voir">Que voir</a>
+      <a class="bouton bouton--contour" href="#a-voir">Que voir</a>
       <a class="bouton bouton--contour" href="#dormir">Où dormir</a>
     </div>
   </EnTetePage>
@@ -274,12 +274,15 @@ const lieuxSchema = {
     margin: 0.25rem 0 0.2rem;
   }
 
+  /* le temps de trajet, l'information clé de chaque carte : en grand, en or,
+     comme les chiffres du Domaine */
   .lieux-autour__temps {
-    font-size: 0.6875rem;
-    font-weight: 500;
-    letter-spacing: 0.28em;
-    text-transform: uppercase;
-    color: var(--rose);
+    font-family: var(--font-titre);
+    font-size: 1.35rem;
+    font-weight: 350;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    color: var(--or-clair);
   }
 
   .lieux-autour__ou {

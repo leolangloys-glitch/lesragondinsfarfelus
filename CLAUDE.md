@@ -355,6 +355,37 @@ n°2 pas encore commencée). Tout ce qui suit est provisoire.
       assistants) ; la ligne Instagram sous les boutons reste (demande de
       l'équipe). Logos partenaires : **une planche ivoire** (cases égales,
       logos dans leurs couleurs, `mix-blend-mode: multiply`) ;
+    - **quatrième relecture visuelle (13/12/2026, 3e relecteur, téléphone)** :
+      **le rose est réservé au billet** : sur une page, un seul bouton rose
+      (le pass ou l'inscription) ; les autres appels sont en contour
+      (`bouton--contour`) ou en **liens à filets** (`ul.liens-filets`,
+      global.css : lignes en Fraunces avec un chevron doré, fins du Domaine
+      et d'Édition 2026). En-têtes à photo sous 64rem : la photo forme un
+      bandeau net en haut (≈ 58 % de la largeur), fondu vers la nuit, le
+      titre dessous (avant : photo agrandie et floue derrière le texte) ;
+      bouton pause des animations plus discret, en bas. Accueil : en haut de
+      page, **ni logo ni bouton Billetterie dans l'en-tête** (les grands du
+      haut suffisent : `entete--sans-logo`, `entete--sans-billetterie`,
+      jamais menu ouvert) ; les trois jours empilés sur téléphone
+      (`carrousel--empile`) ; les pass de l'encart billetterie sont des
+      liens vers leur ancre. Billetterie : sur téléphone, un **sommaire des
+      pass** en 4 tuiles (`.pass-nav`, caché dès 48rem) ; **plus de « Tarif
+      à venir » sur les cartes** (dit une fois dans l'intro et la FAQ ;
+      « Tarif sur la billetterie » s'affiche quand elle ouvre ; le pass
+      2 jours a l'ancre `#pass-2-jours`). Programmation : **une photo 2026
+      par jour** (allée illuminée, concert de nuit, magicien en plein air,
+      avec « Édition 2026 » dessus pour ne pas faire croire à 2027), jamais
+      répétée sur la page ; « Encore à révéler » en 2 colonnes dès 40rem.
+      Surtitres : le petit trait doré en retrait, les lignes suivantes
+      alignées sous le texte. Vidéos des bénévoles : un petit bouton
+      lecture/pause à nous au lieu des commandes du navigateur (commandes
+      gardées sans JavaScript). Pied de page sur téléphone : sans le rappel
+      des dates (déjà dans le bloc newsletter juste au-dessus). Infos :
+      sommaire en 2 colonnes, adresses e-mail en Outfit. Aftermovie pas
+      encore en ligne : bandeau bas (plus un grand cadre vide). **Écartés** :
+      raccourcir les textes de vente des pass (écrits pour l'équipe),
+      photos dans l'en-tête des pages pratiques, harmoniser « en bref » de
+      la Presse ;
   Les règles visent `:where(.site-festival)` (classe du `<body>` hors
   `/cabinet`), ou `:global(.site-festival)` dans les composants partagés ;
   le cabinet garde son style. Le minifieur fond `animation-timeline` dans le

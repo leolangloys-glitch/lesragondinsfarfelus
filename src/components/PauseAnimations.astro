@@ -35,15 +35,21 @@
     z-index: 2;
     display: grid;
     place-items: center;
-    width: 2.75rem;
-    height: 2.75rem;
+    width: 2.25rem;
+    height: 2.25rem;
     padding: 0;
     border-radius: 50%;
     border: 1px solid var(--trait-fort);
     background: rgba(4, 11, 10, 0.45);
     color: var(--creme);
     cursor: pointer;
-    transition: border-color 0.25s ease, background-color 0.25s ease;
+    opacity: 0.7;
+    transition: border-color 0.25s ease, background-color 0.25s ease, opacity 0.25s ease;
+  }
+
+  .pause-animations:hover,
+  .pause-animations:focus-visible {
+    opacity: 1;
   }
 
   .pause-animations[hidden] {
@@ -57,18 +63,24 @@
 
   /* Pause : deux barres ; animations arrêtées : un triangle « lecture » */
   .pause-animations span {
-    width: 0.7rem;
-    height: 0.75rem;
-    border-inline: 0.22rem solid currentColor;
+    width: 0.6rem;
+    height: 0.65rem;
+    border-inline: 0.2rem solid currentColor;
   }
 
   .pause-animations[aria-pressed="true"] span {
     width: 0;
     height: 0;
     margin-left: 0.2rem;
-    border-block: 0.4rem solid transparent;
-    border-inline: 0.65rem solid currentColor;
+    border-block: 0.35rem solid transparent;
+    border-inline: 0.55rem solid currentColor;
     border-inline-end: 0;
+  }
+
+  @media (prefers-contrast: more) {
+    .pause-animations {
+      opacity: 1;
+    }
   }
 
   @media (forced-colors: active) {

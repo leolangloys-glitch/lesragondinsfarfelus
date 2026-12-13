@@ -143,7 +143,7 @@ const questions: Question[] = [
         </article>
       </div>
       <div class="boutons">
-        <a class="bouton bouton--rose" href="/venir/">Tous les itinéraires</a>
+        <a class="bouton bouton--contour" href="/venir/">Tous les itinéraires</a>
         <a class="bouton bouton--contour" href={lienCarte} rel="noopener">Ouvrir la carte</a>
       </div>
     </div>
@@ -163,7 +163,7 @@ const questions: Question[] = [
           Plutôt un lit&nbsp;? Hôtels, gîtes et idées de visites autour du domaine&nbsp;: le{" "}
           <a href="/week-end-loiret/">week-end dans le Loiret</a>.
         </p>
-        <a class="bouton bouton--contour" href="/billetterie/">{liensExternes.billetterie ? "Réserver le camping" : "Voir les pass avec camping"}</a>
+        <a class="bouton bouton--rose" href="/billetterie/">{liensExternes.billetterie ? "Réserver le camping" : "Voir les pass avec camping"}</a>
       </div>
       <div class="carte">
         <h3>Dans votre sac</h3>
@@ -262,23 +262,23 @@ const questions: Question[] = [
     margin-left: -2.2rem;
   }
 
-  /* Sur téléphone : une seule ligne qui défile (plus de « Contact » seul sur
-     une troisième ligne) */
+  /* Sur téléphone : un petit sommaire en deux colonnes, chaque lien précédé
+     de son losange (tout est visible, rien n'est coupé ni seul sur une ligne) */
   @media (max-width: 39.99rem) {
-    .sommaire {
-      overflow-x: auto;
-      overscroll-behavior-x: contain;
-      scrollbar-width: none;
-    }
-
-    .sommaire::-webkit-scrollbar {
-      display: none;
-    }
-
     .sommaire__liste {
-      flex-wrap: nowrap;
-      width: max-content;
-      padding-right: 1rem;
+      display: grid;
+      grid-template-columns: repeat(2, max-content);
+      column-gap: 2.5rem;
+      margin-left: 0;
+    }
+
+    .sommaire .sommaire__liste a {
+      margin-left: 1.15rem;
+      min-height: 2.5rem;
+    }
+
+    .sommaire .sommaire__liste a::before {
+      left: -1.15rem;
     }
   }
 
@@ -377,6 +377,15 @@ const questions: Question[] = [
     text-decoration: none;
     overflow-wrap: normal;
     transition: color 0.2s ease;
+  }
+
+  /* l'adresse e-mail en écriture du texte : elle tient sur une ligne et se
+     lit comme une adresse */
+  .contacts a[href^="mailto:"] {
+    font-family: var(--font-texte);
+    font-size: clamp(1rem, 4vw, 1.15rem);
+    font-weight: 400;
+    letter-spacing: 0.01em;
   }
 
   .contacts a::after {

@@ -353,10 +353,10 @@ const billetterieOuverte = Boolean(liensExternes.billetterie);
           <h2 id="titre-programme">Trois jours, trois ambiances</h2>
           <p>Les groupes, artistes et DJ sont dévoilés au fil des semaines.</p>
         </div>
-        <a class="bouton bouton--rose" href="/programmation/">Toute la programmation</a>
+        <a class="bouton bouton--contour" href="/programmation/">Toute la programmation</a>
       </div>
 
-      <Carrousel etiquette="Les trois jours du festival" largeur="min(82vw, 22rem)">
+      <Carrousel etiquette="Les trois jours du festival" largeur="min(82vw, 22rem)" class="carrousel--empile">
         {
           jours.map((j) => (
             <li>
@@ -400,9 +400,9 @@ const billetterieOuverte = Boolean(liensExternes.billetterie);
           </div>
         </div>
         <ul class="billetterie__pass">
-          <li><strong>Pass 1 jour</strong> <span>Vendredi, samedi ou dimanche</span></li>
-          <li><strong>Pass 2 jours</strong> <span>Au choix</span></li>
-          <li><strong>Pass 3 jours</strong> <span>Avec camping</span></li>
+          <li><a href="/billetterie/#pass-3-jours"><strong>Pass 3 jours</strong> <span>Le plus magique · avec camping</span></a></li>
+          <li><a href="/billetterie/#pass-vendredi"><strong>Pass 1 jour</strong> <span>Vendredi, samedi ou dimanche</span></a></li>
+          <li><a href="/billetterie/#pass-2-jours"><strong>Pass 2 jours</strong> <span>Au choix</span></a></li>
         </ul>
       </div>
       <p class="billetterie__gratuit">
@@ -477,7 +477,7 @@ const billetterieOuverte = Boolean(liensExternes.billetterie);
       </dl>
 
       <div class="boutons">
-        <a class="bouton bouton--rose" href="/domaine/">Découvrir le domaine</a>
+        <a class="bouton bouton--contour" href="/domaine/">Découvrir le domaine</a>
         <a class="bouton bouton--contour" href="/venir/">Comment venir</a>
       </div>
     </div>
@@ -528,15 +528,20 @@ const billetterieOuverte = Boolean(liensExternes.billetterie);
     }
   }
 
-  // Un seul logo à la fois : tant que le grand logo du haut est à l'écran,
-  // celui de l'en-tête s'efface (seule sa visibilité change, jamais sa taille)
+  // Un seul logo et un seul bouton Billetterie à la fois : tant que le grand
+  // logo (ou les boutons) du haut sont à l'écran, ceux de l'en-tête s'effacent
+  // (seule leur visibilité change, jamais leur taille ni leur place)
   {
-    const grandLogo = document.querySelector(".haut__logo");
     const entete = document.querySelector(".entete");
-    if (grandLogo && entete && "IntersectionObserver" in window)
-      new IntersectionObserver(([e]) => entete.classList.toggle("entete--sans-logo", e.isIntersecting), {
-        rootMargin: "-80px 0px 0px 0px",
-      }).observe(grandLogo);
+    const suivre = (selecteur: string, classe: string) => {
+      const el = document.querySelector(selecteur);
+      if (el && entete && "IntersectionObserver" in window)
+        new IntersectionObserver(([e]) => entete.classList.toggle(classe, e.isIntersecting), {
+          rootMargin: "-80px 0px 0px 0px",
+        }).observe(el);
+    };
+    suivre(".haut__logo", "entete--sans-logo");
+    suivre(".haut__boutons", "entete--sans-billetterie");
   }
 
   const racine = document.documentElement;
@@ -1237,9 +1242,9 @@ const billetterieOuverte = Boolean(liensExternes.billetterie);
 
   .haut__genres {
     margin: 0.9rem 0 0;
-    font-size: 0.6875rem;
+    font-size: 0.75rem;
     font-weight: 500;
-    letter-spacing: 0.26em;
+    letter-spacing: 0.2em;
     text-transform: uppercase;
     color: var(--creme-doux);
     text-wrap: balance;
@@ -1264,9 +1269,9 @@ const billetterieOuverte = Boolean(liensExternes.billetterie);
     align-items: center;
     gap: 0.7em;
     margin: 0;
-    font-size: 0.6875rem;
+    font-size: 0.75rem;
     font-weight: 500;
-    letter-spacing: 0.26em;
+    letter-spacing: 0.18em;
     text-transform: uppercase;
     color: var(--rose);
   }
@@ -1678,6 +1683,39 @@ const billetterieOuverte = Boolean(liensExternes.billetterie);
     color: var(--creme);
   }
 
+  /* Téléphone : les trois jours l'un sous l'autre (aucun n'est caché hors de
+     l'écran), en cartes plus compactes : le jour et la date sur une ligne */
+  @media (max-width: 39.99rem) {
+    .jour {
+      min-height: 0;
+      padding: 1.25rem 1.25rem 1.15rem;
+    }
+
+    .jour__date {
+      flex-direction: row;
+      align-items: baseline;
+      gap: 0.9rem;
+      margin-bottom: 0.9rem;
+    }
+
+    .jour__num {
+      font-size: 2.6rem;
+    }
+
+    .jour h3 {
+      margin-bottom: 0.4rem;
+      font-size: 1.6rem;
+    }
+
+    .jour__texte {
+      margin-bottom: 1rem;
+    }
+
+    .jour__chiffres {
+      padding-top: 0.8rem;
+    }
+  }
+
   .jour__lien {
     display: inline-flex;
     align-items: center;
@@ -1759,23 +1797,73 @@ const billetterieOuverte = Boolean(liensExternes.billetterie);
 
   /* le détail sous le nom du pass sur téléphone (les trois lignes pareilles),
      à droite sur grand écran */
-  .billetterie__pass li {
+  /* chaque ligne mène à son pass sur la Billetterie (chevron doré à droite) */
+  .billetterie__pass a {
+    position: relative;
     display: grid;
     gap: 0.2rem;
-    padding: 1.1rem 0;
+    min-height: 3.5rem;
+    padding: 1.1rem 2rem 1.1rem 0;
     border-bottom: 1px solid var(--trait);
+    color: var(--creme);
+    text-decoration: none;
+    transition: color 0.2s ease;
+  }
+
+  .billetterie__pass a::after {
+    content: "";
+    position: absolute;
+    right: 0.35rem;
+    top: 50%;
+    width: 0.5rem;
+    height: 0.5rem;
+    border: solid var(--or);
+    border-width: 1.5px 1.5px 0 0;
+    transform: translateY(-50%) rotate(45deg);
+    transition: transform 0.25s ease;
+  }
+
+  .billetterie__pass a:hover strong {
+    color: var(--rose);
+  }
+
+  .billetterie__pass a:hover::after {
+    transform: translate(0.25rem, -50%) rotate(45deg);
+  }
+
+  .billetterie__pass a:focus-visible {
+    outline: 3px solid var(--rose);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .billetterie__pass a::after {
+      transition: none;
+    }
+
+    .billetterie__pass a:hover::after {
+      transform: translateY(-50%) rotate(45deg);
+    }
+  }
+
+  @media (forced-colors: active) {
+    .billetterie__pass a::after {
+      border-color: LinkText;
+    }
   }
 
   @media (min-width: 48rem) {
-    .billetterie__pass li {
+    .billetterie__pass a {
       display: flex;
       align-items: baseline;
       justify-content: space-between;
       gap: 1rem;
+      padding-right: 2.25rem;
     }
   }
 
   .billetterie__pass strong {
+    transition: color 0.2s ease;
     font-family: var(--font-titre);
     font-size: 1.45rem;
     font-weight: 350;
@@ -1920,9 +2008,9 @@ const billetterieOuverte = Boolean(liensExternes.billetterie);
   }
 
   .chiffres dt {
-    font-size: 0.6875rem;
+    font-size: 0.75rem;
     font-weight: 500;
-    letter-spacing: 0.2em;
+    letter-spacing: 0.15em;
     text-transform: uppercase;
     color: var(--creme-doux);
   }
@@ -1969,6 +2057,15 @@ const billetterieOuverte = Boolean(liensExternes.billetterie);
     line-height: 1.15;
     letter-spacing: -0.015em;
     transition: border-color 0.35s ease, box-shadow 0.35s ease, transform 0.35s ease;
+  }
+
+  /* téléphone : des lignes plus compactes (plus de vide au-dessus du texte) */
+  @media (max-width: 39.99rem) {
+    .rejoindre__liens a {
+      min-height: 0;
+      padding: 1.3rem 1.4rem;
+      align-items: center;
+    }
   }
 
   .rejoindre__qui {

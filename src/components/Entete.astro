@@ -158,6 +158,14 @@ const estActif = (href: string) => cheminActuel === normaliser(href);
     transition: none;
   }
 
+  /* accueil : de même pour le bouton Billetterie, tant que celui du haut est
+     à l'écran (jamais dans le menu ouvert, où il est en grand) */
+  .entete--sans-billetterie:not(.entete--ouvert) :is(.entete__billetterie, .entete__billetterie-mobile) {
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.4s ease, visibility 0s 0.4s;
+  }
+
   .entete__logo img {
     height: 2.9rem;
     width: auto;
@@ -297,15 +305,15 @@ const estActif = (href: string) => cheminActuel === normaliser(href);
       gap: 0.5rem;
     }
 
-    /* une pilule plus fine que les boutons de la page (36 px), mais 44 px de
-       zone de toucher grâce à une marge invisible */
+    /* une pilule de 40 px (44 px de zone de toucher grâce à une marge
+       invisible) : l'action principale du site reste bien visible */
     .entete__billetterie-mobile {
       position: relative;
       display: inline-flex;
       margin-left: auto;
-      min-height: 2.25rem;
-      padding: 0.3rem 0.95rem;
-      font-size: 0.6875rem;
+      min-height: 2.5rem;
+      padding: 0.35rem 1.1rem;
+      font-size: 0.75rem;
       letter-spacing: 0.16em;
       transition: background-color 0.25s ease, border-color 0.25s ease, opacity 0.2s ease, visibility 0.2s;
     }

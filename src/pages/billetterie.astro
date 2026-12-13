@@ -145,7 +145,7 @@ const questions = [
     </div>
   </EnTetePage>
 
-  <section class="section fond-nuit" aria-labelledby="titre-formules">
+  <section class="section fond-nuit" id="formules" aria-labelledby="titre-formules">
     <div class="contenu">
       <div class="titre-section formules__tete">
         <div>
@@ -163,6 +163,19 @@ const questions = [
         </p>
       </div>
 
+      <!-- Sur téléphone : les quatre pass d'un coup d'œil, chacun mène à sa carte -->
+      <nav class="pass-nav" aria-label="Les pass">
+        <a href="#pass-3-jours"><strong>3 jours</strong><span>+ camping</span></a>
+        {
+          jours.map((j) => (
+            <a href={`#pass-${j.id}`}>
+              <strong>{j.id.charAt(0).toUpperCase() + j.id.slice(1)}</strong>
+              <span>{j.ambiance}</span>
+            </a>
+          ))
+        }
+      </nav>
+
       <!-- Le pass 3 jours, mis en avant -->
       <article class="pass3" id="pass-3-jours" aria-labelledby="titre-pass3">
         <div class="pass3__texte">
@@ -179,7 +192,7 @@ const questions = [
           {pass3jours.points.map((p) => <li>{p}</li>)}
         </ul>
         <div class="pass3__achat">
-          <p class="formule__prix formule__prix--attente">{billetterieOuverte ? "Tarif sur la billetterie" : "Tarif à venir"}</p>
+          {billetterieOuverte && <p class="formule__prix formule__prix--attente">Tarif sur la billetterie</p>}
           <a class="bouton bouton--rose" href={lienBouton} rel={billetterieOuverte ? "noopener" : undefined} data-goatcounter-click="clic-pass-3-jours">
             {billetterieOuverte ? "Réserver le pass 3 jours" : <>Être prévenu<span class="sr-only"> de l'ouverture</span></>}
           </a>
@@ -213,7 +226,9 @@ const questions = [
               </div>
               <div class="formule__talon">
                 <p class="formule__pourqui">{j.pourQui}</p>
-                <p class="formule__prix formule__prix--attente">{billetterieOuverte ? "Tarif sur la billetterie" : "Tarif à venir"}</p>
+                {/* tarifs pas encore fixés : dit une seule fois, dans l'intro
+                    des formules (plus de « Tarif à venir » répété 4 fois) */}
+                {billetterieOuverte && <p class="formule__prix formule__prix--attente">Tarif sur la billetterie</p>}
                 {billetterieOuverte ? (
                   <a class="bouton bouton--contour formule__bouton" href={lienBouton} rel="noopener" data-goatcounter-click={`clic-pass-${j.id}`}>
                     {texteBouton}
@@ -232,7 +247,7 @@ const questions = [
         }
       </ul>
 
-      <p class="autres-formules">
+      <p class="autres-formules" id="pass-2-jours">
         <strong>Deux jours vous tentent&nbsp;?</strong> Un pass 2 jours sera aussi proposé. Et le
         camping est possible avec tous les pass, que vous veniez 1, 2 ou 3 jours.
       </p>
@@ -360,6 +375,82 @@ const questions = [
 
   .pass3__achat {
     grid-area: achat;
+  }
+
+  /* Les quatre pass d'un coup d'œil (téléphone et petite tablette) */
+  .pass-nav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+    margin: 0 0 1.75rem;
+  }
+
+  .pass-nav a {
+    position: relative;
+    display: grid;
+    align-content: center;
+    gap: 0.1rem;
+    min-height: 4rem;
+    padding: 0.65rem 2rem 0.65rem 0.9rem;
+    border: 1px solid var(--trait);
+    border-radius: var(--rayon-carte);
+    background: rgba(255, 246, 216, 0.025);
+    color: var(--creme);
+    text-decoration: none;
+    transition: border-color 0.2s ease;
+  }
+
+  .pass-nav a:first-child {
+    border-color: rgba(255, 160, 203, 0.45);
+  }
+
+  .pass-nav a::after {
+    content: "";
+    position: absolute;
+    right: 0.9rem;
+    top: 50%;
+    width: 0.42rem;
+    height: 0.42rem;
+    border: solid var(--or);
+    border-width: 0 1.5px 1.5px 0;
+    transform: translateY(-70%) rotate(45deg);
+  }
+
+  .pass-nav strong {
+    font-family: var(--font-titre);
+    font-size: 1.2rem;
+    font-weight: 400;
+    line-height: 1.2;
+  }
+
+  .pass-nav span {
+    font-size: 0.8125rem;
+    color: var(--creme-doux);
+  }
+
+  .pass-nav a:first-child span {
+    color: var(--rose);
+  }
+
+  .pass-nav a:hover {
+    border-color: var(--rose);
+  }
+
+  .pass-nav a:focus-visible {
+    outline: 3px solid var(--rose);
+    outline-offset: 2px;
+  }
+
+  @media (forced-colors: active) {
+    .pass-nav a::after {
+      border-color: LinkText;
+    }
+  }
+
+  @media (min-width: 48rem) {
+    .pass-nav {
+      display: none;
+    }
   }
 
   @media (min-width: 56rem) {
@@ -607,9 +698,9 @@ const questions = [
   .formule__prix--attente {
     font-family: var(--font-texte);
     font-variation-settings: normal;
-    font-size: 0.6875rem;
+    font-size: 0.75rem;
     font-weight: 500;
-    letter-spacing: 0.24em;
+    letter-spacing: 0.18em;
     text-transform: uppercase;
     color: var(--creme-doux);
   }

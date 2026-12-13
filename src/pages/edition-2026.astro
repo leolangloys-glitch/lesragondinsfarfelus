@@ -39,7 +39,7 @@ const schema = edition2026Schema(
     cadrage="50% 45%"
   >
     <div class="boutons">
-      <a class="bouton bouton--rose" href="#musique">Musique et magie en 2026</a>
+      <a class="bouton bouton--contour" href="#musique">Musique et magie en 2026</a>
       <a class="bouton bouton--contour" href="#photos">Les photos</a>
       {souvenirs.aftermovie && <a class="bouton bouton--contour" href="#aftermovie">L'aftermovie</a>}
     </div>
@@ -96,9 +96,11 @@ const schema = edition2026Schema(
       </div>
       <div class="boutons">
         <a class="bouton bouton--rose" href="/billetterie/">Billetterie</a>
-        <a class="bouton bouton--contour" href="/programmation/">La programmation 2027</a>
-        <a class="bouton bouton--contour" href="/benevoles/">Devenir bénévole</a>
       </div>
+      <ul class="liens-filets">
+        <li><a class="liens-filets__lien" href="/programmation/">La programmation 2027</a></li>
+        <li><a class="liens-filets__lien" href="/benevoles/">Devenir bénévole</a></li>
+      </ul>
     </div>
   </section>
 </Base>

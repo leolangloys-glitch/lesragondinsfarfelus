@@ -216,11 +216,11 @@ const schemaDomaine = {
         <li><h3>Chambres d'hôtes</h3><p>Pour prolonger le séjour, au festival comme toute l'année.</p></li>
         <li><h3>Dîners-spectacles</h3><p>Gastronomie et magie à la même table.</p></li>
       </ul>
-      <div class="boutons boutons--pile">
-        <a class="bouton bouton--contour" href={festival.lieu.site} rel="noopener">Le site du domaine</a>
-        <a class="bouton bouton--contour" href="/venir/">Comment venir</a>
-        <a class="bouton bouton--contour" href="/week-end-loiret/">Que voir autour du domaine</a>
-      </div>
+      <ul class="liens-filets">
+        <li><a class="liens-filets__lien" href={festival.lieu.site} rel="noopener">Le site du domaine</a></li>
+        <li><a class="liens-filets__lien" href="/venir/">Comment venir</a></li>
+        <li><a class="liens-filets__lien" href="/week-end-loiret/">Que voir autour du domaine</a></li>
+      </ul>
     </div>
   </section>
 </Base>
@@ -291,17 +291,6 @@ const schemaDomaine = {
     margin: 0;
     color: var(--creme-doux);
     font-size: 0.9375rem;
-  }
-
-  /* Trois liens empilés sur téléphone : même largeur, bien alignés */
-  @media (max-width: 39.99rem) {
-    .boutons--pile {
-      display: grid;
-    }
-
-    .boutons--pile .bouton {
-      justify-content: center;
-    }
   }
 
   .panorama {
@@ -519,9 +508,9 @@ const schemaDomaine = {
   }
 
   .chiffres dt {
-    font-size: 0.6875rem;
+    font-size: 0.75rem;
     font-weight: 500;
-    letter-spacing: clamp(0.12em, 0.6vw, 0.24em);
+    letter-spacing: clamp(0.1em, 0.5vw, 0.2em);
     text-transform: uppercase;
     color: var(--creme-doux);
   }

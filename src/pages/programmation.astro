@@ -46,6 +46,11 @@ const jours = [
       "La soirée d'ouverture : le portail s'ouvre en fin d'après-midi, on pose la tente, premiers concerts et premiers tours de magie, puis la nuit s'électrise avec les DJ sets. Et des surprises dès le premier soir.",
     musique: 6,
     magie: [3, 4],
+    photo: {
+      src: "/medias/souvenirs/2026-allee-illuminee.webp",
+      alt: "L'allée du domaine illuminée en rose et vert à la tombée de la nuit, pendant l'édition 2026",
+      cadrage: "50% 55%",
+    },
   },
   {
     id: "samedi",
@@ -55,6 +60,11 @@ const jours = [
       "Une journée entière de concerts, des magiciens sur scène et au milieu du public, puis la grande soirée avec nos têtes d'affiche. Et quelques surprises qu'on garde secrètes.",
     musique: 13,
     magie: [5, 6],
+    photo: {
+      src: "/medias/souvenirs/2026-concert-guitare.webp",
+      alt: "Un concert de nuit sous les projecteurs bleus, pendant l'édition 2026",
+      cadrage: "60% 40%",
+    },
   },
   {
     id: "dimanche",
@@ -64,6 +74,11 @@ const jours = [
       "On ne quitte pas le monde des Ragondins sans un dernier tour : de la musique toute la journée, de la magie partout, des spectacles pensés pour les enfants et des surprises jusqu'à la dernière minute. Entre amis ou en famille.",
     musique: 5,
     magie: [5, 5],
+    photo: {
+      src: "/medias/souvenirs/2026-magie-cartes.webp",
+      alt: "Un magicien montre une carte au public, en plein air, pendant l'édition 2026",
+      cadrage: "55% 40%",
+    },
   },
 ].map((j) => {
   const publies = artistes.filter((a) => a.data.jour === j.id);
@@ -222,6 +237,21 @@ const questions: Question[] = [
               )}
             </div>
           </div>
+          <figure class="jour-prog__photo">
+            <Photo
+              src={j.photo.src}
+              largeur={960}
+              largeurs={[480, 720, 960, 1600]}
+              sizes="(max-width: 47.99rem) 100vw, min(92vw, 77.5rem)"
+              alt={j.photo.alt}
+              width="1600"
+              height="1067"
+              loading="lazy"
+              decoding="async"
+              style={`object-position: ${j.photo.cadrage}`}
+            />
+            <figcaption>Édition 2026</figcaption>
+          </figure>
           {j.publies.length > 0 && (
             <ul class="artistes">
               {j.publies.map((a) => (
@@ -487,9 +517,9 @@ const questions: Question[] = [
 
   .plateau__chiffre {
     margin: 0 0 2rem;
-    font-size: 0.6875rem;
+    font-size: 0.75rem;
     font-weight: 500;
-    letter-spacing: 0.24em;
+    letter-spacing: 0.18em;
     text-transform: uppercase;
     color: var(--creme-doux);
   }
@@ -541,6 +571,61 @@ const questions: Question[] = [
   }
 
   /* ----- Les trois jours ----- */
+  /* les trois jours se suivent de plus près (une même histoire) */
+  .jour-prog + .jour-prog {
+    padding-top: clamp(2.5rem, 6vw, 4rem);
+  }
+
+  .jour-prog:has(+ .jour-prog) {
+    padding-bottom: clamp(2.5rem, 6vw, 4rem);
+  }
+
+  /* une vraie photo de 2026 par jour, pour donner l'ambiance (légendée) ;
+     bord à bord sur téléphone, en bandeau large ensuite */
+  .jour-prog__photo {
+    position: relative;
+    margin: 0 0 clamp(1.5rem, 4vw, 2.5rem);
+    overflow: hidden;
+    border-radius: var(--rayon-carte);
+  }
+
+  .jour-prog__photo img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+  }
+
+  .jour-prog__photo figcaption {
+    position: absolute;
+    left: 0.75rem;
+    bottom: 0.75rem;
+    padding: 0.3rem 0.7rem;
+    border-radius: 999px;
+    background: rgba(4, 11, 10, 0.62);
+    color: var(--creme);
+    font-size: 0.7rem;
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+
+  @media (max-width: 47.99rem) {
+    .jour-prog__photo {
+      margin-inline: calc(-1 * var(--marge));
+      border-radius: 0;
+    }
+
+    .jour-prog__photo figcaption {
+      left: var(--marge);
+    }
+  }
+
+  @media (min-width: 48rem) {
+    .jour-prog__photo img {
+      aspect-ratio: 21 / 8;
+    }
+  }
   .jour-prog__tete {
     display: grid;
     gap: 1.5rem 4rem;
@@ -556,9 +641,9 @@ const questions: Question[] = [
 
   .jour-prog__date {
     margin: 0 0 1rem;
-    font-size: 0.6875rem;
+    font-size: 0.8125rem;
     font-weight: 500;
-    letter-spacing: 0.28em;
+    letter-spacing: 0.2em;
     text-transform: uppercase;
     color: var(--creme-doux);
   }
@@ -737,13 +822,16 @@ const questions: Question[] = [
     align-content: start;
   }
 
-  /* Sur grand écran, musique et magie côte à côte, cartes plus grandes */
-  @media (min-width: 48rem) {
+  /* Dès la tablette, musique et magie côte à côte ; cartes plus grandes
+     ensuite */
+  @media (min-width: 40rem) {
     .a-reveler__liste {
-      grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 2rem 3rem;
     }
+  }
 
+  @media (min-width: 64rem) {
     .a-reveler__jeu {
       font-size: clamp(1.6rem, 2.4vw, 1.9rem);
     }

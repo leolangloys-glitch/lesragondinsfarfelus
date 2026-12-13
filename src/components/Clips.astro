@@ -2,6 +2,9 @@
 // Petites vidéos hébergées avec le site (courtes, sans son, quelques Mo).
 // Elles se lancent toutes seules en boucle quand on les voit, sauf avec
 // « réduire les animations » (on voit alors l'image et le bouton lecture).
+// Un petit bouton lecture / pause remplace les commandes du navigateur
+// (barre grise par-dessus une boucle muette) ; sans JavaScript, les
+// commandes du navigateur restent.
 // Gérées dans l'administration (« Souvenirs 2026 »).
 interface Clip {
   video: string;
@@ -30,17 +33,22 @@ const prefixe = `clip-${Math.random().toString(36).slice(2, 7)}`;
         return (
           <li style={`--ratio: ${ratio}`}>
             <figure>
-              <video
-                src={c.video}
-                data-affiche={c.affiche || undefined}
-                muted
-                loop
-                playsinline
-                controls
-                preload="none"
-                aria-label={idLegende ? undefined : "Vidéo des bénévoles"}
-                aria-labelledby={idLegende}
-              />
+              <div class="clips__cadre">
+                <video
+                  src={c.video}
+                  data-affiche={c.affiche || undefined}
+                  muted
+                  loop
+                  playsinline
+                  controls
+                  preload="none"
+                  aria-label={idLegende ? undefined : "Vidéo des bénévoles"}
+                  aria-labelledby={idLegende}
+                />
+                <button class="clips__lecture" type="button" aria-label="Lire la vidéo" aria-describedby={idLegende} data-etat="pause" hidden>
+                  <span aria-hidden="true" />
+                </button>
+              </div>
               {c.legende && <figcaption id={idLegende}>{c.legende}</figcaption>}
             </figure>
           </li>
@@ -57,6 +65,30 @@ const prefixe = `clip-${Math.random().toString(36).slice(2, 7)}`;
   // « réduire les animations » (réglage de l'appareil ou bouton du site)
   const videos = [...document.querySelectorAll<HTMLVideoElement>(".clips video")];
   const visibles = new Set<HTMLVideoElement>();
+  // vidéos mises en pause par le visiteur : elles ne repartent plus seules
+  const arretees = new Set<HTMLVideoElement>();
+
+  for (const v of videos) {
+    const bouton = v.parentElement?.querySelector<HTMLButtonElement>(".clips__lecture");
+    if (!bouton) continue;
+    v.controls = false;
+    bouton.hidden = false;
+    const etat = () => {
+      bouton.dataset.etat = v.paused ? "pause" : "lecture";
+      bouton.setAttribute("aria-label", v.paused ? "Lire la vidéo" : "Mettre la vidéo en pause");
+    };
+    v.addEventListener("play", etat);
+    v.addEventListener("pause", etat);
+    bouton.addEventListener("click", () => {
+      if (v.paused) {
+        arretees.delete(v);
+        v.play().catch(() => {});
+      } else {
+        arretees.add(v);
+        v.pause();
+      }
+    });
+  }
 
   // L'image d'attente (poster) n'est posée qu'à l'approche de la vidéo :
   // un poster se télécharge tout de suite, même tout en bas de la page, et
@@ -84,7 +116,7 @@ const prefixe = `clip-${Math.random().toString(36).slice(2, 7)}`;
           const v = e.target as HTMLVideoElement;
           if (e.isIntersecting) {
             visibles.add(v);
-            if (!mouvementReduit()) v.play().catch(() => {});
+            if (!mouvementReduit() && !arretees.has(v)) v.play().catch(() => {});
           } else {
             visibles.delete(v);
             v.pause();
@@ -97,7 +129,7 @@ const prefixe = `clip-${Math.random().toString(36).slice(2, 7)}`;
   surChangement(() => {
     for (const v of videos) {
       if (mouvementReduit()) v.pause();
-      else if (visibles.has(v)) v.play().catch(() => {});
+      else if (visibles.has(v) && !arretees.has(v)) v.play().catch(() => {});
     }
   });
 </script>
@@ -137,6 +169,78 @@ const prefixe = `clip-${Math.random().toString(36).slice(2, 7)}`;
   .clips video:focus-within {
     outline: 3px solid var(--rose);
     outline-offset: 3px;
+  }
+
+  .clips__cadre {
+    position: relative;
+  }
+
+  /* Lecture / pause : un petit rond discret en bas à droite de la vidéo */
+  .clips__lecture {
+    position: absolute;
+    right: 0.6rem;
+    bottom: 0.6rem;
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    padding: 0;
+    border-radius: 50%;
+    border: 1px solid var(--trait-fort);
+    background: rgba(4, 11, 10, 0.6);
+    color: var(--creme);
+    cursor: pointer;
+    opacity: 0.85;
+    transition: opacity 0.2s ease, border-color 0.2s ease;
+  }
+
+  .clips__lecture[hidden] {
+    display: none;
+  }
+
+  .clips__lecture:hover,
+  .clips__lecture:focus-visible {
+    opacity: 1;
+    border-color: var(--creme);
+  }
+
+  .clips__lecture:focus-visible {
+    outline: 3px solid var(--rose);
+    outline-offset: 2px;
+  }
+
+  /* en lecture : deux barres (pause) ; à l'arrêt : un triangle (lecture) */
+  .clips__lecture[data-etat="lecture"] span {
+    width: 0.6rem;
+    height: 0.65rem;
+    border-inline: 0.2rem solid currentColor;
+  }
+
+  .clips__lecture[data-etat="pause"] span {
+    width: 0;
+    height: 0;
+    margin-left: 0.2rem;
+    border-block: 0.35rem solid transparent;
+    border-inline-start: 0.55rem solid currentColor;
+  }
+
+  @media (prefers-contrast: more) {
+    .clips__lecture {
+      opacity: 1;
+      background: #000;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .clips__lecture {
+      border-color: ButtonText;
+    }
+
+    .clips__lecture[data-etat="pause"] span {
+      forced-color-adjust: none;
+      border-block-color: transparent;
+      border-inline-start-color: ButtonText;
+    }
   }
 
   .clips figcaption {
