@@ -46,7 +46,18 @@ const formatDate = (d: Date) => d.toLocaleDateString("fr-FR", { day: "numeric", 
             ))}
           </ul>
         ) : (
-          <p class="intro">La première lettre arrive bientôt. Inscrivez-vous pour ne pas la manquer&nbsp;!</p>
+          <div class="attente">
+            <span class="attente__sceau" aria-hidden="true" />
+            <p class="surtitre">Lettre n°&nbsp;1 · en préparation</p>
+            <p class="attente__titre">La première lettre arrive très bientôt</p>
+            <p class="attente__texte">
+              Les premières révélations, l'ouverture de la billetterie, les coulisses du domaine&nbsp;:
+              inscrivez-vous pour la recevoir avant tout le monde.
+            </p>
+            <a class="bouton bouton--rose" href="#titre-newsletter">
+              Je m'inscris
+            </a>
+          </div>
         )
       }
     </div>
@@ -54,6 +65,64 @@ const formatDate = (d: Date) => d.toLocaleDateString("fr-FR", { day: "numeric", 
 </Base>
 
 <style>
+  /* Avant la première lettre : une enveloppe, rabat en V cacheté à la cire */
+  .attente {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    gap: 0.9rem;
+    max-width: 44rem;
+    margin-inline: auto;
+    padding: 0 clamp(1.5rem, 5vw, 3rem) clamp(2rem, 6vw, 3rem);
+    text-align: center;
+    border: 1px solid var(--trait-fort);
+    border-radius: var(--rayon);
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 40' preserveAspectRatio='none'%3E%3Cpath d='M0 0 50 39 100 0' fill='none' stroke='%23f3e2b0' stroke-opacity='.28' stroke-width='1' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") top / 100% clamp(4.5rem, 12vw, 6rem) no-repeat,
+      radial-gradient(ellipse 80% 60% at 50% 0%, rgba(255, 160, 203, 0.1), transparent 70%),
+      var(--surface);
+  }
+
+  .attente__sceau {
+    width: 3.25rem;
+    height: 3.25rem;
+    margin-top: calc(clamp(4.5rem, 12vw, 6rem) - 1.7rem);
+    border-radius: 47% 53% 50% 50% / 52% 48% 52% 48%;
+    background:
+      radial-gradient(circle at 36% 30%, rgba(255, 255, 255, 0.22), transparent 34%),
+      radial-gradient(circle, #a83068 0 55%, #8a2254 56% 64%, #a83068 65%);
+    box-shadow: inset 0 -3px 6px rgba(60, 0, 30, 0.45), 0 6px 14px rgba(0, 0, 0, 0.5);
+    transform: rotate(-10deg);
+  }
+
+  .attente .surtitre {
+    margin: 0.4rem 0 0;
+  }
+
+  .attente__titre {
+    margin: 0;
+    font-family: var(--font-titre);
+    font-size: clamp(1.6rem, 4.5vw, 2.25rem);
+    font-weight: 350;
+    line-height: 1.12;
+    letter-spacing: -0.02em;
+    color: var(--creme);
+    text-wrap: balance;
+  }
+
+  .attente__texte {
+    margin: 0 0 0.6rem;
+    max-width: 46ch;
+    color: var(--creme-doux);
+  }
+
+  @media (forced-colors: active) {
+    .attente__sceau {
+      forced-color-adjust: none;
+      background: CanvasText;
+    }
+  }
+
   .lettres {
     list-style: none;
     margin: 0;
