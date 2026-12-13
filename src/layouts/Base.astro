@@ -7,6 +7,7 @@ import "../styles/global.css";
 // texte quand elles arrivent)
 import policeTexte from "@fontsource-variable/outfit/files/outfit-latin-wght-normal.woff2?url";
 import policeTitres from "@fontsource-variable/fraunces/files/fraunces-latin-full-normal.woff2?url";
+import policeItalique from "@fontsource-variable/fraunces/files/fraunces-latin-opsz-italic.woff2?url";
 import Entete from "../components/Entete.astro";
 import PiedDePage from "../components/PiedDePage.astro";
 import PolicePremierEcran from "../components/cabinet/PolicePremierEcran.astro";
@@ -64,16 +65,15 @@ const {
 } = Astro.props;
 
 const titreComplet = accueil ? titre : `${titre} · ${festival.nom}`;
-// Maquette « nuit de festival » : toutes les pages sauf le cabinet de
+// Style « nuit de festival » : toutes les pages sauf le cabinet de
 // curiosités, qui garde exactement son style (classe site-festival du <body>)
 const cabinet = Astro.url.pathname.startsWith("/cabinet");
-// Cabinet : le premier écran s'écrit avec un petit morceau de la police des
-// titres (seulement ses lettres) s'il a été fabriqué (node
-// outils/polices-cabinet.mjs, après npm run build). Hors du cabinet, la
-// maquette v2 écrit les titres en Outfit : rien à précharger.
+// Pages intérieures : le premier écran s'écrit avec un petit morceau de la
+// police des titres (seulement ses lettres, ≈ 25 Ko au lieu de 118) s'il a
+// été fabriqué (node outils/polices-cabinet.mjs, après npm run build), comme
+// dans le cabinet ; la police entière suit au premier geste (EnTetePage.astro)
 const nomPage = Astro.url.pathname.replace(/^\/|\/$/g, "");
 const morceauTitres =
-  cabinet &&
   !accueil &&
   !sansPrechargerTitres &&
   /^[a-z0-9-]+$/.test(nomPage) &&
@@ -172,9 +172,20 @@ const altImage =
       /* Sur l'accueil, rien de visible sur le miroir n'utilise la police des
          titres : elle est chargée pendant qu'on le regarde (voir index.astro).
          Même chose derrière les rideaux du cabinet (voir cabinet/index.astro). */
-      cabinet && !accueil && !sansPrechargerTitres && !morceauTitres && <link rel="preload" href={policeTitres} as="font" type="font/woff2" crossorigin />
+      !accueil && !sansPrechargerTitres && !morceauTitres && <link rel="preload" href={policeTitres} as="font" type="font/woff2" crossorigin />
     }
     {morceauTitres && <PolicePremierEcran page={morceauTitres} dossier="/polices/premier-ecran" />}
+    {
+      /* L'italique de Fraunces, pour un mot mis en valeur dans les grands
+         titres (classe .accent) : déclarée hors du cabinet seulement, sous un
+         nom à part, et téléchargée par le navigateur seulement quand un mot en
+         italique s'affiche (jamais dans le premier écran) */
+      !cabinet && (
+        <style
+          set:html={`@font-face{font-family:"Fraunces Italique";font-style:italic;font-weight:100 900;font-display:swap;src:url(${policeItalique}) format("woff2-variations");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}`}
+        />
+      )
+    }
     <title>{titreComplet}</title>
     {
       /* Sécurité : seulement en ligne (le serveur de développement a besoin de plus) */

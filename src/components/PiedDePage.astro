@@ -23,7 +23,7 @@ const ICONE = `<svg class="icone-instagram" viewBox="0 0 24 24" width="20" heigh
 
 <footer class="pied">
   <p class="pied__affiche" aria-hidden="true">
-    <span>28 — 30 mai 2027</span>
+    <span class="pied__dates"><span class="pied__jours">28 — 30</span> <em>mai 2027</em></span>
     <span>Domaine de Briquemault · Loiret</span>
   </p>
   <div class="pied__grille">
@@ -92,9 +92,13 @@ const ICONE = `<svg class="icone-instagram" viewBox="0 0 24 24" width="20" heigh
 </footer>
 
 <style>
-  /* Maquette « nuit de festival » v2 (pied de page commun, cabinet compris) */
+  /* Style v3 « Minuit au domaine » (pied de page commun, cabinet compris) :
+     la nuit, les étoiles de la graphiste en haut, une lueur verte au loin */
   .pied {
-    background: var(--noir);
+    background:
+      url("/brouillon/ciel-etoiles.webp") 50% 0 / max(100%, 1916px) auto no-repeat,
+      radial-gradient(ellipse 60% 70% at 50% 0%, rgba(8, 61, 61, 0.45), transparent 70%),
+      var(--nuit, #040b0a);
     border-top: 1px solid rgba(255, 246, 216, 0.12);
     padding: clamp(3rem, 7vw, 5rem) var(--marge) calc(2rem + env(safe-area-inset-bottom, 0px));
     color: var(--creme-doux);
@@ -117,13 +121,28 @@ const ICONE = `<svg class="icone-instagram" viewBox="0 0 24 24" width="20" heigh
     color: var(--creme);
   }
 
-  .pied__affiche span:first-child {
-    font-size: clamp(2.4rem, 8vw, 5.25rem);
-    font-weight: 200;
-    letter-spacing: -0.04em;
+  .pied__dates {
+    font-family: var(--font-titre);
+    font-size: clamp(2.6rem, 9vw, 5.75rem);
+    font-weight: 250;
+    font-variation-settings: "SOFT" 0, "WONK" 0;
+    letter-spacing: -0.035em;
   }
 
-  .pied__affiche span:last-child {
+  .pied__jours {
+    background: linear-gradient(100deg, var(--or-fonce) 0%, var(--or-clair) 38%, var(--or) 62%, var(--or-clair) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .pied__dates em {
+    font-family: "Fraunces Italique", var(--font-titre);
+    font-size: 0.6em;
+    font-weight: 300;
+  }
+
+  .pied__affiche > span:last-child {
     font-size: 0.6875rem;
     font-weight: 500;
     letter-spacing: 0.28em;
@@ -217,5 +236,13 @@ const ICONE = `<svg class="icone-instagram" viewBox="0 0 24 24" width="20" heigh
     padding-top: 1.5rem;
     border-top: 1px solid rgba(255, 246, 216, 0.1);
     font-size: 0.8125rem;
+  }
+
+  @media (forced-colors: active) {
+    .pied__jours {
+      forced-color-adjust: none;
+      background: none;
+      color: CanvasText;
+    }
   }
 </style>

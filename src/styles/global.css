@@ -726,64 +726,101 @@ html:not(.tout-dessiner) main:has(> .ouverture-page) > .section:not(:first-of-ty
 }
 
 /* ==========================================================================
-   Maquette « nuit de festival » v2 (13/12/2026, Léo : « encore moins
-   enfantin », modèle de niveau : le site de Tomorrowland, sans rien copier)
+   Style « Minuit au domaine » v3 (13/12/2026, retours de Léo sur la v2 :
+   « rends-le plus beau, ça manque de vie », « la typo d'avant je préfère »,
+   « fais ton propre style avec toute la DA », « un style qui plaît aux
+   25-30 ans »). Notre propre style, tiré de la direction artistique :
+   - titres en Fraunces (la police d'avant), fine et contrastée, comme un
+     magazine de soirée ; un mot en italique rose (.accent) ; infos en Outfit ;
+   - la nuit verte de l'affiche (dégradés radiaux et grain), le rose en néon,
+     le violet mystique en lueur, le doré en dégradé pour les grands chiffres ;
+   - de la vie : les étoiles de la graphiste qui scintillent, des lumières qui
+     dérivent, des lucioles, un ruban de mots qui défile, des cartes qui
+     s'éclairent au survol, des blocs qui glissent en place au défilement.
    Sur toutes les pages sauf le cabinet de curiosités (classe site-festival du
    <body>, posée par Base.astro) : le cabinet garde exactement son style.
    :where() garde la force des règles d'origine (les styles des composants
-   passent toujours devant).
-   Le logo, les visuels et les couleurs de la graphiste ne changent pas : seuls
-   la mise en page, la police des titres, les boutons, les cartes et le rythme
-   des sections changent.
-   Principes : un noir profond éclairé par des lueurs de couleur (comme une
-   scène la nuit), une seule famille de lettres (Outfit) avec des titres
-   sobres en minuscules, de petites étiquettes en capitales espacées, des
-   boutons en pilule avec un chevron, de grandes photos et peu de texte. Pas
-   de pictogrammes, d'étoiles décoratives ni d'arches.
+   passent toujours devant). Le logo et les visuels de la graphiste ne sont
+   jamais redessinés, recolorés ni déformés : on choisit seulement où et à
+   quelle taille les placer (étoiles, damier).
+   Tout mouvement s'arrête avec « réduire les animations ».
    ========================================================================== */
 
-/* Une seule famille de lettres hors du cabinet : les titres passent en Outfit
-   (Fraunces n'est plus téléchargée sur ces pages) */
-.site-festival {
-  --font-titre: var(--font-texte);
+:root {
+  /* La nuit de l'affiche : un vert si profond qu'il paraît noir */
+  --nuit: #040b0a;
+  /* « violet mystique » du brief couleurs de l'équipe, en lueur seulement */
+  --violet: #3d1d63;
+  --neon: rgba(255, 160, 203, 0.55);
+  --or-degrade: linear-gradient(100deg, var(--or-fonce) 0%, var(--or-clair) 38%, var(--or) 62%, var(--or-clair) 100%);
+  /* Grain de nuit (dessiné en code, très léger) : la texture de l'affiche */
+  --grain: url("/textures/grain.svg");
 }
 
 /* (body.site-festival : plus fort que la règle « body » du haut du fichier) */
 body.site-festival {
-  background: var(--noir);
+  background: var(--grain), var(--nuit);
 }
 
-:where(.site-festival) :is(h1, h2, h3, h4) {
-  font-family: var(--font-texte);
-  font-variation-settings: normal;
-  font-weight: 500;
-  letter-spacing: -0.02em;
-  text-transform: none;
-}
+/* ---------- Typographie : Fraunces fine pour les titres, Outfit pour le reste ---------- */
 
 :where(.site-festival) :is(h1, h2) {
-  line-height: 1.06;
+  font-family: var(--font-titre);
+  font-weight: 330;
+  /* Fraunces nette (ni « douce » ni « bancale ») : l'allure chic de l'affiche */
+  font-variation-settings: "SOFT" 0, "WONK" 0;
+  letter-spacing: -0.025em;
+  line-height: 1.02;
+  text-transform: none;
   text-wrap: balance;
 }
 
 :where(.site-festival) h2 {
-  font-size: clamp(1.9rem, 4.4vw, 3.1rem);
+  font-size: clamp(2.25rem, 6vw, 4.25rem);
+}
+
+:where(.site-festival) :is(h3, h4) {
+  font-family: var(--font-titre);
+  font-weight: 400;
+  font-variation-settings: "SOFT" 0, "WONK" 0;
+  letter-spacing: -0.01em;
+  text-transform: none;
 }
 
 :where(.site-festival) h3 {
-  font-size: clamp(1.15rem, 1.9vw, 1.35rem);
-  line-height: 1.25;
-  letter-spacing: -0.01em;
+  font-size: clamp(1.35rem, 2.3vw, 1.7rem);
+  line-height: 1.15;
 }
 
-/* Étiquette au-dessus d'un titre : petites capitales espacées, discrètes */
+/* Un mot mis en valeur : Fraunces italique, en rose néon */
+:where(.site-festival) .accent {
+  font-family: "Fraunces Italique", var(--font-titre);
+  font-style: italic;
+  font-weight: 300;
+  color: var(--rose);
+  -webkit-text-fill-color: currentColor;
+  background: none;
+}
+
+/* Étiquette au-dessus d'un titre : petites capitales espacées */
 :where(.site-festival) .surtitre {
   display: block;
   font-size: 0.6875rem;
   font-weight: 500;
   letter-spacing: 0.28em;
   color: var(--creme-doux);
-  margin-bottom: 1rem;
+  margin-bottom: 1.1rem;
+}
+
+/* un petit filet doré devant, comme sur les cartons d'invitation */
+:where(.site-festival) .surtitre::before {
+  content: "";
+  display: inline-block;
+  width: 1.6rem;
+  height: 1px;
+  margin-right: 0.85rem;
+  vertical-align: 0.32em;
+  background: linear-gradient(90deg, var(--or-fonce), var(--or-clair));
 }
 
 :where(.site-festival) .intro {
@@ -793,10 +830,10 @@ body.site-festival {
   max-width: 40rem;
 }
 
-/* Liens dans le texte : crème, soulignés finement */
+/* Liens dans le texte : crème, soulignés finement, rose au survol */
 :where(.site-festival) main a:not([class]) {
   color: var(--creme);
-  text-decoration-color: rgba(255, 246, 216, 0.45);
+  text-decoration-color: rgba(255, 160, 203, 0.55);
   text-decoration-thickness: 1px;
   text-underline-offset: 0.2em;
 }
@@ -806,30 +843,36 @@ body.site-festival {
   text-decoration-color: var(--rose);
 }
 
+/* ---------- Fonds : la nuit verte de l'affiche, avec du grain ---------- */
+
 :where(.site-festival) .section {
-  padding-block: clamp(4.5rem, 10vw, 8rem);
+  padding-block: clamp(4.5rem, 11vw, 8.5rem);
 }
 
 :where(.site-festival) .fond-nuit {
-  background: var(--noir);
+  background:
+    var(--grain),
+    radial-gradient(ellipse 55% 45% at 100% 0%, rgba(13, 90, 82, 0.28), transparent 70%),
+    var(--nuit);
 }
 
-/* Le vert de la graphiste comme une lueur au loin, qui s'éteint vers le noir */
+/* Le vert de la graphiste en grand dégradé radial, une lueur violette au loin */
 :where(.site-festival) .fond-vert {
   background:
-    radial-gradient(ellipse 70% 60% at 100% 0%, rgba(8, 61, 61, 0.7), transparent 70%),
-    radial-gradient(ellipse 50% 45% at 0% 100%, rgba(255, 160, 203, 0.05), transparent 70%),
-    var(--noir-vert);
+    var(--grain),
+    radial-gradient(ellipse 75% 65% at 85% 0%, rgba(13, 90, 82, 0.75), transparent 70%),
+    radial-gradient(ellipse 55% 50% at 0% 100%, rgba(61, 29, 99, 0.45), transparent 70%),
+    #061513;
 }
 
 /* ---------- En-tête de section : titre, une ligne, et le bouton à droite ---------- */
 
 :where(.site-festival) .titre-section {
-  margin-bottom: clamp(2rem, 5vw, 3rem);
+  margin-bottom: clamp(2rem, 5vw, 3.25rem);
 }
 
 :where(.site-festival) .titre-section h2 {
-  margin-bottom: 0.35em;
+  margin-bottom: 0.4em;
 }
 
 :where(.site-festival) .titre-section .intro {
@@ -842,15 +885,15 @@ body.site-festival {
   align-items: flex-end;
   justify-content: space-between;
   gap: 1.25rem 2rem;
-  margin-bottom: clamp(1.75rem, 4vw, 2.5rem);
+  margin-bottom: clamp(1.75rem, 4vw, 2.75rem);
 }
 
 .tete-section > div {
-  max-width: 44rem;
+  max-width: 46rem;
 }
 
 .tete-section h2 {
-  margin: 0 0 0.35em;
+  margin: 0 0 0.4em;
 }
 
 .tete-section p {
@@ -865,8 +908,8 @@ body.site-festival {
 /* ---------- Boutons : pilules, capitales espacées, un chevron ---------- */
 
 :where(.site-festival) .bouton {
-  min-height: 2.75rem;
-  padding: 0.65rem 1.35rem;
+  min-height: 2.875rem;
+  padding: 0.7rem 1.45rem;
   border-radius: 999px;
   border-width: 1px;
   font-size: 0.75rem;
@@ -875,7 +918,8 @@ body.site-festival {
   line-height: 1.3;
   text-transform: uppercase;
   text-align: center;
-  transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+  transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease, box-shadow 0.35s ease,
+    transform 0.25s ease;
 }
 
 /* Le chevron des liens-boutons (pas des boutons d'envoi) */
@@ -888,59 +932,76 @@ body.site-festival {
   border: solid currentColor;
   border-width: 1.5px 1.5px 0 0;
   transform: rotate(45deg);
+  transition: transform 0.25s ease;
+}
+
+:where(.site-festival) a.bouton:hover::after {
+  transform: translateX(0.2em) rotate(45deg);
 }
 
 :where(.site-festival) .bouton:hover {
-  transform: none;
+  transform: translateY(-1px);
 }
 
-/* Le rose de la graphiste : l'action principale (billetterie) */
+/* Le rose de la graphiste : l'action principale, qui s'allume comme un néon */
 :where(.site-festival) .bouton--rose {
   background: var(--rose);
   border-color: var(--rose);
-  color: var(--noir);
+  color: var(--nuit);
+  box-shadow: 0 0 0 0 transparent;
 }
 
 :where(.site-festival) .bouton--rose:hover {
   background: var(--rose-pale);
   border-color: var(--rose-pale);
-  color: var(--noir);
+  color: var(--nuit);
+  box-shadow: 0 0 1.6rem var(--neon), 0 0 0.35rem rgba(255, 160, 203, 0.7);
 }
 
 /* Crème plein : les autres actions mises en avant */
 :where(.site-festival) .bouton--vert {
   background: var(--creme);
   border-color: var(--creme);
-  color: var(--noir);
+  color: var(--nuit);
 }
 
 :where(.site-festival) .bouton--vert:hover {
   background: #fff;
   border-color: #fff;
-  color: var(--noir);
+  color: var(--nuit);
+  box-shadow: 0 0 1.4rem rgba(255, 246, 216, 0.35);
 }
 
 :where(.site-festival) .bouton--contour {
-  background: transparent;
+  background: rgba(255, 246, 216, 0.02);
   border-color: var(--trait-fort);
   color: var(--creme);
 }
 
 :where(.site-festival) .bouton--contour:hover {
-  background: rgba(255, 246, 216, 0.08);
-  border-color: var(--creme);
+  background: rgba(243, 226, 176, 0.08);
+  border-color: var(--or-clair);
   color: var(--creme);
 }
 
-/* ---------- Cartes, listes, encarts : surfaces sombres, coins doux ---------- */
+/* ---------- Cartes, listes, encarts : verre sombre qui s'éclaire au survol ---------- */
 
 :where(.site-festival) .carte,
 :where(.site-festival) .carte--arche {
+  position: relative;
   padding: clamp(1.5rem, 3vw, 2rem);
   border-radius: var(--rayon-carte);
   border: 1px solid var(--trait);
-  background: linear-gradient(180deg, var(--surface-claire), var(--surface));
+  background:
+    radial-gradient(120% 90% at 0% 0%, rgba(13, 90, 82, 0.22), transparent 60%),
+    linear-gradient(180deg, var(--surface-claire), var(--surface));
   text-align: left;
+  transition: border-color 0.35s ease, transform 0.35s ease, box-shadow 0.35s ease;
+}
+
+:where(.site-festival) .carte:hover {
+  border-color: rgba(243, 226, 176, 0.32);
+  box-shadow: 0 1.5rem 3rem -1.5rem rgba(0, 0, 0, 0.8), 0 0 2.5rem -1rem rgba(13, 90, 82, 0.8);
 }
 
 :where(.site-festival) .grille {
@@ -957,10 +1018,10 @@ body.site-festival {
 
 :where(.site-festival) .liste li::before {
   top: 0.78em;
-  width: 0.55rem;
+  width: 0.6rem;
   height: 1px;
   border-radius: 0;
-  background: var(--creme-doux);
+  background: var(--rose);
 }
 
 :where(.site-festival) .encart {
@@ -969,7 +1030,7 @@ body.site-festival {
   background: rgba(255, 160, 203, 0.05);
 }
 
-/* Information à venir : une petite étiquette, sans étoile */
+/* Information à venir : une petite étiquette, un point doré qui respire */
 :where(.site-festival) .a-completer {
   padding: 0.15rem 0.7rem;
   border-color: rgba(243, 226, 176, 0.35);
@@ -985,10 +1046,11 @@ body.site-festival {
   height: 0.4em;
   margin: 0 0.5em 0.12em 0;
   border-radius: 50%;
-  background: var(--or);
+  background: var(--or-clair);
+  box-shadow: 0 0 0.5em var(--or);
 }
 
-/* Étapes numérotées : un numéro discret, un trait fin */
+/* Étapes numérotées : un grand numéro fin en doré */
 :where(.site-festival) .etapes {
   gap: 1rem;
 }
@@ -996,7 +1058,9 @@ body.site-festival {
 :where(.site-festival) .etapes li {
   border-radius: var(--rayon-carte);
   border: 1px solid var(--trait);
-  background: linear-gradient(180deg, var(--surface-claire), var(--surface));
+  background:
+    radial-gradient(120% 90% at 0% 0%, rgba(13, 90, 82, 0.2), transparent 60%),
+    linear-gradient(180deg, var(--surface-claire), var(--surface));
   padding: 1.5rem 1.5rem 1.6rem;
 }
 
@@ -1005,18 +1069,203 @@ body.site-festival {
   display: block;
   width: auto;
   height: auto;
-  margin-bottom: 1.25rem;
+  margin-bottom: 1.1rem;
   border-radius: 0;
-  background: none;
-  color: var(--creme-doux);
-  font-family: var(--font-texte);
-  font-size: 0.75rem;
-  font-weight: 500;
-  letter-spacing: 0.28em;
+  background: var(--or-degrade);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font-family: var(--font-titre);
+  font-size: 2.4rem;
+  font-weight: 300;
+  line-height: 1;
+  letter-spacing: -0.02em;
 }
 
 :where(.site-festival) .etapes h3 {
-  font-size: 1.2rem;
+  font-size: 1.3rem;
+}
+
+/* ---------- Les étoiles de la graphiste et les lumières qui dérivent ----------
+   Calques de décor des grands haut de page (accueil, pages intérieures, pied
+   de page). Les étoiles sont celles de son fond étoilé (ciel-etoiles.webp),
+   à leur taille, jamais redessinées : elles scintillent doucement. */
+.ciel-nuit {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.ciel-nuit__etoiles {
+  position: absolute;
+  inset: 0;
+  background: url("/brouillon/ciel-etoiles.webp") 50% 0 / max(100%, 1916px) auto repeat;
+  opacity: 0.9;
+  animation: scintiller 6s ease-in-out infinite alternate;
+}
+
+/* deuxième couche, décalée, qui scintille à contretemps */
+.ciel-nuit__etoiles + .ciel-nuit__etoiles {
+  background-position: 30% 40%;
+  background-size: max(130%, 2490px) auto;
+  opacity: 0.45;
+  animation-duration: 9s;
+  animation-delay: -4s;
+}
+
+@keyframes scintiller {
+  to {
+    opacity: 0.35;
+  }
+}
+
+/* Lumières qui dérivent (aurore) : vert, rose néon et violet de la DA */
+.ciel-nuit__lueur {
+  position: absolute;
+  width: 70vmax;
+  height: 70vmax;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--c, rgba(13, 90, 82, 0.55)), transparent 62%);
+  animation: deriver var(--d, 22s) ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+.ciel-nuit__lueur--1 {
+  top: -35vmax;
+  right: -25vmax;
+  --c: rgba(13, 90, 82, 0.7);
+}
+
+.ciel-nuit__lueur--2 {
+  bottom: -45vmax;
+  left: -30vmax;
+  --c: rgba(61, 29, 99, 0.55);
+  --d: 28s;
+  animation-direction: alternate-reverse;
+}
+
+.ciel-nuit__lueur--3 {
+  top: 15%;
+  left: 35%;
+  width: 40vmax;
+  height: 40vmax;
+  --c: rgba(255, 120, 185, 0.14);
+  --d: 18s;
+}
+
+@keyframes deriver {
+  to {
+    transform: translate3d(-8vmax, 6vmax, 0) scale(1.12);
+  }
+}
+
+/* Lucioles (inspiration de l'équipe) : de petits points de lumière qui montent */
+.lucioles {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.lucioles i {
+  position: absolute;
+  left: var(--x);
+  bottom: -2%;
+  width: var(--t, 4px);
+  height: var(--t, 4px);
+  border-radius: 50%;
+  background: #fff7d6;
+  box-shadow: 0 0 6px 2px rgba(243, 226, 176, 0.8), 0 0 18px 4px rgba(255, 160, 203, 0.35);
+  opacity: 0;
+  animation: luciole var(--d, 14s) linear var(--r, 0s) infinite;
+}
+
+@keyframes luciole {
+  10% {
+    opacity: 0.9;
+  }
+
+  50% {
+    transform: translate3d(var(--dx, 2rem), -45vh, 0);
+    opacity: 0.35;
+  }
+
+  80% {
+    opacity: 0.85;
+  }
+
+  to {
+    transform: translate3d(calc(var(--dx, 2rem) * -0.5), -95vh, 0);
+    opacity: 0;
+  }
+}
+
+/* ---------- Ruban de mots qui défile (accueil, billetterie) ---------- */
+.defile {
+  position: relative;
+  overflow: hidden;
+  border-block: 1px solid var(--trait);
+  background: var(--grain), rgba(255, 246, 216, 0.015);
+  padding-block: clamp(0.9rem, 2.5vw, 1.4rem);
+  /* les mots s'effacent sur les bords */
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+
+.defile__piste {
+  display: flex;
+  width: max-content;
+  animation: defiler 40s linear infinite;
+}
+
+.defile__piste > span {
+  display: flex;
+  align-items: center;
+  gap: clamp(1.25rem, 3vw, 2.25rem);
+  padding-right: clamp(1.25rem, 3vw, 2.25rem);
+  white-space: nowrap;
+  font-family: var(--font-titre);
+  font-size: clamp(1.6rem, 4.5vw, 3rem);
+  font-weight: 300;
+  font-variation-settings: "SOFT" 0, "WONK" 0;
+  letter-spacing: -0.02em;
+  color: var(--creme);
+}
+
+.defile__piste em {
+  font-family: "Fraunces Italique", var(--font-titre);
+  font-weight: 300;
+  color: var(--rose);
+}
+
+/* séparateur : un petit losange doré */
+.defile__piste b {
+  flex: none;
+  width: 0.4rem;
+  height: 0.4rem;
+  background: var(--or-degrade);
+  transform: rotate(45deg);
+}
+
+@keyframes defiler {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* ---------- Grands chiffres en doré (dates, compteurs, taux) ---------- */
+.chiffre-or {
+  font-family: var(--font-titre);
+  font-weight: 300;
+  font-variation-settings: "SOFT" 0, "WONK" 0;
+  font-variant-numeric: lining-nums;
+  letter-spacing: -0.03em;
+  background: var(--or-degrade);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 /* ---------- Noms encore masqués (affiche des jours, programmation) ----------
@@ -1225,41 +1474,88 @@ a.carte-photo:hover .carte-photo__image img {
   transform: scale(1.04);
 }
 
+a.carte-photo {
+  transition: border-color 0.35s ease, box-shadow 0.35s ease, transform 0.35s ease;
+}
+
+a.carte-photo:hover {
+  border-color: rgba(255, 160, 203, 0.45);
+  box-shadow: 0 1.75rem 3rem -1.75rem rgba(0, 0, 0, 0.9), 0 0 2.5rem -0.75rem rgba(255, 160, 203, 0.3);
+  transform: translateY(-3px);
+}
+
 a.carte-photo:hover h3 {
   color: var(--rose);
 }
 
-/* ---------- Apparition au défilement (navigateurs récents, sans script) ---------- */
-
+/* ---------- Apparition au défilement (navigateurs récents, sans script) ----------
+   Le bloc glisse en place, sans transparence : le texte garde toujours son
+   contraste (vérifié par axe), même à moitié arrivé. */
 @supports (animation-timeline: view()) {
-  :where(.site-festival) .apparait {
+  /* les en-têtes de section, les cartes des grilles et les étapes aussi
+     (jamais dans un carrousel, qui défile de côté) */
+  :where(.site-festival) :is(.apparait, .titre-section, .grille > *, .etapes > li) {
     animation: apparait linear both;
   }
 
   /* Règle à part : le minifieur fondrait sinon la ligne de temps dans le
      raccourci « animation », ce que les navigateurs refusent (plus d'animation). */
-  :where(.site-festival) .apparait:where(*) {
+  :where(.site-festival) :is(.apparait, .titre-section, .grille > *, .etapes > li):where(*) {
     animation-timeline: view();
-    animation-range: entry 0% entry 60%;
+    animation-range: entry 0% entry 55%;
   }
 
   @keyframes apparait {
     from {
-      opacity: 0;
-      transform: translateY(1.5rem);
+      transform: translateY(2.75rem) scale(0.985);
     }
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  :where(.site-festival) .apparait {
+  :where(.site-festival) :is(.apparait, .titre-section, .grille > *, .etapes > li),
+  .ciel-nuit__etoiles,
+  .ciel-nuit__lueur,
+  .defile__piste {
     animation: none;
   }
 
-  .carte-photo__image img {
+  .lucioles {
+    display: none;
+  }
+
+  /* le ruban s'arrête : une seule série de mots, centrée, sur plusieurs lignes */
+  .defile__piste {
+    width: auto;
+    justify-content: center;
+  }
+
+  .defile {
+    mask-image: none;
+  }
+
+  .defile__piste > span {
+    flex-wrap: wrap;
+    justify-content: center;
+    row-gap: 0.4rem;
+    padding-inline: var(--marge);
+    white-space: normal;
+    font-size: clamp(1.3rem, 3.5vw, 2rem);
+  }
+
+  .defile__piste > span + span {
+    display: none;
+  }
+
+  .carte-photo__image img,
+  a.carte-photo,
+  :where(.site-festival) .carte,
+  :where(.site-festival) .bouton {
     transition: none;
   }
 
+  a.carte-photo:hover,
+  :where(.site-festival) .bouton:hover,
   a.carte-photo:hover .carte-photo__image img {
     transform: none;
   }
@@ -1285,11 +1581,31 @@ a.carte-photo:hover h3 {
   .carrousel__progres {
     background: rgba(255, 246, 216, 0.4);
   }
+
+  /* les décors s'effacent derrière le texte */
+  .ciel-nuit__lueur,
+  .lucioles {
+    display: none;
+  }
+
+  .ciel-nuit__etoiles {
+    opacity: 0.4;
+  }
 }
 
 @media (forced-colors: active) {
-  :where(.site-festival) .etapes li::before {
+  :where(.site-festival) .etapes li::before,
+  .chiffre-or {
     border: 0;
+    forced-color-adjust: none;
+    background: none;
+    color: CanvasText;
+  }
+
+  :where(.site-festival) .surtitre::before,
+  .defile__piste b {
+    forced-color-adjust: none;
+    background: CanvasText;
   }
 
   :where(.site-festival) .a-completer::before,
@@ -1317,7 +1633,13 @@ a.carte-photo:hover h3 {
     border: 2px solid CanvasText;
   }
 
-  .carte-photo__image::after {
+  .carte-photo__image::after,
+  .ciel-nuit,
+  .lucioles {
     display: none;
+  }
+
+  .defile {
+    border-color: CanvasText;
   }
 }

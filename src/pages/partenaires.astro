@@ -261,11 +261,26 @@ const offres = [
   }
 
   .fiscal__taux {
+    width: fit-content;
     margin: 0.75rem 0 0.75rem;
-    font-size: clamp(3.25rem, 10vw, 4.75rem);
-    font-weight: 200;
+    font-family: var(--font-titre);
+    font-variation-settings: "SOFT" 0, "WONK" 0;
+    font-size: clamp(3.5rem, 10vw, 5.25rem);
+    font-weight: 250;
     letter-spacing: -0.04em;
     line-height: 1;
+    background: linear-gradient(100deg, var(--or-fonce) 0%, var(--or-clair) 38%, var(--or) 62%, var(--or-clair) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  @media (forced-colors: active) {
+    .fiscal__taux {
+      forced-color-adjust: none;
+      background: none;
+      color: CanvasText;
+    }
   }
 
   .fiscal__exemple {

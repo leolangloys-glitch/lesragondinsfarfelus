@@ -439,7 +439,9 @@ const questions = [
 
   .formule__ambiance {
     margin: 0.35rem 0 1rem;
-    font-size: 1.15rem;
+    font-family: "Fraunces Italique", var(--font-titre);
+    font-style: italic;
+    font-size: 1.3rem;
     font-weight: 300;
     line-height: 1.2;
     color: var(--rose);
@@ -477,8 +479,10 @@ const questions = [
 
   .formule__prix {
     margin: 0;
-    font-size: 1.5rem;
-    font-weight: 300;
+    font-family: var(--font-titre);
+    font-variation-settings: "SOFT" 0, "WONK" 0;
+    font-size: 1.65rem;
+    font-weight: 330;
     line-height: 1.1;
     letter-spacing: -0.02em;
     color: var(--creme);
@@ -535,17 +539,26 @@ const questions = [
   }
 
   .inclus__num {
-    margin-bottom: 1rem;
-    font-size: 0.6875rem;
-    font-weight: 500;
-    letter-spacing: 0.28em;
-    color: var(--creme-doux);
+    width: fit-content;
+    margin-bottom: 0.9rem;
+    font-family: var(--font-titre);
+    font-variation-settings: "SOFT" 0, "WONK" 0;
+    font-size: 2.1rem;
+    font-weight: 300;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    background: linear-gradient(100deg, var(--or-fonce) 0%, var(--or-clair) 38%, var(--or) 62%, var(--or-clair) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
   }
 
   .inclus strong {
-    font-size: 1.15rem;
-    font-weight: 500;
-    line-height: 1.25;
+    font-family: var(--font-titre);
+    font-variation-settings: "SOFT" 0, "WONK" 0;
+    font-size: 1.35rem;
+    font-weight: 400;
+    line-height: 1.2;
     color: var(--creme);
   }
 
@@ -578,6 +591,14 @@ const questions = [
     .formule,
     .inclus li {
       border: 2px solid CanvasText;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .inclus__num {
+      forced-color-adjust: none;
+      background: none;
+      color: CanvasText;
     }
   }
 </style>

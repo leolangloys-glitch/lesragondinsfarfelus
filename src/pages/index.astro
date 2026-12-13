@@ -195,6 +195,30 @@ const jours = [
 
   <!-- ===================== LE HAUT DE L'ACCUEIL (fond noir) ===================== -->
   <section class="haut" aria-labelledby="titre-festival">
+    <!-- Décor : les étoiles de la graphiste (son fond étoilé, tel quel) qui
+         scintillent, des lumières vertes, roses et violettes qui dérivent et
+         des lucioles (global.css, « ciel-nuit » et « lucioles ») -->
+    <div class="ciel-nuit" aria-hidden="true">
+      <span class="ciel-nuit__lueur ciel-nuit__lueur--1"></span>
+      <span class="ciel-nuit__lueur ciel-nuit__lueur--2"></span>
+      <span class="ciel-nuit__lueur ciel-nuit__lueur--3"></span>
+      <span class="ciel-nuit__etoiles"></span>
+      <span class="ciel-nuit__etoiles"></span>
+    </div>
+    <div class="lucioles" aria-hidden="true">
+      <i style="--x:6%;--d:16s;--r:-2s;--t:3px;--dx:1.5rem"></i>
+      <i style="--x:14%;--d:19s;--r:-9s;--t:4px;--dx:-2rem"></i>
+      <i style="--x:23%;--d:14s;--r:-5s;--t:3px;--dx:3rem"></i>
+      <i style="--x:31%;--d:22s;--r:-14s;--t:5px;--dx:-1rem"></i>
+      <i style="--x:42%;--d:17s;--r:-3s;--t:3px;--dx:2.5rem"></i>
+      <i style="--x:51%;--d:21s;--r:-11s;--t:4px;--dx:-3rem"></i>
+      <i style="--x:60%;--d:15s;--r:-7s;--t:3px;--dx:1rem"></i>
+      <i style="--x:68%;--d:24s;--r:-17s;--t:5px;--dx:-2.5rem"></i>
+      <i style="--x:77%;--d:18s;--r:-1s;--t:3px;--dx:2rem"></i>
+      <i style="--x:85%;--d:20s;--r:-12s;--t:4px;--dx:-1.5rem"></i>
+      <i style="--x:93%;--d:16s;--r:-8s;--t:3px;--dx:1.5rem"></i>
+      <i style="--x:47%;--d:26s;--r:-20s;--t:4px;--dx:3rem"></i>
+    </div>
     <div class="haut__scene">
       <h1 id="titre-festival" class="haut__logo" tabindex="-1">
         <picture>
@@ -212,7 +236,8 @@ const jours = [
       </h1>
       <p class="haut__badge">Festival de musique et de magie</p>
       <p class="haut__dates">
-        <time datetime="2027-05-28">28</time><span class="haut__tiret"> — </span><time datetime="2027-05-30">30</time> mai 2027
+        <span class="haut__jours"><time datetime="2027-05-28">28</time><span class="haut__tiret"> — </span><time datetime="2027-05-30">30</time></span>
+        <span class="haut__mois">mai 2027</span>
       </p>
       <p class="haut__lieu">
         Domaine de Briquemault
@@ -245,12 +270,21 @@ const jours = [
     </a>
   </section>
 
+  <!-- Ruban de mots qui défile (décor : les mêmes informations sont écrites
+       plus haut et plus bas ; immobile avec « réduire les animations ») -->
+  <div class="defile" aria-hidden="true">
+    <div class="defile__piste">
+      <span>Musique <b></b> <em>magie</em> <b></b> DJ sets <b></b> <em>close-up</em> <b></b> Pop, rock, électro <b></b> <em>illusions</em> <b></b> Trois nuits <b></b> <em>surprises</em> <b></b> 28 — 30 mai 2027 <b></b></span>
+      <span>Musique <b></b> <em>magie</em> <b></b> DJ sets <b></b> <em>close-up</em> <b></b> Pop, rock, électro <b></b> <em>illusions</em> <b></b> Trois nuits <b></b> <em>surprises</em> <b></b> 28 — 30 mai 2027 <b></b></span>
+    </div>
+  </div>
+
   <!-- ===================== L'EXPÉRIENCE ===================== -->
   <section class="section experience" id="experience" aria-labelledby="titre-experience">
     <div class="contenu">
-      <div class="experience__tete">
+      <div class="experience__tete apparait">
         <span class="surtitre">Le festival</span>
-        <h2 id="titre-experience">Là où la musique rencontre l'illusion</h2>
+        <h2 id="titre-experience">Là où la musique rencontre <span class="accent">l'illusion</span></h2>
         <p class="intro">
           <strong>Les Ragondins Farfelus</strong> est un festival de musique et de magie qui se tient les
           28, 29 et 30 mai 2027 au Domaine de Briquemault, à Sainte-Geneviève-des-Bois, dans le Loiret,
@@ -287,7 +321,7 @@ const jours = [
         }
       </Carrousel>
 
-      <section class="en-bref" aria-labelledby="titre-en-bref">
+      <section class="en-bref apparait" aria-labelledby="titre-en-bref">
         <h3 id="titre-en-bref" class="surtitre">Le festival en bref</h3>
         <dl>
           <div><dt>Quoi</dt><dd>Festival de musique (DJ sets, pop, rock, électro) et de magie (fun, impressionnante et pleine de surprises, sur scène et en close-up)</dd></div>
@@ -305,10 +339,10 @@ const jours = [
   <!-- ===================== PROGRAMME : LES TROIS JOURS ===================== -->
   <section class="section programme" id="programme" aria-labelledby="titre-programme">
     <div class="contenu">
-      <div class="tete-section">
+      <div class="tete-section apparait">
         <div>
           <span class="surtitre">Programmation 2027</span>
-          <h2 id="titre-programme">Trois jours, trois ambiances</h2>
+          <h2 id="titre-programme">Trois jours, trois <span class="accent">ambiances</span></h2>
           <p>Les groupes, artistes et DJ sont dévoilés au fil des semaines.</p>
         </div>
         <a class="bouton bouton--vert" href="/programmation/">Toute la programmation</a>
@@ -343,10 +377,10 @@ const jours = [
   <!-- ===================== BILLETTERIE ===================== -->
   <section class="section billetterie" aria-labelledby="titre-billetterie">
     <div class="contenu">
-      <div class="billetterie__panneau">
+      <div class="billetterie__panneau apparait">
         <div class="billetterie__titre">
           <span class="surtitre">Billetterie · Ouverture prochaine</span>
-          <h2 id="titre-billetterie">Votre pass pour l'autre côté du miroir</h2>
+          <h2 id="titre-billetterie">Votre pass pour l'autre côté du <span class="accent">miroir</span></h2>
           <p>Camping possible avec tous les pass. Disponibles très prochainement.</p>
           <div class="boutons">
             <a class="bouton bouton--rose" href="/billetterie/">Voir les pass</a>
@@ -371,10 +405,10 @@ const jours = [
   <!-- ===================== RETOUR SUR 2026 ===================== -->
   <section class="section retour" aria-labelledby="titre-retour">
     <div class="contenu">
-      <div class="tete-section">
+      <div class="tete-section apparait">
         <div>
           <span class="surtitre">Retour sur 2026</span>
-          <h2 id="titre-retour">La première fois que le portail s'est ouvert</h2>
+          <h2 id="titre-retour">La première fois que le portail s'est <span class="accent">ouvert</span></h2>
           <p>
             Les 30 et 31 mai 2026, le Domaine de Briquemault accueillait la toute première édition des
             Ragondins Farfelus. Vous avez été nombreux&nbsp;: merci encore. L'aftermovie arrive bientôt.
@@ -402,9 +436,9 @@ const jours = [
       loading="lazy"
       decoding="async"
     />
-    <div class="contenu lieu__contenu">
+    <div class="contenu lieu__contenu apparait">
       <span class="surtitre">Le lieu · Nouveauté 2027</span>
-      <h2 id="titre-lieu">Le Domaine de Briquemault</h2>
+      <h2 id="titre-lieu">Le Domaine de <span class="accent">Briquemault</span></h2>
       <p class="intro">
         Un domaine chargé d'histoire au cœur du Loiret, entre Montargis et Gien, avec ses ruines de
         château fort, son orangerie et sa guinguette, qui ouvre ses portes au festival le temps d'un
@@ -437,14 +471,14 @@ const jours = [
   <!-- ===================== REJOINDRE L'AVENTURE ===================== -->
   <section class="section rejoindre" aria-labelledby="titre-rejoindre">
     <div class="contenu">
-      <div class="tete-section">
+      <div class="tete-section apparait">
         <div>
           <span class="surtitre">Rejoindre l'aventure</span>
-          <h2 id="titre-rejoindre">Faire partie du monde des Ragondins</h2>
+          <h2 id="titre-rejoindre">Faire partie du monde des <span class="accent">Ragondins</span></h2>
           <p>Bénévoles, entreprises, médias&nbsp;: il y a mille façons d'en être.</p>
         </div>
       </div>
-      <ul class="rejoindre__liens">
+      <ul class="rejoindre__liens apparait">
         <li>
           <a href="/benevoles/"><span><span class="rejoindre__qui">Bénévoles</span> Devenir bénévole</span><span class="rejoindre__fleche" aria-hidden="true"></span></a>
         </li>
@@ -623,6 +657,9 @@ const jours = [
       if (moment) return;
       moment = quand;
       declencheurs.forEach((n) => window.removeEventListener(n, surGeste, true));
+      // La police des titres, pour qu'elle soit prête de l'autre côté du miroir
+      document.fonts?.load('330 1em "Fraunces Variable"').catch(() => {});
+      document.fonts?.load('italic 300 1em "Fraunces Italique"').catch(() => {});
       lancerEau();
     }
     const surGeste = () => auBonMoment("geste");
@@ -671,6 +708,18 @@ const jours = [
      l'affiche. Tout reste dans la page et s'affiche quand on entre. */
   html.avec-miroir main > section:not(.haut) {
     content-visibility: hidden;
+  }
+
+  /* Sous le miroir, le haut est caché : il s'écrit avec la police de secours
+     (aux mêmes mesures) et ne fait pas télécharger Fraunces avant l'affiche
+     (elle est chargée au premier geste, voir auBonMoment), et son décor ne
+     bouge pas (rien à recalculer pendant qu'on regarde le miroir) */
+  html.avec-miroir {
+    --font-titre: "Fraunces secours Georgia", "Fraunces secours Noto", "Fraunces secours Times", Georgia, serif;
+  }
+
+  html.avec-miroir :is(.ciel-nuit, .lucioles, .defile) * {
+    animation-play-state: paused;
   }
 
   /* Pendant l'entrée par le miroir, la page ne défile pas */
@@ -993,26 +1042,41 @@ const jours = [
     }
   }
 
-  /* ---------- Le haut de l'accueil : le logo et les dates, sur fond noir ----------
-     Maquette « nuit de festival » v2 : le logo de la graphiste, puis des
-     lignes sobres (une seule famille de lettres), comme une affiche de nuit
-     éclairée par la scène. */
+  /* ---------- Le haut de l'accueil : le logo et les dates, dans la nuit ----------
+     Style v3 « Minuit au domaine » : le noir de l'autre côté du miroir, avec
+     les étoiles de la graphiste qui scintillent, des lumières qui dérivent
+     (vert, rose néon, violet) et des lucioles ; les dates en Fraunces dorée. */
   .haut {
     position: relative;
+    isolation: isolate;
     min-height: 100svh;
     padding: calc(var(--hauteur-entete) + 2rem) var(--marge) 6.5rem;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    /* le noir de l'autre côté du miroir, éclairé de loin par le vert et le rose */
+    /* le noir de l'autre côté du miroir, éclairé par le vert de l'affiche */
     background:
-      radial-gradient(ellipse 75% 45% at 50% 110%, rgba(8, 61, 61, 0.9), transparent 70%),
-      radial-gradient(ellipse 40% 30% at 50% 100%, rgba(44, 122, 111, 0.25), transparent 70%),
-      radial-gradient(ellipse 45% 35% at 85% 0%, rgba(255, 160, 203, 0.07), transparent 70%),
+      radial-gradient(ellipse 80% 50% at 50% 112%, rgba(8, 61, 61, 0.95), transparent 70%),
+      radial-gradient(ellipse 45% 32% at 50% 100%, rgba(44, 122, 111, 0.3), transparent 70%),
       #000;
     text-align: center;
     overflow: hidden;
+  }
+
+  /* un halo très doux derrière le logo, comme la lumière du miroir */
+  .haut::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    top: 50%;
+    left: 50%;
+    width: min(120vw, 60rem);
+    aspect-ratio: 1;
+    margin: max(-60vw, -30rem) 0 0 max(-60vw, -30rem);
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(8, 61, 61, 0.55), rgba(8, 61, 61, 0.15) 45%, transparent 68%);
+    pointer-events: none;
   }
 
   .haut__scene {
@@ -1039,6 +1103,9 @@ const jours = [
   }
 
   .haut__badge {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
     margin: clamp(1.25rem, 3vh, 2rem) 0 0;
     font-size: 0.6875rem;
     font-weight: 500;
@@ -1047,20 +1114,62 @@ const jours = [
     color: var(--creme-doux);
   }
 
-  /* Les dates, en grand et en lettres fines, sur une ligne */
+  /* deux filets dorés de part et d'autre */
+  .haut__badge::before,
+  .haut__badge::after {
+    content: "";
+    width: clamp(1.25rem, 5vw, 2.5rem);
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--or));
+  }
+
+  .haut__badge::after {
+    background: linear-gradient(90deg, var(--or), transparent);
+  }
+
+  /* sur téléphone, la ligne tient sans les filets */
+  @media (max-width: 29.99rem) {
+    .haut__badge::before,
+    .haut__badge::after {
+      display: none;
+    }
+  }
+
+  /* Les dates : les jours en grand, en Fraunces dorée ; le mois en italique */
   .haut__dates {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: center;
+    gap: 0 0.3em;
     margin: clamp(0.5rem, 1.5vh, 0.9rem) 0 0;
-    font-size: clamp(2.1rem, 8.6vw, 4.25rem);
+    font-family: var(--font-titre);
+    font-size: clamp(2.4rem, 10vw, 4.75rem);
     font-weight: 300;
+    font-variation-settings: "SOFT" 0, "WONK" 0;
     line-height: 1.05;
     letter-spacing: -0.03em;
-    white-space: nowrap;
     color: var(--creme);
+  }
+
+  .haut__jours {
+    white-space: nowrap;
+    background: var(--or-degrade);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
   }
 
   .haut__tiret {
     font-weight: 200;
-    color: var(--rose);
+  }
+
+  .haut__mois {
+    font-family: "Fraunces Italique", var(--font-titre);
+    font-style: italic;
+    font-size: 0.62em;
+    white-space: nowrap;
+    color: var(--creme);
   }
 
   .haut__lieu {
@@ -1099,7 +1208,7 @@ const jours = [
   }
 
   /* « Têtes d'affiche dévoilées très bientôt » : une petite annonce, avec un
-     point rose comme un voyant allumé */
+     point rose comme un voyant allumé, qui respire */
   .haut__affiche {
     display: inline-flex;
     align-items: center;
@@ -1120,6 +1229,14 @@ const jours = [
     border-radius: 50%;
     background: var(--rose);
     box-shadow: 0 0 0.6rem var(--rose);
+    animation: voyant 2.4s ease-in-out infinite;
+  }
+
+  @keyframes voyant {
+    50% {
+      transform: scale(0.6);
+      box-shadow: 0 0 0.2rem var(--rose);
+    }
   }
 
   .haut__boutons {
@@ -1168,7 +1285,8 @@ const jours = [
     top: 0;
     width: 1px;
     height: 40%;
-    background: var(--creme);
+    background: var(--rose);
+    box-shadow: 0 0 6px var(--rose);
     animation: glisser 2.2s ease-in-out infinite;
   }
 
@@ -1205,14 +1323,27 @@ const jours = [
     }
   }
 
+  /* Le ruban de mots : pas dessiné sous le miroir (sa police vient après) */
+  :global(html.avec-miroir) .defile {
+    content-visibility: hidden;
+    contain-intrinsic-size: auto 5rem;
+  }
+
   /* ---------- Le festival : le manifeste, trois univers en photo, l'essentiel ---------- */
+  .experience {
+    background:
+      radial-gradient(ellipse 60% 40% at 100% 0%, rgba(61, 29, 99, 0.3), transparent 70%),
+      radial-gradient(ellipse 50% 40% at 0% 60%, rgba(8, 61, 61, 0.45), transparent 70%);
+  }
+
   .experience__tete {
-    max-width: 46rem;
-    margin-bottom: clamp(2rem, 5vw, 3rem);
+    max-width: 50rem;
+    margin-bottom: clamp(2.25rem, 5vw, 3.5rem);
   }
 
   .experience__tete h2 {
     margin: 0 0 0.5em;
+    font-size: clamp(2.5rem, 7.5vw, 5.25rem);
   }
 
   .experience__tete .intro {
@@ -1228,6 +1359,12 @@ const jours = [
   /* Le festival en bref : une fiche, une ligne par information */
   .en-bref {
     margin-top: clamp(3.5rem, 8vw, 5.5rem);
+    padding: clamp(1.5rem, 4vw, 2.5rem);
+    border-radius: var(--rayon);
+    border: 1px solid var(--trait);
+    background:
+      radial-gradient(ellipse 60% 80% at 100% 0%, rgba(8, 61, 61, 0.55), transparent 70%),
+      rgba(255, 246, 216, 0.02);
   }
 
   .en-bref h3 {
@@ -1236,7 +1373,6 @@ const jours = [
 
   .en-bref dl {
     margin: 0;
-    border-bottom: 1px solid var(--trait);
   }
 
   .en-bref dl > div {
@@ -1253,9 +1389,11 @@ const jours = [
   }
 
   .en-bref dt {
-    font-size: 0.9375rem;
-    font-weight: 500;
-    color: var(--creme);
+    font-family: var(--font-titre);
+    font-size: 1.125rem;
+    font-weight: 400;
+    font-variation-settings: "SOFT" 0, "WONK" 0;
+    color: var(--or-clair);
   }
 
   .en-bref dd {
@@ -1264,40 +1402,67 @@ const jours = [
     color: var(--creme-doux);
   }
 
-  /* ---------- Programme : les trois jours ---------- */
+  /* ---------- Programme : les trois jours, trois lumières ---------- */
+  .programme {
+    background:
+      radial-gradient(ellipse 50% 45% at 0% 0%, rgba(255, 160, 203, 0.08), transparent 70%),
+      radial-gradient(ellipse 60% 50% at 100% 100%, rgba(8, 61, 61, 0.5), transparent 70%);
+  }
+
   .jour {
-    --lueur: rgba(44, 122, 111, 0.38);
+    --lueur: rgba(44, 122, 111, 0.5);
+    --lisere: rgba(110, 200, 185, 0.5);
     position: relative;
     display: flex;
     flex-direction: column;
-    min-height: 27rem;
-    padding: 1.5rem 1.5rem 1.4rem;
-    border-radius: var(--rayon-carte);
+    min-height: 28rem;
+    padding: 1.6rem 1.6rem 1.5rem;
+    border-radius: var(--rayon);
     border: 1px solid var(--trait);
     background:
-      radial-gradient(ellipse 100% 55% at 100% 0%, var(--lueur), transparent 70%),
+      radial-gradient(ellipse 110% 60% at 100% 0%, var(--lueur), transparent 70%),
       linear-gradient(180deg, var(--surface-claire), var(--surface));
-    transition: border-color 0.25s ease;
+    overflow: hidden;
+    transition: border-color 0.35s ease, box-shadow 0.35s ease, transform 0.35s ease;
+  }
+
+  /* les étoiles de la graphiste, au loin, dans le coin éclairé */
+  .jour::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 45% 30%;
+    background: url("/brouillon/ciel-etoiles.webp") 70% 10% / 1916px auto;
+    opacity: 0.55;
+    mask-image: radial-gradient(ellipse at 100% 0%, #000, transparent 70%);
+    pointer-events: none;
+  }
+
+  .jour > * {
+    position: relative;
   }
 
   .jour--samedi {
-    --lueur: rgba(255, 160, 203, 0.24);
+    --lueur: rgba(255, 160, 203, 0.3);
+    --lisere: rgba(255, 160, 203, 0.6);
   }
 
   .jour--dimanche {
-    --lueur: rgba(201, 161, 95, 0.28);
+    --lueur: rgba(201, 161, 95, 0.32);
+    --lisere: rgba(243, 226, 176, 0.55);
   }
 
   .jour:hover,
   .jour:focus-within {
-    border-color: var(--trait-fort);
+    border-color: var(--lisere);
+    box-shadow: 0 1.75rem 3rem -1.75rem rgba(0, 0, 0, 0.9), 0 0 2.75rem -1rem var(--lueur);
+    transform: translateY(-4px);
   }
 
   .jour__date {
     display: flex;
     flex-direction: column;
-    gap: 0.6rem;
-    margin: 0 0 clamp(3rem, 8vw, 5rem);
+    gap: 0.5rem;
+    margin: 0 0 clamp(2.75rem, 7vw, 4.5rem);
   }
 
   .jour__nom {
@@ -1309,15 +1474,24 @@ const jours = [
   }
 
   .jour__num {
-    font-size: clamp(2.6rem, 5.5vw, 3.4rem);
-    font-weight: 200;
-    line-height: 1;
+    font-family: var(--font-titre);
+    font-size: clamp(3.5rem, 7vw, 4.75rem);
+    font-weight: 250;
+    font-variation-settings: "SOFT" 0, "WONK" 0;
+    line-height: 0.95;
     letter-spacing: -0.04em;
+    background: var(--or-degrade);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    align-self: flex-start;
+    padding-right: 0.05em;
   }
 
   .jour h3 {
     margin: 0 0 0.6rem;
-    font-size: clamp(1.6rem, 2.6vw, 2rem);
+    font-size: clamp(1.75rem, 2.8vw, 2.15rem);
+    font-weight: 350;
     letter-spacing: -0.02em;
   }
 
@@ -1381,19 +1555,43 @@ const jours = [
     border: solid currentColor;
     border-width: 1.5px 1.5px 0 0;
     transform: rotate(45deg);
+    transition: transform 0.25s ease;
   }
 
-  /* ---------- Billetterie : un panneau, éclairé de rose ---------- */
+  .jour:hover .jour__lien::after {
+    transform: translateX(0.25em) rotate(45deg);
+  }
+
+  /* ---------- Billetterie : un panneau, cerclé d'un liseré rose et or ---------- */
   .billetterie__panneau {
+    position: relative;
     display: grid;
     gap: 2rem 3.5rem;
     padding: clamp(1.75rem, 5vw, 3.5rem);
-    border-radius: 1.25rem;
-    border: 1px solid rgba(255, 160, 203, 0.22);
+    border-radius: 1.5rem;
+    border: 1px solid transparent;
     background:
-      radial-gradient(ellipse 70% 90% at 0% 0%, rgba(255, 160, 203, 0.13), transparent 65%),
-      radial-gradient(ellipse 60% 80% at 100% 100%, rgba(8, 61, 61, 0.85), transparent 70%),
-      var(--surface);
+      radial-gradient(ellipse 70% 90% at 0% 0%, rgba(255, 160, 203, 0.16), transparent 65%) padding-box,
+      radial-gradient(ellipse 60% 80% at 100% 100%, rgba(8, 61, 61, 0.9), transparent 70%) padding-box,
+      linear-gradient(var(--surface), var(--surface)) padding-box,
+      linear-gradient(120deg, rgba(255, 160, 203, 0.7), rgba(243, 226, 176, 0.25) 40%, rgba(44, 122, 111, 0.6)) border-box;
+    box-shadow: 0 0 4rem -1.5rem rgba(255, 160, 203, 0.35);
+    overflow: hidden;
+  }
+
+  /* les étoiles de la graphiste, dans le coin éclairé de rose */
+  .billetterie__panneau::before {
+    content: "";
+    position: absolute;
+    inset: 0 40% 40% 0;
+    background: url("/brouillon/ciel-etoiles.webp") 20% 30% / 1916px auto;
+    opacity: 0.5;
+    mask-image: radial-gradient(ellipse at 0% 0%, #000, transparent 70%);
+    pointer-events: none;
+  }
+
+  .billetterie__panneau > * {
+    position: relative;
   }
 
   @media (min-width: 56rem) {
@@ -1430,8 +1628,11 @@ const jours = [
   }
 
   .billetterie__pass strong {
-    font-size: 1.15rem;
-    font-weight: 500;
+    font-family: var(--font-titre);
+    font-size: 1.45rem;
+    font-weight: 350;
+    font-variation-settings: "SOFT" 0, "WONK" 0;
+    letter-spacing: -0.01em;
   }
 
   .billetterie__pass span {
@@ -1451,6 +1652,10 @@ const jours = [
   }
 
   /* ---------- Retour sur 2026 ---------- */
+  .retour {
+    background: radial-gradient(ellipse 55% 40% at 100% 10%, rgba(8, 61, 61, 0.5), transparent 70%);
+  }
+
   .retour__photos {
     margin-bottom: clamp(2.5rem, 6vw, 4rem);
   }
@@ -1481,8 +1686,8 @@ const jours = [
     inset: 0;
     z-index: -1;
     background:
-      linear-gradient(0deg, var(--noir) 4%, rgba(5, 8, 7, 0.78) 45%, rgba(5, 8, 7, 0.15)),
-      linear-gradient(90deg, rgba(5, 8, 7, 0.55), transparent 70%);
+      linear-gradient(0deg, var(--nuit) 4%, rgba(4, 11, 10, 0.8) 45%, rgba(4, 11, 10, 0.15)),
+      linear-gradient(90deg, rgba(4, 11, 10, 0.55), transparent 70%);
   }
 
   .lieu__contenu {
@@ -1491,6 +1696,7 @@ const jours = [
 
   .lieu__contenu h2 {
     margin: 0 0 0.5em;
+    font-size: clamp(2.5rem, 7vw, 5rem);
   }
 
   .lieu__contenu .intro {
@@ -1516,11 +1722,18 @@ const jours = [
 
   .chiffres dd {
     margin: 0;
-    font-size: clamp(1.9rem, 5vw, 3rem);
-    font-weight: 200;
+    font-family: var(--font-titre);
+    font-size: clamp(2.2rem, 6vw, 3.5rem);
+    font-weight: 250;
+    font-variation-settings: "SOFT" 0, "WONK" 0;
     line-height: 1;
     letter-spacing: -0.03em;
     white-space: nowrap;
+    background: var(--or-degrade);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    align-self: flex-start;
   }
 
   .chiffres dt {
@@ -1532,6 +1745,10 @@ const jours = [
   }
 
   /* ---------- Rejoindre l'aventure : trois cartes-liens ---------- */
+  .rejoindre {
+    background: radial-gradient(ellipse 60% 50% at 50% 100%, rgba(61, 29, 99, 0.35), transparent 70%);
+  }
+
   .rejoindre__liens {
     display: grid;
     gap: 1rem;
@@ -1551,23 +1768,28 @@ const jours = [
     align-items: flex-end;
     justify-content: space-between;
     gap: 1rem;
-    min-height: 9.5rem;
-    padding: 1.5rem;
-    border-radius: var(--rayon-carte);
+    min-height: 10rem;
+    padding: 1.6rem;
+    border-radius: var(--rayon);
     border: 1px solid var(--trait);
-    background: linear-gradient(180deg, var(--surface-claire), var(--surface));
+    background:
+      radial-gradient(ellipse 80% 70% at 100% 0%, rgba(8, 61, 61, 0.6), transparent 70%),
+      linear-gradient(180deg, var(--surface-claire), var(--surface));
     color: var(--creme);
     text-decoration: none;
-    font-size: clamp(1.25rem, 2.2vw, 1.5rem);
-    font-weight: 500;
-    line-height: 1.2;
-    letter-spacing: -0.01em;
-    transition: border-color 0.25s ease;
+    font-family: var(--font-titre);
+    font-size: clamp(1.5rem, 2.4vw, 1.85rem);
+    font-weight: 350;
+    font-variation-settings: "SOFT" 0, "WONK" 0;
+    line-height: 1.15;
+    letter-spacing: -0.015em;
+    transition: border-color 0.35s ease, box-shadow 0.35s ease, transform 0.35s ease;
   }
 
   .rejoindre__qui {
     display: block;
-    margin-bottom: 0.7rem;
+    margin-bottom: 0.8rem;
+    font-family: var(--font-texte);
     font-size: 0.6875rem;
     font-weight: 500;
     letter-spacing: 0.28em;
@@ -1583,7 +1805,7 @@ const jours = [
     height: 2.75rem;
     border-radius: 50%;
     border: 1px solid var(--trait-fort);
-    transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+    transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease, box-shadow 0.35s ease;
   }
 
   .rejoindre__fleche::before {
@@ -1596,13 +1818,16 @@ const jours = [
   }
 
   .rejoindre__liens a:hover {
-    border-color: var(--trait-fort);
+    border-color: rgba(255, 160, 203, 0.5);
+    box-shadow: 0 1.5rem 3rem -1.75rem rgba(0, 0, 0, 0.9), 0 0 2.5rem -1rem rgba(255, 160, 203, 0.35);
+    transform: translateY(-3px);
   }
 
   .rejoindre__liens a:hover .rejoindre__fleche {
-    background: var(--creme);
-    border-color: var(--creme);
-    color: var(--noir);
+    background: var(--rose);
+    border-color: var(--rose);
+    color: var(--nuit);
+    box-shadow: 0 0 1.25rem var(--neon);
   }
 
   /* ---------- Réduire les animations ---------- */
@@ -1611,20 +1836,66 @@ const jours = [
       animation: none;
       transform: translateY(60%);
     }
+
+    .haut__affiche::before {
+      animation: none;
+    }
+
+    .jour,
+    .rejoindre__liens a {
+      transition: none;
+    }
+
+    .jour:hover,
+    .jour:focus-within,
+    .rejoindre__liens a:hover {
+      transform: none;
+    }
+  }
+
+  /* ---------- Contraste renforcé : les décors s'effacent ---------- */
+  @media (prefers-contrast: more) {
+    .jour::before,
+    .billetterie__panneau::before {
+      display: none;
+    }
+
+    .billetterie__panneau {
+      border-color: var(--or-clair);
+      background:
+        radial-gradient(ellipse 60% 80% at 100% 100%, rgba(8, 61, 61, 0.9), transparent 70%),
+        var(--surface);
+    }
   }
 
   /* ---------- Contraste élevé de Windows : les traits dessinés en fond ---------- */
   @media (forced-colors: active) {
     .haut__suite span,
     .haut__suite span::after,
-    .haut__affiche::before {
+    .haut__affiche::before,
+    .haut__badge::before,
+    .haut__badge::after {
       forced-color-adjust: none;
       background: CanvasText;
     }
 
+    .haut__jours,
+    .jour__num,
+    .chiffres dd {
+      forced-color-adjust: none;
+      background: none;
+      color: CanvasText;
+    }
+
+    .jour::before,
+    .billetterie__panneau::before {
+      display: none;
+    }
+
     .jour,
     .billetterie__panneau,
-    .rejoindre__liens a {
+    .rejoindre__liens a,
+    .en-bref {
       border: 2px solid CanvasText;
     }
 

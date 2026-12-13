@@ -361,13 +361,19 @@ const questions: Question[] = [
 
   .plateau__chiffre strong {
     display: block;
+    width: fit-content;
     margin-bottom: 0.6rem;
-    font-size: clamp(2.8rem, 6vw, 4rem);
-    font-weight: 200;
+    font-family: var(--font-titre);
+    font-variation-settings: "SOFT" 0, "WONK" 0;
+    font-size: clamp(3rem, 6.5vw, 4.5rem);
+    font-weight: 250;
     letter-spacing: -0.04em;
     line-height: 1;
     text-transform: none;
-    color: var(--creme);
+    background: linear-gradient(100deg, var(--or-fonce) 0%, var(--or-clair) 38%, var(--or) 62%, var(--or-clair) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
   }
 
   .plateau h3 {
@@ -439,10 +445,12 @@ const questions: Question[] = [
 
   .compteurs strong {
     margin-right: 0.15em;
-    font-size: 1.5rem;
-    font-weight: 300;
+    font-family: var(--font-titre);
+    font-variation-settings: "SOFT" 0, "WONK" 0;
+    font-size: 1.6rem;
+    font-weight: 350;
     letter-spacing: -0.02em;
-    color: var(--creme);
+    color: var(--or-clair);
   }
 
   /* ----- Artistes dévoilés : des cartes photo ----- */
@@ -494,9 +502,11 @@ const questions: Question[] = [
     display: grid;
     place-items: center;
     background: radial-gradient(ellipse at 50% 40%, rgba(8, 61, 61, 0.95), var(--noir));
+    font-family: var(--font-titre);
+    font-variation-settings: "SOFT" 0, "WONK" 0;
     font-size: clamp(3.5rem, 12vw, 5rem);
-    font-weight: 200;
-    color: var(--creme);
+    font-weight: 250;
+    color: var(--or-clair);
   }
 
   .artiste--magie .artiste__mystere {
@@ -586,9 +596,11 @@ const questions: Question[] = [
 
   .a-reveler__texte strong {
     margin-right: 0.1em;
-    font-size: 1.25rem;
-    font-weight: 300;
-    color: var(--creme);
+    font-family: var(--font-titre);
+    font-variation-settings: "SOFT" 0, "WONK" 0;
+    font-size: 1.4rem;
+    font-weight: 350;
+    color: var(--or-clair);
   }
 
   /* ----- Préparer sa venue ----- */
@@ -629,6 +641,14 @@ const questions: Question[] = [
     .a-reveler,
     .jours-nav a {
       border: 2px solid CanvasText;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .plateau__chiffre strong {
+      forced-color-adjust: none;
+      background: none;
+      color: CanvasText;
     }
   }
 </style>
