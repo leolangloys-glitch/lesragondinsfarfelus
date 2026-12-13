@@ -137,7 +137,7 @@ export function texteDePage(html, { liens = "", niveau = 1, page = "/" } = {}) {
   return sortie
     .split("\n")
     // (les précisions « nouvel onglet » des lecteurs d'écran n'ont pas de sens dans un texte)
-    .map((l) => l.replace(/\s*\((s'ouvre dans un )?nouvel onglet\)/g, "").replace(/\s+/g, " ").replace(/ ([,.])/g, "$1").replace(/(\d) ?- ?(?=\d)/g, "$1-").replace(/([a-zà-ÿ])- (?=[a-zà-ÿ])/gi, "$1-").trim())
+    .map((l) => l.replace(/\s*\((s'ouvre dans un )?nouvel onglet\)/g, "").replace(/\s+/g, " ").replace(/ ([,.])/g, "$1").replace(/\( /g, "(").replace(/ \)/g, ")").replace(/(\d) ?- ?(?=\d)/g, "$1-").replace(/([a-zà-ÿ])- (?=[a-zà-ÿ])/gi, "$1-").trim())
     .filter((l, i, t) => l !== "-" && !(l === "" && t[i - 1] === ""))
     .join("\n")
     .replace(/\n(#+ )\n+/g, "\n$1")

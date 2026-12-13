@@ -110,8 +110,15 @@ const formatDate = (d: Date) => d.toLocaleDateString("fr-FR", { day: "numeric", 
     transform: rotate(-10deg);
   }
 
+  /* surtitre centré : sans le petit trait en retrait (il décalerait le
+     texte ; le sceau sert d'ornement) */
   .attente .surtitre {
     margin: 0.4rem 0 0;
+    padding-left: 0;
+  }
+
+  .attente .surtitre::before {
+    display: none;
   }
 
   .attente__titre {
