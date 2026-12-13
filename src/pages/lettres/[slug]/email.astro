@@ -14,7 +14,7 @@ export async function getStaticPaths() {
 const { lettre } = Astro.props;
 const l = lettre.data;
 const absolu = (chemin: string) => (chemin ? new URL(chemin, SITE).href : "");
-const date = l.date.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
+const date = l.date.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 const enLigne = `${SITE}/lettres/${lettre.id}/`;
 
 // Le texte écrit dans l'administration, avec des styles en ligne pour les e-mails

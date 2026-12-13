@@ -11,7 +11,7 @@ const lettres = (await getCollection("lettres", (l) => l.data.publie)).sort(
   (a, b) => b.data.date.getTime() - a.data.date.getTime(),
 );
 const tailles = new Map(await Promise.all(lettres.map(async (l) => [l.id, await dimensions(l.data.couverture, 960)] as const)));
-const formatDate = (d: Date) => d.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
+const formatDate = (d: Date) => d.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 ---
 
 <Base

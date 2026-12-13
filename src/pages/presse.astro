@@ -9,7 +9,9 @@ import { contact, festival, liensExternes } from "../data/site";
 const articles = (await getCollection("presse", (a) => a.data.publie)).sort(
   (a, b) => (b.data.date?.getTime() ?? 0) - (a.data.date?.getTime() ?? 0),
 );
-const formatDate = (d: Date) => d.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
+// (les dates de l'administration sont des jours « AAAA-MM-JJ », lus à minuit UTC :
+// on les écrit en UTC, sinon une machine à l'ouest de Greenwich afficherait la veille)
+const formatDate = (d: Date) => d.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 
 const ressources = [
   { titre: "Dossier de presse 2027", texte: "Le festival, sa programmation et son univers." },

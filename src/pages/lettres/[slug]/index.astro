@@ -21,7 +21,7 @@ const { lettre, plusRecente, plusAncienne } = Astro.props;
 const l = lettre.data;
 const { Content } = await render(lettre);
 const tailleCouverture = await dimensions(l.couverture, 960);
-const formatDate = (d: Date) => d.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
+const formatDate = (d: Date) => d.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 const date = formatDate(l.date);
 const voisines = [
   plusAncienne && { sens: "Lettre précédente", lettre: plusAncienne },
