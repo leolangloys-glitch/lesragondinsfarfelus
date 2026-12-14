@@ -3,10 +3,7 @@ import AjouterAgenda from "../components/AjouterAgenda.astro";
 import PauseAnimations from "../components/PauseAnimations.astro";
 import Base from "../layouts/Base.astro";
 import { evenementSchema, festival, liensExternes, pseudoInstagram, serieSchema } from "../data/site";
-import Phototheque from "../components/Phototheque.astro";
 import Artistes2026 from "../components/Artistes2026.astro";
-import ConcoursCostume from "../components/ConcoursCostume.astro";
-import TeaserCabinet from "../components/cabinet/Teaser.astro";
 import souvenirs from "../data/souvenirs.json";
 import Photo from "../components/Photo.astro";
 import Carrousel from "../components/Carrousel.astro";
@@ -337,9 +334,11 @@ const billetterieOuverte = Boolean(liensExternes.billetterie);
         }
       </Carrousel>
 
-      <section class="en-bref apparait" aria-labelledby="titre-en-bref">
-        <h3 id="titre-en-bref" class="surtitre">Le festival en bref</h3>
-        <dl>
+      <!-- Replié sur téléphone (scripts/replier.ts, chargé par le pied de
+           page) : tout reste dans la page pour Google et les assistants -->
+      <section class="en-bref apparait" aria-labelledby="titre-en-bref" data-replie-telephone>
+        <h3 id="titre-en-bref" class="surtitre repli__titre">Le festival en bref</h3>
+        <dl class="repli__contenu">
           <div><dt>Quoi</dt><dd>Festival de musique (DJ sets, pop, rock, électro) et de magie (fun, impressionnante et pleine de surprises, sur scène et en close-up)</dd></div>
           <div><dt>Quand</dt><dd>Vendredi 28, samedi 29 et dimanche 30 mai 2027&nbsp;· 2<sup>e</sup> édition<AjouterAgenda ou="accueil" /></dd></div>
           <div><dt>Où</dt><dd><a href="/domaine/">{festival.lieu.nom}</a>, {festival.lieu.codePostal} {festival.lieu.commune} (Loiret, Centre-Val de Loire)</dd></div>
@@ -365,7 +364,7 @@ const billetterieOuverte = Boolean(liensExternes.billetterie);
         <a class="bouton bouton--contour" href="/programmation/">Toute la programmation</a>
       </div>
 
-      <Carrousel etiquette="Les trois jours du festival" largeur="min(82vw, 22rem)" class="carrousel--empile carrousel--trois">
+      <Carrousel etiquette="Les trois jours du festival" largeur="min(82vw, 22rem)" class="carrousel--trois">
         {
           jours.map((j) => (
             <li>
@@ -390,11 +389,16 @@ const billetterieOuverte = Boolean(liensExternes.billetterie);
           ))
         }
       </Carrousel>
+
+      <!-- Le concours du meilleur costume : une ligne ici, tout le détail sur
+           la programmation (accueil allégé, Léo, 13/12/2026) -->
+      <p class="programme__concours apparait">
+        <strong>Venez déguisés&nbsp;!</strong> Grand concours du meilleur costume sur le thème de la
+        magie.{" "}
+        <a href="/programmation/#concours">Découvrir le concours</a>
+      </p>
     </div>
   </section>
-
-  <!-- ===================== CONCOURS DU MEILLEUR COSTUME ===================== -->
-  <ConcoursCostume court />
 
   <!-- ===================== BILLETTERIE ===================== -->
   <section class="section billetterie" aria-labelledby="titre-billetterie">
@@ -421,8 +425,9 @@ const billetterieOuverte = Boolean(liensExternes.billetterie);
     </div>
   </section>
 
-  <!-- ===================== LE CABINET DE CURIOSITÉS ===================== -->
-  <TeaserCabinet />
+  {/* L'invitation au cabinet de curiosités a quitté l'accueil le
+      14/12/2026 (demande de Léo) : le cabinet reste dans le menu
+      « Curiosités » et le pied de page */}
 
   <!-- ===================== RETOUR SUR 2026 ===================== -->
   <section class="section retour" aria-labelledby="titre-retour">
@@ -437,9 +442,6 @@ const billetterieOuverte = Boolean(liensExternes.billetterie);
             {souvenirs.aftermovie ? "Revivez-la en vidéo sur la page de l'édition 2026." : "L'aftermovie arrive bientôt."}
           </p>
         </div>
-      </div>
-      <div class="retour__photos">
-        <Phototheque photos={souvenirs.photos} vides={4} limite={4} />
       </div>
       <Artistes2026 />
     </div>
@@ -490,30 +492,6 @@ const billetterieOuverte = Boolean(liensExternes.billetterie);
         <a class="bouton bouton--contour" href="/venir/">Comment venir</a>
       </div>
     </div>
-    </div>
-  </section>
-
-  <!-- ===================== REJOINDRE L'AVENTURE ===================== -->
-  <section class="section rejoindre" aria-labelledby="titre-rejoindre">
-    <div class="contenu">
-      <div class="tete-section apparait">
-        <div>
-          <span class="surtitre">Rejoindre l'aventure</span>
-          <h2 id="titre-rejoindre">Faire partie du monde des Ragondins</h2>
-          <p>Bénévoles, entreprises, médias&nbsp;: il y a mille façons d'en être.</p>
-        </div>
-      </div>
-      <ul class="rejoindre__liens apparait">
-        <li>
-          <a href="/benevoles/"><span><span class="rejoindre__qui">Bénévoles</span><span class="sr-only"> : </span> Devenir bénévole</span><span class="rejoindre__fleche" aria-hidden="true"></span></a>
-        </li>
-        <li>
-          <a href="/partenaires/"><span><span class="rejoindre__qui">Entreprises</span><span class="sr-only"> : </span> Devenir partenaire</span><span class="rejoindre__fleche" aria-hidden="true"></span></a>
-        </li>
-        <li>
-          <a href="/presse/"><span><span class="rejoindre__qui">Médias</span><span class="sr-only"> : </span> Espace presse</span><span class="rejoindre__fleche" aria-hidden="true"></span></a>
-        </li>
-      </ul>
     </div>
   </section>
 </Base>
@@ -1600,6 +1578,32 @@ const billetterieOuverte = Boolean(liensExternes.billetterie);
     margin-bottom: 1.25rem;
   }
 
+  /* Sur téléphone, la fiche est repliée (scripts/replier.ts) : le titre
+     devient une ligne à toucher avec son « + » (global.css) ; ailleurs, et
+     sans script, c'est un simple titre */
+  @media (max-width: 39.99rem) {
+    .en-bref {
+      margin-top: 2.5rem;
+    }
+
+    .en-bref.repli--actif {
+      border-block: 1px solid var(--trait);
+    }
+
+    .en-bref.repli--actif h3 {
+      margin: 0;
+    }
+
+    /* le filet doré reste au milieu de la ligne */
+    .en-bref.repli--actif h3::before {
+      top: 50%;
+    }
+
+    .en-bref.repli--actif dl:not([hidden]) {
+      padding-bottom: 1rem;
+    }
+  }
+
   .en-bref dl {
     margin: 0;
   }
@@ -1654,6 +1658,26 @@ const billetterieOuverte = Boolean(liensExternes.billetterie);
   }
 
   /* ---------- Programme : les trois jours, trois lumières ---------- */
+  /* le concours du meilleur costume, en une ligne sous les trois jours */
+  .programme__concours {
+    margin: clamp(1.75rem, 4vw, 2.5rem) 0 0;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--trait);
+    max-width: 62ch;
+    color: var(--creme-doux);
+  }
+
+  .programme__concours strong {
+    color: var(--creme);
+  }
+
+  .programme__concours a {
+    color: var(--rose);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    white-space: nowrap;
+  }
+
   .programme {
     background:
       radial-gradient(ellipse 50% 40% at 4% 32%, rgba(255, 160, 203, 0.09), transparent 70%),
@@ -2002,10 +2026,6 @@ const billetterieOuverte = Boolean(liensExternes.billetterie);
     background: radial-gradient(ellipse 55% 40% at 96% 34%, rgba(8, 61, 61, 0.55), transparent 70%);
   }
 
-  .retour__photos {
-    margin-bottom: clamp(2.5rem, 6vw, 4rem);
-  }
-
   /* Sur grand écran, comme « Le festival » : le titre à gauche, le texte à
      droite, calé sur le bas du titre (plus de moitié droite vide) */
   @media (min-width: 64rem) {
@@ -2167,102 +2187,62 @@ const billetterieOuverte = Boolean(liensExternes.billetterie);
     color: var(--creme-doux);
   }
 
-  /* ---------- Rejoindre l'aventure : trois cartes-liens ---------- */
-  .rejoindre {
-    background: radial-gradient(ellipse 60% 45% at 50% 68%, rgba(61, 29, 99, 0.38), transparent 70%);
-  }
-
-  .rejoindre__liens {
-    display: grid;
-    gap: 1rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  /* trois côte à côte seulement quand chacune a la place (sur tablette, à
-     225 px de large, les titres se serraient contre la flèche) */
-  @media (min-width: 64rem) {
-    .rejoindre__liens {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+  /* ---------- Téléphone : un accueil plus court (Léo, 13/12/2026 : « il y
+     a trop de choses », puis le 14/12 : « fais encore plus petit »).
+     Rien n'est retiré du HTML (Google et les assistants lisent tout) ;
+     seulement caché ou resserré sur téléphone :
+     - les trois chiffres du domaine (distance et jours écrits au-dessus) ;
+     - le ruban de mots qui défile (décor, mêmes mots plus haut) ;
+     - des marges plus courtes entre les sections ;
+     - photos des cartes musique / magie / nature et du lieu moins hautes ;
+     - le détail sous chaque pass (il est sur la Billetterie) ;
+     - le paragraphe de « Retour sur 2026 » (la carte dit l'essentiel).
+     Carte 2026 et newsletter : dans leurs composants. ---------- */
+  @media (max-width: 39.99rem) {
+    .lieu .chiffres {
+      display: none;
     }
-  }
 
-  .rejoindre__liens a {
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 1rem;
-    min-height: 8.5rem;
-    padding: 1.6rem;
-    border-radius: var(--rayon);
-    border: 1px solid var(--trait);
-    background:
-      radial-gradient(ellipse 80% 70% at 100% 0%, rgba(8, 61, 61, 0.6), transparent 70%),
-      linear-gradient(180deg, var(--surface-claire), var(--surface));
-    color: var(--creme);
-    text-decoration: none;
-    font-family: var(--font-titre);
-    font-size: clamp(1.5rem, 2.4vw, 1.85rem);
-    font-weight: 600;
-    font-variation-settings: "SOFT" 100, "WONK" 1;
-    line-height: 1.15;
-    letter-spacing: normal;
-    transition: border-color 0.35s ease, box-shadow 0.35s ease, transform 0.35s ease;
-  }
-
-  /* téléphone et tablette (l'une sous l'autre) : des lignes plus compactes
-     (plus de vide au-dessus du texte ; à 768 px, trois grandes cases vides) */
-  @media (max-width: 63.99rem) {
-    .rejoindre__liens a {
-      min-height: 0;
-      padding: 1.3rem 1.4rem;
-      align-items: center;
+    .haut {
+      padding-bottom: 4.5rem;
     }
-  }
 
-  .rejoindre__qui {
-    display: block;
-    margin-bottom: 0.8rem;
-    font-family: var(--font-texte);
-    font-size: 0.6875rem;
-    font-weight: 500;
-    letter-spacing: 0.28em;
-    text-transform: uppercase;
-    color: var(--creme-doux);
-  }
+    .defile {
+      display: none;
+    }
 
-  .rejoindre__fleche {
-    flex: none;
-    display: grid;
-    place-items: center;
-    width: 2.75rem;
-    height: 2.75rem;
-    border-radius: 50%;
-    border: 1px solid var(--trait-fort);
-    transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease, box-shadow 0.35s ease;
-  }
+    :global(main > .section) {
+      padding-block: 2.5rem;
+    }
 
-  .rejoindre__fleche::before {
-    content: "";
-    width: 0.5rem;
-    height: 0.5rem;
-    border: solid currentColor;
-    border-width: 1.5px 1.5px 0 0;
-    transform: translateX(-0.1rem) rotate(45deg);
-  }
+    .univers :global(.carte-photo__image) {
+      aspect-ratio: 5 / 4;
+    }
 
-  .rejoindre__liens a:hover {
-    border-color: rgba(255, 160, 203, 0.5);
-    box-shadow: 0 1.5rem 3rem -1.75rem rgba(0, 0, 0, 0.9), 0 0 2.5rem -1rem rgba(255, 160, 203, 0.35);
-    transform: translateY(-3px);
-  }
+    .billetterie__pass a {
+      min-height: 3rem;
+      padding-block: 0.7rem;
+    }
 
-  .rejoindre__liens a:hover .rejoindre__fleche {
-    background: var(--rose);
-    border-color: var(--rose);
-    color: var(--nuit);
-    box-shadow: 0 0 1.25rem var(--neon);
+    .billetterie__pass span {
+      display: none;
+    }
+
+    .retour .tete-section {
+      margin-bottom: 1.5rem;
+    }
+
+    .retour .tete-section p {
+      display: none;
+    }
+
+    .lieu {
+      padding-bottom: 2.5rem;
+    }
+
+    .lieu__photo {
+      aspect-ratio: 16 / 10;
+    }
   }
 
   /* ---------- Réduire les animations ---------- */
@@ -2280,14 +2260,12 @@ const billetterieOuverte = Boolean(liensExternes.billetterie);
       animation: none;
     }
 
-    .jour,
-    .rejoindre__liens a {
+    .jour {
       transition: none;
     }
 
     .jour:hover,
-    .jour:focus-within,
-    .rejoindre__liens a:hover {
+    .jour:focus-within {
       transform: none;
     }
   }
@@ -2330,13 +2308,8 @@ const billetterieOuverte = Boolean(liensExternes.billetterie);
     }
 
     .jour,
-    .billetterie__panneau,
-    .rejoindre__liens a {
+    .billetterie__panneau {
       border: 2px solid CanvasText;
-    }
-
-    .rejoindre__fleche {
-      border-color: CanvasText;
     }
   }
 </style>

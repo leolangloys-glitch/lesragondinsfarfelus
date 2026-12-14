@@ -97,4 +97,22 @@ const une =
     color: var(--creme);
     font-weight: 600;
   }
+
+  /* Téléphone (accueil plus court, Léo, 14/12/2026 : « fais encore plus
+     petit ») : sous le titre « La première fois que le portail s'est
+     ouvert », seulement la photo de concert et le bouton ; les noms des
+     artistes et des magiciens 2026 restent dans la page (Google) et sur
+     Édition 2026 */
+  @media (max-width: 39.99rem) {
+    .artistes-2026 {
+      margin-bottom: 0;
+      padding-top: 0;
+      border-top: 0;
+      gap: 1.25rem;
+    }
+
+    .artistes-2026__texte > :not(.bouton) {
+      display: none;
+    }
+  }
 </style>

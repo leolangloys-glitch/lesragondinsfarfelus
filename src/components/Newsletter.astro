@@ -214,6 +214,20 @@ const ici = Astro.url.pathname;
     gap: 0.55rem;
   }
 
+  /* Téléphone (14/12/2026, pages plus courtes) : un peu moins de marge, et
+     l'adresse et le bouton sur la même ligne dès qu'ils tiennent (sous
+     360 px environ, le bouton repasse dessous) */
+  @media (max-width: 39.99rem) {
+    .newsletter {
+      padding-block: 2.75rem;
+    }
+
+    input {
+      flex-basis: 9.5rem;
+      padding-inline: 1rem;
+    }
+  }
+
   .newsletter__suivre p {
     margin: 0 0 1.25rem;
     color: var(--creme-doux);
