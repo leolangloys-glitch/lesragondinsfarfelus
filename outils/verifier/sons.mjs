@@ -34,6 +34,13 @@ export async function verifierSons({ navigateur, base: B, r }) {
   };
   const etat = (p) => p.evaluate(() => ({ crees: window.__sons.crees, departs: window.__sons.departsMiens, noms: window.__sons.noms.slice(), ctx: window.__sons.ctx ? window.__sons.ctx.state : null }));
   const noms = async (p) => (await etat(p)).noms;
+  // Le rideau de scène s'ouvre tout seul ; un toucher pendant l'attente l'ouvre
+  // tout de suite (et, sons allumés, ce geste fait entendre son bruitage)
+  const ouvrirRideau = async (p, toucher = true) => {
+    const ferme = () => p.evaluate(() => document.documentElement.classList.contains('rideaux-fermes') && !document.documentElement.classList.contains('rideaux-ouverts'));
+    if (toucher && (await ferme())) await p.click('.rideaux', { position: { x: 30, y: 300 }, timeout: 2000 }).catch(() => {});
+    await p.waitForFunction(() => !document.documentElement.classList.contains('rideaux-fermes'), null, { timeout: 15000 });
+  };
 
   // ---------- A. Par défaut : rien ----------
   {
@@ -42,8 +49,8 @@ export async function verifierSons({ navigateur, base: B, r }) {
     await bloquerExterieur(ctx, B);
     const p = await ctx.newPage(); suivre(p);
     const requetes = []; p.on('request', (r) => requetes.push(r.url()));
-    await p.goto(B + '/cabinet/'); await p.waitForTimeout(600);
-    await p.click('[data-ouvrir-rideaux]'); await p.waitForTimeout(3200);
+    await p.goto(B + '/cabinet/'); await p.waitForTimeout(400);
+    await ouvrirRideau(p); await p.waitForTimeout(300);
     await p.click('[data-ouvrir-tiroir]'); await p.locator('[data-horloge]').click(); await p.waitForTimeout(300);
     for (const chemin of ['/cabinet/tour-de-cartes/', '/cabinet/collection/', '/cabinet/boutique/']) { await p.goto(B + chemin); await p.waitForTimeout(500); await p.mouse.click(5, 300); }
     const e = await etat(p);
@@ -53,7 +60,7 @@ export async function verifierSons({ navigateur, base: B, r }) {
     await ctx.close();
   }
 
-  // ---------- B. Allumés depuis les rideaux, dans la pièce ----------
+  // ---------- B. Allumés dans la pièce ----------
   const ctx = await navigateur.newContext({ viewport: { width: 390, height: 844 } });
   await ctx.addInitScript(ESPION);
   await bloquerExterieur(ctx, B);
@@ -62,15 +69,19 @@ export async function verifierSons({ navigateur, base: B, r }) {
   await p.goto(B + '/cabinet/'); await p.waitForTimeout(800);
   let e = await etat(p);
   note('B1 avant tout geste : aucun contexte audio', e.crees.length === 0, JSON.stringify(e.crees));
-  await p.click('.rideaux [data-sons]'); await p.waitForTimeout(500);
+  await ouvrirRideau(p, false);
+  e = await etat(p);
+  note('B6 le rideau s\'ouvre tout seul, sans créer de contexte audio', e.crees.length === 0, JSON.stringify(e.crees));
+  await p.click('.piece__reglage [data-sons]'); await p.waitForTimeout(500);
   e = await etat(p);
   note('B2 contexte créé pendant le clic (geste actif)', e.crees.length === 1 && e.crees[0].mien && e.crees[0].actif === true, JSON.stringify(e.crees));
   note('B3 moteur chargé à l\'allumage', requetes.some((u) => /cabinet-sons\./.test(u)));
   note('B4 son « active »', e.noms.includes('active'), JSON.stringify(e.noms));
   note('B5 les deux boutons « Sons » allumés', (await p.$$eval('[data-sons]', (bs) => bs.map((b) => b.getAttribute('aria-pressed')))).every((v) => v === 'true'));
-  note('B6 rideaux restés fermés (le bouton ne les ouvre pas)', await p.evaluate(() => document.documentElement.classList.contains('rideaux-fermes')));
-  await p.click('[data-ouvrir-rideaux]'); await p.waitForTimeout(3300);
-  note('B7 rideaux', (await noms(p)).includes('rideaux'));
+  // nouvelle arrivée, sons allumés : un toucher pendant l'attente fait entendre le rideau
+  await p.goto(B + '/infos/'); await p.goto(B + '/cabinet/'); await p.waitForTimeout(500);
+  await ouvrirRideau(p); await p.waitForTimeout(300);
+  note('B7 rideau', (await noms(p)).includes('rideaux'), JSON.stringify(await noms(p)));
   await p.click('[data-ouvrir-tiroir]'); await p.waitForTimeout(300);
   note('B8 tiroir fermé à clé', (await noms(p)).includes('verrou'));
   await p.locator('[data-horloge]').scrollIntoViewIfNeeded();
@@ -151,8 +162,8 @@ export async function verifierSons({ navigateur, base: B, r }) {
 
   // ---------- I. Tiroir secret ouvert : carte légendaire ----------
   await p.evaluate(() => localStorage.setItem('ragondins-cabinet-decouvertes', JSON.stringify(['platine', 'tour-de-cartes', 'quel-festivalier-es-tu', 'boule-de-cristal', 'legende', 'boutique'])));
-  await p.goto(B + '/infos/'); await p.goto(B + '/cabinet/'); await p.waitForTimeout(800);
-  await p.click('[data-ouvrir-rideaux]'); await p.waitForTimeout(3300);
+  await p.goto(B + '/infos/'); await p.goto(B + '/cabinet/'); await p.waitForTimeout(500);
+  await ouvrirRideau(p); await p.waitForTimeout(300);
   await p.click('[data-ouvrir-tiroir]'); await p.waitForTimeout(3000);
   e = await etat(p);
   for (const n of ['rideaux', 'tiroir', 'carte', 'legendaire']) note('I ' + n, e.noms.includes(n), JSON.stringify(e.noms));

@@ -51,15 +51,17 @@ export async function verifierCabinet({ navigateur, base, rapport }) {
 
   // ---------- La pièce : rideaux, compteur ----------
   await etape(r, "pièce", async () => {
+    const debut = Date.now();
     await aller("/cabinet/");
-    await attendre(600);
     const ferme = await page.evaluate(() => document.documentElement.classList.contains("rideaux-fermes"));
-    r.verifier("pièce : rideaux fermés à l'arrivée", ferme);
-    await page.locator("[data-ouvrir-rideaux]").tap();
+    r.verifier("pièce : rideau de scène fermé à l'arrivée", ferme);
+    // il s'ouvre tout seul, sans geste
     await page.waitForFunction(() => !document.documentElement.classList.contains("rideaux-fermes"), null, { timeout: 15000 });
+    const duree = Date.now() - debut;
     await attendre(600);
-    const e = await page.evaluate(() => ({ inert: document.querySelectorAll("[inert]").length, compteur: document.querySelector("[data-compteur-decouvertes]")?.textContent.trim() }));
-    r.verifier("pièce : les rideaux s'ouvrent, plus rien d'inerte", e.inert === 0, JSON.stringify(e));
+    const e = await page.evaluate(() => ({ inert: document.querySelectorAll("[inert]").length, rideau: !!document.querySelector("[data-rideaux]"), focus: document.activeElement?.id, compteur: document.querySelector("[data-compteur-decouvertes]")?.textContent.trim() }));
+    r.verifier("pièce : le rideau s'ouvre tout seul en moins de 8 s, puis disparaît, plus rien d'inerte", e.inert === 0 && !e.rideau && duree < 8000, JSON.stringify({ ...e, duree }));
+    r.verifier("pièce : le titre reçoit le focus après l'ouverture (lecteurs d'écran)", e.focus === "titre-cabinet", e.focus);
     r.verifier("pièce : compteur à 0 sur 6", e.compteur === "0", e.compteur);
     const vitrines = await page.locator("a.vitrine, .vitrine a, a[data-slug]").count();
     r.verifier("pièce : six vitrines", vitrines >= 6, `${vitrines}`);
@@ -269,10 +271,7 @@ export async function verifierCabinet({ navigateur, base, rapport }) {
     if (manquent.length) await page.evaluate((t) => localStorage.setItem("ragondins-cabinet-decouvertes", JSON.stringify(t)), TOUTES);
     await aller("/cabinet/");
     await attendre(500);
-    if (await page.evaluate(() => document.documentElement.classList.contains("rideaux-fermes"))) {
-      await page.locator("[data-ouvrir-rideaux]").tap();
-      await page.waitForFunction(() => !document.documentElement.classList.contains("rideaux-fermes"), null, { timeout: 15000 });
-    }
+    await page.waitForFunction(() => !document.documentElement.classList.contains("rideaux-fermes"), null, { timeout: 15000 });
     const compteur = (await page.textContent("[data-compteur-decouvertes]")).trim();
     r.verifier("pièce : compteur à 6 sur 6", compteur === "6", compteur);
     await page.locator("[data-ouvrir-tiroir]").tap();
@@ -348,12 +347,11 @@ export async function verifierCabinet({ navigateur, base, rapport }) {
     const p = await c.newPage();
     const e = surveiller(p, { base });
     const cas = [];
+    const ouvert = (p) => p.waitForFunction(() => !document.documentElement.classList.contains("rideaux-fermes"), null, { timeout: 15000 });
     await p.goto(base + "/cabinet/");
-    await attendre(800);
     cas.push(["1 arrivée directe", await ferme(p), true]);
-    await p.click("[data-ouvrir-rideaux]");
-    await attendre(3500);
-    cas.push(["2 après ouverture", await ferme(p), false]);
+    await ouvert(p);
+    cas.push(["2 ouvert tout seul", await ferme(p), false]);
     await p.locator('a[href="/cabinet/platine/"]').filter({ visible: true }).first().click();
     await p.waitForLoadState("load");
     await attendre(500);
@@ -369,14 +367,17 @@ export async function verifierCabinet({ navigateur, base, rapport }) {
     await p.goto(base + "/infos/");
     await attendre(400);
     await p.evaluate(() => (location.href = "/cabinet/"));
-    await p.waitForLoadState("load");
-    await attendre(800);
+    await p.waitForURL(/\/cabinet\/$/, { waitUntil: "domcontentloaded" });
     cas.push(["5 depuis une autre page du site", await ferme(p), true]);
-    await p.click("[data-ouvrir-rideaux]");
-    await attendre(3500);
-    await p.reload();
-    await attendre(800);
+    await ouvert(p);
+    await p.reload({ waitUntil: "domcontentloaded" });
     cas.push(["6 rechargement", await ferme(p), true]);
+    // un toucher pendant l'attente l'ouvre tout de suite
+    const avant = Date.now();
+    await p.mouse.click(30, 300);
+    await p.waitForFunction(() => document.documentElement.classList.contains("rideaux-ouverts") || !document.documentElement.classList.contains("rideaux-fermes"), null, { timeout: 5000 });
+    r.verifier("rideaux : un toucher l'ouvre tout de suite", Date.now() - avant < 1000, `${Date.now() - avant} ms`);
+    await ouvert(p);
     const c2 = await navigateur.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: "reduce" });
     await bloquerExterieur(c2, base);
     const p2 = await c2.newPage();

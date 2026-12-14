@@ -1,6 +1,6 @@
 ---
-// Le cabinet de curiosités : une pièce cachée derrière le miroir. Rideaux de
-// velours à l'arrivée, puis un meuble ancien à six vitrines ; chaque objet
+// Le cabinet de curiosités : une pièce cachée derrière le miroir. Un rideau de
+// scène qui s'ouvre tout seul à l'arrivée, puis un meuble ancien à six vitrines ; chaque objet
 // ouvre une curiosité. Le tiroir secret s'ouvre quand les six sont découvertes.
 import "../../styles/cabinet.css";
 import Base from "../../layouts/Base.astro";
@@ -85,14 +85,14 @@ const collection = {
       policeTitres,
     }}
   >
-    // Les rideaux sont fermés à chaque arrivée dans le cabinet (menu, accueil,
-    // lien partagé, rechargement : Léo, 11/12/2026, « je trouvais ça sympa »),
-    // mais pas au retour d'une curiosité (« Retour au cabinet », « Vitrine
-    // suivante », bouton retour du navigateur) ni avec « réduire les
-    // animations ». Décidé avant l'affichage : pas de clignotement. Le velours
-    // (une image) est alors demandé en premier, avec la petite police de la
-    // plaque ; la grande police des titres (118 Ko), inutile tant que la pièce
-    // est cachée, attend le premier affichage (voir plus bas).
+    // Le rideau de scène est fermé à chaque arrivée dans le cabinet (menu,
+    // accueil, lien partagé, rechargement : Léo, 11/12/2026, « je trouvais ça
+    // sympa ») et s'ouvre tout seul (14/12/2026), mais pas au retour d'une
+    // curiosité (« Retour au cabinet », « Vitrine suivante », bouton retour
+    // du navigateur) ni avec « réduire les animations ». Décidé avant
+    // l'affichage : pas de clignotement. Le velours (une image) est alors
+    // demandé en premier ; la grande police des titres (118 Ko), inutile tant
+    // que la pièce est cachée, attend le premier affichage (voir plus bas).
     var precharger = function (href, as, priorite) {
       var l = document.createElement("link");
       l.rel = "preload";
@@ -122,82 +122,22 @@ const collection = {
       ) {
         document.documentElement.classList.add("rideaux-fermes");
         precharger(velours[matchMedia("(min-aspect-ratio: 1/1)").matches ? 1 : 0], "image", "high");
-        precharger("/cabinet/rideaux/plaque.woff2", "font");
       } else precharger(policeTitres, "font");
     } catch (e) {
       precharger(policeTitres, "font");
     }
   </script>
 
-  <!-- Les rideaux de velours : une image au repos, WebGL pour l'ouverture
-       (src/scripts/cabinet-rideaux.ts), du CSS sans WebGL -->
-  <div class="rideaux" data-rideaux>
-    <div class="rideaux__pan rideaux__pan--gauche" aria-hidden="true"></div>
-    <div class="rideaux__pan rideaux__pan--droite" aria-hidden="true"></div>
-    <canvas class="rideaux__toile" aria-hidden="true"></canvas>
-    <div class="rideaux__lambrequin" aria-hidden="true"></div>
-    <svg class="rideaux__defs" aria-hidden="true" focusable="false">
-      <defs>
-        <linearGradient id="rid-or" x1="0" x2="1" y1="0" y2="0">
-          <stop offset="0" stop-color="#4a3010" />
-          <stop offset=".3" stop-color="#c99b4c" />
-          <stop offset=".45" stop-color="#fbeec4" />
-          <stop offset=".62" stop-color="#d8b36a" />
-          <stop offset="1" stop-color="#3d2609" />
-        </linearGradient>
-        <radialGradient id="rid-rosace" cx=".4" cy=".35" r=".7">
-          <stop offset="0" stop-color="#fff4d2" />
-          <stop offset=".45" stop-color="#d8b36a" />
-          <stop offset="1" stop-color="#5a3c12" />
-        </radialGradient>
-        <linearGradient id="rid-ombre" x1="0" x2="1" y1="0" y2="0">
-          <stop offset="0" stop-color="#1c0f02" stop-opacity=".75" />
-          <stop offset=".3" stop-color="#1c0f02" stop-opacity="0" />
-          <stop offset=".6" stop-color="#1c0f02" stop-opacity="0" />
-          <stop offset="1" stop-color="#1c0f02" stop-opacity=".8" />
-        </linearGradient>
-        <pattern id="rid-fils" width="1.6" height="8" patternUnits="userSpaceOnUse">
-          <rect width="1.6" height="8" fill="#5e4014" />
-          <rect x=".2" width=".9" height="8" fill="#e9c97f" />
-        </pattern>
-        <symbol id="rid-gland" viewBox="0 0 40 160">
-          <circle cx="20" cy="12" r="10.5" fill="url(#rid-rosace)" />
-          <circle cx="20" cy="12" r="6.5" fill="none" stroke="#7a5420" stroke-width="1.2" />
-          <circle cx="20" cy="12" r="3" fill="#fff1c8" opacity=".85" />
-          <path d="M20 21c-2 7 2 13 0 20s-2 12 0 19" fill="none" stroke="url(#rid-or)" stroke-width="5" />
-          <path
-            d="M20 21c-2 7 2 13 0 20s-2 12 0 19"
-            fill="none"
-            stroke="#5a3a10"
-            stroke-width="5"
-            stroke-dasharray="1.2 2.6"
-            opacity=".55"
-          />
-          <path d="M20 58c-6 0-9.5 5-9.5 12 0 9 2 15 3 19h13c1-4 3-10 3-19 0-7-3.5-12-9.5-12z" fill="url(#rid-or)" />
-          <path d="M11.2 67h17.6M10.6 74h18.8M11.4 81h17.2" stroke="#6b4716" stroke-width="1.1" opacity=".7" />
-          <path d="M12 89h16l1.5 6h-19z" fill="url(#rid-or)" />
-          <path d="M10.5 95h19l3.5 57-3 4-3-3-3 4-3.5-4-3 4-3-4-3 3-3-4z" fill="url(#rid-fils)" />
-          <path d="M10.5 95h19l3.5 57-3 4-3-3-3 4-3.5-4-3 4-3-4-3 3-3-4z" fill="url(#rid-ombre)" />
-          <path d="M10.5 95h19" stroke="#3d2609" stroke-width="1.4" opacity=".6" />
-        </symbol>
-      </defs>
-    </svg>
-    <svg class="rideaux__embrasse rideaux__embrasse--gauche" viewBox="0 0 40 160" aria-hidden="true" focusable="false">
-      <use href="#rid-gland" />
-    </svg>
-    <svg class="rideaux__embrasse rideaux__embrasse--droite" viewBox="0 0 40 160" aria-hidden="true" focusable="false">
-      <use href="#rid-gland" />
-    </svg>
-    <div class="rideaux__centre">
-      <p class="plaque rideaux__plaque">
-        <span class="plaque__numero">Entrée réservée aux curieux</span>
-        <span class="plaque__nom">Le cabinet de curiosités</span>
-      </p>
-      <button class="bouton-laiton rideaux__bouton" type="button" data-ouvrir-rideaux>
-        Tirer les rideaux
-      </button>
-      <ReglagesAffichage reglages={["mouvement"]} titre="Réglages du cabinet" titreVisible={false} compact class="rideaux__reglage"><ReglageSons /></ReglagesAffichage>
-    </div>
+  {/* Le rideau de scène : une image au repos, WebGL pour l'ouverture
+       (src/scripts/cabinet-rideaux.ts), du CSS sans WebGL. La lumière monte,
+       puis il s'ouvre tout seul (script plus bas). */}
+  <div class="rideaux" data-rideaux aria-hidden="true">
+    <div class="rideaux__pan rideaux__pan--gauche"></div>
+    <div class="rideaux__pan rideaux__pan--droite"></div>
+    <canvas class="rideaux__toile"></canvas>
+    <div class="rideaux__salle"></div>
+    <div class="rideaux__faisceau rideaux__faisceau--gauche"></div>
+    <div class="rideaux__faisceau rideaux__faisceau--droite"></div>
   </div>
 
   <section class="piece mur-damasse" aria-labelledby="titre-cabinet">
@@ -401,9 +341,11 @@ const collection = {
   const racine = document.documentElement;
   const rideaux = document.querySelector<HTMLElement>("[data-rideaux]");
 
-  // ----- Rideaux -----
-  // Tant qu'ils sont fermés, tout le reste de la page est inaccessible (inert) :
-  // seuls l'en-tête et le bouton « Tirer les rideaux » restent atteignables.
+  // ----- Le rideau de scène -----
+  // Tant qu'il est fermé, tout le reste de la page est inaccessible (inert) :
+  // seul l'en-tête reste atteignable. Il s'ouvre tout seul : la lumière monte
+  // dès que le velours est affiché, puis les deux pans filent en coulisse.
+  // Un toucher, un clic ou Échap l'ouvrent tout de suite.
   if (rideaux && racine.classList.contains("rideaux-fermes")) {
     const main = rideaux.parentElement;
     const caches = [
@@ -412,47 +354,71 @@ const collection = {
     ];
     caches.forEach((e) => e.setAttribute("inert", ""));
     // La police des titres, mise de côté pendant le premier affichage : elle
-    // se charge juste après (premier geste, ou dès que la page est affichée),
-    // et remplace sa doublure derrière les rideaux, avant leur ouverture.
+    // se charge juste après, et remplace sa doublure derrière le rideau,
+    // avant son ouverture.
     const chargerTitres = titresApresAffichage();
     const spectacle = creerRideaux(rideaux);
-    // WebGL se prépare au premier geste du visiteur (jamais pendant le
-    // chargement), juste après l'image qui répond à ce geste : sur téléphone,
-    // le premier geste est souvent le toucher du bouton lui-même.
-    const preparerApres = () => void apresAffichage().then(spectacle.preparer);
-    for (const geste of ["pointermove", "pointerdown", "touchstart", "keydown", "wheel"]) {
-      addEventListener(geste, preparerApres, { once: true, passive: true });
-    }
+    const pause = (ms: number) => new Promise<void>((ok) => setTimeout(ok, ms));
     let ouverts = false;
     const ouvrirRideaux = async () => {
       if (ouverts) return;
       ouverts = true;
-      // Tout de suite : la plaque s'efface (la réponse au geste). Le reste
-      // (police des titres, animations de la pièce, velours en WebGL) suit à
-      // l'image d'après : le geste répond sans attendre, même sur un petit
-      // téléphone. La première image du velours est identique à l'image fixe.
+      // Tout de suite : le signal de départ (et le bruitage, si les sons sont
+      // allumés). Le reste suit à l'image d'après. La première image du
+      // velours est identique à l'image fixe.
       racine.classList.add("rideaux-ouverts");
       await apresAffichage();
-      racine.classList.add("titres-prets", "piece-eveillee");
+      racine.classList.add("titres-prets");
       chargerTitres();
       caches.forEach((e) => e.removeAttribute("inert"));
-      if (!moinsDAnimations()) {
-        // la poussière d'or se lève avec les rideaux (inutile derrière le velours)
-        void apresAffichage().then(lancerPoussiere);
-        await spectacle.ouvrir();
-      } else lancerPoussiere();
-      racine.classList.remove("rideaux-fermes", "rideaux-ouverts", "piece-eveillee");
+      if (!moinsDAnimations()) await spectacle.ouvrir();
+      // La pièce s'anime (objets, flammes, poussière d'or) une fois le rideau
+      // parti : pendant l'ouverture, le téléphone ne dessine que le velours
+      racine.classList.remove("rideaux-fermes", "rideaux-ouverts");
       rideaux.remove();
+      void apresAffichage().then(lancerPoussiere);
       if (location.hash === "#tiroir") allerAuTiroir();
-      else document.getElementById("titre-cabinet")?.focus({ preventScroll: true });
+      // le titre est annoncé par les lecteurs d'écran, sauf si le visiteur
+      // est déjà ailleurs (dans le menu, par exemple)
+      else if (!document.activeElement || document.activeElement === document.body)
+        document.getElementById("titre-cabinet")?.focus({ preventScroll: true });
     };
-    rideaux.addEventListener("click", (e) => {
-      // le bouton « Réduire les animations » est posé sur les rideaux : il ne les ouvre pas
-      if ((e.target as Element).closest("[data-reglages]")) return;
-      ouvrirRideaux();
-    });
+    // Le velours au repos est une image : le spectacle attend qu'elle soit
+    // affichée (2,5 s au plus), et que la page soit sous les yeux du visiteur
+    // (pas dans un onglet en arrière-plan).
+    const veloursAffiche = () => {
+      const pan = rideaux.querySelector<HTMLElement>(".rideaux__pan");
+      const url = pan && /url\(["']?([^"')]+)/.exec(getComputedStyle(pan).backgroundImage)?.[1];
+      if (!url) return Promise.resolve();
+      const image = new Image();
+      image.src = url;
+      return image.decode().catch(() => {});
+    };
+    const pageVisible = () =>
+      new Promise<void>((ok) => {
+        if (!document.hidden) return ok();
+        const voir = () => {
+          if (document.hidden) return;
+          document.removeEventListener("visibilitychange", voir);
+          ok();
+        };
+        document.addEventListener("visibilitychange", voir);
+      });
+    void (async () => {
+      // WebGL se prépare juste après le premier affichage, pendant que la
+      // lumière monte
+      await apresAffichage();
+      const pret = spectacle.preparer();
+      await Promise.race([veloursAffiche(), pause(2500)]);
+      await pageVisible();
+      if (ouverts) return;
+      rideaux.classList.add("rideaux--lumiere");
+      await Promise.all([pause(900), Promise.race([pret, pause(1600)])]);
+      void ouvrirRideaux();
+    })();
+    rideaux.addEventListener("click", () => void ouvrirRideaux());
     document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") ouvrirRideaux();
+      if (e.key === "Escape") void ouvrirRideaux();
     });
   }
   document.getElementById("titre-cabinet")?.setAttribute("tabindex", "-1");
@@ -1312,34 +1278,16 @@ const collection = {
     mask-image: linear-gradient(180deg, #000 10%, transparent 95%);
   }
 
-  /* ---------- Rideaux de velours ---------- */
-  /* Fermés à la première visite de la session : ils couvrent tout l'écran
-     (sous l'en-tête) ; la page ne défile pas tant qu'ils sont fermés. */
+  /* ---------- Le rideau de scène ---------- */
+  /* Fermé à l'arrivée : il couvre tout l'écran (sous l'en-tête) ; la page ne
+     défile pas tant qu'il est fermé (la place de la barre de défilement est
+     gardée : rien ne bouge quand elle revient). */
   :global(html.rideaux-fermes:not(.rideaux-ouverts)) {
     overflow: hidden;
+    scrollbar-gutter: stable;
   }
 
-  /* La plaque des rideaux a sa petite police : Fraunces réduite aux seules
-     lettres de ses deux lignes (17 Ko au lieu de 118, mêmes dessins, mêmes
-     axes, licence OFL comme Fraunces). En changeant le texte de la plaque,
-     refaire le fichier avec le nouveau texte :
-     pyftsubset node_modules/@fontsource-variable/fraunces/files/fraunces-latin-full-normal.woff2
-       --text="Entrée réservée aux curieux Le cabinet de curiosités" --layout-features='*'
-       --name-IDs='*' --flavor=woff2 --output-file=public/cabinet/rideaux/plaque.woff2 */
-  @font-face {
-    font-family: "Fraunces plaque";
-    font-style: normal;
-    font-display: swap;
-    font-weight: 100 900;
-    src: url("/cabinet/rideaux/plaque.woff2") format("woff2");
-  }
-
-  .rideaux__plaque :is(.plaque__numero, .plaque__nom) {
-    font-family: "Fraunces plaque", "Fraunces secours Georgia", "Fraunces secours Noto", "Fraunces secours Times",
-      Georgia, serif;
-  }
-
-  /* Tant que les rideaux sont fermés, la pièce (cachée) se passe de la grande
+  /* Tant que le rideau est fermé, la pièce (cachée) se passe de la grande
      police des titres : elle arrive juste après le premier affichage et prend
      sa place avant l'ouverture (« titres-prets », script plus bas). */
   :global(html.rideaux-fermes:not(.titres-prets)) {
@@ -1347,12 +1295,10 @@ const collection = {
   }
 
   /* Derrière le velours, la pièce attend, immobile : ses objets et ses
-     flammes s'animent quand les rideaux s'ouvrent (rien à recalculer avant),
-     à l'image qui suit le geste (« piece-eveillee ») : celle du geste ne fait
-     qu'effacer la plaque */
-  :global(html.rideaux-fermes:not(.piece-eveillee)) .piece :global(*),
-  :global(html.rideaux-fermes:not(.piece-eveillee)) .piece :global(*::before),
-  :global(html.rideaux-fermes:not(.piece-eveillee)) .piece :global(*::after) {
+     flammes s'animent quand le rideau est parti (rien à recalculer avant) */
+  :global(html.rideaux-fermes) .piece :global(*),
+  :global(html.rideaux-fermes) .piece :global(*::before),
+  :global(html.rideaux-fermes) .piece :global(*::after) {
     animation-play-state: paused !important;
   }
 
@@ -1364,30 +1310,10 @@ const collection = {
     position: fixed;
     inset: 0;
     z-index: 45;
-    display: grid;
-    place-items: center;
-    cursor: pointer;
+    display: block;
     overflow: hidden;
     /* Pas de voile bleuté de Chrome sur tout l'écran au toucher */
     -webkit-tap-highlight-color: transparent;
-    transition: opacity 0.6s ease;
-  }
-
-  /* L'ombre du velours sur le plancher, sous les franges ; elle s'efface
-     quand les rideaux s'ouvrent */
-  .rideaux::before {
-    content: "";
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    height: 7%;
-    background: linear-gradient(rgba(14, 3, 6, 0), rgba(14, 3, 6, 0.82) 55%, rgba(8, 2, 3, 0.92));
-    transition: opacity 0.9s 0.25s ease;
-  }
-
-  :global(.rideaux-ouverts) .rideaux::before {
-    opacity: 0;
   }
 
   /* Au repos : l'image du velours (rendue d'avance par le moteur WebGL) */
@@ -1396,38 +1322,24 @@ const collection = {
     top: 0;
     bottom: 0;
     width: 50%;
-    /* Sous l'image, une couleur d'attente qui s'arrête au-dessus des franges :
-       entre les fils, on voit la pièce, comme pendant l'ouverture */
-    background-image: url("/cabinet/rideaux/velours-portrait.webp"), linear-gradient(#5e1a21, #5e1a21);
-    background-repeat: no-repeat;
-    background-size:
-      200% 100%,
-      100% 95.5%;
-    transition: transform 1.25s cubic-bezier(0.5, 0, 0.2, 1.08);
+    background: url("/cabinet/rideaux/velours-portrait.webp") no-repeat, #4a0b12;
+    background-size: 200% 100%;
+    transition: transform 1.3s cubic-bezier(0.6, 0, 0.3, 1);
   }
 
   .rideaux__pan--gauche {
     left: 0;
-    background-position:
-      0 0,
-      0 0;
-    transform-origin: 0 50%;
+    background-position: 0 0;
   }
 
   .rideaux__pan--droite {
     right: 0;
-    background-position:
-      100% 0,
-      0 0;
-    transform-origin: 100% 50%;
+    background-position: 100% 0;
   }
 
   @media (min-aspect-ratio: 1/1) {
     .rideaux__pan {
-      background-image: url("/cabinet/rideaux/velours-paysage.webp"), linear-gradient(#5e1a21, #5e1a21);
-      background-size:
-        200% 100%,
-        100% 94.6%;
+      background-image: url("/cabinet/rideaux/velours-paysage.webp");
     }
   }
 
@@ -1448,131 +1360,96 @@ const collection = {
     visibility: hidden;
   }
 
-  /* Sans WebGL : les pans glissent et se plissent en CSS */
-  .rideaux:global(.rideaux--css) .rideaux__pan {
-    transform: scaleX(0.24);
+  /* Sans WebGL : les deux pans glissent en coulisse */
+  .rideaux:global(.rideaux--css) .rideaux__pan--gauche {
+    transform: translateX(-102%);
   }
 
-  .rideaux:global(.rideaux--fondu) {
+  .rideaux:global(.rideaux--css) .rideaux__pan--droite {
+    transform: translateX(102%);
+  }
+
+  /* La salle s'éteint, la lumière monte sur le rideau */
+  .rideaux__salle {
+    position: absolute;
+    inset: 0;
+    background: #070103;
+    opacity: 0.68;
+    transition: opacity 0.9s ease-out;
+    pointer-events: none;
+  }
+
+  .rideaux:global(.rideaux--lumiere) .rideaux__salle,
+  :global(.rideaux-ouverts) .rideaux__salle {
     opacity: 0;
   }
 
-  /* Le lambrequin festonné, juste sous l'en-tête */
-  .rideaux__lambrequin {
+  /* Deux faisceaux venus des cintres, croisés sur la poursuite */
+  .rideaux__faisceau {
+    --angle: 22deg;
     position: absolute;
-    top: calc(var(--hauteur-entete) - 1.6rem);
-    left: 0;
-    right: 0;
-    z-index: 2;
-    height: clamp(6.4rem, 9vw, 8.4rem);
-    background: url("/cabinet/rideaux/lambrequin.webp") repeat-x 50% 100% / auto 100%;
-    filter: drop-shadow(0 10px 12px rgba(10, 0, 3, 0.6));
+    top: calc(var(--hauteur-entete) - 1rem);
+    /* juste la place du cône (18°) : un calque plus grand coûte cher */
+    width: 70vh;
+    height: 130vh;
+    background: conic-gradient(
+      from 171deg at 50% 0,
+      rgba(255, 232, 190, 0) 0deg,
+      rgba(255, 232, 190, 0.11) 5deg,
+      rgba(255, 238, 205, 0.15) 9deg,
+      rgba(255, 232, 190, 0.11) 13deg,
+      rgba(255, 232, 190, 0) 18deg
+    );
+    -webkit-mask-image: linear-gradient(180deg, #000 5%, rgba(0, 0, 0, 0.6) 35%, transparent 62%);
+    mask-image: linear-gradient(180deg, #000 5%, rgba(0, 0, 0, 0.6) 35%, transparent 62%);
+    transform-origin: 50% 0;
+    opacity: 0;
+    transition: opacity 0.9s 0.15s ease-out;
     pointer-events: none;
   }
 
-  .rideaux__defs {
-    position: absolute;
-    width: 0;
-    height: 0;
+  .rideaux__faisceau--gauche {
+    left: 8%;
+    transform: translateX(-50%) rotate(calc(-1 * var(--angle)));
   }
 
-  /* Les embrasses : glands dorés accrochés au mur, qui retiennent le velours */
-  .rideaux__embrasse {
-    position: absolute;
-    top: 60%;
-    z-index: 2;
-    width: clamp(1.7rem, 2.6vw, 2.4rem);
-    height: auto;
-    aspect-ratio: 40 / 160;
-    transform: translateY(-14%);
-    transform-origin: 50% 7%;
-    filter: drop-shadow(0 6px 6px rgba(15, 0, 4, 0.6));
-    pointer-events: none;
+  .rideaux__faisceau--droite {
+    left: 92%;
+    transform: translateX(-50%) rotate(var(--angle));
   }
 
-  .rideaux__embrasse--gauche {
-    left: clamp(0.25rem, 1.2vw, 1.2rem);
-  }
+  @media (min-aspect-ratio: 1/1) {
+    .rideaux__faisceau {
+      --angle: 40deg;
+    }
 
-  .rideaux__embrasse--droite {
-    right: clamp(0.25rem, 1.2vw, 1.2rem);
-  }
+    .rideaux__faisceau--gauche {
+      left: 16%;
+    }
 
-  .rideaux:global(.rideaux--retenus) .rideaux__embrasse {
-    animation: balancier 1.6s ease-out;
-  }
-
-  @keyframes balancier {
-    0% {
-      transform: translateY(-14%) rotate(0);
-    }
-    18% {
-      transform: translateY(-14%) rotate(7deg);
-    }
-    42% {
-      transform: translateY(-14%) rotate(-4deg);
-    }
-    66% {
-      transform: translateY(-14%) rotate(2deg);
-    }
-    84% {
-      transform: translateY(-14%) rotate(-0.8deg);
-    }
-    100% {
-      transform: translateY(-14%) rotate(0);
+    .rideaux__faisceau--droite {
+      left: 84%;
     }
   }
 
-  .rideaux__embrasse--droite {
-    animation-delay: 0.08s;
+  .rideaux:global(.rideaux--lumiere) .rideaux__faisceau {
+    opacity: 1;
   }
 
-  .rideaux__centre {
-    position: relative;
-    z-index: 3;
-    display: grid;
-    justify-items: center;
-    gap: 1.25rem;
-    margin-top: 2rem;
-    padding: 1rem;
-    text-align: center;
-    transition: opacity 0.35s, transform 0.5s var(--ease-magie);
+  /* Le titre reçoit le focus à l'ouverture (pour les lecteurs d'écran) : ce
+     n'est pas une commande, pas de contour */
+  #titre-cabinet:focus {
+    outline: none;
   }
 
-  .rideaux__centre::before {
-    /* une flaque de pénombre derrière la plaque, pour bien la lire */
-    content: "";
-    position: absolute;
-    inset: -2.5rem -3rem;
-    z-index: -1;
-    background: radial-gradient(closest-side, rgba(20, 0, 6, 0.5), transparent);
-  }
-
-  .rideaux__plaque .plaque__nom {
-    font-size: clamp(1.4rem, 5vw, 2rem);
-  }
-
-  .rideaux__bouton {
-    animation: appel 2.4s ease-in-out infinite;
-  }
-
-  @keyframes appel {
-    0%,
-    100% {
-      box-shadow: 0 0 0 0 rgba(243, 214, 140, 0.45), 0 6px 18px rgba(0, 0, 0, 0.45);
-    }
-    50% {
-      box-shadow: 0 0 0 0.6rem rgba(243, 214, 140, 0), 0 6px 18px rgba(0, 0, 0, 0.45);
-    }
-  }
-
+  /* Le rideau s'ouvre : les faisceaux éclairent encore un instant la pièce */
   :global(.rideaux-ouverts) .rideaux {
     pointer-events: none;
   }
 
-  :global(.rideaux-ouverts) .rideaux__centre {
+  :global(.rideaux-ouverts) .rideaux__faisceau {
     opacity: 0;
-    transform: scale(0.96);
+    transition: opacity 0.8s 0.7s ease-in;
   }
 
   /* ---------- Texte (référencement) ---------- */
@@ -1626,8 +1503,8 @@ const collection = {
     .applique::after,
     .applique__flamme,
     .rideaux__pan,
-    .rideaux__bouton,
-    .rideaux__embrasse,
+    .rideaux__salle,
+    .rideaux__faisceau,
     .tiroir__contenu {
       animation: none;
       transition: none;

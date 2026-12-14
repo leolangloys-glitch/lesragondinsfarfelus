@@ -1,13 +1,21 @@
 /**
- * Les rideaux de velours du cabinet de curiosités.
+ * Le rideau de scène du cabinet de curiosités.
+ *
+ * Un rideau de spectacle d'aujourd'hui (Léo, 14/12/2026 : « ça fait vieux
+ * rideau… un vrai rideau de spectacle de scène, qui s'ouvre quand on ouvre la
+ * page ») : deux grands pans de velours, sans lambrequin, sans glands ni
+ * franges, éclairés par une poursuite. À l'arrivée, la lumière monte, puis il
+ * s'ouvre tout seul « à la grecque » : chaque pan file vers sa coulisse, le
+ * bas suit avec retard et se balance, puis les deux pans sortent de l'écran.
  *
  * - Au repos : une simple image (rendue d'avance par ce même code avec
  *   `rendreRepos`, dans `public/cabinet/rideaux/`), légère et immédiate.
- * - Au premier geste du visiteur, WebGL (sans bibliothèque) se prépare en
- *   silence ; au clic, il anime le velours : les plis se resserrent, le bas
- *   traîne, ondule et se balance, puis le rideau se fige, retenu par ses
- *   embrasses.
- * - Sans WebGL : les deux pans glissent en CSS.
+ * - Juste après le premier affichage, WebGL (sans bibliothèque) se prépare ;
+ *   il anime l'ouverture. Il dessine dans un travailleur (OffscreenCanvas,
+ *   `cabinet-rideaux-travail.ts`) : la page reste libre pendant l'ouverture
+ *   (mesuré : 1 200 ms de travail du fil principal → 10 ms). Sans
+ *   travailleur, il dessine ici. Sans WebGL, ou s'il tarde : les pans glissent
+ *   en CSS.
  *
  * Le velours est calculé, pas photographié : aucune texture, aucun droit.
  * Tout est exprimé dans un « écran de référence » (390 × 844 sur téléphone,
@@ -21,17 +29,13 @@ export type Format = {
   plis: number;
   /** écran de référence (px CSS) */
   ref: readonly [number, number];
-  /** largeur finale du pan (haut, embrasse, bas), en part de sa largeur au repos */
-  profil: readonly [number, number, number];
-  /** largeur du galon doré (px de référence) */
-  galon: number;
-  /** longueur de la frange (px de référence) */
-  frange: number;
+  /** largeur du pan replié contre sa coulisse, en part de sa largeur fermé */
+  replie: number;
 };
 
 export const FORMATS: Record<Format["nom"], Format> = {
-  portrait: { nom: "portrait", plis: 6, ref: [390, 844], profil: [0.36, 0.17, 0.42], galon: 6, frange: 22 },
-  paysage: { nom: "paysage", plis: 12, ref: [1440, 900], profil: [0.2, 0.085, 0.25], galon: 8, frange: 30 },
+  portrait: { nom: "portrait", plis: 7, ref: [390, 844], replie: 0.2 },
+  paysage: { nom: "paysage", plis: 13, ref: [1440, 900], replie: 0.12 },
 };
 
 /** Même seuil que la feuille de style (`min-aspect-ratio: 1/1`). */
@@ -41,19 +45,13 @@ export const formatActuel = (): Format =>
 const NR = 64; // rangées simulées, du haut (0) au bas de l'écran (63)
 const XO = -0.004; // bord extérieur du pan, juste hors de l'écran
 const W0 = 0.5 - XO; // largeur d'un pan fermé
-const V_EMBRASSE = 0.6; // hauteur des embrasses (part de l'écran)
-/** Durée du tirage, puis moment où le rideau s'efface et fin de l'animation (s). */
-export const DUREES = { tirage: 1.15, fondu: 2.05, fin: 2.65 };
-
-const vOurlet = (f: Format) => 1 - (f.frange + 10) / f.ref[1];
-
-/** Profil du bord intérieur une fois le rideau retenu : un sablier. */
-function profil(f: Format, v: number) {
-  const [haut, embrasse, bas] = f.profil;
-  if (v <= V_EMBRASSE) return haut + (embrasse - haut) * Math.pow(v / V_EMBRASSE, 1.25);
-  const q = Math.min((v - V_EMBRASSE) / (1 - V_EMBRASSE), 1);
-  return embrasse + (bas - embrasse) * (1 - Math.pow(1 - q, 2.4));
-}
+/**
+ * Le tirage (s) ; la sortie vers les coulisses, qui commence avant la fin du
+ * tirage (s), et sa durée (s) ; la fin de l'animation (s).
+ */
+export const DUREES = { tirage: 1.2, sortie: 0.8, glisse: 0.65, fin: 1.7 };
+/** Distance de la sortie au-delà du pan replié (part de l'écran) : le bas qui traîne et l'ombre sortent aussi. */
+const SORTIE = 0.3;
 
 /** Le geste de la main qui tire : départ doux, élan, arrivée freinée. */
 const tirage = (t: number) => (t <= 0 ? 0 : t >= 1 ? 1 : 1 - Math.pow(1 - t, 3) * (1 + 3 * t));
@@ -62,27 +60,21 @@ const tirage = (t: number) => (t <= 0 ? 0 : t >= 1 ? 1 : 1 - Math.pow(1 - t, 3) 
  * Un pan de rideau : chaque rangée suit le geste avec un retard qui grandit
  * vers le bas (le velours est lourd), sur un ressort de moins en moins amorti
  * (le bas dépasse et se balance) ; les rangées voisines se tiennent entre
- * elles. La frange pend sous l'ourlet comme un pendule.
+ * elles.
  */
 export class Pan {
   readonly etat = new Float32Array(NR * 4); // bord intérieur, pente, vitesse, 0
-  private x = new Float32Array(NR);
+  private x = new Float32Array(NR).fill(0.5);
   private vx = new Float32Array(NR);
-  private fin = new Float32Array(NR);
   private t = 0;
-  private iOurlet: number;
+  private readonly fin: number;
 
   constructor(
-    private f: Format,
+    f: Format,
     private retard = 0,
     private ressort = 1,
   ) {
-    const vo = vOurlet(f);
-    this.iOurlet = Math.floor(vo * (NR - 1));
-    for (let i = 0; i < NR; i++) {
-      this.x[i] = 0.5;
-      this.fin[i] = XO + W0 * profil(f, Math.min(i / (NR - 1), vo));
-    }
+    this.fin = XO + W0 * f.replie;
     this.ecrire();
   }
 
@@ -95,40 +87,30 @@ export class Pan {
       const dt = Math.min(reste, 1 / 240);
       reste -= dt;
       const tc = t - reste;
-      for (let i = 0; i < NR; i++) {
+      // la tringle : suit exactement la main
+      const x0 = 0.5 + (this.fin - 0.5) * tirage((tc - this.retard) / D);
+      this.vx[0] = (x0 - this.x[0]) / dt;
+      this.x[0] = x0;
+      for (let i = 1; i < NR; i++) {
         const v = i / (NR - 1);
-        let a: number;
-        if (i === 0) {
-          // la tringle : suit exactement la main
-          const p = tirage((tc - this.retard) / D);
-          const x = 0.5 + (this.fin[0] - 0.5) * p;
-          this.vx[0] = (x - this.x[0]) / dt;
-          this.x[0] = x;
-          continue;
-        }
-        if (i <= this.iOurlet) {
-          const p = tirage((tc - this.retard - 0.04 - 0.24 * Math.pow(v, 1.4)) / D);
-          const cible = 0.5 + (this.fin[i] - 0.5) * p;
-          const w = 2 * Math.PI * (2.3 - 1.15 * v) * this.ressort;
-          const amort = 0.92 - 0.6 * v;
-          const voisin = i < NR - 1 ? this.x[i + 1] : this.x[i];
-          a = w * w * (cible - this.x[i]) - 2 * amort * w * this.vx[i] + 420 * (this.x[i - 1] + voisin - 2 * this.x[i]);
-        } else {
-          // la frange : un pendule accroché à la rangée du dessus
-          const w = 2 * Math.PI * 4;
-          a = w * w * (this.x[i - 1] - this.x[i]) - 2 * 0.35 * w * this.vx[i];
-        }
+        const p = tirage((tc - this.retard - 0.04 - 0.24 * Math.pow(v, 1.4)) / D);
+        const cible = 0.5 + (this.fin - 0.5) * p;
+        const w = 2 * Math.PI * (2.3 - 1.15 * v) * this.ressort;
+        const amort = 0.92 - 0.6 * v;
+        const voisin = i < NR - 1 ? this.x[i + 1] : this.x[i];
+        const a = w * w * (cible - this.x[i]) - 2 * amort * w * this.vx[i] + 420 * (this.x[i - 1] + voisin - 2 * this.x[i]);
         this.vx[i] += a * dt;
       }
-      for (let i = 1; i < NR; i++) this.x[i] += this.vx[i] * dt;
+      // le bas qui se balance ne passe jamais derrière le bord extérieur
+      for (let i = 1; i < NR; i++) this.x[i] = Math.max(this.x[i] + this.vx[i] * dt, XO + 0.004);
     }
     this.ecrire();
   }
 
-  /** Avancement du rideau à la hauteur des embrasses (0 → 1). */
-  get serre() {
-    const i = Math.round(V_EMBRASSE * (NR - 1));
-    return Math.min(Math.max((0.5 - this.x[i]) / (0.5 - this.fin[i]), 0), 1);
+  /** Décalage vers la coulisse au temps `t` (part de l'écran) : le pan replié prend de l'élan et sort. */
+  sortie(t: number) {
+    const p = Math.min(Math.max((t - this.retard - DUREES.sortie) / DUREES.glisse, 0), 1);
+    return p * p * (this.fin - XO + SORTIE);
   }
 
   private ecrire() {
@@ -153,7 +135,6 @@ export class Pan {
 const COMMUN = /* glsl */ `
 const float XO = ${XO.toFixed(4)};
 const float W0 = ${W0.toFixed(4)};
-const float VEMB = ${V_EMBRASSE.toFixed(3)};
 const float TAU = 6.28318531;
 const float PI = 3.14159265;
 float h21(vec2 p) {
@@ -169,6 +150,7 @@ uniform float uSens;
 uniform vec2 uRef;
 uniform float uPlis;
 uniform float uGraine;
+uniform float uSortie;
 varying vec4 vA; // position (part de l'écran depuis le bord extérieur), hauteur, largeur du pan, pente du bord
 varying vec4 vB; // vitesse, phase du pli, ds/du, ds/dv
 varying vec4 vC; // ampleur du pli, dérivées, poursuite
@@ -182,7 +164,7 @@ float bruit(vec2 p) {
 }
 void main() {
   vec4 r = uR[int(aG.y + 0.5)];
-  float w = r.x - XO;
+  float w = max(r.x - XO, 0.002);
   float u = aG.x < 1.5 ? aG.x : 1.0 + 36.0 / (uRef.x * w);
   float x = XO + u * w;
   float v = aG.y / ${(NR - 1).toFixed(1)};
@@ -203,11 +185,18 @@ void main() {
   float mp = 0.4285 * cos(b1) + 0.5014 * cos(b2);
   float mv = 0.238 * cos(b2);
 
-  /* La poursuite : chaude, en haut au centre, devant la scène */
-  float sx = uSens > 0.0 ? x : 1.0 - x;
-  vec2 q = vec2((sx - 0.5) / 0.52, (v - 0.24) / 0.78);
-  float spot = 0.1 + 1.15 * exp(-dot(q, q));
-  vec3 L = normalize(vec3((0.5 - sx) * uRef.x, -v * uRef.y, 0.7 * uRef.y));
+  /* La lumière de scène, qui ne bouge pas quand le rideau glisse : une
+     poursuite ronde au milieu, une douche qui tombe des cintres, la rampe
+     au ras du plateau */
+  float xe = x - uSortie;
+  float sx = uSens > 0.0 ? xe : 1.0 - xe;
+  vec2 d = vec2((sx - 0.5) * uRef.x, (v - 0.47) * uRef.y) / (0.39 * min(uRef.x, 0.95 * uRef.y));
+  float poursuite = 1.0 - smoothstep(0.74, 1.04, length(d));
+  float douche = exp(-pow((sx - 0.5) / 0.7, 2.0)) * (1.0 - 0.6 * v);
+  float rampe = smoothstep(0.8, 1.0, v);
+  float spot = 0.1 + 0.36 * douche + 1.15 * poursuite + 0.3 * rampe;
+  /* venue de la salle, un peu de côté : chaque pli a son côté clair et son côté sombre */
+  vec3 L = normalize(vec3(0.5 + 0.5 * (0.5 - sx), 0.6 * (0.3 - v), 1.0));
   float teinte = bruit(vec2(u * W0 * uRef.x / 85.0, v * uRef.y / 260.0) + g);
 
   vA = vec4(x, v, w, r.y);
@@ -217,7 +206,7 @@ void main() {
   gl_Position = vec4(sx * 2.0 - 1.0, 1.0 - v * 2.0, 0.0, 1.0);
 }`;
 
-/** Le velours, le galon, la frange et la corde des embrasses. */
+/** Le velours. */
 const PIXELS = /* glsl */ `
 #ifdef GL_FRAGMENT_PRECISION_HIGH
 precision highp float;
@@ -234,20 +223,7 @@ uniform float uPlis;
 uniform float uGraine;
 uniform vec2 uRide;
 uniform float uPx;
-uniform float uOurlet;
-uniform float uFrange;
-uniform float uGalon;
-uniform float uEmbrasse;
 ${COMMUN}
-
-/* Or bruni : diffus + reflet */
-vec3 or(vec3 N, vec3 L, float spot, float relief) {
-  float d = clamp((dot(N, L) + 0.25) / 1.25, 0.0, 1.0);
-  vec3 H = normalize(L + vec3(0.0, 0.0, 1.0));
-  float sp = pow(max(dot(N, H), 0.0), 26.0);
-  vec3 c = mix(vec3(0.11, 0.05, 0.012), vec3(0.78, 0.52, 0.18), d * relief);
-  return c * (0.3 + 0.85 * spot) + vec3(1.0, 0.86, 0.55) * sp * relief * (0.25 + 0.9 * spot);
-}
 
 void main() {
   float vX = vA.x;
@@ -268,9 +244,9 @@ void main() {
 
   /* Profondeur : la longueur du tissu se conserve, donc plus le pan se
      resserre, plus les plis se creusent ; serrés, les petits plis se fondent
-     dans les grands. Le bas s'évase sur le sol. */
+     dans les grands. Le bas s'évase sur le plancher. */
   float A = sqrt(max(1.64 - c * c, 0.0)) * 0.23 * W0 * uRef.x / uPlis;
-  A *= 0.84 + 0.16 * vV + 0.3 * smoothstep(uOurlet - 0.07, uOurlet, vV);
+  A *= 0.84 + 0.16 * vV + 0.3 * smoothstep(0.93, 1.0, vV);
   float freq = dsdu / wpx * uPx;           // plis par pixel de l'écran (anticrénelage)
   float nM = smoothstep(0.45, 0.2, freq);
   float nB = smoothstep(0.45, 0.2, 0.5 * freq);
@@ -324,61 +300,11 @@ void main() {
   col += vec3(1.0, 0.22, 0.22) * 0.16 * lustre * spot * ao;
   col += vec3(0.95, 0.2, 0.26) * mix(0.22, 0.6, c) * sheen * (0.15 + 0.95 * spot) * (0.3 + 0.7 * diff) * ao;
 
-  /* Galon doré du bord intérieur */
-  float t = dE / uGalon;
-  if (t < 1.0) {
-    vec3 Ng = normalize(N + vec3((0.5 - t) * 1.5 * uSens, 0.0, 0.0));
-    float tors = 0.72 + 0.28 * sin(TAU * (Y * 0.42 + dE * 0.7) / 2.4);
-    col = mix(col, or(Ng, L, spot, tors) * mix(0.45, 1.0, ao), smoothstep(1.0, 0.86, t));
-  }
-
-  /* Ourlet : un peu plus bas sous les plis qui avancent, bordé d'or */
-  float dO = uOurlet * uRef.y + 0.24 * z * mix(0.3, 1.0, c) - Y;
-  float hO = uGalon * 0.95;
-  if (dO < hO && dO > -0.5) {
-    float to = dO / hO;
-    vec3 No = normalize(N + vec3(0.0, (0.5 - to) * 1.5, 0.0));
-    float tors = 0.72 + 0.28 * sin(TAU * (um * 0.42 - dO * 0.7) / 2.4);
-    col = mix(col, or(No, L, spot, tors) * mix(0.5, 1.0, ao), smoothstep(1.0, 0.86, to));
-  }
-  float alpha = 1.0;
-
-  /* Frange dorée sous l'ourlet */
-  if (dO < 0.0) {
-    float yf = -dO;
-    float k = um / 2.4 + 0.25 * sin(um * 0.05 + yf * 0.04) * vVit * 6.0;
-    float n = floor(k);
-    float fq = fract(k) - 0.5;
-    float lon = uFrange * (0.8 + 0.2 * h21(vec2(n, 3.1)));
-    float ecart = 2.4 * c / uPx;                    // écart entre deux fils, en pixels
-    float aa = clamp(0.5 / max(ecart, 0.01), 0.02, 0.5);
-    float fil = smoothstep(0.3 + aa, 0.3 - aa, abs(fq)) * smoothstep(lon + 0.8, lon - 0.8, yf);
-    fil = mix(0.55 * smoothstep(uFrange + 1.0, uFrange * 0.8, yf), fil, smoothstep(0.9, 2.0, ecart));
-    float rond = sqrt(max(1.0 - fq * fq / 0.09, 0.0));
-    vec3 Nf = normalize(vec3(fq * 3.0 * uSens, 0.2, 1.0));
-    float tors = 0.75 + 0.25 * sin(yf * 1.2 + n * 2.3);
-    vec3 cf = or(Nf, L, spot, tors * mix(0.55, 1.0, rond)) * mix(0.55, 1.0, smoothstep(0.0, 6.0, yf));
-    float ombre = 0.5 * (1.0 - smoothstep(0.0, uFrange + 8.0, yf));
-    alpha = fil + (1.0 - fil) * ombre;
-    col = cf * fil / max(alpha, 0.001);
-  }
-
-  /* La corde de l'embrasse, quand le rideau est retenu */
-  if (uEmbrasse > 0.0) {
-    float dy = Y - VEMB * uRef.y;
-    float hb = uGalon * 1.15;
-    col *= 1.0 - 0.6 * uEmbrasse * exp(-dy * dy / (hb * hb * 4.5));
-    if (abs(dy) < hb) {
-      float ny = dy / hb;
-      vec3 Nr = normalize(vec3(N.x * 0.5, ny * 1.3, sqrt(1.0 - ny * ny) + 0.2));
-      float sx = uSens > 0.0 ? vX : 1.0 - vX;
-      float tors = 0.62 + 0.38 * sin(TAU * (sx * uRef.x * 0.55 + dy * 0.95) / 4.2);
-      col = mix(col, or(Nr, L, spot, tors), uEmbrasse * smoothstep(1.0, 0.85, abs(ny)));
-    }
-  }
+  /* L'ourlet lesté pose sur le plancher : un peu d'ombre au ras du sol */
+  col *= 0.45 + 0.55 * smoothstep(0.0, 18.0, uRef.y - Y);
 
   /* Bord intérieur net, et l'ombre du rideau sur la pièce une fois ouvert */
-  float couvre = clamp(dE / uPx + 0.5, 0.0, 1.0) * alpha;
+  float couvre = clamp(dE / uPx + 0.5, 0.0, 1.0);
   float ombre = 0.55 * exp(max(-dE, 0.0) / -11.0) * smoothstep(0.497, 0.46, vX) * step(dE, 0.0);
   col = pow(max(col, 0.0), vec3(0.4545)) + gr / 255.0;
   gl_FragColor = vec4(col * couvre, couvre + (1.0 - couvre) * ombre);
@@ -390,7 +316,10 @@ void main() {
 
 type Uniformes = Record<string, WebGLUniformLocation | null>;
 
-const attendreImage = () => new Promise<void>((r) => requestAnimationFrame(() => r()));
+/** L'image suivante, dans la page comme dans un travailleur (setTimeout sinon). */
+const prochaineImage = (f: (maintenant: number) => void) =>
+  typeof requestAnimationFrame === "function" ? requestAnimationFrame(f) : setTimeout(() => f(performance.now()), 16);
+const attendreImage = () => new Promise<void>((r) => prochaineImage(() => r()));
 
 export class Velours {
   private constructor(
@@ -402,8 +331,8 @@ export class Velours {
   ) {}
 
   /** Crée le moteur (compilation en tâche de fond si possible) ; null sans WebGL. */
-  static async creer(toile: HTMLCanvasElement, format: Format, conserver = false): Promise<Velours | null> {
-    const gl = toile.getContext("webgl", {
+  static async creer(toile: HTMLCanvasElement | OffscreenCanvas, format: Format, conserver = false): Promise<Velours | null> {
+    const gl = (toile as HTMLCanvasElement).getContext("webgl", {
       alpha: true,
       premultipliedAlpha: true,
       antialias: false,
@@ -463,15 +392,15 @@ export class Velours {
     gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(indices), gl.STATIC_DRAW);
 
     const u: Uniformes = {};
-    for (const nom of ["uR", "uSens", "uRef", "uPlis", "uGraine", "uRide", "uPx", "uOurlet", "uFrange", "uGalon", "uEmbrasse"])
+    for (const nom of ["uR", "uSens", "uRef", "uPlis", "uGraine", "uRide", "uPx", "uSortie"])
       u[nom] = gl.getUniformLocation(prog, nom);
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     return new Velours(gl, prog, u, indices.length, format);
   }
 
-  /** Dessine les deux pans. */
-  dessiner(gauche: Float32Array, droite: Float32Array, embrasse = 0) {
+  /** Dessine les deux pans (avec leur décalage vers la coulisse). */
+  dessiner(gauche: Float32Array, droite: Float32Array, sortieGauche = 0, sortieDroite = 0) {
     const { gl, u, format: f } = this;
     const l = gl.drawingBufferWidth;
     const h = gl.drawingBufferHeight;
@@ -481,19 +410,16 @@ export class Velours {
     gl.uniform2f(u.uRef, f.ref[0], f.ref[1]);
     gl.uniform1f(u.uPlis, f.plis);
     gl.uniform1f(u.uPx, f.ref[0] / l);
-    gl.uniform1f(u.uOurlet, vOurlet(f));
-    gl.uniform1f(u.uFrange, f.frange);
-    gl.uniform1f(u.uGalon, f.galon);
-    gl.uniform1f(u.uEmbrasse, embrasse);
-    const pan = (etat: Float32Array, sens: number, graine: number) => {
+    const pan = (etat: Float32Array, sens: number, graine: number, sortie: number) => {
       gl.uniform4fv(u.uR, etat);
       gl.uniform1f(u.uSens, sens);
       gl.uniform1f(u.uGraine, graine);
+      gl.uniform1f(u.uSortie, sortie);
       gl.uniform2f(u.uRide, Math.cos(1.9 * graine), Math.sin(1.9 * graine));
       gl.drawElements(gl.TRIANGLES, this.nIndices, gl.UNSIGNED_SHORT, 0);
     };
-    pan(gauche, 1, 1.7);
-    pan(droite, -1, 4.3);
+    pan(gauche, 1, 1.7, sortieGauche);
+    pan(droite, -1, 4.3, sortieDroite);
   }
 
   detruire() {
@@ -508,7 +434,7 @@ export async function rendreRepos(format: Format, largeur: number, hauteur: numb
   toile.height = hauteur;
   const v = await Velours.creer(toile, format, true);
   if (!v) throw new Error("WebGL indisponible");
-  v.dessiner(new Pan(format).etat, new Pan(format).etat, 0);
+  v.dessiner(new Pan(format).etat, new Pan(format).etat);
   return toile.toDataURL("image/png");
 }
 
@@ -516,21 +442,69 @@ export async function rendreRepos(format: Format, largeur: number, hauteur: numb
 /*  Le spectacle                                                            */
 /* ------------------------------------------------------------------------ */
 
+/**
+ * L'ouverture : les deux pans suivent la main, puis filent en coulisse.
+ * `regler(echelle)` redimensionne la toile si l'appareil peine ;
+ * `premiere()` est appelée à la première image (la toile remplace alors
+ * l'image fixe, identique).
+ */
+export function animer(v: Velours, format: Format, regler: (echelle: number) => void, premiere: () => void) {
+  const gauche = new Pan(format);
+  const droite = new Pan(format, 0.07, 0.94);
+  let echelle = 1;
+  return new Promise<void>((fini) => {
+    let t0 = -1;
+    let avant = 0;
+    const durees: number[] = [];
+    const image = (maintenant: number) => {
+      if (v.gl.isContextLost()) return fini();
+      if (t0 < 0) t0 = avant = maintenant;
+      const t = (maintenant - t0) / 1000;
+      // Résolution adaptée : si l'appareil peine, on allège la toile
+      durees.push(maintenant - avant);
+      avant = maintenant;
+      if (durees.length === 5) {
+        const mediane = durees.slice(1).sort((a, b) => a - b)[2];
+        if (mediane > 20 && echelle > 0.5) {
+          echelle = Math.max(0.5, echelle * 0.65);
+          regler(echelle);
+        }
+        durees.length = 0;
+      }
+      gauche.avancer(t);
+      droite.avancer(t);
+      v.dessiner(gauche.etat, droite.etat, gauche.sortie(t), droite.sortie(t));
+      if (t0 === maintenant) premiere();
+      if (t < DUREES.fin) prochaineImage(image);
+      else {
+        v.detruire();
+        fini();
+      }
+    };
+    prochaineImage(image);
+  });
+}
+
 const pause = (ms: number) => new Promise<null>((r) => setTimeout(() => r(null), ms));
 
+type Message = { type: "pret"; ok: boolean } | { type: "premiere" } | { type: "fini" };
+
 /**
- * Branche les rideaux : `preparer()` au premier geste du visiteur,
- * `ouvrir()` au clic (se résout quand les rideaux ont disparu).
+ * Branche le rideau : `preparer()` juste après le premier affichage,
+ * `ouvrir()` quand le spectacle commence (se résout quand les deux pans
+ * sont sortis de l'écran).
  */
 export function creerRideaux(conteneur: HTMLElement) {
-  const toile = conteneur.querySelector<HTMLCanvasElement>("canvas");
+  let toile = conteneur.querySelector<HTMLCanvasElement>("canvas");
   let format = formatActuel();
-  let echelle = Math.min(window.devicePixelRatio || 1, 2);
-  let moteur: Velours | null = null;
-  let preparation: Promise<Velours | null> | null = null;
+  // Un pixel de toile par pixel CSS : le velours ne bouge que 1,7 s, le flou
+  // ne se voit pas, et la toile coûte 4 fois moins qu'en « retina »
+  let moteur: Velours | null = null; // WebGL dans la page…
+  let travail: Worker | null = null; // … ou dans un travailleur
+  let preparation: Promise<boolean> | null = null;
 
-  const dimensionner = () => {
-    if (!toile) return;
+  const dimensionner = (echelle = 1) => {
+    if (!toile || travail) return;
     toile.width = Math.max(1, Math.round(innerWidth * echelle));
     toile.height = Math.max(1, Math.round(innerHeight * echelle));
   };
@@ -538,25 +512,72 @@ export function creerRideaux(conteneur: HTMLElement) {
   const repos = () => {
     if (!moteur) return;
     moteur.format = format;
-    moteur.dessiner(new Pan(format).etat, new Pan(format, 0.07).etat, 0);
+    moteur.dessiner(new Pan(format).etat, new Pan(format, 0.07).etat);
   };
 
-  const preparer = () =>
-    (preparation ??= (async () => {
-      if (!toile) return null;
+  // Le travailleur refuse (fichier introuvable, pas de WebGL hors de la
+  // page…) : la toile confiée est perdue, on en pose une neuve
+  const toileNeuve = () => {
+    if (!toile) return;
+    // (une copie garde tous ses attributs, dont ceux des styles d'Astro)
+    const neuve = toile.cloneNode(false) as HTMLCanvasElement;
+    toile.replaceWith(neuve);
+    toile = neuve;
+  };
+
+  const preparerTravail = () =>
+    new Promise<boolean>((ok) => {
+      if (!toile || !("transferControlToOffscreen" in toile) || typeof Worker !== "function") return ok(false);
+      let w: Worker;
       try {
-        dimensionner();
-        moteur = await Velours.creer(toile, format);
-        repos();
+        w = new Worker(new URL("./cabinet-rideaux-travail.ts", import.meta.url), { type: "module" });
       } catch {
-        moteur = null;
+        return ok(false);
       }
-      return moteur;
-    })());
+      let fini = false;
+      const echec = () => {
+        if (fini) return;
+        fini = true;
+        w.terminate();
+        toileNeuve();
+        ok(false);
+      };
+      w.onerror = echec;
+      w.onmessage = ({ data }: MessageEvent<Message>) => {
+        if (data.type !== "pret" || fini) return;
+        if (!data.ok) return echec();
+        fini = true;
+        travail = w;
+        ok(true);
+      };
+      setTimeout(echec, 3000);
+      try {
+        const hors = toile.transferControlToOffscreen();
+        w.postMessage({ type: "preparer", toile: hors, format: format.nom, largeur: innerWidth, hauteur: innerHeight }, [hors]);
+      } catch {
+        echec();
+      }
+    });
+
+  const preparerIci = async () => {
+    if (!toile) return false;
+    try {
+      dimensionner();
+      moteur = await Velours.creer(toile, format);
+      repos();
+    } catch {
+      moteur = null;
+    }
+    return !!moteur;
+  };
+
+  const preparer = () => (preparation ??= preparerTravail().then((ok) => ok || preparerIci()));
 
   addEventListener("resize", () => {
     format = formatActuel();
-    if (moteur && !conteneur.classList.contains("rideaux--toile")) {
+    if (conteneur.classList.contains("rideaux--toile")) return;
+    if (travail) travail.postMessage({ type: "taille", format: format.nom, largeur: innerWidth, hauteur: innerHeight });
+    else if (moteur) {
       dimensionner();
       repos();
     }
@@ -564,50 +585,39 @@ export function creerRideaux(conteneur: HTMLElement) {
 
   const ouvrirCss = async () => {
     conteneur.classList.add("rideaux--css");
-    await pause(1250);
-    conteneur.classList.add("rideaux--fondu");
-    await pause(600);
+    await pause(1300);
   };
 
-  const ouvrir = async () => {
+  const ouvrir = async (): Promise<void> => {
     // on n'attend pas plus de 0,7 s un téléphone qui peine : le CSS prend le relais
-    const v = await Promise.race([preparer(), pause(700)]);
-    if (!v || v.gl.isContextLost()) return ouvrirCss();
-    const gauche = new Pan(format);
-    const droite = new Pan(format, 0.07, 0.94);
-    return new Promise<void>((fini) => {
-      let t0 = -1;
-      let avant = 0;
-      const durees: number[] = [];
-      const image = (maintenant: number) => {
-        if (t0 < 0) t0 = avant = maintenant;
-        const t = (maintenant - t0) / 1000;
-        // Résolution adaptée : si le téléphone peine, on allège la toile
-        durees.push(maintenant - avant);
-        avant = maintenant;
-        if (durees.length === 5) {
-          const mediane = durees.slice(1).sort((a, b) => a - b)[2];
-          if (mediane > 20 && echelle > 0.5) {
-            echelle = Math.max(0.5, echelle * 0.65);
-            dimensionner();
-          }
-          durees.length = 0;
-        }
-        gauche.avancer(t);
-        droite.avancer(t);
-        const e = Math.min(Math.max((Math.min(gauche.serre, droite.serre) - 0.82) / 0.16, 0), 1);
-        v.dessiner(gauche.etat, droite.etat, e);
-        if (t0 === maintenant) conteneur.classList.add("rideaux--toile");
-        if (e > 0) conteneur.classList.add("rideaux--retenus");
-        if (t >= DUREES.fondu) conteneur.classList.add("rideaux--fondu");
-        if (t < DUREES.fin) requestAnimationFrame(image);
-        else {
-          v.detruire();
-          fini();
-        }
-      };
-      requestAnimationFrame(image);
-    });
+    const pret = await Promise.race([preparer(), pause(700)]);
+    if (pret && travail) {
+      const w = travail;
+      return new Promise<void>((fini) => {
+        let commence = false;
+        let termine = false;
+        const finir = (css: boolean) => {
+          if (termine) return;
+          termine = true;
+          w.terminate();
+          if (css) void ouvrirCss().then(fini);
+          else fini();
+        };
+        w.onmessage = ({ data }: MessageEvent<Message>) => {
+          if (data.type === "premiere") {
+            commence = true;
+            conteneur.classList.add("rideaux--toile");
+          } else if (data.type === "fini") finir(!commence);
+        };
+        w.postMessage({ type: "ouvrir" });
+        // un travailleur muet : le CSS prend le relais ; un travailleur qui
+        // ne finit pas : le rideau s'en va quand même
+        setTimeout(() => !commence && finir(true), 700);
+        setTimeout(() => finir(false), (DUREES.fin + 2) * 1000);
+      });
+    }
+    if (!pret || !moteur || moteur.gl.isContextLost()) return ouvrirCss();
+    return animer(moteur, format, dimensionner, () => conteneur.classList.add("rideaux--toile"));
   };
 
   return { preparer, ouvrir };
