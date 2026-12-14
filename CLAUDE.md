@@ -535,7 +535,7 @@ week-end dans le Loiret, Presse, À propos, Contact, Le Domaine de Briquemault
 
 | Page | Fichier |
 | --- | --- |
-| Accueil : entrée par le miroir, puis le haut sur fond noir (titre, infos), le festival en bref, trois arches musique / magie / nature **avec une photo chacune** (concert guitare 2026, magicien sur scène 2026, cascade du domaine : aucune n'est répétée ailleurs sur l'accueil), programme (chaque carte de jour mène à `/programmation/#vendredi`…), billetterie, invitation au cabinet de curiosités, retour 2026 (carte musique + magie + lien), le lieu. **Allégé le 13/12/2026** (voir « Accueil plus court sur téléphone ») | `src/pages/index.astro` |
+| Accueil : entrée par le miroir, puis le haut sur fond noir (titre, infos), le festival en bref, trois arches musique / magie / nature **avec une photo chacune** (concert guitare 2026, magicien sur scène 2026, cascade du domaine : aucune n'est répétée ailleurs sur l'accueil), programme (chaque carte de jour mène à `/programmation/#vendredi`…), billetterie, retour 2026 (carte musique + magie + lien), le lieu. **Plus d'invitation au cabinet de curiosités** (14/12/2026, Léo : « je veux pas que tu mettes [le cabinet] sur la page d'accueil »). **Allégé le 13 et le 14/12/2026** (voir « Accueil plus court sur téléphone ») | `src/pages/index.astro` |
 | Programmation (compte à rebours « Prochaine révélation », 3 jours, plateaux musique/magie : les artistes publiés, puis le bloc « Encore à révéler » de chaque jour) | `programmation.astro` |
 | Une page par artiste (photo, texte, écoute, clip, liens), créée toute seule pour chaque fiche publiée | `artistes/[slug].astro` |
 | Billetterie : « Pass 3 jours » et « Pass 2 jours » (vendredi + samedi ou samedi + dimanche), **avec ou sans camping** (camping gratuit), mis en avant côte à côte (13/12/2026, Léo : « tu as oublié le pass 2 jours »), puis pass vendredi / samedi / dimanche **sans camping** en arches (ambiance, accroche, chiffres du programme, « pour qui », bouton « Être prévenu » vers la newsletter tant que la billetterie n'est pas ouverte, « Réserver » ensuite), « Dans tous les pass », gratuités, module du prestataire, FAQ. Textes vendeurs (novembre 2026) : les 3 jours aussi désirables, surprises chaque jour, dimanche « Le grand final » ; pass 1, 2 et 3 jours confirmés, camping gratuit avec les pass 2 et 3 jours seulement, **tarifs à venir** | `billetterie.astro` |
@@ -986,10 +986,12 @@ depuis les gares : à l'étude »), jamais « à compléter ».
   - boutique : **pas les t-shirts de 2026** (décision de Léo) ; les objets
     sont **floutés, « Bientôt dévoilé »**, pour montrer qu'ils ne sont pas
     encore sortis ; t-shirt en vert et rose.
-- Partout : menu « Curiosités », pied de page, section de l'accueil
-  (`src/components/cabinet/Teaser.astro`, avant « Retour sur 2026 »),
-  `llms.txt`, plan du site, image de partage `public/partage/cabinet.jpg`
-  (+ une par curiosité, `cabinet-<slug>.jpg`).
+- Partout : menu « Curiosités », pied de page, `llms.txt`, plan du site,
+  image de partage `public/partage/cabinet.jpg` (+ une par curiosité,
+  `cabinet-<slug>.jpg`). **Plus sur l'accueil** depuis le 14/12/2026 (Léo
+  ne veut pas le cabinet sur la page d'accueil) : la section d'invitation
+  (`src/components/cabinet/Teaser.astro`, étagère des six objets) a été
+  supprimée ; elle reste dans l'historique git si l'équipe la redemande.
 
 ## L'interface d'administration (adresse secrète)
 
@@ -1666,7 +1668,9 @@ depuis les gares : à l'étude »), jamais « à compléter ».
     Chromium) : **à confirmer par Léo sur son téléphone**.
 - **Accueil plus court sur téléphone (13/12/2026, Léo : « c'est ultra long
   sur téléphone… il y a trop de choses », puis le 14/12 : « fais encore plus
-  petit »)** : 16,7 → 11,6 → **9,8 écrans** d'iPhone 13 (11 100 → 6 475 px).
+  petit »)** : 16,7 → 11,6 → 9,8 → **8,6 écrans** d'iPhone 13 (11 100 →
+  5 740 px ; le dernier pas : l'invitation au cabinet retirée de l'accueil,
+  sur tous les écrans).
   Rien n'est perdu : chaque contenu retiré reste sur sa page (menu, pied de
   page), et ce qui est seulement caché sur téléphone reste dans le HTML :
   - « Le festival en bref » se replie sur téléphone (une ligne « + » ; tout
@@ -1686,7 +1690,7 @@ depuis les gares : à l'étude »), jamais « à compléter ».
     du lieu en 16:10, détail sous chaque pass caché (« Pass 3 jours »… restent
     des liens), paragraphe de « Retour sur 2026 » caché, carte 2026 réduite
     à la photo et au bouton (noms des artistes et magiciens sur Édition
-    2026), lien « Mon horoscope du jour » du cabinet caché, newsletter :
+    2026), newsletter :
     adresse et bouton sur une ligne dès 360 px et marges plus courtes
     (toutes les pages) ;
   - **pied de page en accordéon sur téléphone** (Le festival, Nous

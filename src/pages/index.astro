@@ -4,7 +4,6 @@ import PauseAnimations from "../components/PauseAnimations.astro";
 import Base from "../layouts/Base.astro";
 import { evenementSchema, festival, liensExternes, pseudoInstagram, serieSchema } from "../data/site";
 import Artistes2026 from "../components/Artistes2026.astro";
-import TeaserCabinet from "../components/cabinet/Teaser.astro";
 import souvenirs from "../data/souvenirs.json";
 import Photo from "../components/Photo.astro";
 import Carrousel from "../components/Carrousel.astro";
@@ -426,8 +425,9 @@ const billetterieOuverte = Boolean(liensExternes.billetterie);
     </div>
   </section>
 
-  <!-- ===================== LE CABINET DE CURIOSITÉS ===================== -->
-  <TeaserCabinet />
+  {/* L'invitation au cabinet de curiosités a quitté l'accueil le
+      14/12/2026 (demande de Léo) : le cabinet reste dans le menu
+      « Curiosités » et le pied de page */}
 
   <!-- ===================== RETOUR SUR 2026 ===================== -->
   <section class="section retour" aria-labelledby="titre-retour">
@@ -2197,7 +2197,7 @@ const billetterieOuverte = Boolean(liensExternes.billetterie);
      - photos des cartes musique / magie / nature et du lieu moins hautes ;
      - le détail sous chaque pass (il est sur la Billetterie) ;
      - le paragraphe de « Retour sur 2026 » (la carte dit l'essentiel).
-     Carte 2026, cabinet et newsletter : dans leurs composants. ---------- */
+     Carte 2026 et newsletter : dans leurs composants. ---------- */
   @media (max-width: 39.99rem) {
     .lieu .chiffres {
       display: none;
