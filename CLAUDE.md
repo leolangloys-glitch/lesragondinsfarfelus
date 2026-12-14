@@ -548,7 +548,7 @@ week-end dans le Loiret, Presse, À propos, Contact, Le Domaine de Briquemault
 | Le Domaine de Briquemault | `domaine.astro` |
 | Espace presse (accréditation + formulaire, « Ils parlent de nous », en bref, ressources) | `presse.astro` |
 | Édition 2026 (« Vous avez été nombreux, merci encore ! », **la magie en 2026** juste après l'en-tête, aftermovie, photothèque, partenaires) | `edition-2026.astro` |
-| Le cabinet de curiosités : la pièce (rideaux, six vitrines, tiroir secret) et six curiosités (voir « Le cabinet de curiosités ») | `cabinet/index.astro`, `cabinet/<curiosité>.astro` |
+| Le cabinet de curiosités : la pièce (rideau de scène, six vitrines, tiroir secret) et six curiosités (voir « Le cabinet de curiosités ») | `cabinet/index.astro`, `cabinet/<curiosité>.astro` |
 | Les newsletters (archives) ; chaque lettre a une page web et une version e-mail | `lettres/index.astro`, `lettres/[slug]/` |
 | À propos : l'association 7 DE COEUR, l'histoire du festival, ses engagements, FAQ | `a-propos.astro` |
 | Mentions légales, confidentialité, page 404 | `mentions-legales.astro`, `confidentialite.astro`, `404.astro` |
@@ -580,10 +580,11 @@ depuis les gares : à l'étude »), jamais « à compléter ».
   curiosités « de dessin animé, mais haut de gamme »** caché derrière le
   miroir, avec la boutique enchantée, la légende et le quiz à partager (seul
   ou à plusieurs).
-- **La pièce** (`src/pages/cabinet/index.astro`) : rideaux de velours à chaque
-  arrivée dans le cabinet (menu, accueil, lien, rechargement ; Léo, 11/12/2026 :
-  « je trouvais ça sympa »), sauf au retour d'une curiosité ou avec le bouton
-  retour, et pas avec « réduire les animations », mur
+- **La pièce** (`src/pages/cabinet/index.astro`) : un **rideau de scène qui
+  s'ouvre tout seul** à chaque arrivée dans le cabinet (menu, accueil, lien,
+  rechargement ; Léo, 11/12/2026 : « je trouvais ça sympa » ; tout seul et
+  façon spectacle depuis le 14/12/2026), sauf au retour d'une curiosité ou
+  avec le bouton retour, et pas avec « réduire les animations », mur
   damassé, appliques, poussière d'or, meuble laqué vert à fronton (hublot
   avec les étoiles de la graphiste), six vitrines en arche (objets en SVG
   animés, `src/components/cabinet/objets/`), sol en damier, compteur
@@ -721,16 +722,36 @@ depuis les gares : à l'étude »), jamais « à compléter ».
     animations ». Textures `public/grimoire/` (CC0 ambientCG + code, 92 Ko,
     `LICENCES.txt`). Le vélin se charge après la page ; « 365ᵉ » écrit en
     `<sup>` (sinon 105 Ko de police en plus). Lighthouse téléphone 96-98 ;
-  - **rideaux (10/12/2026, Léo : « vrai rideau ultra quali »)** : velours
-    calculé en WebGL sans bibliothèque (`src/scripts/cabinet-rideaux.ts`) :
-    plis irréguliers, creux, reflets, grain, galon et franges dorés,
-    lambrequin festonné, embrasses à glands. Au repos : une image rendue
-    d'avance par le même code (`public/cabinet/rideaux/`, 124 Ko en tout,
-    aucune texture extérieure, `LICENCES.txt`). WebGL se prépare au premier
-    geste ; à l'ouverture, les plis se resserrent, le bas traîne et se
-    balance, puis les rideaux se figent, retenus par les embrasses, et
-    s'effacent. Sans WebGL : secours en CSS. Couleur ou nombre de plis :
-    `FORMATS` dans le script, puis refaire les images avec `rendreRepos`.
+  - **rideau de scène (14/12/2026, Léo : « ça fait vieux rideau… un vrai
+    rideau de spectacle de scène, qui s'ouvre quand on ouvre la page »)** :
+    remplace les rideaux « à l'ancienne » du 10/12 (lambrequin festonné,
+    glands, franges et galon dorés, plaque « Entrée réservée aux curieux »,
+    bouton « Tirer les rideaux », rideaux retenus par des embrasses) :
+    **plus rien de tout cela, ne pas le remettre**. Deux grands pans de
+    velours rouge (calculé en WebGL sans bibliothèque,
+    `src/scripts/cabinet-rideaux.ts` : plis irréguliers, creux, reflets,
+    grain), éclairés par une poursuite ronde, une douche venue des cintres
+    et la rampe, avec deux faisceaux de lumière en CSS. Déroulé : la salle
+    est sombre, la lumière monte dès que le velours est affiché (et la page
+    visible), puis il **s'ouvre tout seul « à la grecque »** : chaque pan
+    file vers sa coulisse, le bas suit avec retard et se balance, les deux
+    pans sortent de l'écran (≈ 2,5 s en tout) ; un toucher, un clic ou
+    Échap l'ouvrent tout de suite. Le titre reçoit ensuite le focus (pour
+    les lecteurs d'écran ; sans contour), sauf si le visiteur est déjà
+    ailleurs. Au repos : une image rendue d'avance par le même code
+    (`public/cabinet/rideaux/velours-*.webp`, 43 Ko en tout, aucune texture
+    extérieure, `LICENCES.txt`). **Vitesse** : le velours est dessiné dans un
+    **travailleur** (OffscreenCanvas, `cabinet-rideaux-travail.ts`), à un
+    pixel de toile par pixel CSS : la page reste libre pendant l'ouverture
+    (fil principal 1 200 → 10 ms ; Lighthouse de la pièce 82-87 → 99 sur
+    téléphone et ordinateur) ; les animations de la pièce et la poussière
+    d'or attendent la fin du rideau. Secours : sans travailleur, la page
+    dessine elle-même (toile neuve) ; sans WebGL, les pans glissent en CSS.
+    Couleur, lumière ou nombre de plis : `FORMATS` et les shaders du
+    script, puis refaire les images avec `rendreRepos` (script `repos.cjs`
+    des notes de session). Le bruitage « rideaux » ne s'entend que si le
+    visiteur a touché la page (règle des navigateurs : pas de son sans
+    geste).
     L'ombre du meuble est une forme floutée fixe (`.meuble::after`) et non un
     `filter` sur tout le meuble (recalculé à chaque image des objets animés :
     30 images/s au lieu de 46) ;
@@ -885,13 +906,12 @@ depuis les gares : à l'étude »), jamais « à compléter ».
     `PolicePremierEcran.astro` et `sansPrechargerTitres` (Base.astro) ; la
     police entière se charge au premier geste (classe `titres-prets`,
     retenue dans `ragondins-titres`). Ne jamais la charger plus tôt (un
-    repeint tardif = un LCP tardif). La pièce utilise `rideaux/plaque.woff2`
-    pour la plaque. **Après avoir changé un titre ou un texte du premier
+    repeint tardif = un LCP tardif). **Après avoir changé un titre ou un texte du premier
     écran** : `npm run build`, `node outils/polices-cabinet.mjs` (fontTools),
     puis reconstruire. Ne jamais écrire « Fraunces Variable » en dur dans un
     élément du premier écran : `var(--font-titre)`, y compris dans les SVG.
     Poussière d'or : une image de grain dessinée une fois (plus de flou par
-    grain), en pause derrière les rideaux. Sections sous la scène en
+    grain), en pause derrière le rideau. Sections sous la scène en
     `content-visibility: auto`, cartes de l'album aussi (taille 5 × 7).
     Platine : contexte audio ouvert pendant le geste, instruments fabriqués
     après l'affichage (`apresAffichage()` dans `cabinet.ts`) : INP 696 →
@@ -901,7 +921,7 @@ depuis les gares : à l'étude »), jamais « à compléter ».
     testée sans erreur : stockage bloqué, hors ligne, 3G, sans WebGL, 320 px,
     téléphone couché, 2560 px, rotation, 20 allers-retours. **Restent
     au-dessus de 200 ms d'INP (processeur × 4, sans carte graphique)** :
-    rideaux (WebGL), tiroir, tour de page du grimoire, boutique, loupe de la
+    tiroir, tour de page du grimoire, boutique, loupe de la
     collection ; à juger sur un vrai téléphone. Non testés ici : Safari,
     vrais téléphones, Windows en contraste élevé.
   - **Réactivité des gestes (13/12/2026, branche `claude/cabinet-vitesse`,
@@ -950,8 +970,7 @@ depuis les gares : à l'étude »), jamais « à compléter ».
     horloge du Conservateur alignée, « Retour au cabinet » de la
     collection à la même place que dans les curiosités. **Écartés** : faire
     défiler jusqu'au bilan du tour (bouger la page sous le doigt est
-    justement ce que la méthode évite) ; la bande sombre sous les franges
-    des rideaux (voulue : on voit la pièce entre les fils). Sur ordinateur
+    justement ce que la méthode évite). Sur ordinateur
     peu haut (1280 × 720, 1366 × 768), avant le tour, l'enveloppe se range
     à côté du texte (comme sur téléphone) : « Commencer le tour » se voit
     sans défiler ; le tour lancé, la mise en page habituelle revient.

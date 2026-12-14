@@ -17,6 +17,10 @@ for police in (dist / "_astro").glob("*.woff2"):
     shutil.copy(police, sortie / "polices" / police.name)
 for police in (dist / "polices").glob("*.woff2") if (dist / "polices").exists() else []:
     shutil.copy(police, sortie / "polices" / police.name)  # italique allégée (public/polices)
+# Le travailleur du rideau du cabinet (fichier à part, chargé par new Worker) : publié dans scripts/
+for travail in (dist / "_astro").glob("cabinet-rideaux-travail-*.js"):
+    (sortie / "scripts").mkdir(parents=True, exist_ok=True)
+    shutil.copy(travail, sortie / "scripts" / travail.name)
 # Fichier d'agenda (« Ajouter à mon agenda »)
 for ics in dist.glob("*.ics"):
     shutil.copy(ics, sortie / ics.name)
@@ -106,6 +110,7 @@ def reecrire(html, principale):
     html = re.sub(r'"/_astro/([^"]+\.woff2)"', r'"polices/\1"', html)  # polices nommées dans les scripts
     html = re.sub(r'<link rel="stylesheet" href="([^"]+)">', lambda m: f"<style>{css_integre(m.group(1))}</style>", html)
     html = re.sub(r'<script type="module" src="([^"]+)"></script>', lambda m: js_integre(m.group(1)), html)
+    html = html.replace("/_astro/cabinet-rideaux-travail-", "scripts/cabinet-rideaux-travail-")  # voir plus haut
     html = re.sub(r'<source type="image/avif" srcset="/medias/[^"]*"[^>]*>', "", html)  # voir plus haut (AVIF)
     html = html.replace("/brouillon/", "brouillon/").replace("/photos/", "photos/").replace('"/medias/', '"medias/').replace('href="/favicon.svg"', 'href="data:,"')
     # Fichiers du site en chemins relatifs, partout (attributs, srcset, url(), scripts)
