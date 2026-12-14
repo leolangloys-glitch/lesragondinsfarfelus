@@ -104,6 +104,18 @@ import { curiosites } from "../../data/cabinet";
     color: #fff;
   }
 
+  /* Téléphone (accueil plus court, 14/12/2026) : une seule porte d'entrée,
+     l'horoscope est dans la vitrine de la boule de cristal */
+  @media (max-width: 39.99rem) {
+    .teaser-cabinet__quiz {
+      display: none;
+    }
+
+    .teaser-cabinet__grille {
+      gap: 1.75rem;
+    }
+  }
+
   /* L'étagère : bois laqué, niches de velours, tablettes de laiton */
   .teaser-cabinet__etagere {
     list-style: none;

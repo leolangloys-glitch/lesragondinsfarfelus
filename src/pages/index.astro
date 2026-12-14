@@ -2188,11 +2188,60 @@ const billetterieOuverte = Boolean(liensExternes.billetterie);
   }
 
   /* ---------- Téléphone : un accueil plus court (Léo, 13/12/2026 : « il y
-     a trop de choses ») : les trois chiffres du domaine masqués (la
-     distance et les trois jours sont écrits juste au-dessus) ---------- */
+     a trop de choses », puis le 14/12 : « fais encore plus petit »).
+     Rien n'est retiré du HTML (Google et les assistants lisent tout) ;
+     seulement caché ou resserré sur téléphone :
+     - les trois chiffres du domaine (distance et jours écrits au-dessus) ;
+     - le ruban de mots qui défile (décor, mêmes mots plus haut) ;
+     - des marges plus courtes entre les sections ;
+     - photos des cartes musique / magie / nature et du lieu moins hautes ;
+     - le détail sous chaque pass (il est sur la Billetterie) ;
+     - le paragraphe de « Retour sur 2026 » (la carte dit l'essentiel).
+     Carte 2026, cabinet et newsletter : dans leurs composants. ---------- */
   @media (max-width: 39.99rem) {
     .lieu .chiffres {
       display: none;
+    }
+
+    .haut {
+      padding-bottom: 4.5rem;
+    }
+
+    .defile {
+      display: none;
+    }
+
+    :global(main > .section) {
+      padding-block: 2.5rem;
+    }
+
+    .univers :global(.carte-photo__image) {
+      aspect-ratio: 5 / 4;
+    }
+
+    .billetterie__pass a {
+      min-height: 3rem;
+      padding-block: 0.7rem;
+    }
+
+    .billetterie__pass span {
+      display: none;
+    }
+
+    .retour .tete-section {
+      margin-bottom: 1.5rem;
+    }
+
+    .retour .tete-section p {
+      display: none;
+    }
+
+    .lieu {
+      padding-bottom: 2.5rem;
+    }
+
+    .lieu__photo {
+      aspect-ratio: 16 / 10;
     }
   }
 

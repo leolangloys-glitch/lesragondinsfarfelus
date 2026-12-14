@@ -1665,9 +1665,10 @@ depuis les gares : à l'étude »), jamais « à compléter ».
   - non testable ici : Safari sur un vrai iPhone (la batterie n'a que
     Chromium) : **à confirmer par Léo sur son téléphone**.
 - **Accueil plus court sur téléphone (13/12/2026, Léo : « c'est ultra long
-  sur téléphone… il y a trop de choses »)** : 16,7 → 11,7 écrans d'iPhone 13
-  (11 100 → 7 700 px). Rien n'est perdu : chaque contenu retiré reste sur sa
-  page (menu, pied de page) :
+  sur téléphone… il y a trop de choses », puis le 14/12 : « fais encore plus
+  petit »)** : 16,7 → 11,6 → **9,8 écrans** d'iPhone 13 (11 100 → 6 475 px).
+  Rien n'est perdu : chaque contenu retiré reste sur sa page (menu, pied de
+  page), et ce qui est seulement caché sur téléphone reste dans le HTML :
   - « Le festival en bref » se replie sur téléphone (une ligne « + » ; tout
     reste dans le HTML pour Google), ouvert sur ordinateur ;
   - les trois jours défilent de côté sur téléphone (plus empilés) ;
@@ -1679,6 +1680,15 @@ depuis les gares : à l'étude »), jamais « à compléter ».
   - section « Rejoindre l'aventure » (bénévoles, partenaires, presse)
     retirée de l'accueil ;
   - chiffres du lieu masqués sur téléphone ;
+  - deuxième tour (14/12/2026), sur téléphone seulement : ruban de mots
+    qui défile caché, marges des sections 56 → 40 px, bas du haut de page
+    plus court, photos musique / magie / nature en 5:4 (au lieu de 4:5) et
+    du lieu en 16:10, détail sous chaque pass caché (« Pass 3 jours »… restent
+    des liens), paragraphe de « Retour sur 2026 » caché, carte 2026 réduite
+    à la photo et au bouton (noms des artistes et magiciens sur Édition
+    2026), lien « Mon horoscope du jour » du cabinet caché, newsletter :
+    adresse et bouton sur une ligne dès 360 px et marges plus courtes
+    (toutes les pages) ;
   - **pied de page en accordéon sur téléphone** (Le festival, Nous
     rejoindre, Nous trouver, Affichage) : 820 → 550 px. Ordinateur
     inchangé. Outil commun `src/scripts/replier.ts` : un bloc
