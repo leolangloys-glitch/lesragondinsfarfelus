@@ -31,7 +31,7 @@ mêmes informations.
   30 juillet 1987) oblige quand même les lieux ouverts au public à laisser
   entrer les chiens guides et d'assistance (amende en cas de refus).
   La page `/accessibilite/` (accessibilité **du site** : réglages
-  d'affichage, déclaration) est gardée.
+  d'affichage, déclaration) est gardée (choix de Léo, 15/12/2026).
 - **Animations surprises** (15/12/2026, Léo) : « plein d'animations
   surprises » dans tout le domaine, les trois jours (Infos, « Ce qui vous
   attend dans le domaine » ; `llms.txt`).
