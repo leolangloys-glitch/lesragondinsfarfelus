@@ -18,8 +18,23 @@ mêmes informations.
 - **Plus au profit de Handi'Chiens** (novembre 2026). Une autre association est
   envisagée mais pas encore confirmée : **rien n'est publié à ce sujet** tant
   que l'équipe ne l'a pas validé (pas de section « solidarité » pour l'instant).
-- Entrée gratuite pour les moins de 11 ans et les personnes en situation de
-  handicap (info de l'édition 2026, à reconfirmer pour 2027).
+- Entrée gratuite pour les moins de 11 ans (info de l'édition 2026, à
+  reconfirmer pour 2027).
+- **Aucune information d'accessibilité du lieu (15/12/2026, Léo : « je
+  préfère pas dire tout ça »)** : la section « Un monde ouvert à toutes et
+  tous » d'Infos est supprimée, et partout (Infos, Billetterie, accueil,
+  À propos, Venir, page Accessibilité, `llms.txt`) plus de gratuité pour les
+  personnes en situation de handicap, de chiens d'assistance, de
+  stationnement réservé, de cheminements ou sanitaires adaptés, ni de « besoin
+  particulier ». Ne pas les remettre. **Chiens : non acceptés** (FAQ Infos et
+  `llms.txt`, demande de Léo). Signalé à Léo : la loi (art. 88 de la loi du
+  30 juillet 1987) oblige quand même les lieux ouverts au public à laisser
+  entrer les chiens guides et d'assistance (amende en cas de refus).
+  La page `/accessibilite/` (accessibilité **du site** : réglages
+  d'affichage, déclaration) est gardée.
+- **Animations surprises** (15/12/2026, Léo) : « plein d'animations
+  surprises » dans tout le domaine, les trois jours (Infos, « Ce qui vous
+  attend dans le domaine » ; `llms.txt`).
 - Mission : « vous faire vivre une expérience immersive où la musique
   rencontre l'illusion ».
 - Univers : un monde mystérieux, onirique et hors du temps qui s'éveille une
@@ -540,7 +555,7 @@ week-end dans le Loiret, Presse, À propos, Contact, Le Domaine de Briquemault
 | Une page par artiste (photo, texte, écoute, clip, liens), créée toute seule pour chaque fiche publiée | `artistes/[slug].astro` |
 | Billetterie : « Pass 3 jours » et « Pass 2 jours » (vendredi + samedi ou samedi + dimanche), **avec ou sans camping** (camping gratuit), mis en avant côte à côte (13/12/2026, Léo : « tu as oublié le pass 2 jours »), puis pass vendredi / samedi / dimanche **sans camping** en arches (ambiance, accroche, chiffres du programme, « pour qui », bouton « Être prévenu » vers la newsletter tant que la billetterie n'est pas ouverte, « Réserver » ensuite), « Dans tous les pass », gratuités, module du prestataire, FAQ. Textes vendeurs (novembre 2026) : les 3 jours aussi désirables, surprises chaque jour, dimanche « Le grand final » ; pass 1, 2 et 3 jours confirmés, camping gratuit avec les pass 2 et 3 jours seulement, **tarifs à venir** | `billetterie.astro` |
 | Cashless (étapes, recharge en ligne, FAQ) | `cashless.astro` |
-| Infos pratiques (dates, accès, camping, accessibilité, sur place, FAQ, contact) | `infos.astro` |
+| Infos pratiques (dates, accès, camping, sur place avec les animations surprises, FAQ, contact ; plus de section accessibilité depuis le 15/12/2026) | `infos.astro` |
 | Venir au festival (temps de trajet, train, covoiturage, FAQ) | `venir.astro` |
 | Le week-end dans le Loiret (décembre 2026, idée validée par l'équipe) : 8 lieux à voir de 5 à 50 min (Châtillon-Coligny, arboretum des Barres, écluses de Rogny, château de La Bussière, Montargis, Gien, pont-canal de Briare, Guédelon), où dormir (camping, chambres d'hôtes du domaine, offices de tourisme), idées de week-end, FAQ structurée + `ItemList` de `TouristAttraction`. Pas de photo des lieux (droits). **Temps de trajet estimés : à faire vérifier.** Liens depuis Venir, Infos (camping), pied de page, `llms.txt` | `week-end-loiret.astro` |
 | Devenir bénévole (avantages en premier, aftermovie bénévoles, missions, formulaire) | `benevoles.astro` |
@@ -1504,8 +1519,8 @@ depuis les gares : à l'étude »), jamais « à compléter ».
 - Liens du texte : 24 px de haut ; actions principales 44 px ; titres :
   `overflow-wrap`.
 - Page `/accessibilite/` : déclaration (audit interne, non certifié), à mettre
-  à jour après chaque gros changement ; l'accessibilité du lieu reste sur
-  Infos.
+  à jour après chaque gros changement ; elle ne parle que du site (aucune
+  information d'accessibilité du lieu, décision du 15/12/2026).
 - Contrôles du 11/12/2026 : axe 0 erreur (WCAG 2.2 AA + bonnes pratiques) sur
   les 26 pages à 390 et 1280 px et dans 46 états des jeux ; texte espacé
   (1.4.12) et zoom 400 % sans rien de coupé. **Manque : un test par une
@@ -1593,8 +1608,8 @@ depuis les gares : à l'étude »), jamais « à compléter ».
   - **`llms.txt` réorganisé** : faits clés, nouveau en 2027 (trois jours au
     lieu de deux, château fort illuminé), programme jour par jour, artistes
     publiés listés tout seuls (sinon « aucun nom annoncé »), **« Pas encore
-    annoncé »** (noms, tarifs, horaires, concours, navettes, gratuités,
-    animaux : pour qu'aucun assistant n'invente un prix ou un nom ; noms et
+    annoncé »** (noms, tarifs, horaires, concours, navettes, remboursement :
+    pour qu'aucun assistant n'invente un prix ou un nom ; noms et
     tarifs en sortent tout seuls à la publication d'un artiste ou du lien de
     billetterie, **les autres lignes sont à retirer à la main** quand
     l'information est publiée), « À ne pas confondre », FAQ (prix, Essonne,
@@ -1845,7 +1860,7 @@ depuis les gares : à l'étude »), jamais « à compléter ».
     close-up, enfants, concours, horaires). **Jamais deux fois la même
     question de FAQ sur deux pages.**
   - Questions sans réponse (à demander à l'équipe) : tarifs, jours du pass 2 jours,
-    horaires, navettes, détails PMR, animaux, nourriture et boissons, pluie,
+    horaires, navettes, nourriture et boissons, pluie,
     âge minimum, gratuités 2027.
 - **Typographie automatique** (décembre 2026) : `outils/typographie.mjs` pose
   à la construction les espaces insécables (avant : ; ? ! », après «) dans
@@ -2122,5 +2137,5 @@ depuis les gares : à l'étude »), jamais « à compléter ».
 - Tous les textes sont provisoires : à faire relire par l'équipe. Points à
   valider en priorité : FAQ cashless (paiement uniquement cashless, recharge
   sur place, remboursement, bracelet perdu), FAQ billetterie, avantages
-  bénévoles, niveaux de partenariat, gratuités (moins de 11 ans, personnes en
-  situation de handicap : info 2026 à reconfirmer).
+  bénévoles, niveaux de partenariat, gratuité des moins de 11 ans (info 2026
+  à reconfirmer).

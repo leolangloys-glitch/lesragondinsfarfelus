@@ -27,7 +27,7 @@ const questions: Question[] = [
   },
   {
     q: "Les chiens sont-ils acceptés ?",
-    r: "Les chiens d'assistance et chiens guides sont évidemment les bienvenus. Les règles pour les autres animaux seront précisées prochainement.",
+    r: "Non, les chiens ne sont pas acceptés sur le festival.",
   },
   {
     q: "Peut-on venir déguisé ?",
@@ -53,7 +53,7 @@ const questions: Question[] = [
   titre="Infos pratiques : accès, camping, FAQ"
   nomCourt="Infos pratiques"
   image="/partage/infos.jpg"
-  description="Préparez votre venue au festival Les Ragondins Farfelus (Loiret, 28-30 mai 2027) : horaires, accès depuis Paris et Orléans, camping, accessibilité, FAQ."
+  description="Préparez votre venue au festival Les Ragondins Farfelus (Loiret, 28-30 mai 2027) : horaires, accès depuis Paris et Orléans, camping, animations, FAQ."
   donneesStructurees={faqSchema(questions)}
 >
   <EnTetePage
@@ -68,7 +68,6 @@ const questions: Question[] = [
       <a href="#dates">Dates</a>
       <a href="#venir">Venir</a>
       <a href="#camping">Camping</a>
-      <a href="#accessibilite">Accessibilité</a>
       <a href="#sur-place">Sur place</a>
       <a href="#faq">FAQ</a>
       <a href="#contact">Contact</a>
@@ -180,34 +179,15 @@ const questions: Question[] = [
     </div>
   </section>
 
-  <section class="section fond-vert" id="accessibilite" aria-labelledby="titre-accessibilite">
-    <div class="contenu deux-colonnes">
-      <div>
-        <span class="surtitre">Accessibilité</span>
-        <h2 id="titre-accessibilite">Un monde ouvert à <span class="accent">toutes et tous</span></h2>
-        <p class="intro">
-          Nous tenons à ce que chacun puisse profiter de la fête.
-        </p>
-      </div>
-      <ul class="liste">
-        <li>Entrée gratuite pour les personnes en situation de handicap.</li>
-        <li>Chiens d'assistance et chiens guides bienvenus.</li>
-        <li>
-          Stationnement réservé, cheminements et sanitaires adaptés&nbsp;: <em class="a-completer">détails publiés avant le festival</em>
-        </li>
-        <li>
-          Un besoin particulier&nbsp;? Écrivez-nous avant votre venue, nous ferons notre possible
-          pour vous accueillir au mieux.
-        </li>
-      </ul>
-    </div>
-  </section>
-
-  <section class="section fond-nuit" id="sur-place" aria-labelledby="titre-sur-place">
+  <section class="section fond-vert" id="sur-place" aria-labelledby="titre-sur-place">
     <div class="contenu">
       <div class="titre-section">
         <span class="surtitre">Sur place</span>
         <h2 id="titre-sur-place">Ce qui vous attend dans le domaine</h2>
+        <p class="intro">
+          Plein d'<strong>animations surprises</strong> vous attendent dans tout le domaine, les trois jours.
+          Et pour en profiter tranquillement&nbsp;:
+        </p>
       </div>
       <div class="grille grille--filets">
         <article class="carte"><h3>Bars et restauration</h3><p class="texte-doux">De quoi se régaler et se rafraîchir tout au long du festival.</p></article>
@@ -218,7 +198,7 @@ const questions: Question[] = [
     </div>
   </section>
 
-  <section class="section fond-vert" id="faq" aria-labelledby="titre-faq">
+  <section class="section fond-nuit" id="faq" aria-labelledby="titre-faq">
     <div class="contenu">
       <div class="titre-section">
         <span class="surtitre">Questions fréquentes</span>
@@ -228,7 +208,7 @@ const questions: Question[] = [
     </div>
   </section>
 
-  <section class="section fond-nuit" id="contact" aria-labelledby="titre-contact">
+  <section class="section fond-vert" id="contact" aria-labelledby="titre-contact">
     <div class="contenu">
       <div class="titre-section">
         <span class="surtitre">Contact</span>
