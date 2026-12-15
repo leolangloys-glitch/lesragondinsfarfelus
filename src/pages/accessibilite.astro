@@ -1,8 +1,8 @@
 ---
 import TexteSommaire from "../components/TexteSommaire.astro";
 // Déclaration d'accessibilité du site (sur le modèle du RGAA). Honnête : un
-// audit interne, non certifié. L'accessibilité du lieu (accès, stationnement,
-// sanitaires) reste sur la page Infos : rien n'est inventé ici.
+// audit interne, non certifié. Elle ne parle que du site, jamais du lieu
+// (décision de Léo, 15/12/2026 : aucune information d'accessibilité du lieu).
 import Base from "../layouts/Base.astro";
 import EnTetePage from "../components/EnTetePage.astro";
 import ReglagesAffichage from "../components/ReglagesAffichage.astro";
@@ -31,7 +31,6 @@ const sujet = encodeURIComponent("Accessibilité du site : un problème");
         { id: "verifications", titre: "Ce que nous avons vérifié" },
         { id: "reglages", titre: "Vos réglages d'affichage" },
         { id: "limites", titre: "Limites connues et solutions" },
-        { id: "festival", titre: "Accessibilité du festival" },
         { id: "signaler", titre: "Signaler un problème" },
         { id: "recours", titre: "Voies de recours" },
       ]}
@@ -143,13 +142,6 @@ const sujet = encodeURIComponent("Accessibilité du site : un problème");
           aidons par e-mail.
         </li>
       </ul>
-
-      <h2 id="festival">Accessibilité du festival</h2>
-      <p>
-        Entrée, accompagnement, chiens d'assistance&nbsp;: les informations sur le lieu sont sur la
-        page{" "}
-        <a href="/infos/#accessibilite">Infos pratiques, rubrique Accessibilité</a>.
-      </p>
 
       <h2 id="signaler">Un problème&nbsp;? Dites-le-nous</h2>
       <p>

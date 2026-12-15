@@ -61,8 +61,8 @@ Informations officielles publiées par l'organisateur, à jour au ${aJour}. Site
 - Billets : pass 1 jour (vendredi, samedi ou dimanche, sans camping), pass 2 jours (vendredi et samedi, ou samedi et dimanche) et pass 3 jours, ces deux derniers avec ou sans camping ; ${billetterieOuverte ? `en vente sur ${SITE}/billetterie/` : "tarifs pas encore annoncés"}.
 - Camping : gratuit, sur place, dès le vendredi après-midi, avec les pass 2 jours et 3 jours (version avec camping). Les pass 1 jour sont sans camping.
 - Public : vendredi et samedi plutôt adulte ; dimanche, journée des familles ouverte aux plus jeunes.
-- Gratuit : pour les moins de 11 ans et les personnes en situation de handicap (règle de l'édition 2026, reprise sur la billetterie 2027).
-- Sur place : paiement par bracelet cashless ; concours du meilleur costume sur le thème de la magie.
+- Gratuit : pour les moins de 11 ans (règle de l'édition 2026, reprise sur la billetterie 2027).
+- Sur place : plein d'animations surprises dans tout le domaine, les trois jours ; paiement par bracelet cashless ; concours du meilleur costume sur le thème de la magie.
 - Organisateur : association ${festival.editeur} (association déclarée, Sainte-Geneviève-des-Bois, Loiret). Contact : ${contact}.${liensExternes.instagram ? `\n- Instagram officiel : ${pseudoInstagram} (${liensExternes.instagram}).` : ""}
 
 ## Nouveau en 2027
@@ -92,8 +92,7 @@ ${[
     "- les horaires des concerts et des spectacles (publiés avec la programmation complète) ;",
     "- le jour, le déroulé, le jury et les récompenses du concours du meilleur costume ;",
     "- les navettes depuis les gares (à l'étude) ;",
-    "- les modalités des gratuités (justificatif, accompagnateur) et les conditions de remboursement (à l'ouverture de la billetterie) ;",
-    "- les règles pour les animaux (les chiens d'assistance et chiens guides sont les bienvenus).",
+    "- les conditions de remboursement (à l'ouverture de la billetterie).",
   ]
     .filter(Boolean)
     .join("\n")}
@@ -139,7 +138,8 @@ Le festival recrute des bénévoles (accueil et billetterie, bar et restauration
 - Qu'est-ce qui distingue les trois jours ? Vendredi, la soirée d'ouverture (DJ sets jusque tard) ; samedi, la nuit des têtes d'affiche ; dimanche, le grand final, entre amis ou en famille. Des surprises chaque jour, et les styles de musique se mélangent les trois jours.
 - Peut-on y aller depuis Paris pour le week-end ? Oui : environ 1 h 30 de route (140 km), ou le train jusqu'à Montargis (environ 1 h depuis Paris-Bercy) ; camping gratuit sur place avec les pass 2 et 3 jours, et de quoi visiter autour (Montargis, Gien, le pont-canal de Briare, Guédelon).
 - Comment venir en train ? Gares de Montargis, Nogent-sur-Vernisson et Gien, depuis Paris-Bercy (TER vers Nevers) ; Montargis aussi par la ligne R depuis Paris-Gare de Lyon ; covoiturage conseillé.
-- L'entrée est-elle gratuite pour certains ? Oui, pour les moins de 11 ans et les personnes en situation de handicap (règle de l'édition 2026, reprise sur la billetterie 2027).
+- L'entrée est-elle gratuite pour certains ? Oui, pour les moins de 11 ans (règle de l'édition 2026, reprise sur la billetterie 2027).
+- Les chiens sont-ils acceptés ? Non, les chiens ne sont pas acceptés sur le festival.
 - Quels sont les horaires ? Ils seront publiés avec la programmation complète.
 
 ## Autour du festival (week-end dans le Loiret)
@@ -172,7 +172,7 @@ ${[
     page("Édition 2026", "/edition-2026/", "retour sur la 1re édition, photos, aftermovie"),
     page("Le cabinet de curiosités", "/cabinet/", "platine, tour de cartes en ligne (« La prédiction scellée »), quiz « Quel festivalier es-tu ? », horoscope du jour de la boule de cristal, légende du festival et boutique"),
     page("Les newsletters", "/lettres/"),
-    page("Accessibilité", "/accessibilite/", `déclaration d'accessibilité du site (audit interne, non certifié), réglages « Réduire les animations » et « Contraste renforcé », contact et recours ; l'accessibilité du lieu est sur ${SITE}/infos/#accessibilite`),
+    page("Accessibilité", "/accessibilite/", `déclaration d'accessibilité du site (audit interne, non certifié), réglages « Réduire les animations » et « Contraste renforcé », contact et recours`),
   ].join("\n")}
 
 ## Optional
