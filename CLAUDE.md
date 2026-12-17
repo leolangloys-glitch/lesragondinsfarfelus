@@ -543,7 +543,10 @@ Domaine et Édition 2026 ajoutés à
 la demande de l'équipe, novembre 2026, qui ne les retrouvait pas ; menu burger
 en dessous de 1100 px de large, sinon le menu ne tient pas sur une ligne ; sous
 1100 px, un petit bouton Billetterie reste visible à côté du burger, décembre
-2026). Pied de page : Édition 2026, Les newsletters, Comment venir, Le
+2026). Pied de page : sous le logo, l'adresse exacte « Domaine de
+Briquemault, 971 route de Briquemault, 45230 Sainte-Geneviève-des-Bois »
+(Léo, 17/12/2026 ; chaque morceau reste entier sur sa ligne,
+`.pied__adresse`) ; liens : Édition 2026, Les newsletters, Comment venir, Le
 week-end dans le Loiret, Presse, À propos, Contact, Le Domaine de Briquemault
 (rangé dans « Nous trouver »), Mentions légales, Confidentialité. Menus :
 `src/data/site.ts`.

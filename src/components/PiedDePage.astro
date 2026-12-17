@@ -43,7 +43,11 @@ const ICONE = `<svg class="icone-instagram" viewBox="0 0 24 24" width="20" heigh
       <p>
         {festival.accroche}<br />
         {festival.dates.affichage}<br />
-        {festival.lieu.nom}, {festival.lieu.commune} ({festival.lieu.departement})
+        {/* L'adresse exacte (Léo, 17/12/2026). Chaque morceau reste entier
+            sur sa ligne quand il tient (pas de « 971 route de / Briquemault ») */}
+        <span class="pied__adresse">{festival.lieu.nom},</span>{" "}
+        <span class="pied__adresse">{festival.lieu.rue},</span>{" "}
+        <span class="pied__adresse">{festival.lieu.codePostal} {festival.lieu.commune}</span>
       </p>
       {
         reseaux.length > 0 && (
@@ -219,6 +223,14 @@ const ICONE = `<svg class="icone-instagram" viewBox="0 0 24 24" width="20" heigh
       grid-template-areas: "marque festival rejoindre trouver";
       gap: 2.5rem;
     }
+  }
+
+  /* Un morceau d'adresse passe à la ligne d'un bloc ; s'il est plus large
+     que la colonne (320 px), il se coupe à l'intérieur au lieu de déborder */
+  .pied__adresse {
+    display: inline-block;
+    max-width: 100%;
+    overflow-wrap: anywhere;
   }
 
   .pied__marque img {
