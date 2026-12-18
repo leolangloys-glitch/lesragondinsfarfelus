@@ -7,7 +7,7 @@
 import { surveiller, ESPION_CSP, bloquerExterieur, attendre } from "./outils.mjs";
 import { verifierSons } from "./sons.mjs";
 
-const TOUTES = ["platine", "tour-de-cartes", "quel-festivalier-es-tu", "boule-de-cristal", "legende", "boutique"];
+const TOUTES = ["platine", "boutique", "quel-festivalier-es-tu", "boule-de-cristal", "legende", "tour-de-cartes"];
 
 async function etape(r, nom, fn) {
   try {

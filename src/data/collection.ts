@@ -61,6 +61,6 @@ export const IDS_CARTES = [
 export const TOTAL_CARTES = IDS_CARTES.length;
 
 export const INDICES_SECRETES: Record<IdSecrete, string> = {
-  "sept-de-coeur": "Allez jusqu'au bout du tour de cartes, vitrine II.",
+  "sept-de-coeur": "Allez jusqu'au bout du tour de cartes, vitrine VI.",
   "passe-miroir": "Ouvrez les six vitrines, puis le tiroir secret du cabinet.",
 };

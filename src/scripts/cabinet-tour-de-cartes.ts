@@ -1,4 +1,4 @@
-// Le tour de cartes (vitrine II du cabinet). La page ne lit jamais la
+// Le tour de cartes (vitrine VI du cabinet). La page ne lit jamais la
 // position du doigt : aucun écouteur sur les cartes. On avance avec le bouton
 // (l'autre main), ou avec Entrée quand on garde le curseur sur sa carte.
 

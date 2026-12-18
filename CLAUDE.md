@@ -596,7 +596,7 @@ depuis les gares : à l'étude »), jamais « à compléter ».
 - **Demande de l'équipe** : une expérience « de dingue », entièrement codée
   (plusieurs expériences de magie derrière une porte). Choix : un **cabinet de
   curiosités « de dessin animé, mais haut de gamme »** caché derrière le
-  miroir, avec la boutique enchantée, la légende et le quiz à partager (seul
+  miroir, avec la boutique (« Les trésors interdits »), la légende et le quiz à partager (seul
   ou à plusieurs).
 - **La pièce** (`src/pages/cabinet/index.astro`) : un **rideau de scène qui
   s'ouvre tout seul** à chaque arrivée dans le cabinet (menu, accueil, lien,
@@ -611,23 +611,28 @@ depuis les gares : à l'étude »), jamais « à compléter ».
   (1080×1920, logo + dates). Texte et FAQ pour Google sous le meuble.
 - **Les six curiosités** (données `src/data/cabinet.ts`, gabarit commun
   `src/layouts/Curiosite.astro`, matières communes `src/styles/cabinet.css`,
-  outils `src/scripts/cabinet.ts`), **dans cet ordre** (11/12/2026, choix de
-  Léo « musique et magie d'abord ») : I platine (vrais instruments), II tour
-  de cartes « La prédiction scellée », III miroir de poche (quiz « Quel
-  festivalier es-tu ? », seul ou entre amis, image story à partager),
-  IV boule de cristal (l'horoscope du jour), V grimoire (la légende, conte
-  provisoire **à relire par l'équipe**), VI boutique enchantée (objets **sous
-  le voile**, **aucun prix ni achat** : « Être prévenu de l'ouverture »).
-  Raison : les deux promesses du festival d'abord, le quiz (le plus partagé)
-  assez haut pour être vu sur téléphone, la boutique pas encore ouverte en
-  dernier. Chaque page : scène interactive, **un seul court paragraphe** +
+  outils `src/scripts/cabinet.ts`), **dans cet ordre** (18/12/2026, Léo :
+  « la boutique plus mise en avant, à la place de la prédiction scellée ») :
+  I platine (vrais instruments), II **« Les trésors interdits »**, la
+  boutique (nouveau nom pour donner envie de cliquer, avant « La boutique
+  enchantée » ; adresse inchangée `/cabinet/boutique/` ; objets **sous le
+  voile**, **aucun prix ni achat** : « Être prévenu de l'ouverture »),
+  III miroir de poche (quiz « Quel festivalier es-tu ? », seul ou entre
+  amis, image story à partager), IV boule de cristal (l'horoscope du jour),
+  V grimoire (la légende, conte provisoire **à relire par l'équipe**),
+  VI tour de cartes « La prédiction scellée ». L'ordre vient du tableau
+  `curiosites` (`src/data/cabinet.ts`) : meuble, « Vitrine suivante »,
+  données et `llms.txt` suivent ; l'image de partage
+  `public/partage/cabinet-boutique.jpg` a été refaite avec le nouveau nom
+  (le 11/12/2026 : platine, tour de cartes, miroir, boule, grimoire,
+  boutique). Chaque page : scène interactive, **un seul court paragraphe** +
   4 questions de FAQ structurée, autres vitrines, appel « La vraie magie,
   c'est en vrai » (billetterie, programmation). Fondu enchaîné entre la pièce
   et les pages (View Transitions). **Pas de dessin de ragondin** tant que la
   mascotte est en refonte. Ne jamais révéler le secret des tours.
 - Détails :
   - **tour de cartes « La prédiction scellée »** (11/12/2026,
-    `/cabinet/tour-de-cartes/`, vitrine II) : remplace le jeu des gobelets,
+    `/cabinet/tour-de-cartes/`, vitrine VI depuis le 18/12/2026) : remplace le jeu des gobelets,
     que Léo trouvait « un peu nul ». Adapté, à sa demande, d'une expérience
     de mentalisme en ligne (code et dessin à nous). **Son auteur n'est cité
     nulle part, ni sur le site ni dans le dépôt** (12/12/2026, Léo : « j'ai

@@ -34,14 +34,16 @@ export const curiosites: Curiosite[] = [
     numero: "I",
   },
   {
-    slug: "tour-de-cartes",
-    nom: "La prédiction scellée",
-    etiquette: "Un tour de cartes",
-    accroche: "Posez le doigt sur une carte, promenez-vous où vous voulez : la prédiction vous attend au bout.",
-    surtitre: "Tour de cartes en ligne",
-    titreSeo: "Tour de cartes en ligne : la prédiction",
+    slug: "boutique",
+    // Vitrine II depuis le 18/12/2026 (Léo : la boutique plus en avant, un nom
+    // qui donne envie de cliquer ; l'adresse /cabinet/boutique/ ne change pas)
+    nom: "Les trésors interdits",
+    etiquette: "La boutique du festival",
+    accroche: "T-shirts, tote bag, affiche : les trésors du festival dorment sous un voile. Interdit d'y toucher… enfin, juste un peu.",
+    surtitre: "La boutique du festival",
+    titreSeo: "Boutique : t-shirts du festival",
     description:
-      "Un tour de magie en ligne : posez le doigt sur une carte, promenez-vous, les cartes disparaissent vague après vague jusqu'à la prédiction scellée. Gratuit.",
+      "Les trésors interdits des Ragondins Farfelus : la boutique du festival en avant-première. T-shirts, tote bag, affiche… encore sous le voile.",
     numero: "II",
   },
   {
@@ -78,14 +80,14 @@ export const curiosites: Curiosite[] = [
     numero: "V",
   },
   {
-    slug: "boutique",
-    nom: "La boutique enchantée",
-    etiquette: "Les trésors sous le voile",
-    accroche: "Les trésors du festival dorment sous un voile. Pas touche… enfin, juste un peu.",
-    surtitre: "La boutique du festival",
-    titreSeo: "Boutique : t-shirts du festival",
+    slug: "tour-de-cartes",
+    nom: "La prédiction scellée",
+    etiquette: "Un tour de cartes",
+    accroche: "Posez le doigt sur une carte, promenez-vous où vous voulez : la prédiction vous attend au bout.",
+    surtitre: "Tour de cartes en ligne",
+    titreSeo: "Tour de cartes en ligne : la prédiction",
     description:
-      "La boutique enchantée des Ragondins Farfelus : t-shirts et trésors du festival encore sous le voile. Soyez prévenu de leur dévoilement et de l'ouverture.",
+      "Un tour de magie en ligne : posez le doigt sur une carte, promenez-vous, les cartes disparaissent vague après vague jusqu'à la prédiction scellée. Gratuit.",
     numero: "VI",
   },
 ];

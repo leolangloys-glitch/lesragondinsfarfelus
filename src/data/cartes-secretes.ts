@@ -28,7 +28,7 @@ const commun = {
   verso: "Secrets du cabinet",
 } as const;
 
-/** La carte du tour de cartes (vitrine II). */
+/** La carte du tour de cartes (vitrine VI). */
 export const carteTour = (): Carte => ({
   ...commun,
   gravure: "sept-de-coeur",
