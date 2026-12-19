@@ -1,4 +1,4 @@
-// La boutique enchantée du cabinet : des PROTOTYPES (rien n'est en vente,
+// La boutique du cabinet (« Les trésors interdits », vitrine II) : des PROTOTYPES (rien n'est en vente,
 // pas de prix), encore « sous le voile » : les dessins sont floutés tant que
 // la boutique n'est pas ouverte (demande de l'équipe, décembre 2026). Textes
 // provisoires : à relire par l'équipe, qui décidera des objets, des couleurs

@@ -170,7 +170,7 @@ ${[
     page("Devenir partenaire", "/partenaires/", `partenaires ${partenaires.annee} : ${partenaires.liste.map((p) => p.nom).join(", ")} ; Club VIP, sponsoring et mécénat (dons ouvrant droit à une réduction d'impôt de 60 % pour les entreprises et 66 % pour les particuliers)`),
     page("Espace presse", "/presse/", "accréditations, revue de presse, contact presse"),
     page("Édition 2026", "/edition-2026/", "retour sur la 1re édition, photos, aftermovie"),
-    page("Le cabinet de curiosités", "/cabinet/", "platine, tour de cartes en ligne (« La prédiction scellée »), quiz « Quel festivalier es-tu ? », horoscope du jour de la boule de cristal, légende du festival et boutique"),
+    page("Le cabinet de curiosités", "/cabinet/", "platine, boutique du festival (« Les trésors interdits », objets encore sous le voile), quiz « Quel festivalier es-tu ? », horoscope du jour de la boule de cristal, légende du festival et tour de cartes en ligne (« La prédiction scellée »)"),
     page("Les newsletters", "/lettres/"),
     page("Accessibilité", "/accessibilite/", `déclaration d'accessibilité du site (audit interne, non certifié), réglages « Réduire les animations » et « Contraste renforcé », contact et recours`),
   ].join("\n")}

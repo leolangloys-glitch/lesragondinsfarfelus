@@ -1,4 +1,4 @@
-// La boutique enchantée (curiosité V) : choisir un trésor sur l'étagère (il
+// La boutique, « Les trésors interdits » (vitrine II) : choisir un trésor sur l'étagère (il
 // s'envole jusqu'au présentoir), essayer les couleurs du t-shirt, le
 // retourner, mettre de côté (liste d'envies gardée dans le navigateur
 // seulement), sonner la clochette, essayer de soulever le voile (les trésors
