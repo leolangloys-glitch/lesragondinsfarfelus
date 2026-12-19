@@ -83,7 +83,8 @@ mêmes informations.
     savoir combien de personnes dormiront au camping (sur le site : « nous
     aide à préparer la bonne place pour chacun ») ;
   - tarifs « à venir » (pas encore fixés). « Disponibles très prochainement ».
-- **Billetterie Wilout (19/12/2026)** : la vente est ouverte sur
+- **Billetterie Wilout (19/12/2026)** : Léo ouvre la vente **lundi
+  21/12/2026** (« pas la billetterie maintenant ») ; page
   `https://my.wilout-online.com/7c0bddf56ca8edd096e281b0f351d4fa/s` (lien
   dans `reglages.json`, « Liens et contact > Billetterie » : tous les
   boutons « Réserver » s'activent). On ne peut pas recoder la page Wilout
