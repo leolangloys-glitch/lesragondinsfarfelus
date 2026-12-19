@@ -82,6 +82,12 @@ mêmes informations.
     savoir combien de personnes dormiront au camping (sur le site : « nous
     aide à préparer la bonne place pour chacun ») ;
   - tarifs « à venir » (pas encore fixés). « Disponibles très prochainement ».
+- **Billetterie Wilout prête, pas en ligne (19/12/2026)** : le site branché
+  sur Wilout (boutons « Réserver » sans prix, pass pas encore vendus en
+  « Bientôt en vente », entrée gratuite pour les **moins de 12 ans**) est sur
+  la branche **`claude/billetterie-wilout`**, avec ses notes. Léo ouvre la
+  vente **lundi 21/12/2026** : ne fusionner cette branche que sur sa demande
+  (« pas la billetterie maintenant »), puis reporter ses notes ici.
 - Ton de la billetterie (demande de l'équipe) : donner envie à des
   **25-30 ans** sur **chacun des trois jours**, pas seulement le samedi ;
   **des surprises** annoncées chaque jour. Noms des jours : vendredi
