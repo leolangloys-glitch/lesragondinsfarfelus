@@ -175,7 +175,10 @@ export const menuPrincipal: Lien[] = [
   { libelle: "Programmation", href: "/programmation/" },
   { libelle: "Le Domaine", href: "/domaine/" },
   { libelle: "Édition 2026", href: "/edition-2026/" },
-  { libelle: "Curiosités", href: "/cabinet/" },
+  // Le cabinet de curiosités et sa boutique (Léo, 19/12/2026 : « Curiosités »
+  // ne donnait pas envie de cliquer, « Jeux magiques » faisait enfantin)
+  { libelle: "Passage secret", href: "/cabinet/" },
+  { libelle: "Boutique", href: "/cabinet/boutique/" },
   { libelle: "Infos", href: "/infos/" },
   { libelle: "Cashless", href: "/cashless/" },
   { libelle: "Bénévoles", href: "/benevoles/" },

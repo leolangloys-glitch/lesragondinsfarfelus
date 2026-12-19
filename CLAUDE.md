@@ -532,9 +532,14 @@ n°2 pas encore commencée). Tout ce qui suit est provisoire.
 
 ## Pages du site
 
-Menu principal : Programmation · Le Domaine · Édition 2026 · Curiosités · Infos ·
-Cashless · Bénévoles · Partenaires + bouton Billetterie (« Curiosités » = le
-cabinet de curiosités, décembre 2026 ; tient encore sur une ligne à 1100 px ;
+Menu principal : Programmation · Le Domaine · Édition 2026 · Passage secret ·
+Boutique · Infos · Cashless · Bénévoles · Partenaires + bouton Billetterie
+(**« Passage secret » = le cabinet de curiosités, « Boutique » = sa vitrine
+« Les trésors interdits » `/cabinet/boutique/`** : Léo, 19/12/2026,
+« Curiosités » ne donnait pas envie de cliquer et « Jeux magiques » faisait
+enfantin ; la boutique a son propre lien parce que c'est le mot que les gens
+cherchent, et reste aussi la vitrine II du cabinet ; avant : « Curiosités »,
+décembre 2026 ; tient encore sur une ligne à 1100 px (vérifié le 19/12/2026) ;
 **le logo de la graphiste ne rétrécit jamais** (`.entete__logo { flex-shrink:
 0 }`, 12/12/2026 : avec « Curiosités », le menu l'écrasait et le déformait
 au-delà de 1100 px, jusqu'à 1,5 px de large à 1920 px ; menu resserré ;
@@ -1028,7 +1033,7 @@ depuis les gares : à l'étude »), jamais « à compléter ».
   - boutique : **pas les t-shirts de 2026** (décision de Léo) ; les objets
     sont **floutés, « Bientôt dévoilé »**, pour montrer qu'ils ne sont pas
     encore sortis ; t-shirt en vert et rose.
-- Partout : menu « Curiosités », pied de page, `llms.txt`, plan du site,
+- Partout : menu « Passage secret » (+ « Boutique »), pied de page, `llms.txt`, plan du site,
   image de partage `public/partage/cabinet.jpg` (+ une par curiosité,
   `cabinet-<slug>.jpg`). **Plus sur l'accueil** depuis le 14/12/2026 (Léo
   ne veut pas le cabinet sur la page d'accueil) : la section d'invitation
