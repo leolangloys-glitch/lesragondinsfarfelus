@@ -18,8 +18,9 @@ mêmes informations.
 - **Plus au profit de Handi'Chiens** (novembre 2026). Une autre association est
   envisagée mais pas encore confirmée : **rien n'est publié à ce sujet** tant
   que l'équipe ne l'a pas validé (pas de section « solidarité » pour l'instant).
-- Entrée gratuite pour les moins de 11 ans (info de l'édition 2026, à
-  reconfirmer pour 2027).
+- Entrée gratuite pour les **moins de 12 ans** (Léo, 19/12/2026, comme sur
+  la billetterie Wilout : un pass gratuit à réserver, justificatif à
+  l'entrée ; avant : « moins de 11 ans », info 2026).
 - **Aucune information d'accessibilité du lieu (15/12/2026, Léo : « je
   préfère pas dire tout ça »)** : la section « Un monde ouvert à toutes et
   tous » d'Infos est supprimée, et partout (Infos, Billetterie, accueil,
@@ -82,6 +83,23 @@ mêmes informations.
     savoir combien de personnes dormiront au camping (sur le site : « nous
     aide à préparer la bonne place pour chacun ») ;
   - tarifs « à venir » (pas encore fixés). « Disponibles très prochainement ».
+- **Billetterie Wilout (19/12/2026)** : la vente est ouverte sur
+  `https://my.wilout-online.com/7c0bddf56ca8edd096e281b0f351d4fa/s` (lien
+  dans `reglages.json`, « Liens et contact > Billetterie » : tous les
+  boutons « Réserver » s'activent). On ne peut pas recoder la page Wilout
+  (leur site, leur paiement) : le site est la belle vitrine, le paiement se
+  fait chez Wilout ; textes et visuels de leur page se règlent dans leur
+  espace organisateur. **Pas de prix sur notre site** (choix de Léo,
+  19/12/2026 : « juste le bouton »). Ce que Wilout vend vraiment est dans
+  `passEnVente` (`site.ts`) : au 19/12/2026, prévente « Les Ragondins
+  Prévoyants » = pass 3 jours et pass 2 jours **samedi + dimanche**, avec ou
+  sans camping, + pass gratuit des moins de 12 ans ; **pas encore** de pass
+  1 jour ni de pass 2 jours vendredi + samedi (cartes « Bientôt en vente »,
+  « Être prévenu ») : passer le drapeau à `true` quand l'équipe les ouvre.
+  **À trancher par l'équipe** : sur Wilout, la version « avec camping » coûte
+  un peu plus cher que « sans », alors que le site dit « le camping est
+  gratuit » ; le titre Wilout dit « Édition 3 » (c'est la 2e) ; leur
+  « À propos » et « Contacts et accès » sont vides.
 - Ton de la billetterie (demande de l'équipe) : donner envie à des
   **25-30 ans** sur **chacun des trois jours**, pas seulement le samedi ;
   **des surprises** annoncées chaque jour. Noms des jours : vendredi
@@ -528,7 +546,7 @@ n°2 pas encore commencée). Tout ce qui suit est provisoire.
   Pages).
 - **Hébergement** : GitHub Pages, domaine géré chez OVH.
 - **Technique** : site statique avec Astro.
-- **Billetterie** : outil externe intégré au site (nom exact à confirmer).
+- **Billetterie** : **Wilout** (19/12/2026), page externe liée depuis le site.
 
 ## Pages du site
 
@@ -2150,5 +2168,5 @@ depuis les gares : à l'étude »), jamais « à compléter ».
 - Tous les textes sont provisoires : à faire relire par l'équipe. Points à
   valider en priorité : FAQ cashless (paiement uniquement cashless, recharge
   sur place, remboursement, bracelet perdu), FAQ billetterie, avantages
-  bénévoles, niveaux de partenariat, gratuité des moins de 11 ans (info 2026
-  à reconfirmer).
+  bénévoles, niveaux de partenariat, camping gratuit ou non (voir
+  « Billetterie Wilout »).

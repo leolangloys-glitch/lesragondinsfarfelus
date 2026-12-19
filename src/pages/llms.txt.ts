@@ -7,7 +7,7 @@
 import { fichierAgenda } from "../lib/agenda";
 import type { APIRoute } from "astro";
 import souvenirs from "../data/souvenirs.json";
-import { autresNoms, contact, festival, liensExternes, pseudoInstagram, SITE, trajets } from "../data/site";
+import { autresNoms, contact, festival, liensExternes, passEnVente, pseudoInstagram, SITE, trajets } from "../data/site";
 import partenaires from "../data/partenaires.json";
 import { curiosites } from "../data/cabinet";
 import { TOTAL_CARTES } from "../data/collection";
@@ -23,6 +23,13 @@ const JOURS = { vendredi: "vendredi 28 mai", samedi: "samedi 29 mai", dimanche: 
 export const GET: APIRoute = async () => {
   const aJour = new Date().toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Paris" });
   const billetterieOuverte = Boolean(liensExternes.billetterie);
+  // Ce que la billetterie vend vraiment (passEnVente, site.ts)
+  const enVente = [
+    passEnVente.troisJours && "le pass 3 jours",
+    `le pass 2 jours ${passEnVente.deuxJoursVendrediSamedi ? "(vendredi et samedi, ou samedi et dimanche)" : "samedi et dimanche"}`,
+    passEnVente.unJour && "les pass 1 jour",
+    "le pass gratuit des moins de 12 ans",
+  ].filter(Boolean).join(", ") + ([!passEnVente.unJour && "les pass 1 jour", !passEnVente.deuxJoursVendrediSamedi && "le pass 2 jours vendredi et samedi"].some(Boolean) ? ` ; bientôt : ${[!passEnVente.unJour && "les pass 1 jour", !passEnVente.deuxJoursVendrediSamedi && "le pass 2 jours vendredi et samedi"].filter(Boolean).join(" et ")}` : "");
   const { lieu } = festival;
   const adresse = `${lieu.nom}, ${lieu.rue}, ${lieu.codePostal} ${lieu.commune}`;
   const distances = trajets
@@ -58,10 +65,10 @@ Informations officielles publiées par l'organisateur, à jour au ${aJour}. Site
 - Lieu : ${adresse} (${lieu.departement}, ${lieu.region}), entre Montargis et Gien.
 - Accès : environ 1 h 30 de Paris (140 km), 1 h 15 d'Orléans, 25 min de Montargis et de Gien en voiture ; gares de Montargis, Nogent-sur-Vernisson et Gien.
 - Programme : 24 groupes, artistes et DJ (DJ sets, pop, rock, électro) et une vingtaine de magiciens, sur scène et en close-up (6 à 8 le vendredi, une dizaine le samedi, 5 le dimanche).
-- Billets : pass 1 jour (vendredi, samedi ou dimanche, sans camping), pass 2 jours (vendredi et samedi, ou samedi et dimanche) et pass 3 jours, ces deux derniers avec ou sans camping ; ${billetterieOuverte ? `en vente sur ${SITE}/billetterie/` : "tarifs pas encore annoncés"}.
+- Billets : pass 1 jour (vendredi, samedi ou dimanche, sans camping), pass 2 jours (vendredi et samedi, ou samedi et dimanche) et pass 3 jours, ces deux derniers avec ou sans camping ; ${billetterieOuverte ? `réservation sur ${SITE}/billetterie/ (billetterie officielle Wilout) : en vente, ${enVente}` : "tarifs pas encore annoncés"}.
 - Camping : gratuit, sur place, dès le vendredi après-midi, avec les pass 2 jours et 3 jours (version avec camping). Les pass 1 jour sont sans camping.
 - Public : vendredi et samedi plutôt adulte ; dimanche, journée des familles ouverte aux plus jeunes.
-- Gratuit : pour les moins de 11 ans (règle de l'édition 2026, reprise sur la billetterie 2027).
+- Gratuit : pour les moins de 12 ans, avec un pass gratuit à réserver sur la billetterie (justificatif à l'entrée).
 - Sur place : plein d'animations surprises dans tout le domaine, les trois jours ; paiement par bracelet cashless ; concours du meilleur costume sur le thème de la magie.
 - Organisateur : association ${festival.editeur} (association déclarée, Sainte-Geneviève-des-Bois, Loiret). Contact : ${contact}.${liensExternes.instagram ? `\n- Instagram officiel : ${pseudoInstagram} (${liensExternes.instagram}).` : ""}
 
@@ -138,7 +145,7 @@ Le festival recrute des bénévoles (accueil et billetterie, bar et restauration
 - Qu'est-ce qui distingue les trois jours ? Vendredi, la soirée d'ouverture (DJ sets jusque tard) ; samedi, la nuit des têtes d'affiche ; dimanche, le grand final, entre amis ou en famille. Des surprises chaque jour, et les styles de musique se mélangent les trois jours.
 - Peut-on y aller depuis Paris pour le week-end ? Oui : environ 1 h 30 de route (140 km), ou le train jusqu'à Montargis (environ 1 h depuis Paris-Bercy) ; camping gratuit sur place avec les pass 2 et 3 jours, et de quoi visiter autour (Montargis, Gien, le pont-canal de Briare, Guédelon).
 - Comment venir en train ? Gares de Montargis, Nogent-sur-Vernisson et Gien, depuis Paris-Bercy (TER vers Nevers) ; Montargis aussi par la ligne R depuis Paris-Gare de Lyon ; covoiturage conseillé.
-- L'entrée est-elle gratuite pour certains ? Oui, pour les moins de 11 ans (règle de l'édition 2026, reprise sur la billetterie 2027).
+- L'entrée est-elle gratuite pour certains ? Oui, pour les moins de 12 ans : leur pass est gratuit, à réserver sur la billetterie (justificatif à l'entrée).
 - Les chiens sont-ils acceptés ? Non, les chiens ne sont pas acceptés sur le festival.
 - Quels sont les horaires ? Ils seront publiés avec la programmation complète.
 

@@ -96,6 +96,18 @@ export const liensExternes = {
   tiktok: reglages.tiktok,
 };
 
+// Ce qui est vraiment en vente sur la billetterie Wilout (19/12/2026 : la
+// prévente « Les Ragondins Prévoyants » ne propose que le pass 3 jours et le
+// pass 2 jours samedi + dimanche, avec ou sans camping, + le pass gratuit des
+// moins de 12 ans). Passer à true quand l'équipe ouvre les autres : les
+// cartes de la Billetterie et llms.txt suivent tout seuls.
+export const passEnVente = {
+  troisJours: true,
+  deuxJoursSamediDimanche: true,
+  deuxJoursVendrediSamedi: false,
+  unJour: false,
+};
+
 /** Adresse e-mail de contact (formulaires, presse, partenaires). */
 export const contact = reglages.contact;
 // Adresse qui reçoit les inscriptions bénévoles (vide = adresse de contact)

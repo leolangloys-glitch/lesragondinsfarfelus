@@ -4,7 +4,7 @@ import Base from "../layouts/Base.astro";
 import EnTetePage from "../components/EnTetePage.astro";
 import ModuleExterne from "../components/ModuleExterne.astro";
 import Faq from "../components/Faq.astro";
-import { faqSchema, liensExternes, restezInformes } from "../data/site";
+import { faqSchema, liensExternes, passEnVente, restezInformes } from "../data/site";
 
 // Formules provisoires : contenus et tarifs à valider par l'équipe.
 // Les chiffres viennent du programme 2027 donné par l'équipe (novembre 2026).
@@ -53,7 +53,7 @@ const jours = [
       "5 groupes, artistes et DJ",
       "5 magiciens, et des spectacles de magie pour les enfants",
       "Des surprises pour finir en beauté",
-      "Gratuit pour les moins de 11 ans",
+      "Gratuit pour les moins de 12 ans",
     ],
     pourQui: "Entre amis ou en famille",
   },
@@ -92,13 +92,21 @@ const inclus = [
 const billetterieOuverte = Boolean(liensExternes.billetterie);
 const lienBouton = billetterieOuverte ? liensExternes.billetterie : "#titre-newsletter";
 const texteBouton = billetterieOuverte ? "Réserver ce pass" : "Être prévenu de l'ouverture";
+// La billetterie (Wilout) ne vend pas encore tous les pass (passEnVente, site.ts) :
+// un pass pas encore en vente garde « Bientôt en vente » et « Être prévenu »
+const jourEnVente = billetterieOuverte && passEnVente.unJour;
+const venteVendrediSamedi = billetterieOuverte && passEnVente.deuxJoursVendrediSamedi;
+const pasEncore = [
+  !passEnVente.unJour && "les pass 1 jour",
+  !passEnVente.deuxJoursVendrediSamedi && "le pass 2 jours vendredi et samedi",
+].filter(Boolean).join(" et ");
 
 const questions = [
   {
     q: "Combien coûtent les pass ?",
     // (la réponse change toute seule quand le lien de la billetterie est réglé)
     r: billetterieOuverte
-      ? "Les tarifs 2027 sont affichés sur la billetterie, au moment de réserver. Au choix : pass 1 jour (vendredi, samedi ou dimanche, sans camping), pass 2 jours (vendredi et samedi, ou samedi et dimanche) ou pass 3 jours, ces deux derniers avec ou sans camping (le camping est gratuit)."
+      ? `Les tarifs 2027 sont affichés sur la billetterie, au moment de réserver. En vente : le pass 3 jours et le pass 2 jours ${passEnVente.deuxJoursVendrediSamedi ? "(vendredi et samedi, ou samedi et dimanche)" : "samedi et dimanche"}, avec ou sans camping, et le pass gratuit des moins de 12 ans.${pasEncore ? ` Bientôt : ${pasEncore}.` : ""}`
       : `Les tarifs 2027 ne sont pas encore fixés : ils seront dévoilés à l'ouverture de la billetterie, très prochainement. Au choix : pass 1 jour (vendredi, samedi ou dimanche, sans camping), pass 2 jours (vendredi et samedi, ou samedi et dimanche) ou pass 3 jours, ces deux derniers avec ou sans camping (le camping est gratuit). Pour être prévenu de l'ouverture, ${restezInformes}.`,
   },
   {
@@ -111,11 +119,13 @@ const questions = [
   },
   {
     q: "Où acheter mes billets ?",
-    r: "Uniquement sur ce site, via notre billetterie officielle. Méfiez-vous des reventes sur les réseaux sociaux ou les sites non officiels : nous ne pourrons pas garantir l'accès avec un billet acheté ailleurs.",
+    r: billetterieOuverte
+      ? "Uniquement sur notre billetterie officielle, Wilout, accessible depuis cette page : le paiement y est sécurisé et le billet arrive par e-mail. Méfiez-vous des reventes sur les réseaux sociaux ou les sites non officiels : nous ne pourrons pas garantir l'accès avec un billet acheté ailleurs."
+      : "Uniquement sur ce site, via notre billetterie officielle. Méfiez-vous des reventes sur les réseaux sociaux ou les sites non officiels : nous ne pourrons pas garantir l'accès avec un billet acheté ailleurs.",
   },
   {
     q: "Les enfants paient-ils ?",
-    r: "L'entrée est gratuite pour les moins de 11 ans. Le dimanche est spécialement pensé pour les familles.",
+    r: "L'entrée est gratuite pour les moins de 12 ans : réservez aussi leur pass gratuit sur la billetterie, et gardez un justificatif de leur âge pour l'entrée. Le dimanche est spécialement pensé pour les familles.",
   },
   {
     q: "Comment vais-je recevoir mon billet ?",
@@ -231,6 +241,9 @@ const questions = [
           <a class="bouton bouton--contour" href={lienBouton} rel={billetterieOuverte ? "noopener" : undefined} data-goatcounter-click="clic-pass-2-jours">
             {billetterieOuverte ? "Réserver le pass 2 jours" : <>Être prévenu<span class="sr-only"> de l'ouverture du pass 2 jours</span></>}
           </a>
+          {billetterieOuverte && !venteVendrediSamedi && (
+            <p class="pass3__note">En vente&nbsp;: samedi et dimanche. Vendredi et samedi&nbsp;: bientôt.</p>
+          )}
         </div>
       </article>
       </div>
@@ -264,15 +277,16 @@ const questions = [
                 <p class="formule__pourqui">{j.pourQui}</p>
                 {/* tarifs pas encore fixés : dit une seule fois, dans l'intro
                     des formules (plus de « Tarif à venir » répété 4 fois) */}
-                {billetterieOuverte && <p class="formule__prix formule__prix--attente">Tarif sur la billetterie</p>}
-                {billetterieOuverte ? (
+                {jourEnVente && <p class="formule__prix formule__prix--attente">Tarif sur la billetterie</p>}
+                {billetterieOuverte && !jourEnVente && <p class="formule__prix formule__prix--attente">Bientôt en vente</p>}
+                {jourEnVente ? (
                   <a class="bouton bouton--contour formule__bouton" href={lienBouton} rel="noopener" data-goatcounter-click={`clic-pass-${j.id}`}>
                     {texteBouton}
                   </a>
                 ) : (
-                  // vente pas encore ouverte : un simple lien (le bouton rose
+                  // pas encore en vente : un simple lien (le bouton rose
                   // du pass 3 jours et le module plus bas suffisent)
-                  <a class="formule__lien" href={lienBouton} data-goatcounter-click={`clic-pass-${j.id}`}>
+                  <a class="formule__lien" href="#titre-newsletter" data-goatcounter-click={`clic-pass-${j.id}`}>
                     <span class="formule__texte">Être prévenu<span class="sr-only"> de l'ouverture</span></span>
                     <span class="formule__fleche" aria-hidden="true">›</span>
                   </a>
@@ -308,7 +322,7 @@ const questions = [
       </div>
 
       <p class="gratuit">
-        <strong>Entrée gratuite</strong> pour les enfants de moins de 11&nbsp;ans.
+        <strong>Entrée gratuite</strong> pour les enfants de moins de 12&nbsp;ans&nbsp;: leur pass gratuit se réserve aussi sur la billetterie (justificatif à l'entrée).
       </p>
     </div>
   </section>
@@ -320,7 +334,7 @@ const questions = [
         titre="Réservez vos places"
         texte={
           billetterieOuverte
-            ? "La billetterie est ouverte : choisissez votre pass et réservez en quelques minutes."
+            ? "La billetterie est ouverte : choisissez votre pass et réservez en quelques minutes sur Wilout, notre billetterie officielle. Paiement sécurisé, billet par e-mail."
             : `La billetterie s'ouvrira ici : ${restezInformes} pour être prévenu dès l'ouverture.`
         }
         lien={liensExternes.billetterie}
@@ -410,6 +424,13 @@ const questions = [
 
   .pass3__achat {
     grid-area: achat;
+  }
+
+  /* La formule du pass 2 jours pas encore en vente (sous le bouton) */
+  .pass3 .pass3__note {
+    margin: 0.85rem 0 0;
+    color: var(--creme-doux);
+    font-size: 0.875rem;
   }
 
   /* Les quatre pass d'un coup d'œil (téléphone et petite tablette) */
