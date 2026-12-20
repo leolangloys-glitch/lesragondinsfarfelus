@@ -957,7 +957,9 @@ depuis les gares : à l'étude »), jamais « à compléter ».
     au-dessus de 200 ms d'INP (processeur × 4, sans carte graphique)** :
     tiroir, tour de page du grimoire, boutique, loupe de la
     collection ; à juger sur un vrai téléphone. Non testés ici : Safari,
-    vrais téléphones, Windows en contraste élevé.
+    vrais téléphones, Windows en contraste élevé. **Essai de Léo sur un
+    vrai iPhone (20/12/2026)** : « ça fonctionne super bien » (miroir,
+    cabinet et ses jeux, rideau de scène).
   - **Réactivité des gestes (13/12/2026, branche `claude/cabinet-vitesse`,
     rendu inchangé)** : INP sur téléphone simulé (390×844, processeur × 4,
     sans carte graphique, médiane de 5 parties alternées avant/après, avec
@@ -1971,7 +1973,8 @@ depuis les gares : à l'étude »), jamais « à compléter ».
   ne peut pas tester : la vraie réception des e-mails (formulaires et
   newsletter, à faire par l'équipe avec une vraie adresse), les vrais
   téléphones, Safari et Firefox, Windows en contraste élevé, les lecteurs
-  d'écran. Le site ne peut pas lire la réponse de Brevo (envoi sans CORS) :
+  d'écran. (Vrai iPhone : essayé par Léo le 20/12/2026, « ça fonctionne
+  super bien ».) Le site ne peut pas lire la réponse de Brevo (envoi sans CORS) :
   si Brevo refuse une adresse, « Merci » s'affiche quand même.
   `--pages=/infos/,/programmation/` limite à quelques pages (remesurer
   Lighthouse vite). La page `/hors-ligne/` est `noindex` exprès : son SEO
