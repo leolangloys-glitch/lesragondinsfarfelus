@@ -1254,6 +1254,20 @@ depuis les gares : à l'étude »), jamais « à compléter ».
   possibles. Taux 2026 (art. 200 et 238 bis du CGI) : à revérifier chaque
   année (loi de finances). Le formulaire accepte aussi les dons de
   particuliers.
+  **Éligibilité à revérifier (21/12/2026)** : en préparant des reçus fiscaux
+  (Cerfa 2041-RD et 2041-MEC-SD), Léo s'est demandé si l'association a
+  vraiment le droit d'en délivrer. Aucune vérification officielle connue
+  (« éligible » = parole de l'équipe). Il n'y a pas d'autorisation préalable :
+  l'association s'auto-évalue et « certifie sur l'honneur ». Points délicats
+  pour un festival : activité lucrative (billets, bar, sponsoring) et gestion
+  désintéressée (festival tenu dans un domaine privé). Conseillé : rescrit
+  mécénat (art. L. 80 C du LPF, DDFiP du Loiret, réponse sous 6 mois, silence
+  = accord) ou avis d'un expert-comptable, avant d'envoyer d'autres reçus.
+  Risque si non éligible : amende égale au taux de la réduction (66 % ou 60 %
+  des montants des reçus, art. 1740 A du CGI). Si l'éligibilité n'est pas
+  confirmée, adoucir les promesses de réduction d'impôt (Partenaires, À
+  propos) : à décider par l'équipe. Les reçus et les coordonnées des
+  donateurs ne vont jamais dans le dépôt.
 - **Presse** : seule la fiche agenda du JDS (2026) a été trouvée en ligne ;
   la presse locale bloque les robots. L'équipe ajoute les articles dans
   l'administration. Les publications LinkedIn de particuliers ne sont **pas**
