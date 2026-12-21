@@ -1263,6 +1263,11 @@ depuis les gares : à l'étude »), jamais « à compléter ».
   désintéressée (festival tenu dans un domaine privé). Conseillé : rescrit
   mécénat (art. L. 80 C du LPF, DDFiP du Loiret, réponse sous 6 mois, silence
   = accord) ou avis d'un expert-comptable, avant d'envoyer d'autres reçus.
+  **Une demande de rescrit a déjà été rédigée le 18/12/2026** (dans une
+  autre conversation, transmise par Léo au trésorier) : envoi et date de
+  dépôt à confirmer ; la réponse des impôts tranche la question. Son contenu
+  (budget, chiffres, association bénéficiaire des excédents) est interne :
+  jamais dans le dépôt ni sur le site.
   Risque si non éligible : amende égale au taux de la réduction (66 % ou 60 %
   des montants des reçus, art. 1740 A du CGI). Si l'éligibilité n'est pas
   confirmée, adoucir les promesses de réduction d'impôt (Partenaires, À
