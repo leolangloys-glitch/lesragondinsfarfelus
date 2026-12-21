@@ -12,8 +12,13 @@ mêmes informations.
   Sainte-Geneviève-des-Bois (Loiret) (adresse relevée sur le site du domaine,
   `festival.lieu.rue` dans `site.ts`).
   Site du domaine : https://domainedebriquemault.com
-- 1re édition : 30 et 31 mai 2026.
-- 2e édition : **vendredi 28, samedi 29 et dimanche 30 mai 2027** (confirmé par
+- **Numérotation (Léo, 21/12/2026 : « mets 3e édition partout »)** : 2027 est
+  la **3e édition** et 2026 (30 et 31 mai) la **2e**. La 1re a eu lieu avant
+  2026 (date et contenu non donnés : ne rien inventer ; l'association
+  7 DE COEUR organise le festival depuis 2026, année de sa création). Ne plus
+  écrire que 2026 était la « première » édition ni que le festival est « né en
+  2026 ». Wilout affiche aussi « Édition 3 ».
+- 3e édition : **vendredi 28, samedi 29 et dimanche 30 mai 2027** (confirmé par
   l'équipe ; « été 2027 » sur le site du domaine est une erreur).
 - **Plus au profit de Handi'Chiens** (novembre 2026). Une autre association est
   envisagée mais pas encore confirmée : **rien n'est publié à ce sujet** tant
@@ -1945,7 +1950,7 @@ depuis les gares : à l'étude »), jamais « à compléter ».
   - **liens dans le contenu** (pas seulement menu et pied de page) vers les
     pages qui n'en recevaient pas : « Le festival en bref » de l'accueil
     (Domaine, week-end dans le Loiret, À propos, ligne « Organisé par »),
-    fiche de la Presse (Domaine, Programmation, 1re édition, À propos),
+    fiche de la Presse (Domaine, Programmation, édition 2026, À propos),
     boutons en bas du Domaine (Comment venir, Que voir autour du domaine),
     du Cashless (pass, Infos) et des Partenaires (Édition 2026), lien
     « Revivre l'édition 2026 » chez les Bénévoles ;
