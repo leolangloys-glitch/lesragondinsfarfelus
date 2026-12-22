@@ -10,6 +10,7 @@ import souvenirs from "../data/souvenirs.json";
 import { autresNoms, contact, festival, liensExternes, pseudoInstagram, SITE, trajets } from "../data/site";
 import partenaires from "../data/partenaires.json";
 import { curiosites } from "../data/cabinet";
+import { teaser } from "../data/teaser";
 import { TOTAL_CARTES } from "../data/collection";
 import { artistesPublies } from "../lib/artistes";
 
@@ -69,6 +70,7 @@ Informations officielles publiées par l'organisateur, à jour au ${aJour}. Site
 
 - Trois jours au lieu de deux : vendredi, samedi et dimanche (en 2026 : samedi 30 et dimanche 31 mai).
 - Le château fort du domaine illuminé à la nuit tombée, avec une scène sur pilotis au pied de ses tours.
+- Le teaser de l'annonce des dates (${teaser.secondes} secondes) : ${SITE}/#teaser (vidéo : ${SITE}${teaser.video}).
 
 ## Le programme 2027, jour par jour
 
