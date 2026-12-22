@@ -5,6 +5,8 @@ import Faq from "../components/Faq.astro";
 import Video from "../components/Video.astro";
 import Formulaire from "../components/Formulaire.astro";
 import Clips from "../components/Clips.astro";
+import SectionTeaser from "../components/SectionTeaser.astro";
+import { teaserBenevoles, videoSchema } from "../data/teaser";
 import Phototheque from "../components/Phototheque.astro";
 import { emailBenevoles, faqSchema, liensExternes, SITE } from "../data/site";
 import souvenirs from "../data/souvenirs.json";
@@ -74,6 +76,7 @@ const questions = [
       uploadDate: "2026-06-01",
       inLanguage: "fr-FR",
     })),
+    videoSchema(teaserBenevoles),
   ]}
   description="Rejoignez les bénévoles des Ragondins Farfelus, 28-30 mai 2027 au Domaine de Briquemault (Loiret), près de Montargis : accueil, bar, scènes, décors…"
 >
@@ -88,6 +91,18 @@ const questions = [
       <a class="bouton bouton--rose" href="#inscription">Je m'inscris</a>
     </div>
   </EnTetePage>
+
+  <SectionTeaser video={teaserBenevoles} id="teaser" surtitre="On recrute pour 2027" classe="fond-nuit">
+    <Fragment slot="titre">Avant la magie, il y a <span class="accent">la team</span></Fragment>
+    <p>
+      Montage, technique, bar, logistique et bien plus&nbsp;: trouvez votre place dans la troupe, pour trois jours
+      de fête, de rencontres et de souvenirs. {teaserBenevoles.secondes}&nbsp;secondes pour vous donner envie&nbsp;:
+      montez le son.
+    </p>
+    <div class="boutons">
+      <a class="bouton bouton--contour" href="#inscription">Je m'inscris</a>
+    </div>
+  </SectionTeaser>
 
   <section class="section fond-vert avantages-section" aria-labelledby="titre-avantages">
     <div class="contenu">

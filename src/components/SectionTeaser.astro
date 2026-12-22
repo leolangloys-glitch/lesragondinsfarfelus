@@ -1,0 +1,53 @@
+---
+// Une section « texte + vidéo verticale de l'équipe » (teaser de l'accueil,
+// teaser des bénévoles). Le titre va dans le slot « titre », le texte et les
+// boutons dans le slot par défaut. Lecteur : VideoVerticale.astro.
+import VideoVerticale from "./VideoVerticale.astro";
+import type { VideoEquipe } from "../data/teaser";
+
+interface Props {
+  video: VideoEquipe;
+  id: string;
+  surtitre: string;
+  classe?: string;
+}
+
+const { video, id, surtitre, classe = "" } = Astro.props;
+---
+
+<section class={`section teaser ${classe}`.trim()} id={id} aria-labelledby={`titre-${id}`}>
+  <div class="contenu teaser__grille">
+    <div class="teaser__texte apparait">
+      <span class="surtitre">{surtitre}</span>
+      <h2 id={`titre-${id}`}><slot name="titre" /></h2>
+      <slot />
+    </div>
+
+    <div class="teaser__lecteur apparait">
+      <VideoVerticale video={video} />
+    </div>
+  </div>
+</section>
+
+<style>
+  .teaser__grille {
+    display: grid;
+    gap: clamp(1.75rem, 5vw, 3.5rem);
+    align-items: center;
+  }
+
+  .teaser__lecteur {
+    justify-self: center;
+  }
+
+  @media (min-width: 56rem) {
+    .teaser__grille {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+  }
+
+  .teaser__texte :global(p) {
+    max-width: 34rem;
+    color: var(--creme-doux);
+  }
+</style>
