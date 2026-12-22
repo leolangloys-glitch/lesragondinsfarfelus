@@ -1,49 +1,17 @@
 ---
 // L'annonce des dates 2027 : le teaser de l'équipe, sur l'accueil
-// (lecteur commun : VideoVerticale.astro).
-import VideoVerticale from "./VideoVerticale.astro";
+// (section commune : SectionTeaser.astro).
+import SectionTeaser from "./SectionTeaser.astro";
 import { teaser } from "../data/teaser";
 ---
 
-<section class="section teaser" id="teaser" aria-labelledby="titre-teaser">
-  <div class="contenu teaser__grille">
-    <div class="teaser__texte apparait">
-      <span class="surtitre">L'annonce 2027</span>
-      <h2 id="titre-teaser">Le miroir se rouvre les <span class="accent">28, 29 et 30&nbsp;mai</span></h2>
-      <p>
-        Pari relevé en 2026&nbsp;: vous avez mis le feu. Pour la 3<sup>e</sup> édition, on remet ça, en plus grand,
-        sur trois jours et avec d'énormes surprises. {teaser.secondes}&nbsp;secondes pour patienter&nbsp;: montez le son.
-      </p>
-      <div class="boutons">
-        <a class="bouton bouton--contour" href="/billetterie/">Voir les pass</a>
-      </div>
-    </div>
-
-    <div class="apparait">
-      <VideoVerticale video={teaser} />
-    </div>
+<SectionTeaser video={teaser} id="teaser" surtitre="L'annonce 2027">
+  <Fragment slot="titre">Le miroir se rouvre les <span class="accent">28, 29 et 30&nbsp;mai</span></Fragment>
+  <p>
+    Pari relevé en 2026&nbsp;: vous avez mis le feu. Pour la 3<sup>e</sup> édition, on remet ça, en plus grand,
+    sur trois jours et avec d'énormes surprises. {teaser.secondes}&nbsp;secondes pour patienter&nbsp;: montez le son.
+  </p>
+  <div class="boutons">
+    <a class="bouton bouton--contour" href="/billetterie/">Voir les pass</a>
   </div>
-</section>
-
-<style>
-  .teaser__grille {
-    display: grid;
-    gap: clamp(1.75rem, 5vw, 3.5rem);
-    align-items: center;
-  }
-
-  .teaser__grille > .apparait:last-child {
-    justify-self: center;
-  }
-
-  @media (min-width: 56rem) {
-    .teaser__grille {
-      grid-template-columns: minmax(0, 1fr) auto;
-    }
-  }
-
-  .teaser__texte p {
-    max-width: 34rem;
-    color: var(--creme-doux);
-  }
-</style>
+</SectionTeaser>

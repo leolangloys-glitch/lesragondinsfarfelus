@@ -63,3 +63,21 @@ export function videoSchema(v: VideoEquipe) {
 }
 
 export const teaserSchema = () => videoSchema(teaser);
+
+// Le teaser du recrutement des bénévoles (page Bénévoles)
+export const teaserBenevoles: VideoEquipe = {
+  id: "benevoles-2027",
+  nomCourt: "le teaser des bénévoles",
+  page: "/benevoles/#teaser",
+  video: "/medias/teaser/2027-recrutement-benevoles.mp4",
+  miniature: "/medias/teaser/2027-recrutement-benevoles.webp",
+  largeur: 720,
+  hauteur: 1280,
+  secondes: 47,
+  titre: "Les Ragondins Farfelus 2027 : on recrute des bénévoles",
+  description:
+    "Le teaser du recrutement des bénévoles pour la 3e édition des Ragondins Farfelus, festival de musique et de magie, les 28, 29 et 30 mai 2027 au Domaine de Briquemault (Loiret) : montage, technique, bar, logistique et bien plus.",
+  publication: "2026-12-22T21:00:00+01:00",
+  transcription:
+    "Images de l'édition 2026 : le domaine vu du ciel, le montage, la scène, le briefing des bénévoles en t-shirt rose, la buvette, les cours illuminées, les concerts, la photo de l'équipe. Textes à l'écran : « Les Ragondins Farfelus : on recrute pour 2027. Avant la magie, il y a la team… et la magie opère ! Sans la team, rien n'est possible. Trouve ta place : montage, technique, bar, logistique, et bien plus. 3 jours de fête, de rencontres et de souvenirs. Et si c'était toi ? Rejoins la team ! Les Ragondins Farfelus, 28, 29 et 30 mai 2027, Domaine de Briquemault, Loiret. Deviens bénévole. »",
+};

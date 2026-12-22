@@ -10,7 +10,7 @@ import souvenirs from "../data/souvenirs.json";
 import { autresNoms, contact, festival, liensExternes, pseudoInstagram, SITE, trajets } from "../data/site";
 import partenaires from "../data/partenaires.json";
 import { curiosites } from "../data/cabinet";
-import { teaser } from "../data/teaser";
+import { teaser, teaserBenevoles } from "../data/teaser";
 import { TOTAL_CARTES } from "../data/collection";
 import { artistesPublies } from "../lib/artistes";
 
@@ -123,7 +123,7 @@ Les résultats du quiz, de l'horoscope et du tour de cartes prennent la forme de
 
 ## Bénévoles
 
-Le festival recrute des bénévoles (accueil et billetterie, bar et restauration, scènes, montage et démontage, décors, camping). Avantages : accès libre au festival en dehors des créneaux, repas offerts pendant les missions, t-shirt officiel. Inscription en ligne : ${SITE}/benevoles/
+Le festival recrute des bénévoles (accueil et billetterie, bar et restauration, scènes, montage et démontage, décors, camping). Avantages : accès libre au festival en dehors des créneaux, repas offerts pendant les missions, t-shirt officiel. Inscription en ligne : ${SITE}/benevoles/ (teaser du recrutement, ${teaserBenevoles.secondes} secondes : ${SITE}${teaserBenevoles.page}).
 
 ## Questions fréquentes
 
