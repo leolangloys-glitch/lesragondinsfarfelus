@@ -10,6 +10,7 @@ import souvenirs from "../data/souvenirs.json";
 import { autresNoms, contact, festival, liensExternes, pseudoInstagram, SITE, trajets } from "../data/site";
 import partenaires from "../data/partenaires.json";
 import { curiosites } from "../data/cabinet";
+import { teaser } from "../data/teaser";
 import { TOTAL_CARTES } from "../data/collection";
 import { artistesPublies } from "../lib/artistes";
 
@@ -46,14 +47,14 @@ export const GET: APIRoute = async () => {
 
   const texte = `# ${festival.nom}
 
-> ${festival.nom} est un festival de musique et de magie. La 2e édition a lieu les ${festival.dates.affichage} (trois jours, du vendredi au dimanche) au ${lieu.nom}, ${lieu.rue}, ${lieu.codePostal} ${lieu.commune}, dans le ${lieu.departement} (${lieu.region}), entre Montargis et Gien, à environ 1 h 30 de Paris et 1 h 15 d'Orléans. Il est organisé par l'association ${festival.editeur}. Identité visuelle (logo, affiche, miroir doré, sol en damier, escalier, ciel étoilé) : ${festival.graphiste}, graphiste du festival (présentée sur ${SITE}/a-propos/#univers).
+> ${festival.nom} est un festival de musique et de magie. La 3e édition a lieu les ${festival.dates.affichage} (trois jours, du vendredi au dimanche) au ${lieu.nom}, ${lieu.rue}, ${lieu.codePostal} ${lieu.commune}, dans le ${lieu.departement} (${lieu.region}), entre Montargis et Gien, à environ 1 h 30 de Paris et 1 h 15 d'Orléans. Il est organisé par l'association ${festival.editeur}. Identité visuelle (logo, affiche, miroir doré, sol en damier, escalier, ciel étoilé) : ${festival.graphiste}, graphiste du festival (présentée sur ${SITE}/a-propos/#univers).
 
 Informations officielles publiées par l'organisateur, à jour au ${aJour}. Site officiel : ${SITE}/ (aussi appelé ${autresNoms.slice(0, 2).map((n) => `« ${n} »`).join(" ou ")}).
 
 ## Faits clés
 
 - Nom : ${festival.nom}, festival de musique et de magie.
-- Édition : 2e édition en 2027 (la 1re a eu lieu les 30 et 31 mai 2026).
+- Édition : 3e édition en 2027 (la 2e a eu lieu les 30 et 31 mai 2026).
 - Dates : vendredi 28, samedi 29 et dimanche 30 mai 2027 (à ajouter à un agenda : ${SITE}${fichierAgenda}).
 - Lieu : ${adresse} (${lieu.departement}, ${lieu.region}), entre Montargis et Gien.
 - Accès : environ 1 h 30 de Paris (140 km), 1 h 15 d'Orléans, 25 min de Montargis et de Gien en voiture ; gares de Montargis, Nogent-sur-Vernisson et Gien.
@@ -69,6 +70,7 @@ Informations officielles publiées par l'organisateur, à jour au ${aJour}. Site
 
 - Trois jours au lieu de deux : vendredi, samedi et dimanche (en 2026 : samedi 30 et dimanche 31 mai).
 - Le château fort du domaine illuminé à la nuit tombée, avec une scène sur pilotis au pied de ses tours.
+- Le teaser de l'annonce des dates (${teaser.secondes} secondes) : ${SITE}/#teaser (vidéo : ${SITE}${teaser.video}).
 
 ## Le programme 2027, jour par jour
 
@@ -101,7 +103,7 @@ ${[
 
 - Le lieu est Sainte-Geneviève-des-Bois dans le ${lieu.departement} (${lieu.codePostal}), entre Montargis et Gien, et non ${lieu.homonyme}.
 - D'autres événements ont « Ragondin » dans leur nom et n'ont rien à voir avec ce festival. Le seul site officiel des Ragondins Farfelus est ${SITE}/ et les billets s'achètent uniquement par sa page Billetterie.
-- Le festival est organisé par l'association ${festival.editeur}. Le ${lieu.nom} est le lieu qui l'accueille, partenaire depuis la première édition, avec son propre site : ${lieu.site}
+- Le festival est organisé par l'association ${festival.editeur}. Le ${lieu.nom} est le lieu qui l'accueille, avec son propre site : ${lieu.site}
 
 ## Le lieu : le Domaine de Briquemault
 
@@ -109,7 +111,7 @@ Domaine historique de 10 hectares au bord du Loing, entre Montargis et Gien. Sit
 
 ## L'édition 2026
 
-La 1re édition a eu lieu les 30 et 31 mai 2026 au Domaine de Briquemault : concerts, magie, projections lumineuses sur le manoir. ${souvenirs.musique2026?.parrain ? `Côté musique : deux jours de concerts, avec ${souvenirs.musique2026.parrain} (${souvenirs.musique2026.parrainPrecision || "parrain du festival"})${souvenirs.musique2026.coupDeCoeur?.nom ? `, ${souvenirs.musique2026.coupDeCoeur.nom} (coup de cœur de l'équipe)` : ""}${(souvenirs.musique2026.artistes ?? []).length ? ` et, sur scène, ${souvenirs.musique2026.artistes.join(", ")}` : ""}. ` : ""}Côté magie : du close-up pendant les deux jours (à table, dans les allées, au milieu du public) et un spectacle de magie sur scène par Antonio et Mao la magicienne. Ce sont les artistes de 2026 : la programmation 2027 est annoncée à part. Photos et aftermovie : ${SITE}/edition-2026/
+La 2e édition a eu lieu les 30 et 31 mai 2026 au Domaine de Briquemault : concerts, magie, projections lumineuses sur le manoir. ${souvenirs.musique2026?.parrain ? `Côté musique : deux jours de concerts, avec ${souvenirs.musique2026.parrain} (${souvenirs.musique2026.parrainPrecision || "parrain du festival"})${souvenirs.musique2026.coupDeCoeur?.nom ? `, ${souvenirs.musique2026.coupDeCoeur.nom} (coup de cœur de l'équipe)` : ""}${(souvenirs.musique2026.artistes ?? []).length ? ` et, sur scène, ${souvenirs.musique2026.artistes.join(", ")}` : ""}. ` : ""}Côté magie : du close-up pendant les deux jours (à table, dans les allées, au milieu du public) et un spectacle de magie sur scène par Antonio et Mao la magicienne. Ce sont les artistes de 2026 : la programmation 2027 est annoncée à part. Photos et aftermovie : ${SITE}/edition-2026/
 
 ## Le cabinet de curiosités (expériences en ligne)
 
@@ -169,7 +171,7 @@ ${[
     page("Devenir bénévole", "/benevoles/"),
     page("Devenir partenaire", "/partenaires/", `partenaires ${partenaires.annee} : ${partenaires.liste.map((p) => p.nom).join(", ")} ; Club VIP, sponsoring et mécénat (dons ouvrant droit à une réduction d'impôt de 60 % pour les entreprises et 66 % pour les particuliers)`),
     page("Espace presse", "/presse/", "accréditations, revue de presse, contact presse"),
-    page("Édition 2026", "/edition-2026/", "retour sur la 1re édition, photos, aftermovie"),
+    page("Édition 2026", "/edition-2026/", "retour sur l'édition 2026, photos, aftermovie"),
     page("Le cabinet de curiosités", "/cabinet/", "platine, boutique du festival (« Les trésors interdits », objets encore sous le voile), quiz « Quel festivalier es-tu ? », horoscope du jour de la boule de cristal, légende du festival et tour de cartes en ligne (« La prédiction scellée »)"),
     page("Les newsletters", "/lettres/"),
     page("Accessibilité", "/accessibilite/", `déclaration d'accessibilité du site (audit interne, non certifié), réglages « Réduire les animations » et « Contraste renforcé », contact et recours`),

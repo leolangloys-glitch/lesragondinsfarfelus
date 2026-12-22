@@ -10,7 +10,7 @@ export const SITE = "https://lesragondinsfarfelus.com";
 export const festival = {
   nom: "Les Ragondins Farfelus",
   accroche: "Festival de musique et de magie",
-  edition: "2e édition",
+  edition: "3e édition",
   dates: {
     debut: "2027-05-28",
     fin: "2027-05-30",
@@ -539,9 +539,10 @@ export function serieSchema() {
     name: festival.nom,
     alternateName: autresNoms.filter((n) => !/2027/.test(n)),
     description:
-      "Festival annuel de musique et de magie au Domaine de Briquemault, à Sainte-Geneviève-des-Bois (Loiret), créé en 2026 par l'association 7 DE COEUR : 1re édition les 30 et 31 mai 2026, 2e édition les 28, 29 et 30 mai 2027.",
+      "Festival annuel de musique et de magie au Domaine de Briquemault, à Sainte-Geneviève-des-Bois (Loiret), organisé depuis 2026 par l'association 7 DE COEUR : 2e édition les 30 et 31 mai 2026, 3e édition les 28, 29 et 30 mai 2027.",
     url: `${SITE}/`,
-    startDate: "2026-05-30",
+    // pas de startDate : la 1re édition a eu lieu avant 2026 (date non
+    // donnée par l'équipe ; 2026 = 2e édition, 2027 = 3e)
     // une fois par an (« un monde qui s'éveille une fois par an »)
     eventSchedule: { "@type": "Schedule", repeatFrequency: "P1Y" },
     eventStatus: "https://schema.org/EventScheduled",
@@ -554,7 +555,7 @@ export function serieSchema() {
   };
 }
 
-/** Données structurées de la 1re édition (30 et 31 mai 2026), passée. */
+/** Données structurées de l'édition 2026 (la 2e, 30 et 31 mai 2026), passée. */
 export function edition2026Schema(
   images: string[],
   sponsors: { nom: string; lien?: string }[],
@@ -567,7 +568,7 @@ export function edition2026Schema(
     name: `${festival.nom} 2026`,
     superEvent: { "@id": `${SITE}/#serie` },
     description:
-      `Première édition du festival de musique et de magie Les Ragondins Farfelus, les 30 et 31 mai 2026 au Domaine de Briquemault (Loiret) : deux jours de concerts${musique?.parrain ? ` avec ${musique.parrain} en parrain` : ""}, magie en close-up pendant les deux jours, spectacle de magie sur scène par Antonio et Mao la magicienne, projections lumineuses sur le manoir.`,
+      `2e édition du festival de musique et de magie Les Ragondins Farfelus, les 30 et 31 mai 2026 au Domaine de Briquemault (Loiret) : deux jours de concerts${musique?.parrain ? ` avec ${musique.parrain} en parrain` : ""}, magie en close-up pendant les deux jours, spectacle de magie sur scène par Antonio et Mao la magicienne, projections lumineuses sur le manoir.`,
     startDate: "2026-05-30",
     endDate: "2026-05-31",
     eventStatus: "https://schema.org/EventScheduled",

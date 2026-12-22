@@ -12,8 +12,13 @@ mêmes informations.
   Sainte-Geneviève-des-Bois (Loiret) (adresse relevée sur le site du domaine,
   `festival.lieu.rue` dans `site.ts`).
   Site du domaine : https://domainedebriquemault.com
-- 1re édition : 30 et 31 mai 2026.
-- 2e édition : **vendredi 28, samedi 29 et dimanche 30 mai 2027** (confirmé par
+- **Numérotation (Léo, 21/12/2026 : « mets 3e édition partout »)** : 2027 est
+  la **3e édition** et 2026 (30 et 31 mai) la **2e**. La 1re a eu lieu avant
+  2026 (date et contenu non donnés : ne rien inventer ; l'association
+  7 DE COEUR organise le festival depuis 2026, année de sa création). Ne plus
+  écrire que 2026 était la « première » édition ni que le festival est « né en
+  2026 ». Wilout affiche aussi « Édition 3 ».
+- 3e édition : **vendredi 28, samedi 29 et dimanche 30 mai 2027** (confirmé par
   l'équipe ; « été 2027 » sur le site du domaine est une erreur).
 - **Plus au profit de Handi'Chiens** (novembre 2026). Une autre association est
   envisagée mais pas encore confirmée : **rien n'est publié à ce sujet** tant
@@ -82,6 +87,12 @@ mêmes informations.
     savoir combien de personnes dormiront au camping (sur le site : « nous
     aide à préparer la bonne place pour chacun ») ;
   - tarifs « à venir » (pas encore fixés). « Disponibles très prochainement ».
+- **Billetterie Wilout prête, pas en ligne (19/12/2026)** : le site branché
+  sur Wilout (boutons « Réserver » sans prix, pass pas encore vendus en
+  « Bientôt en vente », entrée gratuite pour les **moins de 12 ans**) est sur
+  la branche **`claude/billetterie-wilout`**, avec ses notes. Léo ouvre la
+  vente **lundi 21/12/2026** : ne fusionner cette branche que sur sa demande
+  (« pas la billetterie maintenant »), puis reporter ses notes ici.
 - Ton de la billetterie (demande de l'équipe) : donner envie à des
   **25-30 ans** sur **chacun des trois jours**, pas seulement le samedi ;
   **des surprises** annoncées chaque jour. Noms des jours : vendredi
@@ -558,7 +569,7 @@ week-end dans le Loiret, Presse, À propos, Contact, Le Domaine de Briquemault
 
 | Page | Fichier |
 | --- | --- |
-| Accueil : entrée par le miroir, puis le haut sur fond noir (titre, infos), le festival en bref, trois arches musique / magie / nature **avec une photo chacune** (concert guitare 2026, magicien sur scène 2026, cascade du domaine : aucune n'est répétée ailleurs sur l'accueil), programme (chaque carte de jour mène à `/programmation/#vendredi`…), billetterie, retour 2026 (carte musique + magie + lien), le lieu. **Plus d'invitation au cabinet de curiosités** (14/12/2026, Léo : « je veux pas que tu mettes [le cabinet] sur la page d'accueil »). **Allégé le 13 et le 14/12/2026** (voir « Accueil plus court sur téléphone ») | `src/pages/index.astro` |
+| Accueil : entrée par le miroir, puis le haut sur fond noir (titre, infos), **le teaser de l'annonce 2027** (`#teaser`, voir « Teaser de l'annonce des dates »), le festival en bref, trois arches musique / magie / nature **avec une photo chacune** (concert guitare 2026, magicien sur scène 2026, cascade du domaine : aucune n'est répétée ailleurs sur l'accueil), programme (chaque carte de jour mène à `/programmation/#vendredi`…), billetterie, retour 2026 (carte musique + magie + lien), le lieu. **Plus d'invitation au cabinet de curiosités** (14/12/2026, Léo : « je veux pas que tu mettes [le cabinet] sur la page d'accueil »). **Allégé le 13 et le 14/12/2026** (voir « Accueil plus court sur téléphone ») | `src/pages/index.astro` |
 | Programmation (compte à rebours « Prochaine révélation », 3 jours, plateaux musique/magie : les artistes publiés, puis le bloc « Encore à révéler » de chaque jour) | `programmation.astro` |
 | Une page par artiste (photo, texte, écoute, clip, liens), créée toute seule pour chaque fiche publiée | `artistes/[slug].astro` |
 | Billetterie : « Pass 3 jours » et « Pass 2 jours » (vendredi + samedi ou samedi + dimanche), **avec ou sans camping** (camping gratuit), mis en avant côte à côte (13/12/2026, Léo : « tu as oublié le pass 2 jours »), puis pass vendredi / samedi / dimanche **sans camping** en arches (ambiance, accroche, chiffres du programme, « pour qui », bouton « Être prévenu » vers la newsletter tant que la billetterie n'est pas ouverte, « Réserver » ensuite), « Dans tous les pass », gratuités, module du prestataire, FAQ. Textes vendeurs (novembre 2026) : les 3 jours aussi désirables, surprises chaque jour, dimanche « Le grand final » ; pass 1, 2 et 3 jours confirmés, camping gratuit avec les pass 2 et 3 jours seulement, **tarifs à venir** | `billetterie.astro` |
@@ -951,7 +962,9 @@ depuis les gares : à l'étude »), jamais « à compléter ».
     au-dessus de 200 ms d'INP (processeur × 4, sans carte graphique)** :
     tiroir, tour de page du grimoire, boutique, loupe de la
     collection ; à juger sur un vrai téléphone. Non testés ici : Safari,
-    vrais téléphones, Windows en contraste élevé.
+    vrais téléphones, Windows en contraste élevé. **Essai de Léo sur un
+    vrai iPhone (20/12/2026)** : « ça fonctionne super bien » (miroir,
+    cabinet et ses jeux, rideau de scène).
   - **Réactivité des gestes (13/12/2026, branche `claude/cabinet-vitesse`,
     rendu inchangé)** : INP sur téléphone simulé (390×844, processeur × 4,
     sans carte graphique, médiane de 5 parties alternées avant/après, avec
@@ -1246,6 +1259,25 @@ depuis les gares : à l'étude »), jamais « à compléter ».
   possibles. Taux 2026 (art. 200 et 238 bis du CGI) : à revérifier chaque
   année (loi de finances). Le formulaire accepte aussi les dons de
   particuliers.
+  **Éligibilité à revérifier (21/12/2026)** : en préparant des reçus fiscaux
+  (Cerfa 2041-RD et 2041-MEC-SD), Léo s'est demandé si l'association a
+  vraiment le droit d'en délivrer. Aucune vérification officielle connue
+  (« éligible » = parole de l'équipe). Il n'y a pas d'autorisation préalable :
+  l'association s'auto-évalue et « certifie sur l'honneur ». Points délicats
+  pour un festival : activité lucrative (billets, bar, sponsoring) et gestion
+  désintéressée (festival tenu dans un domaine privé). Conseillé : rescrit
+  mécénat (art. L. 80 C du LPF, DDFiP du Loiret, réponse sous 6 mois, silence
+  = accord) ou avis d'un expert-comptable, avant d'envoyer d'autres reçus.
+  **Une demande de rescrit a déjà été rédigée le 18/12/2026** (dans une
+  autre conversation, transmise par Léo au trésorier) : envoi et date de
+  dépôt à confirmer ; la réponse des impôts tranche la question. Son contenu
+  (budget, chiffres, association bénéficiaire des excédents) est interne :
+  jamais dans le dépôt ni sur le site.
+  Risque si non éligible : amende égale au taux de la réduction (66 % ou 60 %
+  des montants des reçus, art. 1740 A du CGI). Si l'éligibilité n'est pas
+  confirmée, adoucir les promesses de réduction d'impôt (Partenaires, À
+  propos) : à décider par l'équipe. Les reçus et les coordonnées des
+  donateurs ne vont jamais dans le dépôt.
 - **Presse** : seule la fiche agenda du JDS (2026) a été trouvée en ligne ;
   la presse locale bloque les robots. L'équipe ajoute les articles dans
   l'administration. Les publications LinkedIn de particuliers ne sont **pas**
@@ -1290,6 +1322,7 @@ depuis les gares : à l'étude »), jamais « à compléter ».
   Photo de nuit de l'Orangerie : à renvoyer (non reçue en fichier).
 - **Édition 2026** : aucun chiffre de fréquentation publié (« vous avez été
   nombreux »). Aftermovies « bientôt publiés ».
+- **Teaser de l'annonce des dates (22/12/2026, vidéo de l'équipe « v10 avec musique », 37 s, vertical)** : sur l'accueil juste après le haut (`#teaser`, `src/components/TeaserAnnonce.astro`, données `src/data/teaser.ts` : `VideoObject` sur l'accueil, ligne dans `llms.txt`). Vidéo réencodée pour le web (`public/medias/teaser/2027-annonce-dates.mp4` : 720 × 1280, deux passes ≈ 1,75 Mb/s, AAC 128 k, `+faststart` : 48 → 8,8 Mo), **téléchargée seulement au clic** ; avant, la miniature de l'équipe (AVIF/WebP, chargée à l'approche) et un bouton lecture rose ; à la fin, la miniature revient (« Revoir le teaser »). Textes à l'écran retranscrits pour les lecteurs d'écran (`transcription`). Contenu vérifié image par image : bénévoles en t-shirt rose présentés comme l'équipe, aucune marque, pas d'enfant reconnaissable. **Origine de la musique à confirmer par l'équipe** : une musique de la bibliothèque d'Instagram ou de CapCut n'est autorisée que dans ces applis, pas sur un site ; dans ce cas, refaire la vidéo sans le son ou avec une musique libre de droits. **Teaser des bénévoles** (« On recrute pour 2027 · Rejoins la team ! ») : miniature reçue, **vidéo pas encore reçue** (le 2e envoi était de nouveau l'annonce des dates) ; prévu sur la page Bénévoles, de la même façon.
 - **Aftermovie (décembre 2026)** : l'équipe a envoyé 15 vols de drone FPV
   (liens OneDrive, 4K, ≈ 110 Go en tout : trop lourds à télécharger ; les
   versions HD se récupèrent par le lecteur OneDrive, en morceaux de 5 s).
@@ -1918,7 +1951,7 @@ depuis les gares : à l'étude »), jamais « à compléter ».
   - **liens dans le contenu** (pas seulement menu et pied de page) vers les
     pages qui n'en recevaient pas : « Le festival en bref » de l'accueil
     (Domaine, week-end dans le Loiret, À propos, ligne « Organisé par »),
-    fiche de la Presse (Domaine, Programmation, 1re édition, À propos),
+    fiche de la Presse (Domaine, Programmation, édition 2026, À propos),
     boutons en bas du Domaine (Comment venir, Que voir autour du domaine),
     du Cashless (pass, Infos) et des Partenaires (Édition 2026), lien
     « Revivre l'édition 2026 » chez les Bénévoles ;
@@ -1965,7 +1998,8 @@ depuis les gares : à l'étude »), jamais « à compléter ».
   ne peut pas tester : la vraie réception des e-mails (formulaires et
   newsletter, à faire par l'équipe avec une vraie adresse), les vrais
   téléphones, Safari et Firefox, Windows en contraste élevé, les lecteurs
-  d'écran. Le site ne peut pas lire la réponse de Brevo (envoi sans CORS) :
+  d'écran. (Vrai iPhone : essayé par Léo le 20/12/2026, « ça fonctionne
+  super bien ».) Le site ne peut pas lire la réponse de Brevo (envoi sans CORS) :
   si Brevo refuse une adresse, « Merci » s'affiche quand même.
   `--pages=/infos/,/programmation/` limite à quelques pages (remesurer
   Lighthouse vite). La page `/hors-ligne/` est `noindex` exprès : son SEO

@@ -15,11 +15,11 @@ const questions = [
   },
   {
     q: "Où et quand a lieu le festival ?",
-    r: `Au ${festival.lieu.nom}, ${festival.lieu.rue}, ${festival.lieu.codePostal} ${festival.lieu.commune} (Loiret), les ${festival.dates.affichage}. La première édition a eu lieu les 30 et 31 mai 2026.`,
+    r: `Au ${festival.lieu.nom}, ${festival.lieu.rue}, ${festival.lieu.codePostal} ${festival.lieu.commune} (Loiret), les ${festival.dates.affichage} (3e édition). La 2e édition a eu lieu les 30 et 31 mai 2026.`,
   },
   {
     q: "Le festival est-il organisé par le Domaine de Briquemault ?",
-    r: `Le festival est organisé par l'association ${festival.editeur} et se déroule au ${festival.lieu.nom}, partenaire du festival depuis la première édition. Le domaine a son propre site : ${festival.lieu.site.replace("https://", "")}.`,
+    r: `Le festival est organisé par l'association ${festival.editeur} et se déroule au ${festival.lieu.nom}, qui accueille le festival. Le domaine a son propre site : ${festival.lieu.site.replace("https://", "")}.`,
   },
   {
     q: "Qu'est-ce qui change en 2027 ?",
@@ -38,9 +38,9 @@ const questions = [
 const histoire = [
   {
     quand: "Mai 2026",
-    titre: "Le miroir s'ouvre pour la première fois",
+    titre: "Concerts, magie et manoir illuminé",
     texte:
-      "Première édition, les 30 et 31 mai 2026 : deux jours de concerts, avec le pianiste Francis Lockwood en parrain, de la magie de tout près pendant les deux jours, un spectacle de magie sur scène et des projections lumineuses sur le manoir.",
+      "2e édition, les 30 et 31 mai 2026 : deux jours de concerts, avec le pianiste Francis Lockwood en parrain, de la magie de tout près pendant les deux jours, un spectacle de magie sur scène et des projections lumineuses sur le manoir.",
     lien: { href: "/edition-2026/", texte: "Revivre l'édition 2026" },
   },
   {
@@ -53,7 +53,7 @@ const histoire = [
     quand: "Mai 2027",
     titre: "Trois jours, et le château fort illuminé",
     texte:
-      "Deuxième édition, les 28, 29 et 30 mai 2027 : 24 groupes, artistes et DJ, une vingtaine de magiciens, et une nouveauté : le château fort illuminé, avec une scène sur pilotis.",
+      "3e édition, les 28, 29 et 30 mai 2027 : 24 groupes, artistes et DJ, une vingtaine de magiciens, et une nouveauté : le château fort illuminé, avec une scène sur pilotis.",
     lien: { href: "/programmation/", texte: "Voir la programmation" },
   },
 ];
@@ -71,7 +71,7 @@ const nbPartenaires = partenaires.liste.length;
   <EnTetePage
     surtitre="À propos du festival"
     titre="Qui se cache derrière le miroir ?"
-    intro="Un festival de musique et de magie né en 2026 au cœur du Loiret, porté par une association et une équipe de bénévoles."
+    intro="Un festival de musique et de magie au cœur du Loiret, porté par une association et une équipe de bénévoles."
   />
 
   <section class="section fond-nuit" aria-labelledby="titre-bref">
@@ -95,8 +95,8 @@ const nbPartenaires = partenaires.liste.length;
       </div>
       <dl class="a-propos__fiche">
         <div><dt>Organisateur</dt><dd>Association {festival.editeur}</dd></div>
-        <div><dt>Première édition</dt><dd>30 et 31 mai 2026</dd></div>
-        <div><dt>2<sup>e</sup> édition</dt><dd>{festival.dates.affichage}</dd></div>
+        <div><dt>2<sup>e</sup> édition</dt><dd>30 et 31 mai 2026</dd></div>
+        <div><dt>3<sup>e</sup> édition</dt><dd>{festival.dates.affichage}</dd></div>
         <div><dt>Lieu</dt><dd>{festival.lieu.nom}, {festival.lieu.codePostal} {festival.lieu.commune}</dd></div>
         <div><dt>Musique</dt><dd>DJ sets, pop, rock et électro</dd></div>
         <div><dt>Magie</dt><dd>Sur scène et en close-up</dd></div>

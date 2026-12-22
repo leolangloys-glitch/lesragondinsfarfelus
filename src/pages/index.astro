@@ -7,6 +7,8 @@ import Artistes2026 from "../components/Artistes2026.astro";
 import souvenirs from "../data/souvenirs.json";
 import Photo from "../components/Photo.astro";
 import Carrousel from "../components/Carrousel.astro";
+import TeaserAnnonce from "../components/TeaserAnnonce.astro";
+import { teaserSchema } from "../data/teaser";
 import { artistesPublies } from "../lib/artistes";
 
 // Textes provisoires : à relire et valider par l'équipe avant la mise en ligne.
@@ -71,7 +73,7 @@ const billetterieOuverte = Boolean(liensExternes.billetterie);
   accueil
   titre="Les Ragondins Farfelus · Festival musique et magie, Loiret 2027"
   description="Festival de musique et de magie les 28, 29 et 30 mai 2027 au Domaine de Briquemault (Loiret), à 1 h 30 de Paris : concerts, DJ sets, magiciens, camping."
-  donneesStructurees={[evenementSchema(undefined, artistes), serieSchema()]}
+  donneesStructurees={[evenementSchema(undefined, artistes), serieSchema(), teaserSchema()]}
 >
   <!--
     Le miroir s'affiche à chaque ouverture (ou rechargement) de l'accueil.
@@ -273,7 +275,7 @@ const billetterieOuverte = Boolean(liensExternes.billetterie);
       )
     }
 
-    <a class="haut__suite" href="#experience" aria-label="Découvrir le festival">
+    <a class="haut__suite" href="#teaser" aria-label="Découvrir le festival">
       <span aria-hidden="true"></span>
     </a>
     <PauseAnimations />
@@ -287,6 +289,9 @@ const billetterieOuverte = Boolean(liensExternes.billetterie);
       <span>Musique <b></b> <em>magie</em> <b></b> DJ sets <b></b> <em>close-up</em> <b></b> Pop, rock, électro <b></b> <em>costumes</em> <b></b> Trois jours <b></b> <em>surprises</em> <b></b> 28 — 30 mai 2027 <b></b></span>
     </div>
   </div>
+
+  <!-- ===================== L'ANNONCE 2027 (teaser) ===================== -->
+  <TeaserAnnonce />
 
   <!-- ===================== L'EXPÉRIENCE ===================== -->
   <section class="section experience" id="experience" aria-labelledby="titre-experience">
@@ -340,7 +345,7 @@ const billetterieOuverte = Boolean(liensExternes.billetterie);
         <h3 id="titre-en-bref" class="surtitre repli__titre">Le festival en bref</h3>
         <dl class="repli__contenu">
           <div><dt>Quoi</dt><dd>Festival de musique (DJ sets, pop, rock, électro) et de magie (fun, impressionnante et pleine de surprises, sur scène et en close-up)</dd></div>
-          <div><dt>Quand</dt><dd>Vendredi 28, samedi 29 et dimanche 30 mai 2027&nbsp;· 2<sup>e</sup> édition<AjouterAgenda ou="accueil" /></dd></div>
+          <div><dt>Quand</dt><dd>Vendredi 28, samedi 29 et dimanche 30 mai 2027&nbsp;· 3<sup>e</sup> édition<AjouterAgenda ou="accueil" /></dd></div>
           <div><dt>Où</dt><dd><a href="/domaine/">{festival.lieu.nom}</a>, {festival.lieu.codePostal} {festival.lieu.commune} (Loiret, Centre-Val de Loire)</dd></div>
           <div><dt>À quelle distance</dt><dd>1&nbsp;h&nbsp;30 de Paris, 1&nbsp;h&nbsp;15 d'Orléans, 25&nbsp;min de Montargis et de Gien&nbsp;· <a href="/venir/">Comment venir</a></dd></div>
           <div><dt>Pour qui</dt><dd>Vendredi et samedi&nbsp;: plutôt un public adulte. Dimanche&nbsp;: journée des familles, ouverte aux plus jeunes, avec des spectacles de magie pour les enfants. Entrée gratuite pour les moins de 11&nbsp;ans.</dd></div>
@@ -434,9 +439,9 @@ const billetterieOuverte = Boolean(liensExternes.billetterie);
       <div class="tete-section apparait">
         <div>
           <span class="surtitre">Retour sur 2026</span>
-          <h2 id="titre-retour">La première fois que le portail s'est ouvert</h2>
+          <h2 id="titre-retour">Le portail s'est ouvert, vous étiez là</h2>
           <p>
-            Les 30 et 31 mai 2026, le Domaine de Briquemault accueillait la toute première édition des
+            Les 30 et 31 mai 2026, le Domaine de Briquemault accueillait la 2e édition des
             Ragondins Farfelus. Vous avez été nombreux&nbsp;: merci encore.{" "}
             {souvenirs.aftermovie ? "Revivez-la en vidéo sur la page de l'édition 2026." : "L'aftermovie arrive bientôt."}
           </p>
