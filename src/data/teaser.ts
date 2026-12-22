@@ -5,7 +5,26 @@
 // les données structurées (VideoObject) et dans llms.txt.
 import { organisationRef, SITE } from "./site";
 
-export const teaser = {
+export interface VideoEquipe {
+  id: string;
+  nomCourt: string;
+  video: string;
+  miniature: string;
+  largeur: number;
+  hauteur: number;
+  secondes: number;
+  titre: string;
+  description: string;
+  publication: string;
+  transcription: string;
+  /** adresse de la section qui la montre (embedUrl) */
+  page: string;
+}
+
+export const teaser: VideoEquipe = {
+  id: "annonce-2027",
+  nomCourt: "le teaser 2027",
+  page: "/#teaser",
   video: "/medias/teaser/2027-annonce-dates.mp4",
   miniature: "/medias/teaser/2027-annonce-dates.webp",
   largeur: 720,
@@ -20,24 +39,27 @@ export const teaser = {
     "Images de l'édition 2026 : le domaine vu du ciel, les concerts, le public, l'équipe des bénévoles, les confettis. Textes à l'écran : « Le défi de 2026 : un festival en moins d'un mois et demi. Pari relevé ! 2 jours de musique et de magie. Vous avez mis le feu ! Et en 2027 ? On remet ça ! En plus grand et sur 3 jours ! On vous réserve d'énormes surprises. Rendez-vous les 28, 29 et 30 mai. Cette année va être incroyable. 3e édition : préparez-vous. Les Ragondins Farfelus, 28, 29 et 30 mai 2027, Domaine de Briquemault, Loiret. Save the date. »",
 };
 
-export function teaserSchema() {
+/** Données structurées d'une vidéo de l'équipe. */
+export function videoSchema(v: VideoEquipe) {
   return {
     "@context": "https://schema.org",
     "@type": "VideoObject",
-    "@id": `${SITE}/#teaser-2027`,
-    name: teaser.titre,
-    description: teaser.description,
-    transcript: teaser.transcription,
-    thumbnailUrl: [`${SITE}${teaser.miniature}`],
-    contentUrl: `${SITE}${teaser.video}`,
-    embedUrl: `${SITE}/#teaser`,
-    uploadDate: teaser.publication,
-    duration: `PT${teaser.secondes}S`,
-    width: teaser.largeur,
-    height: teaser.hauteur,
+    "@id": `${SITE}${v.page.replace(/#.*/, "")}#video-${v.id}`,
+    name: v.titre,
+    description: v.description,
+    transcript: v.transcription,
+    thumbnailUrl: [`${SITE}${v.miniature}`],
+    contentUrl: `${SITE}${v.video}`,
+    embedUrl: `${SITE}${v.page}`,
+    uploadDate: v.publication,
+    duration: `PT${v.secondes}S`,
+    width: v.largeur,
+    height: v.hauteur,
     inLanguage: "fr-FR",
     isFamilyFriendly: true,
     about: { "@id": `${SITE}/#festival` },
     publisher: organisationRef(),
   };
 }
+
+export const teaserSchema = () => videoSchema(teaser);

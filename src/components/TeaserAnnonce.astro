@@ -1,11 +1,7 @@
 ---
-// L'annonce des dates 2027 : le teaser de l'équipe, sur l'accueil.
-// Avant le clic : la miniature de l'équipe (image légère, chargée à
-// l'approche) et un bouton lecture ; la vidéo (≈ 9 Mo) ne se télécharge
-// qu'au clic, puis se lit avec le son et les commandes du navigateur.
-// À la fin, la miniature revient (« Revoir le teaser »).
-// Sans JavaScript : la vidéo avec les commandes du navigateur.
-import Photo from "./Photo.astro";
+// L'annonce des dates 2027 : le teaser de l'équipe, sur l'accueil
+// (lecteur commun : VideoVerticale.astro).
+import VideoVerticale from "./VideoVerticale.astro";
 import { teaser } from "../data/teaser";
 ---
 
@@ -23,70 +19,21 @@ import { teaser } from "../data/teaser";
       </div>
     </div>
 
-    <figure class="teaser__video apparait">
-      <div class="teaser__cadre">
-        <video
-          data-teaser
-          src={teaser.video}
-          width={teaser.largeur}
-          height={teaser.hauteur}
-          controls
-          playsinline
-          preload="none"
-          aria-label={teaser.titre}
-          aria-describedby="teaser-transcription"></video>
-        <button class="teaser__lancer" type="button" data-teaser-lancer aria-label={`Lire le teaser 2027 (${teaser.secondes} secondes, avec musique)`} aria-describedby="teaser-transcription">
-          <Photo
-            src={teaser.miniature}
-            alt=""
-            sizes="(min-width: 56rem) 22rem, min(78vw, 22rem)"
-            largeurs={[480, 720, 960]}
-            largeur={720}
-            width="1080"
-            height="1920"
-            loading="lazy"
-            decoding="async"
-          />
-          <span class="teaser__icone" aria-hidden="true"></span>
-        </button>
-      </div>
-      <figcaption id="teaser-transcription" class="sr-only">{teaser.transcription}</figcaption>
-    </figure>
+    <div class="apparait">
+      <VideoVerticale video={teaser} />
+    </div>
   </div>
 </section>
-
-<script>
-  document.querySelectorAll<HTMLVideoElement>("video[data-teaser]").forEach((video) => {
-    const bouton = video.parentElement?.querySelector<HTMLButtonElement>("[data-teaser-lancer]");
-    if (!bouton) return;
-    // Les commandes du navigateur n'apparaissent qu'une fois la vidéo lancée
-    // (sinon une vidéo invisible, sous la miniature, prendrait le focus).
-    video.controls = false;
-    const etiquette = bouton.getAttribute("aria-label") ?? "";
-
-    bouton.addEventListener("click", () => {
-      bouton.hidden = true;
-      video.controls = true;
-      video.focus();
-      // Un navigateur qui ne lit pas la vidéo garde ses commandes visibles
-      video.play().catch(() => {});
-    });
-
-    video.addEventListener("ended", () => {
-      const avaitLeFocus = document.activeElement === video;
-      video.controls = false;
-      bouton.setAttribute("aria-label", etiquette.replace("Lire", "Revoir"));
-      bouton.hidden = false;
-      if (avaitLeFocus) bouton.focus();
-    });
-  });
-</script>
 
 <style>
   .teaser__grille {
     display: grid;
     gap: clamp(1.75rem, 5vw, 3.5rem);
     align-items: center;
+  }
+
+  .teaser__grille > .apparait:last-child {
+    justify-self: center;
   }
 
   @media (min-width: 56rem) {
@@ -98,117 +45,5 @@ import { teaser } from "../data/teaser";
   .teaser__texte p {
     max-width: 34rem;
     color: var(--creme-doux);
-  }
-
-  .teaser__video {
-    margin: 0;
-    justify-self: center;
-  }
-
-  /* Format vertical (9:16), à la taille d'un téléphone, jamais plus haut que l'écran */
-  .teaser__cadre {
-    position: relative;
-    width: min(78vw, 22rem, calc(82svh * 9 / 16));
-    aspect-ratio: 9 / 16;
-    border-radius: var(--rayon);
-    overflow: hidden;
-    border: 1px solid rgba(243, 226, 176, 0.45);
-    background: var(--vert-nuit);
-    box-shadow:
-      0 0 0 1px rgba(5, 8, 7, 0.6),
-      0 1.5rem 4rem -1.5rem rgba(255, 160, 203, 0.4);
-  }
-
-  .teaser__cadre video,
-  .teaser__lancer {
-    position: absolute;
-    inset: 0;
-    display: block;
-    width: 100%;
-    height: 100%;
-  }
-
-  .teaser__cadre video {
-    object-fit: cover;
-    background: var(--vert-nuit);
-  }
-
-  .teaser__lancer {
-    padding: 0;
-    border: 0;
-    background: var(--vert-nuit);
-    cursor: pointer;
-  }
-
-  .teaser__lancer[hidden] {
-    display: none;
-  }
-
-  .teaser__lancer :global(img) {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-  /* Le bouton lecture, au milieu du miroir de la miniature */
-  .teaser__icone {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    width: clamp(3.75rem, 16vw, 4.75rem);
-    aspect-ratio: 1;
-    border-radius: 50%;
-    background: var(--rose);
-    box-shadow:
-      0 0 0 0.35rem rgba(5, 8, 7, 0.35),
-      0 0 2.5rem rgba(255, 160, 203, 0.6);
-    transform: translate(-50%, -50%);
-    transition: transform 0.25s ease;
-  }
-
-  .teaser__icone::after {
-    content: "";
-    position: absolute;
-    left: 55%;
-    top: 50%;
-    transform: translate(-50%, -50%);
-    border-left: 1.3rem solid var(--vert);
-    border-top: 0.8rem solid transparent;
-    border-bottom: 0.8rem solid transparent;
-  }
-
-  .teaser__lancer:hover .teaser__icone,
-  .teaser__lancer:focus-visible .teaser__icone {
-    transform: translate(-50%, -50%) scale(1.08);
-  }
-
-  .teaser__lancer:focus-visible {
-    outline: 3px solid var(--rose);
-    outline-offset: -3px;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .teaser__icone {
-      transition: none;
-    }
-  }
-
-  @media (forced-colors: active) {
-    .teaser__icone {
-      background: ButtonText;
-      forced-color-adjust: none;
-    }
-
-    .teaser__icone::after {
-      border-left-color: ButtonFace;
-    }
-  }
-
-  /* Sans JavaScript : la vidéo et les commandes du navigateur */
-  @media (scripting: none) {
-    .teaser__lancer {
-      display: none;
-    }
   }
 </style>
