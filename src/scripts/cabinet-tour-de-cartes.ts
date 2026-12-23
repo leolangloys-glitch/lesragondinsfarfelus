@@ -381,14 +381,15 @@ export function tourDeCartes(racine: HTMLElement) {
   q<HTMLButtonElement>("[data-partager]").addEventListener("click", async (e) => {
     const bouton = e.currentTarget as HTMLButtonElement;
     const url = `${location.origin}${location.pathname}?defi=1`;
-    const nom = nomCarte(partie.prediction);
-    const message = `La prédiction scellée des Ragondins Farfelus avait deviné ma carte : ${nom}. Saurez-vous la piéger\u00a0?`;
+    // La carte n'est jamais nommée ni lisible dans ce qu'on partage : la
+    // première partie donne toujours le 7 de cœur
+    const message = "La prédiction scellée des Ragondins Farfelus avait deviné ma carte. Saurez-vous la piéger\u00a0?";
     statut.textContent = "";
     bouton.setAttribute("aria-busy", "true");
     compter(`cabinet-${SLUG}-partage`);
     try {
       const { imageTour } = await import("./tour-story");
-      const blob = await imageTour(partie.prediction, nom);
+      const blob = await imageTour(partie.prediction);
       await partagerImage({
         blob,
         nom: "ma-prediction-ragondins-farfelus.jpg",
@@ -396,7 +397,7 @@ export function tourDeCartes(racine: HTMLElement) {
         texte: message,
         lien: url,
         intitule: "Votre défi est prêt",
-        alt: `La carte prédite, ${libelleCarte(partie.prediction)}, en format story, avec le défi « Saurez-vous le piéger ? »`,
+        alt: "Votre prédiction en format story : la carte, floutée sous un sceau, et le défi « Saurez-vous le piéger ? »",
       });
     } catch {
       // Sans image : le défi en texte, comme avant

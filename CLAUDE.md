@@ -760,8 +760,11 @@ depuis les gares : à l'étude »), jamais « à compléter ».
     communication) ;
   - **tour de cartes et grimoire en story (23/12/2026, même demande)** :
     « Défier un ami » au bilan du tour partage maintenant une image
-    (`tour-story.ts` : la carte prédite, dessin du tour, « Le cabinet m'a
-    eu. », « Saurez-vous le piéger ? » ; **jamais la méthode**) avec le lien
+    (`tour-story.ts` : la carte prédite **floutée sous un sceau « ? »**,
+    « Le cabinet m'a eu. », « Saurez-vous le piéger ? » ; **jamais la
+    méthode**, et **jamais la carte nommée ni lisible**, Léo, 23/12/2026 :
+    la 1re partie donne toujours le 7 de cœur, des stories toutes
+    identiques trahiraient le tour) avec le lien
     `?defi=1` ; **pas de 3e bouton au bilan** (il renvoyait « Rejouer » à la
     ligne, sous le doigt : 1 partie sur 17 relancée sur tablette) et « Partager cette page en story »
     sous le grimoire (`legende-story.ts` : vélin, chapitre ouvert et sa
