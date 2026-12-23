@@ -91,7 +91,8 @@ export async function verifierCabinet({ navigateur, base, rapport }) {
     await page.locator("[data-partager]").tap();
     await attendre(500);
     const lien = await pressePapiers();
-    r.verifier("platine : « Partager mon morceau » copie un lien avec le motif (#m=)", /\/cabinet\/platine\/#m=/.test(lien), lien.slice(0, 90));
+    r.verifier("platine : « Envoyer le lien » copie un lien avec le motif (#m=)", /\/cabinet\/platine\/#m=/.test(lien), lien.slice(0, 90));
+    await fenetrePartage("platine (morceau en story)", "[data-partager-image]");
     await page.locator("[data-lecture]").tap();
     await attendre(400);
     r.verifier("platine : la musique s'arrête", (await page.getAttribute("[data-lecture]", "aria-pressed")) === "false");

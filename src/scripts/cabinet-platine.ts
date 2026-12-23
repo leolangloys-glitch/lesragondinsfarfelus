@@ -10,7 +10,7 @@
 // La grille d'accords change à chaque mesure (quatre mesures). Le morceau se
 // partage dans l'adresse (#m=…) : rien n'est envoyé.
 
-import { apresAffichage, compter, marquerDecouverte, moinsDAnimations } from "./cabinet";
+import { apresAffichage, compter, marquerDecouverte, moinsDAnimations, partagerImage } from "./cabinet";
 
 /** Les pistes. Leur nom (et leur son) change avec le style : voir `Kit.pistes`. La voix n'existe qu'en pop. */
 export const PISTES = [
@@ -1517,6 +1517,36 @@ export function demarrerPlatine() {
     grille = PISTES.map(() => Array(NB_PAS).fill(false));
     majGrille();
     dire("La platine est vide : à vous de jouer.");
+  });
+
+  // Le morceau en image (format story), avec son lien : pour Instagram,
+  // WhatsApp… (le module de l'image ne se charge qu'au premier partage)
+  $<HTMLButtonElement>("[data-partager-image]").addEventListener("click", async (e) => {
+    const bouton = e.currentTarget as HTMLButtonElement;
+    const url = `${location.origin}${location.pathname}#${encoder(grille, kit, tempo)}`;
+    compter("platine-partage-image");
+    bouton.setAttribute("aria-busy", "true");
+    try {
+      const { imagePlatine } = await import("./platine-story");
+      const avecVoix = Boolean(KITS[kit].contourVoix);
+      const lignes = PISTES.map((p, i) => ({ nom: KITS[kit].pistes[i], couleur: p.couleur, pas: grille[i] })).filter(
+        (_, i) => avecVoix || PISTES[i].id !== "voix",
+      );
+      const blob = await imagePlatine({ lignes, style: KITS[kit].style, tempo });
+      await partagerImage({
+        blob,
+        nom: "mon-morceau-ragondins-farfelus.jpg",
+        titre: "Mon morceau sur la platine enchantée",
+        texte: "Écoute le morceau que j'ai composé sur la platine enchantée des Ragondins Farfelus. Tu peux faire mieux ?",
+        lien: url,
+        intitule: "Votre morceau est prêt",
+        alt: "Votre morceau en format story : la grille des pistes allumées, le style et le tempo",
+      });
+    } catch {
+      dire("L'image n'a pas pu se préparer : envoyez plutôt le lien.");
+    } finally {
+      bouton.removeAttribute("aria-busy");
+    }
   });
 
   $("[data-partager]").addEventListener("click", async () => {

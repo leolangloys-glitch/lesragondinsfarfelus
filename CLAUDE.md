@@ -749,6 +749,15 @@ depuis les gares : à l'étude »), jamais « à compléter ».
     « Singing Scale - A Major » de mooncubedesign, **CC0**, `LICENCES.txt`,
     crédit sous la platine et dans les mentions légales) ; motifs à 28
     chiffres dans l'adresse (les anciens liens à 24 restent valables) ;
+  - **platine en story (23/12/2026, idée de la sœur de Léo : « que ça
+    devienne viral »)** : bouton « Partager en story » (image 1080×1920 :
+    la grille allumée aux couleurs des pistes, style, tempo, « Vous pensez
+    faire mieux ? », « taguez @lesragondinsfarfelus » ; `platine-story.ts`,
+    chargé au premier partage) + « Envoyer le lien ». Base du futur
+    **Grand Prix de la platine** (participations en story, finalistes,
+    vote du public sur Instagram) : **lots, dates et règlement à décider
+    par l'équipe** ; jamais de « consos » (pas d'alcool dans la
+    communication) ;
   - **grimoire** : 4 pages courtes (50 mots max), barre « Page X sur 4 », tout
     le texte dans le HTML, données `ShortStory` ;
   - **grimoire réaliste (10/12/2026, Léo : « que le grimoire fasse vrai
