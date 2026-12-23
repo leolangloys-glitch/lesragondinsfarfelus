@@ -62,6 +62,6 @@ export const carteSecrete = (): Carte => ({
     { nom: "Patience", note: 5 },
     { nom: "Secrets gardés", note: 5 },
   ],
-  saveur: "Passer de l'autre côté du miroir ? Il suffisait d'y réfléchir.",
+  saveur: "Six vitrines, un tiroir, zéro secret. Le cabinet est un peu vexé.",
   rarete: { nom: "Légendaire", niveau: 3 },
 });

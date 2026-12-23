@@ -5,7 +5,7 @@
 import { NOMS_FINITIONS, type Carte } from "../data/cartes";
 import { traceLune } from "../data/carte-du-jour";
 import { totalLu } from "../components/cabinet/carte/symboles";
-import { ajusterNom, ajusterPhrase, ajusterVerso, cqw, FENETRE, MODELE, NOM, PHRASE, PIED, type Mesure } from "../components/cabinet/carte/mise-en-page";
+import { ajusterNom, ajusterPhrase, ajusterVerso, cqw, CREDIT, FENETRE, MODELE, NOM, PHRASE, PIED, type Mesure } from "../components/cabinet/carte/mise-en-page";
 import { attendre, moinsDAnimations } from "./cabinet";
 import { charger, espacement, TEXTE, TITRE } from "./cabinet-story";
 
@@ -450,6 +450,12 @@ export async function preparerCarte(ctx: CanvasRenderingContext2D, c: Carte, lar
       ctx.font = `600 ${s2}px ${TEXTE}`;
       espacement(ctx, 0.02 * s2);
       ctx.fillText(ligne2, largeur / 2, PIED.ligne2 * k);
+
+      // La signature de la graphiste, dans la marge du bas
+      const sC = CREDIT.taille * k;
+      ctx.font = `600 ${sC}px ${TEXTE}`;
+      espacement(ctx, 0.1 * sC);
+      ctx.fillText(CREDIT.texte.toUpperCase(), largeur / 2 + 0.05 * sC, CREDIT.centre * k + 0.35 * sC);
       espacement(ctx, 0);
     }
 

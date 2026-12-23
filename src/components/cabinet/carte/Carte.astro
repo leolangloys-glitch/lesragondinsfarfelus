@@ -21,7 +21,7 @@
 // Rareté : 0 à 4 losanges (le quatrième seulement pour « Introuvable »).
 import { NOMS_FINITIONS, type Carte } from "../../../data/cartes";
 import { totalLu } from "./symboles";
-import { ajusterNom, ajusterPhrase, ajusterVerso, cqw, FENETRE, MODELE, NOM, PHRASE, PIED, pctH, pctL, VERSO } from "./mise-en-page";
+import { ajusterNom, ajusterPhrase, ajusterVerso, cqw, CREDIT, FENETRE, MODELE, NOM, PHRASE, PIED, pctH, pctL, VERSO } from "./mise-en-page";
 
 interface Props {
   carte?: Carte;
@@ -69,6 +69,8 @@ const geometrie = [
   `--phrase-max: ${cqw(PHRASE.max)}`,
   `--pied-haut: ${pctH(PIED.haut)}`,
   `--pied-1: ${cqw(PIED.taille1)}`,
+  `--credit-centre: ${pctH(CREDIT.centre)}`,
+  `--credit-taille: ${cqw(CREDIT.taille)}`,
   `--pied-2: ${cqw(PIED.taille2)}`,
   `--verso-centre: ${pctH(VERSO.centre)}`,
   `--verso-max: ${cqw(VERSO.max)}`,
@@ -136,6 +138,8 @@ const geometrie = [
           </span>
         </span>
       </p>
+
+      <p class="lame__credit">{CREDIT.texte}</p>
     </div>
 
     <div class="lame__verso" aria-hidden="true">
@@ -316,6 +320,28 @@ const geometrie = [
 
   .lame__finition[hidden] {
     display: none;
+  }
+
+  /* La signature de la graphiste, dans la marge sous le cadre (Léo,
+     23/12/2026 : « un petit mot en mode design par Cécilie ») ; cachée sur
+     les vignettes, où elle serait illisible */
+  .lame__credit {
+    position: absolute;
+    z-index: 1;
+    left: 12%;
+    right: 12%;
+    top: var(--credit-centre);
+    display: none;
+    margin: 0;
+    transform: translateY(-50%);
+    font-family: var(--font-texte);
+    font-size: var(--credit-taille);
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    text-shadow: var(--ombre-texte);
   }
 
   .lame__losanges {
@@ -537,6 +563,11 @@ const geometrie = [
      9 px sur une carte de 200 à 280 px de large, sous 10 px au-delà. Les
      vignettes de moins de 200 px gardent les proportions de la carte. --- */
   @container (min-width: 12.5rem) {
+    .lame__credit {
+      display: block;
+      font-size: max(var(--credit-taille), 0.5rem);
+    }
+
     .lame__rarete {
       font-size: max(var(--pied-1), 0.5625rem);
     }
