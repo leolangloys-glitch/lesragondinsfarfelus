@@ -124,6 +124,7 @@ import Decouverte from "../../components/cabinet/Decouverte.astro";
               data-chapitre
               data-numero={c.numero}
               data-titre={c.titre}
+              data-citation={c.citation}
               aria-labelledby={`titre-chapitre-${i + 1}`}
             >
               <div class="page page--gauche" data-page-gauche>
@@ -284,6 +285,10 @@ import Decouverte from "../../components/cabinet/Decouverte.astro";
     </div>
 
     <div class="grimoire__fin" data-zone-decouverte>
+      <p class="grimoire__partage" data-partage-page hidden>
+        <button class="bouton-laiton bouton-laiton--rose" type="button" data-partager-page>Partager cette page en story</button>
+        <span class="grimoire__statut" role="status" data-statut-partage></span>
+      </p>
       <Decouverte />
     </div>
 
@@ -1396,6 +1401,23 @@ import Decouverte from "../../components/cabinet/Decouverte.astro";
 
   .grimoire__fin {
     min-height: 0;
+  }
+
+  .grimoire__partage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0 0 1.25rem;
+    text-align: center;
+  }
+
+  .grimoire__partage[hidden] {
+    display: none;
+  }
+
+  .grimoire__statut:empty {
+    display: none;
   }
 
   .decouverte {

@@ -7,7 +7,7 @@
 // Le texte reste tel quel dans le HTML : les feuilles qui bougent sont des
 // copies décoratives (aria-hidden), retirées dès que la page est posée.
 
-import { compter, marquerDecouverte, moinsDAnimations, poussiereDOr } from "./cabinet";
+import { compter, marquerDecouverte, moinsDAnimations, partagerImage, poussiereDOr } from "./cabinet";
 
 const SLUG = "legende";
 
@@ -369,6 +369,35 @@ function initialiser(g: HTMLElement) {
     if (annoncer) annonce.textContent = `Page ${i + 1} sur ${dernier + 1} : ${chapitres[i].dataset.titre}`;
     if (i === dernier) decouvrir();
   }
+
+  // ----- Partager la page ouverte en story -----
+  const zonePartage = document.querySelector<HTMLElement>("[data-partage-page]");
+  const statutPartage = document.querySelector<HTMLElement>("[data-statut-partage]");
+  zonePartage?.removeAttribute("hidden");
+  zonePartage?.querySelector<HTMLButtonElement>("[data-partager-page]")?.addEventListener("click", async (e) => {
+    const bouton = e.currentTarget as HTMLButtonElement;
+    const c = chapitres[toutAffiche ? dernier : courant];
+    if (statutPartage) statutPartage.textContent = "";
+    bouton.setAttribute("aria-busy", "true");
+    compter("cabinet-legende-partage-image");
+    try {
+      const { imageLegende } = await import("./legende-story");
+      const blob = await imageLegende({ numero: c.dataset.numero ?? "", titre: c.dataset.titre ?? "", citation: c.dataset.citation ?? "" });
+      await partagerImage({
+        blob,
+        nom: "le-grimoire-ragondins-farfelus.jpg",
+        titre: "Le grimoire des Ragondins Farfelus",
+        texte: `« ${c.dataset.citation} » La légende des Ragondins Farfelus, à lire dans le grimoire du cabinet de curiosités.`,
+        lien: `${location.origin}${location.pathname}`,
+        intitule: "Votre page est prête",
+        alt: `Une page du grimoire en format story : chapitre ${c.dataset.numero}, ${c.dataset.titre}`,
+      });
+    } catch {
+      if (statutPartage) statutPartage.textContent = "L'image n'a pas pu se préparer.";
+    } finally {
+      bouton.removeAttribute("aria-busy");
+    }
+  });
 
   function decouvrir() {
     if (dejaDecouvert) return;

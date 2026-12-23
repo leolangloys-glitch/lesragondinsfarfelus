@@ -758,6 +758,16 @@ depuis les gares : à l'étude »), jamais « à compléter ».
     vote du public sur Instagram) : **lots, dates et règlement à décider
     par l'équipe** ; jamais de « consos » (pas d'alcool dans la
     communication) ;
+  - **tour de cartes et grimoire en story (23/12/2026, même demande)** :
+    « Défier un ami » au bilan du tour partage maintenant une image
+    (`tour-story.ts` : la carte prédite, dessin du tour, « Le cabinet m'a
+    eu. », « Saurez-vous le piéger ? » ; **jamais la méthode**) avec le lien
+    `?defi=1` ; **pas de 3e bouton au bilan** (il renvoyait « Rejouer » à la
+    ligne, sous le doigt : 1 partie sur 17 relancée sur tablette) et « Partager cette page en story »
+    sous le grimoire (`legende-story.ts` : vélin, chapitre ouvert et sa
+    `citation`, phrase exacte du conte, `legende.ts`). Avec le quiz et la
+    boule (déjà partageables), les quatre jeux ont leur image story, toutes
+    avec « taguez @lesragondinsfarfelus » ;
   - **grimoire** : 4 pages courtes (50 mots max), barre « Page X sur 4 », tout
     le texte dans le HTML, données `ShortStory` ;
   - **grimoire réaliste (10/12/2026, Léo : « que le grimoire fasse vrai
