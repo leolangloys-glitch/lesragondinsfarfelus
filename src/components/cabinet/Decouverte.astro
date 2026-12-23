@@ -215,14 +215,12 @@ const suivante = curiosites[(rang + 1) % curiosites.length];
   .decouverte__lame {
     flex: none;
     width: 1.5rem;
-    aspect-ratio: 5 / 7;
-    border-radius: 0.2rem;
-    background:
-      repeating-conic-gradient(var(--vert) 0 25%, #fff6d8 0 50%) 50% 50% / 0.5rem 0.5rem,
-      #fff6d8;
+    aspect-ratio: 764 / 1090;
+    border-radius: 0.13rem;
+    /* le dos de la carte de la graphiste, en tout petit */
+    background: #e2479f url("/cabinet/cartes-mysteres/verso-mini.webp") 50% 50% / 100% 100%;
     box-shadow:
-      0 0 0 2px #fff6d8,
-      0 0 0 3px #1b1714,
+      0 1px 3px rgba(0, 0, 0, 0.5),
       0 0 14px rgba(255, 214, 150, 0.6);
     animation: decouverte-lame 0.9s var(--ease-magie) both;
   }
