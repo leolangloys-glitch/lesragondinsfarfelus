@@ -56,6 +56,11 @@ export const PHRASE = {
 export const PIED = { haut: 926, ligne1: 947, ligne2: 978, taille1: 22, taille2: 24 } as const;
 
 /** L'étiquette du verso, à la place de « — ANNONCE — » */
+/** La signature de la graphiste, dans la marge du bas (sous le cadre) : centre
+ *  de la ligne et taille, en pixels du modèle. Son nom est aussi dans
+ *  festival.graphiste (site.ts), que ce petit fichier n'importe pas. */
+export const CREDIT = { centre: 1054, taille: 17, texte: "Design par Cécilie Larroya" } as const;
+
 export const VERSO = { centre: 684.5, max: 47, min: 26, vise: 470, filet: 60, ecart: 17, espacement: 0.02 } as const;
 
 /** Mesure la largeur d'un texte (pixels du modèle) à une taille donnée */

@@ -864,10 +864,17 @@ depuis les gares : à l'étude »), jamais « à compléter ».
     foncé + une ombre courte (`--ombre-texte`, même chose en deux passes
     dans le canvas), phrase en Outfit 600, rareté et numéro plus grands
     (`PIED` : 22 et 24 px du modèle). **Phrases
-    réécrites avec des jeux de mots** (demande de Léo, 23/12/2026 : « n'hésite
-    pas à faire des jeux de mots ») : 61 phrases des festivaliers
-    (`festivaliers.ts`) et les 2 cartes secrètes ; les n° 1 gardent la devise
-    du profil du quiz (`quiz.ts`). **À relire par l'équipe.**
+    réécrites avec de l'humour** (Léo, 23/12/2026 : « n'hésite pas à faire
+    des jeux de mots », puis, sur une première version à calembours :
+    « nuls, on dirait que j'ai 5 ans ») : humour d'adulte pour des 25-30 ans
+    (vécu de festival, autodérision, double sens), **jamais de calembour
+    enfantin** (« je suis très chouette », « c'est du gâteau »), ni alcool,
+    ni drogue, ni horaire promis. 60 phrases des festivaliers
+    (`festivaliers.ts`) et la carte légendaire ; les n° 1 gardent la devise
+    du profil du quiz (`quiz.ts`). **À relire par l'équipe.** Signature
+    **« Design par Cécilie Larroya »** dans la marge du bas de chaque carte
+    (`CREDIT`, `mise-en-page.ts` ; cachée sur les vignettes de moins de
+    200 px), aussi sur l'image à partager (Léo, 23/12/2026).
   - Bandeau commun « Curiosité découverte : X sur 6 » :
     `src/components/cabinet/Decouverte.astro`. Événements comptés :
     `cabinet-tour-de-cartes-partie`, `-fini`, `-partage`, etc.
