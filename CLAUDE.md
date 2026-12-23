@@ -749,6 +749,28 @@ depuis les gares : à l'étude »), jamais « à compléter ».
     « Singing Scale - A Major » de mooncubedesign, **CC0**, `LICENCES.txt`,
     crédit sous la platine et dans les mentions légales) ; motifs à 28
     chiffres dans l'adresse (les anciens liens à 24 restent valables) ;
+  - **platine en story (23/12/2026, idée de la sœur de Léo : « que ça
+    devienne viral »)** : bouton « Partager en story » (image 1080×1920 :
+    la grille allumée aux couleurs des pistes, style, tempo, « Vous pensez
+    faire mieux ? », « taguez @lesragondinsfarfelus » ; `platine-story.ts`,
+    chargé au premier partage) + « Envoyer le lien ». Base du futur
+    **Grand Prix de la platine** (participations en story, finalistes,
+    vote du public sur Instagram) : **lots, dates et règlement à décider
+    par l'équipe** ; jamais de « consos » (pas d'alcool dans la
+    communication) ;
+  - **tour de cartes et grimoire en story (23/12/2026, même demande)** :
+    « Défier un ami » au bilan du tour partage maintenant une image
+    (`tour-story.ts` : la carte prédite **floutée sous un sceau « ? »**,
+    « Le cabinet m'a eu. », « Saurez-vous le piéger ? » ; **jamais la
+    méthode**, et **jamais la carte nommée ni lisible**, Léo, 23/12/2026 :
+    la 1re partie donne toujours le 7 de cœur, des stories toutes
+    identiques trahiraient le tour) avec le lien
+    `?defi=1` ; **pas de 3e bouton au bilan** (il renvoyait « Rejouer » à la
+    ligne, sous le doigt : 1 partie sur 17 relancée sur tablette) et « Partager cette page en story »
+    sous le grimoire (`legende-story.ts` : vélin, chapitre ouvert et sa
+    `citation`, phrase exacte du conte, `legende.ts`). Avec le quiz et la
+    boule (déjà partageables), les quatre jeux ont leur image story, toutes
+    avec « taguez @lesragondinsfarfelus » ;
   - **grimoire** : 4 pages courtes (50 mots max), barre « Page X sur 4 », tout
     le texte dans le HTML, données `ShortStory` ;
   - **grimoire réaliste (10/12/2026, Léo : « que le grimoire fasse vrai

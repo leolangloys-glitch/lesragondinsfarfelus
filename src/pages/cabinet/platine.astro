@@ -19,7 +19,7 @@ const questions: Question[] = [
   },
   {
     q: "Comment partager mon morceau ?",
-    r: "Le bouton «&nbsp;Partager mon morceau&nbsp;» crée un lien qui contient votre motif, le style et le tempo. La personne qui l'ouvre retrouve votre composition, prête à jouer. Rien n'est envoyé ni enregistré chez nous&nbsp;: tout tient dans l'adresse.",
+    r: "«&nbsp;Partager en story&nbsp;» fabrique une image de votre morceau (la grille allumée, le style, le tempo), à poster en story avec son lien, en identifiant @lesragondinsfarfelus. «&nbsp;Envoyer le lien&nbsp;» donne seulement le lien. La personne qui l'ouvre retrouve votre composition, prête à jouer. Rien n'est envoyé ni enregistré chez nous&nbsp;: l'image est fabriquée sur votre appareil et tout le morceau tient dans l'adresse.",
   },
   {
     q: "Je n'entends rien, que faire ?",
@@ -104,7 +104,8 @@ import Decouverte from "../../components/cabinet/Decouverte.astro";
             <span aria-hidden="true">✦</span> Surprise
           </button>
           <button class="bouton-laiton bouton-laiton--discret" type="button" data-effacer>Effacer</button>
-          <button class="bouton-laiton bouton-laiton--rose" type="button" data-partager>Partager mon morceau</button>
+          <button class="bouton-laiton bouton-laiton--rose" type="button" data-partager-image>Partager en story</button>
+          <button class="bouton-laiton bouton-laiton--discret" type="button" data-partager>Envoyer le lien</button>
         </div>
         <p class="platine__message" data-message role="status"></p>
       </div>

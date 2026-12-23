@@ -2,7 +2,7 @@
 // position du doigt : aucun écouteur sur les cartes. On avance avec le bouton
 // (l'autre main), ou avec Entrée quand on garde le curseur sur sa carte.
 
-import { attendre, compter, marquerDecouverte, moinsDAnimations } from "./cabinet";
+import { attendre, compter, marquerDecouverte, moinsDAnimations, partagerImage } from "./cabinet";
 import { carteTour } from "../data/cartes-secretes";
 import { idCarteSecrete } from "../data/collection";
 import { obtenirCarte, vibrer } from "./collection";
@@ -374,26 +374,41 @@ export function tourDeCartes(racine: HTMLElement) {
     void jouer();
   });
 
-  // ----- Défier un ami -----
-  q("[data-partager]").addEventListener("click", async () => {
+  // ----- Défier un ami : la prédiction en story (la carte et l'effet, jamais
+  // la méthode), avec le lien du défi. Un seul bouton, à côté de « Rejouer » :
+  // un bouton de plus renvoyait « Rejouer » à la ligne, sous le doigt qui
+  // venait d'ouvrir l'enveloppe (un double appui relançait une partie).
+  q<HTMLButtonElement>("[data-partager]").addEventListener("click", async (e) => {
+    const bouton = e.currentTarget as HTMLButtonElement;
     const url = `${location.origin}${location.pathname}?defi=1`;
-    const message =
-      "J'ai posé le doigt sur une carte, je l'ai promené où je voulais… et la prédiction scellée m'attendait au bout. À toi\u00a0:";
-    try {
-      if (navigator.share) {
-        await navigator.share({ title: "Le tour de cartes des Ragondins Farfelus", text: message, url });
-        compter(`cabinet-${SLUG}-partage`);
-        return;
-      }
-    } catch (e) {
-      if ((e as DOMException).name === "AbortError") return;
-    }
-    try {
-      await navigator.clipboard.writeText(`${message} ${url}`);
-      statut.textContent = "Défi copié\u00a0: collez-le à qui vous voulez.";
-    } catch {
-      statut.textContent = `Votre défi\u00a0: ${message} ${url}`;
-    }
+    // La carte n'est jamais nommée ni lisible dans ce qu'on partage : la
+    // première partie donne toujours le 7 de cœur
+    const message = "La prédiction scellée des Ragondins Farfelus avait deviné ma carte. Saurez-vous la piéger\u00a0?";
+    statut.textContent = "";
+    bouton.setAttribute("aria-busy", "true");
     compter(`cabinet-${SLUG}-partage`);
+    try {
+      const { imageTour } = await import("./tour-story");
+      const blob = await imageTour(partie.prediction);
+      await partagerImage({
+        blob,
+        nom: "ma-prediction-ragondins-farfelus.jpg",
+        titre: "La prédiction scellée",
+        texte: message,
+        lien: url,
+        intitule: "Votre défi est prêt",
+        alt: "Votre prédiction en format story : la carte, floutée sous un sceau, et le défi « Saurez-vous le piéger ? »",
+      });
+    } catch {
+      // Sans image : le défi en texte, comme avant
+      try {
+        await navigator.clipboard.writeText(`${message} ${url}`);
+        statut.textContent = "Défi copié\u00a0: collez-le à qui vous voulez.";
+      } catch {
+        statut.textContent = `Votre défi\u00a0: ${message} ${url}`;
+      }
+    } finally {
+      bouton.removeAttribute("aria-busy");
+    }
   });
 }

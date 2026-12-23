@@ -91,7 +91,8 @@ export async function verifierCabinet({ navigateur, base, rapport }) {
     await page.locator("[data-partager]").tap();
     await attendre(500);
     const lien = await pressePapiers();
-    r.verifier("platine : « Partager mon morceau » copie un lien avec le motif (#m=)", /\/cabinet\/platine\/#m=/.test(lien), lien.slice(0, 90));
+    r.verifier("platine : « Envoyer le lien » copie un lien avec le motif (#m=)", /\/cabinet\/platine\/#m=/.test(lien), lien.slice(0, 90));
+    await fenetrePartage("platine (morceau en story)", "[data-partager-image]");
     await page.locator("[data-lecture]").tap();
     await attendre(400);
     r.verifier("platine : la musique s'arrête", (await page.getAttribute("[data-lecture]", "aria-pressed")) === "false");
@@ -124,10 +125,14 @@ export async function verifierCabinet({ navigateur, base, rapport }) {
     await page.waitForSelector("[data-bilan]:not([hidden])", { timeout: 20000 });
     const titre = (await page.textContent("[data-titre]")).trim();
     r.verifier("tour de cartes : première partie complète, le 7 de cœur", /7 de cœur/i.test(titre), titre);
-    await page.locator("[data-partager]").tap();
+    await fenetrePartage("tour de cartes (« Défier un ami » : la prédiction en story)", "[data-partager]");
+    await visible(page, "[data-partager]").click();
+    await page.waitForSelector("dialog.fenetre-image[open] [data-copier]:not([hidden])", { timeout: 15000 }).catch(() => {});
+    await page.locator("dialog.fenetre-image[open] [data-copier]").click().catch(() => {});
     await attendre(400);
     const defi = await pressePapiers();
-    r.verifier("tour de cartes : « Défier un ami » copie le défi avec le lien", /\/cabinet\/tour-de-cartes\/\?defi=1/.test(defi), defi.slice(0, 80));
+    r.verifier("tour de cartes : la fenêtre du défi copie le lien (?defi=1)", /\/cabinet\/tour-de-cartes\/\?defi=1/.test(defi), defi.slice(0, 80));
+    await page.keyboard.press("Escape");
   });
 
   // ---------- Quiz : seul ----------
@@ -241,6 +246,7 @@ export async function verifierCabinet({ navigateur, base, rapport }) {
     await page.keyboard.press("ArrowLeft");
     await attendre(1500);
     r.verifier("grimoire : la flèche gauche revient en arrière", await page.evaluate(() => /Page 3 sur 4/.test(document.body.innerText)));
+    await fenetrePartage("grimoire (page en story)", "[data-partager-page]");
   });
 
   // ---------- Boutique ----------
