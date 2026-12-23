@@ -829,6 +829,45 @@ depuis les gares : à l'étude »), jamais « à compléter ».
     (`cabinet-story.ts`). `Embleme.astro` supprimé ; quiz en `CreativeWork`.
     **Statistiques et raretés à relire par l'équipe** ; petit texte des
     cartes (≈ 8-9 px à 320 px) à juger sur un vrai téléphone.
+  - **« Cartes Mystères » de la graphiste (23/12/2026, Léo : « change le
+    texte … sur les cartes de la graphiste … les petites illustrations à
+    l'intérieur restent les mêmes »)** : toutes les cartes (72 festivaliers,
+    12 arcanes, 2 secrètes) prennent **son dessin** : carte rose à grain,
+    bord crème, « ? » aux coins, logo, fenêtre en arche, nom entre deux
+    points, phrase ; dos « CARTES M?STÈRES » avec le nom de la série à la
+    place de « ANNONCE ». Ses fichiers nettoyés de son texte provisoire :
+    `public/cabinet/cartes-mysteres/` (recto et verso 480 et 764 px, AVIF et
+    WebP ; `fenetre.png` = masque de l'arche ; `verso-mini.webp` pour les
+    petites icônes). **Ne pas redessiner ni recolorer** : seuls nos textes et
+    nos gravures (dans l'arche) changent. Nettoyage fait par `preparer.py`
+    (notes de session, pas dans le dépôt) : **demander à Cécilie ses
+    fichiers sans texte** pour remplacer ce nettoyage. Ses lettres ≈ Fraunces
+    800 (opsz 48) pour le nom, Outfit 600 pour la phrase : la mise en page
+    est calculée à la construction et dans le navigateur, sans attendre la
+    police, avec les largeurs des lettres (`src/components/cabinet/carte/
+    chasses.ts`, refait par `python3 -I outils/chasses-cartes.py` si on
+    change d'axes ou de police) et les mesures de son modèle 764×1090
+    (`mise-en-page.ts` : `ajusterNom` essaie toutes les coupures et évite un
+    petit mot en fin de ligne, `ajusterPhrase` 3 lignes au plus). La carte du
+    site (`carte/Carte.astro`) et celle de l'image story (`preparerCarte`,
+    `carte.ts`, canvas) utilisent les mêmes calculs. **Retirés de la face** :
+    statistiques, type, famille, série (la série est au dos) ; restent la
+    rareté (losanges), le n° et la finition. Finitions = reflets posés sur
+    son dessin (brillante : vernis sur l'arche ; holographique : irisé ;
+    dorée : liseré doré autour de la carte), jamais une autre couleur de
+    carte. Contraste crème sur rose ≈ 3,7 à 4,3:1 (son dessin), adouci par
+    une ombre légère, plus forte en « contraste renforcé ». **Lisibilité
+    (Léo, 23/12/2026 : « que le logo et les textes soient un peu plus
+    lisibles »)** : son logo est détouré de la carte (ses pixels tels
+    quels), agrandi de 15 % sans déformation, remonté de 10 px et posé sur
+    une ombre rose foncé, au recto et au verso ; textes avec un halo rose
+    foncé + une ombre courte (`--ombre-texte`, même chose en deux passes
+    dans le canvas), phrase en Outfit 600, rareté et numéro plus grands
+    (`PIED` : 22 et 24 px du modèle). **Phrases
+    réécrites avec des jeux de mots** (demande de Léo, 23/12/2026 : « n'hésite
+    pas à faire des jeux de mots ») : 61 phrases des festivaliers
+    (`festivaliers.ts`) et les 2 cartes secrètes ; les n° 1 gardent la devise
+    du profil du quiz (`quiz.ts`). **À relire par l'équipe.**
   - Bandeau commun « Curiosité découverte : X sur 6 » :
     `src/components/cabinet/Decouverte.astro`. Événements comptés :
     `cabinet-tour-de-cartes-partie`, `-fini`, `-partage`, etc.
@@ -1322,7 +1361,7 @@ depuis les gares : à l'étude »), jamais « à compléter ».
   Photo de nuit de l'Orangerie : à renvoyer (non reçue en fichier).
 - **Édition 2026** : aucun chiffre de fréquentation publié (« vous avez été
   nombreux »). Aftermovies « bientôt publiés ».
-- **Teaser de l'annonce des dates (22/12/2026, vidéo de l'équipe « v10 avec musique », 37 s, vertical)** : sur l'accueil juste après le haut (`#teaser`, `src/components/TeaserAnnonce.astro`, données `src/data/teaser.ts` : `VideoObject` sur l'accueil, ligne dans `llms.txt`). Vidéo réencodée pour le web (`public/medias/teaser/2027-annonce-dates.mp4` : 720 × 1280, deux passes ≈ 1,75 Mb/s, AAC 128 k, `+faststart` : 48 → 8,8 Mo), **téléchargée seulement au clic** ; avant, la miniature de l'équipe (AVIF/WebP, chargée à l'approche) et un bouton lecture rose ; à la fin, la miniature revient (« Revoir le teaser »). Textes à l'écran retranscrits pour les lecteurs d'écran (`transcription`). Contenu vérifié image par image : bénévoles en t-shirt rose présentés comme l'équipe, aucune marque, pas d'enfant reconnaissable. **Origine de la musique à confirmer par l'équipe** : une musique de la bibliothèque d'Instagram ou de CapCut n'est autorisée que dans ces applis, pas sur un site ; dans ce cas, refaire la vidéo sans le son ou avec une musique libre de droits. **Teaser des bénévoles** (22/12/2026, « Recrutement bénévoles v9 avec musique », 47 s) : en haut de la page Bénévoles, juste sous l'en-tête (`/benevoles/#teaser`, « Avant la magie, il y a la team », bouton « Je m'inscris »), même lecteur, `teaserBenevoles` dans `teaser.ts` (61 → 10 Mo). Même question sur l'origine de la musique. Les deux sections passent par `SectionTeaser.astro` (texte + vidéo) et `VideoVerticale.astro` (lecteur) ; une nouvelle vidéo verticale de l'équipe = une entrée `VideoEquipe` dans `teaser.ts` + `<SectionTeaser>` + `videoSchema()`.
+- **Teaser de l'annonce des dates (22/12/2026, vidéo de l'équipe « v10 avec musique », 37 s, vertical)** : sur l'accueil juste après le haut (`#teaser`, `src/components/TeaserAnnonce.astro`, données `src/data/teaser.ts` : `VideoObject` sur l'accueil, ligne dans `llms.txt`). Vidéo réencodée pour le web (`public/medias/teaser/2027-annonce-dates.mp4` : 720 × 1280, deux passes ≈ 1,75 Mb/s, AAC 128 k, `+faststart` : 48 → 8,8 Mo), **téléchargée seulement au clic** ; avant, la miniature de l'équipe (AVIF/WebP, chargée à l'approche) et un bouton lecture rose ; à la fin, la miniature revient (« Revoir le teaser »). Textes à l'écran retranscrits pour les lecteurs d'écran (`transcription`). Contenu vérifié image par image : bénévoles en t-shirt rose présentés comme l'équipe, aucune marque, pas d'enfant reconnaissable. **Musique : libre de droits** (confirmé par Léo le 23/12/2026, pour les deux teasers ; titre et licence non transmis : si la licence demande un crédit, l'ajouter dans les mentions légales). **Teaser des bénévoles** (22/12/2026, « Recrutement bénévoles v9 avec musique », 47 s) : en haut de la page Bénévoles, juste sous l'en-tête (`/benevoles/#teaser`, « Avant la magie, il y a la team », bouton « Je m'inscris »), même lecteur, `teaserBenevoles` dans `teaser.ts` (61 → 10 Mo). Musique libre de droits elle aussi. Les deux sections passent par `SectionTeaser.astro` (texte + vidéo) et `VideoVerticale.astro` (lecteur) ; une nouvelle vidéo verticale de l'équipe = une entrée `VideoEquipe` dans `teaser.ts` + `<SectionTeaser>` + `videoSchema()`.
 - **Aftermovie (décembre 2026)** : l'équipe a envoyé 15 vols de drone FPV
   (liens OneDrive, 4K, ≈ 110 Go en tout : trop lourds à télécharger ; les
   versions HD se récupèrent par le lecteur OneDrive, en morceaux de 5 s).
@@ -1561,7 +1600,9 @@ depuis les gares : à l'étude »), jamais « à compléter ».
 - Tour de cartes : chaque étape est lue en entier (zone `aria-live`), consigne
   pour lecteur d'écran sous le tableau ; ne jamais y révéler le secret.
 - Cartes à collectionner : textes d'au moins 9 px (10 px dès 280 px de
-  carte), rareté lue « carte 1 sur 6 » (`totalLu`, symboles.ts).
+  carte), rareté lue « carte 1 sur 6 » (`totalLu`, symboles.ts) ; depuis
+  les « Cartes Mystères » (23/12/2026), crème sur rose ≈ 3,7 à 4,3:1 (dessin
+  de la graphiste), adouci par une ombre.
 - Liens du texte : 24 px de haut ; actions principales 44 px ; titres :
   `overflow-wrap`.
 - Page `/accessibilite/` : déclaration (audit interne, non certifié), à mettre

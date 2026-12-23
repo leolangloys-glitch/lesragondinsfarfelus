@@ -134,7 +134,7 @@ const SUITES: Record<IdProfil, Def[]> = {
         ["Siestes", 1],
         ["Ailes déployées", 4],
       ],
-      devise: "Hou-hou ? Non : encore un morceau.",
+      devise: "Couche-tard ? Non : je suis juste très chouette.",
       indice: "Pour qui ne rentre qu'avec les chouettes.",
     },
     {
@@ -146,7 +146,7 @@ const SUITES: Record<IdProfil, Def[]> = {
         ["Heures de sommeil", 0],
         ["Bras en l'air", 5],
       ],
-      devise: "Encore un disque et on dort. Promis.",
+      devise: "Je ne compte pas les moutons : je compte les vinyles.",
       indice: "Pour qui réclame toujours « un dernier morceau ».",
     },
     {
@@ -158,7 +158,7 @@ const SUITES: Record<IdProfil, Def[]> = {
         ["Sens du retour", 4],
         ["Piles de rechange", 3],
       ],
-      devise: "Suivez ma lumière : toute la bande retrouve sa tente.",
+      devise: "Un peu phare-felu, mais toute la bande retrouve sa tente.",
       indice: "Pour qui ramène toute la bande à bon port.",
     },
     {
@@ -170,7 +170,7 @@ const SUITES: Record<IdProfil, Def[]> = {
         ["Semelles", 2],
         ["Pauses", 0],
       ],
-      devise: "Mes baskets demandent grâce. Moi, pas encore.",
+      devise: "Mes baskets crient grâce. Moi, j'ai encore la pêche.",
       indice: "Pour qui use ses semelles en une soirée.",
     },
     {
@@ -182,7 +182,7 @@ const SUITES: Record<IdProfil, Def[]> = {
         ["Discrétion", 0],
         ["Tours sur soi", 5],
       ],
-      devise: "Un projecteur me frôle et toute la piste scintille.",
+      devise: "J'ai plusieurs facettes. Et elles brillent toutes.",
       indice: "Pour qui brille même sans projecteur.",
     },
     {
@@ -194,7 +194,7 @@ const SUITES: Record<IdProfil, Def[]> = {
         ["Fils emmêlés", 2],
         ["Style", 5],
       ],
-      devise: "Le son dans la tête, le sourire jusqu'aux oreilles.",
+      devise: "Je n'ai pas la grosse tête : juste un gros casque.",
       indice: "Pour qui écoute avec les oreilles et le cœur.",
     },
     {
@@ -218,7 +218,7 @@ const SUITES: Record<IdProfil, Def[]> = {
         ["Présence partout", 5],
         ["Pauses", 1],
       ],
-      devise: "Au premier rang, au fond, au camping : partout en même temps.",
+      devise: "Filer à l'anglaise ? Jamais : je file d'une scène à l'autre.",
       indice: "Pour qui est partout à la fois.",
     },
     {
@@ -230,7 +230,7 @@ const SUITES: Record<IdProfil, Def[]> = {
         ["Fidélité", 5],
         ["Déplacements", 0],
       ],
-      devise: "Toujours devant l'enceinte. Le son ne me fatigue jamais.",
+      devise: "Au premier rang, je veille : pas une note ne passe sans moi.",
       indice: "Pour qui ne quitte jamais le devant de la scène.",
     },
     {
@@ -242,7 +242,7 @@ const SUITES: Record<IdProfil, Def[]> = {
         ["Orientation", 4],
         ["Torticolis", 3],
       ],
-      devise: "Entre deux concerts, je compte les étoiles. Il en manque toujours une.",
+      devise: "Je compte les étoiles. Il en manque toujours une : elle est sur scène.",
       indice: "Pour qui lève les yeux entre deux concerts.",
     },
     {
@@ -254,7 +254,7 @@ const SUITES: Record<IdProfil, Def[]> = {
         ["Altitude", 5],
         ["Envie de redescendre", 1],
       ],
-      devise: "Une petite sieste là-haut, et je redescends danser.",
+      devise: "Dans la lune ? Non : dans le hamac. Puis sur la piste.",
       indice: "Pour qui fait la sieste… sur la lune.",
     },
   ],
@@ -268,7 +268,7 @@ const SUITES: Record<IdProfil, Def[]> = {
         ["Fond trouvé", 0],
         ["Élégance", 4],
       ],
-      devise: "Tout ce qu'on y met en ressort. Souvent autre chose.",
+      devise: "J'ai plus d'un tour dans mon chapeau.",
       indice: "Pour qui sort toujours une surprise de son chapeau.",
     },
     {
@@ -280,7 +280,7 @@ const SUITES: Record<IdProfil, Def[]> = {
         ["Mode d'emploi", 0],
         ["Effet garanti", 4],
       ],
-      devise: "Un petit geste du poignet, et la soirée change de couleur.",
+      devise: "Je mène la soirée à la baguette. Magique, forcément.",
       indice: "Pour qui sème des étincelles partout.",
     },
     {
@@ -292,7 +292,7 @@ const SUITES: Record<IdProfil, Def[]> = {
         ["Balles comptées", 2],
         ["Rebonds", 3],
       ],
-      devise: "Une dans la main, deux dans la poche, trois… on ne sait plus.",
+      devise: "Renvoyer la balle ? Encore faut-il savoir où elle est.",
       indice: "Pour qui ne sait plus combien il y en avait.",
     },
     {
@@ -304,7 +304,7 @@ const SUITES: Record<IdProfil, Def[]> = {
         ["Bruit métallique", 4],
         ["Explications", 0],
       ],
-      devise: "Ils passent l'un dans l'autre. Ne demandez pas comment.",
+      devise: "On est très liés. Enfin, jusqu'au prochain tour.",
       indice: "Pour qui relie tout le monde sans effort.",
     },
     {
@@ -316,7 +316,7 @@ const SUITES: Record<IdProfil, Def[]> = {
         ["Cartes perdues", 0],
         ["Clins d'œil", 4],
       ],
-      devise: "À quelques centimètres de vous, et vous n'avez rien vu.",
+      devise: "Un as dans la manche ? Non : sous votre nez.",
       indice: "Pour qui veut voir la magie de tout près.",
     },
     {
@@ -328,7 +328,7 @@ const SUITES: Record<IdProfil, Def[]> = {
         ["Plumes perdues", 2],
         ["Grâce", 5],
       ],
-      devise: "Un foulard qui s'agite, et me voilà partie saluer le public.",
+      devise: "Je ne fais pas que voler : je vole la vedette.",
       indice: "Pour qui s'envole au premier applaudissement.",
     },
     {
@@ -340,7 +340,7 @@ const SUITES: Record<IdProfil, Def[]> = {
         ["Nœuds", 4],
         ["Fin aperçue", 0],
       ],
-      devise: "On tire, on tire… la suite au prochain spectacle.",
+      devise: "On tire, on tire… je suis le fil rouge du spectacle.",
       indice: "Pour qui a toujours une histoire de plus.",
     },
     {
@@ -352,7 +352,7 @@ const SUITES: Record<IdProfil, Def[]> = {
         ["Évasions", 5],
         ["Clés gardées", 1],
       ],
-      devise: "Fermée à double tour. Pourtant, quelqu'un en sort.",
+      devise: "Fermée à double tour. Le troisième tour, c'est de la magie.",
       indice: "Pour qui garde bien les secrets.",
     },
     {
@@ -364,7 +364,7 @@ const SUITES: Record<IdProfil, Def[]> = {
         ["Précision", 5],
         ["Escabeau", 0],
       ],
-      devise: "Votre carte ? Levez les yeux.",
+      devise: "Votre carte ? Elle a pris de la hauteur.",
       indice: "Pour qui vise toujours plus haut.",
     },
     {
@@ -376,7 +376,7 @@ const SUITES: Record<IdProfil, Def[]> = {
         ["Patience", 4],
         ["Ponctualité", 2],
       ],
-      devise: "Le sable remonte, la soirée recommence.",
+      devise: "Je ne perds jamais mon temps : je le retourne.",
       indice: "Pour qui voudrait que le temps s'arrête.",
     },
     {
@@ -388,7 +388,7 @@ const SUITES: Record<IdProfil, Def[]> = {
         ["Gravité", 0],
         ["Nappe repassée", 4],
       ],
-      devise: "Il flotte. Personne n'y touche. Tout le monde y croit.",
+      devise: "On m'a dit de garder les pieds sur terre. J'ai refusé.",
       indice: "Pour qui flotte de bonheur.",
     },
   ],
@@ -402,7 +402,7 @@ const SUITES: Record<IdProfil, Def[]> = {
         ["Baguettes cassées", 4],
         ["Discrétion", 0],
       ],
-      devise: "Quand je frappe, le château fort tremble un peu.",
+      devise: "Sans tambour ni trompette ? Impossible : le tambour, c'est moi.",
       indice: "Pour qui bat la mesure sur toutes les tables.",
     },
     {
@@ -414,7 +414,7 @@ const SUITES: Record<IdProfil, Def[]> = {
         ["Paroles retenues", 2],
         ["Écho", 5],
       ],
-      devise: "Je chante, les tours du château me répondent.",
+      devise: "Je chante, le château me fait écho. On s'entend à merveille.",
       indice: "Pour qui connaît le refrain avant le couplet.",
     },
     {
@@ -426,7 +426,7 @@ const SUITES: Record<IdProfil, Def[]> = {
         ["Boutons à fond", 5],
         ["Voisins prévenus", 3],
       ],
-      devise: "Le bouton va jusqu'à dix. Le mien va jusqu'à onze.",
+      devise: "Beaucoup de bruit pour rien ? Non : pour tout le monde.",
       indice: "Pour qui monte le son d'un cran. Puis d'un autre.",
     },
     {
@@ -438,7 +438,7 @@ const SUITES: Record<IdProfil, Def[]> = {
         ["Ventre qui vibre", 5],
         ["Solos", 1],
       ],
-      devise: "On ne m'entend pas toujours. On me sent tout le temps.",
+      devise: "Je suis basse, mais j'ai le moral au plus haut.",
       indice: "Pour qui sent la musique jusque dans le ventre.",
     },
     {
@@ -450,7 +450,7 @@ const SUITES: Record<IdProfil, Def[]> = {
         ["Chance", 5],
         ["Médiators perdus", 5],
       ],
-      devise: "Toujours dans la poche, toujours au bon moment.",
+      devise: "Je joue les médiateurs entre vous et la guitare.",
       indice: "Pour qui garde un médiator dans chaque poche.",
     },
     {
@@ -474,7 +474,7 @@ const SUITES: Record<IdProfil, Def[]> = {
         ["Poids", 4],
         ["Classe", 5],
       ],
-      devise: "Il a vu plus de concerts que moi. Et il s'en souvient.",
+      devise: "Clouté, mais jamais cloué sur place.",
       indice: "Pour qui ne se sépare jamais de son blouson.",
     },
     {
@@ -486,7 +486,7 @@ const SUITES: Record<IdProfil, Def[]> = {
         ["Cordes de rechange", 1],
         ["Le spectacle continue", 5],
       ],
-      devise: "Une corde a lâché. Le concert, jamais.",
+      devise: "J'ai lâché. Le concert, lui, a tenu la corde.",
       indice: "Pour qui joue si fort qu'une corde cède.",
     },
     {
@@ -510,7 +510,7 @@ const SUITES: Record<IdProfil, Def[]> = {
         ["Atterrissage", 3],
         ["Applaudissements", 5],
       ],
-      devise: "Elle monte, elle tourne, elle retombe pile en mesure.",
+      devise: "Faire le grand saut ? Oui, mais en mesure.",
       indice: "Pour qui fait tourner sa guitare (imaginaire).",
     },
     {
@@ -522,7 +522,7 @@ const SUITES: Record<IdProfil, Def[]> = {
         ["Poids", 5],
         ["Manches", 2],
       ],
-      devise: "Un manche pour le couplet, un pour le refrain.",
+      devise: "Deux manches : je gagne toujours la partie.",
       indice: "Pour qui en fait toujours deux fois plus.",
     },
   ],
@@ -536,7 +536,7 @@ const SUITES: Record<IdProfil, Def[]> = {
         ["Plumes", 4],
         ["Reconnaissable", 0],
       ],
-      devise: "Personne ne sait qui je suis. Tout le monde veut le savoir.",
+      devise: "Je ne fais jamais tomber le masque. Ni le mystère.",
       indice: "Pour qui cultive le mystère.",
     },
     {
@@ -548,7 +548,7 @@ const SUITES: Record<IdProfil, Def[]> = {
         ["Étoiles cousues", 5],
         ["Portes accrochées", 3],
       ],
-      devise: "Un tour sur moi-même, et la nuit tombe autour.",
+      devise: "De cape et d'épée ? Surtout de cape.",
       indice: "Pour qui fait son entrée en tournoyant.",
     },
     {
@@ -560,7 +560,7 @@ const SUITES: Record<IdProfil, Def[]> = {
         ["Vision", 3],
         ["Coups de cœur", 5],
       ],
-      devise: "Tout est plus beau à travers. Surtout la scène.",
+      devise: "Je vois la vie en rose. Et en cœur.",
       indice: "Pour qui voit tout en rose.",
     },
     {
@@ -572,7 +572,7 @@ const SUITES: Record<IdProfil, Def[]> = {
         ["Retrouvées en juillet", 5],
         ["Modération", 0],
       ],
-      devise: "On en retrouve encore en juillet. C'est voulu.",
+      devise: "Je mets des paillettes dans votre vie. Et un peu partout ailleurs.",
       indice: "Pour qui laisse une traînée scintillante.",
     },
     {
@@ -584,7 +584,7 @@ const SUITES: Record<IdProfil, Def[]> = {
         ["Fleurs", 4],
         ["Abeilles amies", 3],
       ],
-      devise: "Un brin de printemps sur la tête, tout le week-end.",
+      devise: "Un brin de folie, beaucoup de lavande.",
       indice: "Pour qui porte le printemps sur la tête.",
     },
     {
@@ -596,7 +596,7 @@ const SUITES: Record<IdProfil, Def[]> = {
         ["Élégance", 5],
         ["Discrétion", 0],
       ],
-      devise: "Plus il est grand, plus on est chic. C'est la règle.",
+      devise: "Je ne me fais pas de nœuds au cerveau : je les porte au cou.",
       indice: "Pour qui ne fait jamais les choses à moitié.",
     },
     {
@@ -608,7 +608,7 @@ const SUITES: Record<IdProfil, Def[]> = {
         ["Volume", 5],
         ["Plumes semées", 5],
       ],
-      devise: "On me suit à la trace, grâce aux plumes.",
+      devise: "J'y laisse des plumes. Jamais la fête.",
       indice: "Pour qui sème des plumes sur son passage.",
     },
     {
@@ -620,7 +620,7 @@ const SUITES: Record<IdProfil, Def[]> = {
         ["Couleurs", 5],
         ["Passage des portes", 1],
       ],
-      devise: "Pas besoin de voler : elles font déjà tourner les têtes.",
+      devise: "Les papillons ? Je les ai dans le dos, pas dans le ventre.",
       indice: "Pour qui se transforme le temps d'un week-end.",
     },
     {
@@ -632,7 +632,7 @@ const SUITES: Record<IdProfil, Def[]> = {
         ["Paillettes", 4],
         ["Kilomètres", 5],
       ],
-      devise: "Du camping à la scène en trois pas. Et quels pas !",
+      devise: "Bien dans mes bottes, sept lieues à la fois.",
       indice: "Pour qui traverse le domaine en un éclair.",
     },
     {
@@ -644,7 +644,7 @@ const SUITES: Record<IdProfil, Def[]> = {
         ["Points de couture", 5],
         ["Veilles de festival", 4],
       ],
-      devise: "Mon costume ? Cousu main, la veille, à la lampe frontale.",
+      devise: "Mon costume ? Cousu de fil d'or. Et d'un peu de fil blanc.",
       indice: "Pour qui coud son costume la veille.",
     },
     {
@@ -656,7 +656,7 @@ const SUITES: Record<IdProfil, Def[]> = {
         ["Équilibre", 4],
         ["Hauteur sous plafond", 1],
       ],
-      devise: "Le concours du meilleur costume n'était pas prêt.",
+      devise: "Chapeau ! On me le dit toutes les cinq minutes.",
       indice: "Pour qui vise le concours du meilleur costume.",
     },
   ],
@@ -670,7 +670,7 @@ const SUITES: Record<IdProfil, Def[]> = {
         ["Sentiers connus", 5],
         ["Détours", 5],
       ],
-      devise: "Le plus court chemin ? Celui qui passe par tout le domaine.",
+      devise: "Je n'éclaire pas votre lanterne : j'éclaire votre chemin.",
       indice: "Pour qui prend toujours le chemin des écoliers.",
     },
     {
@@ -682,7 +682,7 @@ const SUITES: Record<IdProfil, Def[]> = {
         ["Patience", 4],
         ["Secrets repérés", 3],
       ],
-      devise: "Du haut des remparts, on voit tout. Même la scène sur pilotis.",
+      devise: "Je vois loin. Très loin. Jusqu'au 28 mai, au moins.",
       indice: "Pour qui repère tout de loin.",
     },
     {
@@ -694,7 +694,7 @@ const SUITES: Record<IdProfil, Def[]> = {
         ["Ailes", 4],
         ["Vol sur place", 5],
       ],
-      devise: "Je me pose, et tout le monde retient son souffle.",
+      devise: "Demoiselle, oui. En détresse, jamais.",
       indice: "Pour qui a le pas léger.",
     },
     {
@@ -706,7 +706,7 @@ const SUITES: Record<IdProfil, Def[]> = {
         ["Rangement", 2],
         ["Utile à la bande", 5],
       ],
-      devise: "Il y a tout dedans. Le difficile, c'est de le retrouver.",
+      devise: "J'ai tout dans le sac. Sauf ce que je cherche.",
       indice: "Pour qui a toujours ce qu'il faut dans son sac.",
     },
     {
@@ -718,7 +718,7 @@ const SUITES: Record<IdProfil, Def[]> = {
         ["Pieds mouillés", 3],
         ["Émerveillement", 5],
       ],
-      devise: "Le bruit de l'eau, entre deux concerts : le grand luxe.",
+      devise: "Entre deux concerts, je coule des jours heureux.",
       indice: "Pour qui connaît le chemin de la cascade.",
     },
     {
@@ -730,7 +730,7 @@ const SUITES: Record<IdProfil, Def[]> = {
         ["Rythme", 5],
         ["Silence", 0],
       ],
-      devise: "Toc toc toc : je bats la mesure avant le premier concert.",
+      devise: "Toc toc toc : je suis un peu toqué de musique.",
       indice: "Pour qui bat la mesure sur les troncs.",
     },
     {
@@ -754,7 +754,7 @@ const SUITES: Record<IdProfil, Def[]> = {
         ["Couleurs", 5],
         ["Patience", 4],
       ],
-      devise: "Un éclair au-dessus des douves. Vous m'avez vu ?",
+      devise: "Je ne pêche que par gourmandise.",
       indice: "Pour qui a l'œil sur les douves.",
     },
     {
@@ -766,7 +766,7 @@ const SUITES: Record<IdProfil, Def[]> = {
         ["Discrétion", 5],
         ["Curiosité", 5],
       ],
-      devise: "Je connais tous les raccourcis. Je ne les donne pas.",
+      devise: "Fin renard, je connais tous les raccourcis. Et je les garde.",
       indice: "Pour qui connaît tous les raccourcis.",
     },
     {
@@ -778,7 +778,7 @@ const SUITES: Record<IdProfil, Def[]> = {
         ["Clés", 3],
         ["Passages trouvés", 4],
       ],
-      devise: "Elle n'est sur aucune carte. Enfin, presque.",
+      devise: "Je ne suis jamais fermée : je suis ouverte à tout.",
       indice: "Pour qui trouve les passages que personne ne voit.",
     },
     {
@@ -790,7 +790,7 @@ const SUITES: Record<IdProfil, Def[]> = {
         ["Rareté", 5],
         ["Discrétion", 4],
       ],
-      devise: "Je ne m'allume que pour qui sait regarder.",
+      devise: "Une idée lumineuse ? J'en ai plein le chapeau.",
       indice: "Pour qui trouve la magie dans les sous-bois.",
     },
   ],
@@ -804,7 +804,7 @@ const SUITES: Record<IdProfil, Def[]> = {
         ["Partage", 5],
         ["Bouchon perdu", 1],
       ],
-      devise: "De l'eau pour toute la bande, et un peu pour les fleurs.",
+      devise: "Gourde, moi ? Je pense à toute la bande.",
       indice: "Pour qui pense à l'eau de toute la bande.",
     },
     {
@@ -816,7 +816,7 @@ const SUITES: Record<IdProfil, Def[]> = {
         ["Places dessous", 4],
         ["Nuages chassés", 3],
       ],
-      devise: "Un plan B pour chaque nuage. Et de la place pour tout le monde.",
+      devise: "Je ne fais pas la pluie et le beau temps : je fais l'abri.",
       indice: "Pour qui a toujours un plan B.",
     },
     {
@@ -828,7 +828,7 @@ const SUITES: Record<IdProfil, Def[]> = {
         ["Têtes retrouvées", 5],
         ["Bras fatigué", 3],
       ],
-      devise: "Un doute ? Cherchez le fanion : la bande est dessous.",
+      devise: "Je hisse les couleurs de la bande. Impossible de la perdre.",
       indice: "Pour qui sert de point de rendez-vous.",
     },
     {
@@ -840,7 +840,7 @@ const SUITES: Record<IdProfil, Def[]> = {
         ["Guirlandes", 5],
         ["Voisins invités", 4],
       ],
-      devise: "Guirlande, plaid, coussins : le camping version palace.",
+      devise: "Quatre étoiles au camping. Les autres sont dans le ciel.",
       indice: "Pour qui transforme sa tente en palace.",
     },
     {
@@ -852,7 +852,7 @@ const SUITES: Record<IdProfil, Def[]> = {
         ["Messages", 5],
         ["Code secret", 5],
       ],
-      devise: "Allô la bande ? Rendez-vous devant la scène, à vous.",
+      devise: "Allô la bande ? On est sur la même longueur d'onde. À vous.",
       indice: "Pour qui garde le contact avec toute la bande.",
     },
     {
@@ -864,7 +864,7 @@ const SUITES: Record<IdProfil, Def[]> = {
         ["Ficelle", 4],
         ["Rires des petits", 5],
       ],
-      devise: "Tenu par les petits, admiré par les grands.",
+      devise: "Je plane complètement. Heureusement, les petits tiennent le fil.",
       indice: "Pour qui fait voler les rêves des plus petits.",
     },
     {
@@ -888,7 +888,7 @@ const SUITES: Record<IdProfil, Def[]> = {
         ["Style", 4],
         ["Concerts vus", 5],
       ],
-      devise: "Le son à la bonne hauteur, même pour les petites oreilles.",
+      devise: "Tout ouïe : le son à la bonne hauteur pour les petites oreilles.",
       indice: "Pour qui veille sur les petites oreilles.",
     },
     {
@@ -900,7 +900,7 @@ const SUITES: Record<IdProfil, Def[]> = {
         ["Miettes", 4],
         ["Générosité", 5],
       ],
-      devise: "Il y en a pour tout le monde. Même pour qui arrive en retard.",
+      devise: "Partager ? C'est du gâteau.",
       indice: "Pour qui partage toujours son goûter.",
     },
     {
@@ -912,7 +912,7 @@ const SUITES: Record<IdProfil, Def[]> = {
         ["Places", 5],
         ["Douceur", 5],
       ],
-      devise: "Étendu dans l'herbe, il emmène toute la bande au pays des rêves.",
+      devise: "Plaid volant non identifié, direction le pays des rêves.",
       indice: "Pour qui emmène toute la bande au pays des rêves.",
     },
     {
@@ -924,7 +924,7 @@ const SUITES: Record<IdProfil, Def[]> = {
         ["Étoiles", 5],
         ["Couvercle", 4],
       ],
-      devise: "Dedans, toutes les étoiles du week-end. À ouvrir en cas de blues.",
+      devise: "Je mets les souvenirs en conserve. Ils ne périment jamais.",
       indice: "Pour qui garde chaque souvenir précieusement.",
     },
   ],

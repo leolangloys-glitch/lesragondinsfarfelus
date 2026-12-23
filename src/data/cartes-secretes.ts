@@ -43,7 +43,7 @@ export const carteTour = (): Carte => ({
     { nom: "Doigt posé", note: 5 },
     { nom: "Coïncidences", note: 0 },
   ],
-  saveur: "Une coïncidence ? Chez les Ragondins Farfelus, il n'y en a jamais.",
+  saveur: "Votre carte ? Je la connais par cœur.",
   rarete: { nom: "Très rare", niveau: 2 },
 });
 
@@ -62,6 +62,6 @@ export const carteSecrete = (): Carte => ({
     { nom: "Patience", note: 5 },
     { nom: "Secrets gardés", note: 5 },
   ],
-  saveur: "Six vitrines, un tiroir : le cabinet n'a plus de secrets pour vous (enfin, presque).",
+  saveur: "Passer de l'autre côté du miroir ? Il suffisait d'y réfléchir.",
   rarete: { nom: "Légendaire", niveau: 3 },
 });
