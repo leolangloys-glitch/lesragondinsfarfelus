@@ -22,7 +22,7 @@ const adresse = `${lieu.nom}, ${lieu.rue}, ${lieu.codePostal} ${lieu.commune} ($
 const titre = `${festival.nom} · ${festival.accroche}`;
 const description =
   `${festival.accroche} au ${lieu.nom}, dans le Loiret : DJ sets, pop, rock et électro, ` +
-  `magie sur scène et en close-up, camping gratuit sur place avec les pass 2 et 3 jours. Programme, pass et infos : ${SITE}/`;
+  `magie sur scène et en close-up, pass 2 et 3 jours avec ou sans camping. Programme, pass et infos : ${SITE}/`;
 
 /** Lien Google Agenda (ouvre l'événement prêt à enregistrer) */
 export const lienGoogleAgenda =
