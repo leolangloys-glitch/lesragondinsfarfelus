@@ -428,8 +428,9 @@ export interface ArtistePublie {
 export function evenementSchema(siteUrl = SITE, artistes: ArtistePublie[] = []) {
   const organisateur = organisationRef();
   // Les pass confirmés par l'équipe (novembre 2026), sans prix tant que les
-  // tarifs ne sont pas fixés ; camping gratuit avec les pass 2 et 3 jours,
-  // pas avec les pass 1 jour (Léo, 13/12/2026).
+  // tarifs ne sont pas fixés. Pass 2 et 3 jours avec ou sans camping (la
+  // version avec camping coûte un peu plus : jamais « gratuit » ni « compris »,
+  // Léo, 24/12/2026) ; pass 1 jour sans camping (Léo, 13/12/2026).
   const pass = (name: string, description: string) => ({
     "@type": "Offer",
     name,
@@ -441,8 +442,8 @@ export function evenementSchema(siteUrl = SITE, artistes: ArtistePublie[] = []) 
   });
   const pass1Jour = (jour?: string) =>
     pass(jour ? `Pass 1 jour · ${jour}` : "Pass 1 jour", `Accès au festival ${jour ? `le ${jour}` : "le vendredi, le samedi ou le dimanche"}, sans camping.`);
-  const pass2Jours = pass("Pass 2 jours", "Accès à deux jours du festival, le vendredi et le samedi ou le samedi et le dimanche, avec ou sans camping (camping gratuit).");
-  const pass3Jours = pass("Pass 3 jours", "Accès aux trois jours du festival, du vendredi 28 au dimanche 30 mai 2027, avec ou sans camping (camping gratuit).");
+  const pass2Jours = pass("Pass 2 jours", "Accès à deux jours du festival, le vendredi et le samedi ou le samedi et le dimanche, avec ou sans camping, à choisir en réservant.");
+  const pass3Jours = pass("Pass 3 jours", "Accès aux trois jours du festival, du vendredi 28 au dimanche 30 mai 2027, avec ou sans camping, à choisir en réservant.");
   const artiste = (a: ArtistePublie) => ({
     "@type": a.plateau === "musique" ? "MusicGroup" : "Person",
     // (le même @id que la page de l'artiste)
@@ -473,7 +474,9 @@ export function evenementSchema(siteUrl = SITE, artistes: ArtistePublie[] = []) 
     image: [`${siteUrl}/partage/festival-16x9.jpg`, `${siteUrl}/partage/festival-4x3.jpg`, `${siteUrl}/partage/festival-1x1.jpg`],
     organizer: organisateur,
     audience,
-    offers: [pass1Jour(j), pass3Jours],
+    // (chaque jour fait aussi partie d'une formule 2 jours : vendredi + samedi
+    // ou samedi + dimanche)
+    offers: [pass1Jour(j), pass2Jours, pass3Jours],
     ...(artistesDu(j).length ? { performer: artistesDu(j) } : {}),
   });
   return {

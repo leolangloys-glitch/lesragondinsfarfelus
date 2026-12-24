@@ -83,16 +83,43 @@ mêmes informations.
   - **pass 2 jours** : **vendredi + samedi** ou **samedi + dimanche** (pas
     vendredi + dimanche), **avec ou sans camping** ;
   - **pass 3 jours** : **avec ou sans camping** ;
-  - le **camping est gratuit** ; « avec » ou « sans » sert à l'équipe pour
-    savoir combien de personnes dormiront au camping (sur le site : « nous
-    aide à préparer la bonne place pour chacun ») ;
+  - **Camping (24/12/2026, Léo)** : on dit « avec ou sans camping » pour les
+    pass 2 et 3 jours, plus jamais « gratuit » ni « compris » : sur Wilout,
+    la version avec camping coûte un peu plus que sans. Donc jamais
+    « camping gratuit », « offert », « compris », « inclus », « compris dans
+    les pass », ni « camping sur place avec les pass 2 et 3 jours » (qui
+    laisse croire que le camping vient avec le pass) ; écrire « Pass 2 et
+    3 jours, avec ou sans camping » ou « pour dormir sur place, prenez un
+    pass 2 ou 3 jours dans sa version avec camping, à choisir en
+    réservant ». Là où les pass 2 et 3 jours sont en vente et pas encore le
+    pass 1 jour : « Pass 1 jour : bientôt, sans camping ». Aucun prix du
+    camping ni équipement promis. **Ne pas toucher** (autres sujets, déjà
+    justes) : l'entrée gratuite des moins de 11 ans (12 ans sur la branche
+    Wilout), « le camping ouvre le vendredi après-midi », les bénévoles qui
+    « veillent sur le camping », « Le camping s'éveille ». « Avec » ou
+    « sans » sert aussi à l'équipe pour savoir combien de personnes
+    dormiront au camping (sur le site : « nous aide à préparer la bonne
+    place pour chacun »). Sans répéter : sur la Billetterie, chaque carte
+    de pass le dit deux fois au plus (sous-titre + une phrase), titre de la
+    page « Billets 2027 : pass 1, 2 ou 3 jours » (le camping est dans la
+    description, pour ne pas laisser croire que le pass 1 jour existe avec
+    camping) ; `llms.txt` précise que la version avec camping a son propre
+    tarif (sans prix). Appliqué
+    partout le 24/12/2026 (Billetterie, accueil, Infos, Venir, Week-end,
+    quiz du cabinet, données structurées, agenda, `llms.txt`) ; **la branche
+    `claude/billetterie-wilout` (pas encore fusionnée) contient encore les
+    mêmes phrases « camping gratuit » : à aligner avant sa fusion** ;
   - tarifs « à venir » (pas encore fixés). « Disponibles très prochainement ».
 - **Billetterie Wilout prête, pas en ligne (19/12/2026)** : le site branché
   sur Wilout (boutons « Réserver » sans prix, pass pas encore vendus en
   « Bientôt en vente », entrée gratuite pour les **moins de 12 ans**) est sur
   la branche **`claude/billetterie-wilout`**, avec ses notes. Léo ouvre la
   vente **lundi 21/12/2026** : ne fusionner cette branche que sur sa demande
-  (« pas la billetterie maintenant »), puis reporter ses notes ici.
+  (« pas la billetterie maintenant »), puis reporter ses notes ici. **Avant
+  de la fusionner, l'aligner sur la décision camping du 24/12/2026** : elle
+  dit encore « camping gratuit » (Billetterie, accueil, Infos, Venir,
+  Week-end, quiz du cabinet, `site.ts`, `agenda.ts`, `llms.txt`, ses
+  notes).
 - Ton de la billetterie (demande de l'équipe) : donner envie à des
   **25-30 ans** sur **chacun des trois jours**, pas seulement le samedi ;
   **des surprises** annoncées chaque jour. Noms des jours : vendredi
@@ -572,7 +599,7 @@ week-end dans le Loiret, Presse, À propos, Contact, Le Domaine de Briquemault
 | Accueil : entrée par le miroir, puis le haut sur fond noir (titre, infos), **le teaser de l'annonce 2027** (`#teaser`, voir « Teaser de l'annonce des dates »), le festival en bref, trois arches musique / magie / nature **avec une photo chacune** (concert guitare 2026, magicien sur scène 2026, cascade du domaine : aucune n'est répétée ailleurs sur l'accueil), programme (chaque carte de jour mène à `/programmation/#vendredi`…), billetterie, retour 2026 (carte musique + magie + lien), le lieu. **Plus d'invitation au cabinet de curiosités** (14/12/2026, Léo : « je veux pas que tu mettes [le cabinet] sur la page d'accueil »). **Allégé le 13 et le 14/12/2026** (voir « Accueil plus court sur téléphone ») | `src/pages/index.astro` |
 | Programmation (compte à rebours « Prochaine révélation », 3 jours, plateaux musique/magie : les artistes publiés, puis le bloc « Encore à révéler » de chaque jour) | `programmation.astro` |
 | Une page par artiste (photo, texte, écoute, clip, liens), créée toute seule pour chaque fiche publiée | `artistes/[slug].astro` |
-| Billetterie : « Pass 3 jours » et « Pass 2 jours » (vendredi + samedi ou samedi + dimanche), **avec ou sans camping** (camping gratuit), mis en avant côte à côte (13/12/2026, Léo : « tu as oublié le pass 2 jours »), puis pass vendredi / samedi / dimanche **sans camping** en arches (ambiance, accroche, chiffres du programme, « pour qui », bouton « Être prévenu » vers la newsletter tant que la billetterie n'est pas ouverte, « Réserver » ensuite), « Dans tous les pass », gratuités, module du prestataire, FAQ. Textes vendeurs (novembre 2026) : les 3 jours aussi désirables, surprises chaque jour, dimanche « Le grand final » ; pass 1, 2 et 3 jours confirmés, camping gratuit avec les pass 2 et 3 jours seulement, **tarifs à venir** | `billetterie.astro` |
+| Billetterie : « Pass 3 jours » et « Pass 2 jours » (vendredi + samedi ou samedi + dimanche), **avec ou sans camping** (jamais « gratuit » : la version avec camping coûte un peu plus, Léo, 24/12/2026), mis en avant côte à côte (13/12/2026, Léo : « tu as oublié le pass 2 jours »), puis pass vendredi / samedi / dimanche **sans camping** en arches (ambiance, accroche, chiffres du programme, « pour qui », bouton « Être prévenu » vers la newsletter tant que la billetterie n'est pas ouverte, « Réserver » ensuite), « Dans tous les pass », gratuités, module du prestataire, FAQ. Textes vendeurs (novembre 2026) : les 3 jours aussi désirables, surprises chaque jour, dimanche « Le grand final » ; pass 1, 2 et 3 jours confirmés, camping seulement avec les pass 2 et 3 jours, dans leur version avec camping, **tarifs à venir** | `billetterie.astro` |
 | Cashless (étapes, recharge en ligne, FAQ) | `cashless.astro` |
 | Infos pratiques (dates, accès, camping, sur place avec les animations surprises, FAQ, contact ; plus de section accessibilité depuis le 15/12/2026) | `infos.astro` |
 | Venir au festival (temps de trajet, train, covoiturage, FAQ) | `venir.astro` |
